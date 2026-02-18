@@ -771,6 +771,72 @@ I expected the request to return 200, but it returns 500.
     clave: ['Stand-up: ayer, hoy, bloqueos.', 'Commits en imperativo: Fix, Add, Refactor.', 'Pregunta con contexto, intento y error exacto.'],
     practica: [],
   },
+
+  // ───────────── PRONUNCIACIÓN ─────────────
+  {
+    id: 'l-en-pronun', grupo: 'en-sonido', min: 14, titulo: 'Pronunciación y ortografía para hispanohablantes',
+    resumen: 'Los sonidos que más cuestan, el acento de palabra, las terminaciones -ed y -s, las reducciones y la ortografía engañosa.',
+    cuerpo: md(`## El inglés no se lee como se escribe
+Una misma letra suena distinto (through, though, tough, cough) y un mismo sonido se escribe de muchas formas. **Fíate del oído**: busca cada palabra nueva con audio en Cambridge o en YouGlish.
+
+## Sonidos difíciles para quien habla español
+- **/θ/ y /ð/ (th):** pon la lengua entre los dientes. «think», «this», «three», «mother».
+- **Vocales cortas y largas:** «ship» ≠ «sheep», «full» ≠ «fool», «live» (vivir) ≠ «leave».
+- **Schwa /ə/:** la vocal más común del inglés, débil y neutra: about, teacher, another.
+- **/v/ vs /b/:** «very» y «berry» son distintas; /v/ se hace con los dientes superiores sobre el labio inferior.
+- **/h/:** se pronuncia suave, sin la fuerza de la «j» española: «house».
+- **S inicial + consonante:** no digas "es-cool": es «school», sin vocal antes.
+- **Final -ng:** «sing» suena /sɪŋ/, sin la «g» fuerte.
+
+## Acento de palabra
+Cada palabra de varias sílabas tiene **una sílaba fuerte**: «PHOtograph», «phoTOgrapher», «phoTOgraphy».
+Pares sustantivo/verbo: «a REcord» (sustantivo) vs «to reCORD» (verbo). Mira el diccionario: la marca ˈ va antes de la sílaba fuerte.
+
+## Terminación -ed
+- Tras sonido sordo (p, k, s, sh, ch, f): **/t/** → «worked», «watched».
+- Tras t o d: **/ɪd/** → «wanted», «needed».
+- En el resto: **/d/** → «played», «cleaned».
+
+## Terminación -s
+- /s/ tras sonido sordo: «cats».
+- /z/ tras sonido sonoro: «dogs».
+- /ɪz/ tras s, sh, ch, x, z: «buses», «watches».
+
+## Reducciones del inglés hablado
+~~~
+going to → gonna
+want to → wanna
+got to → gotta
+I don't know → I dunno
+let me → lemme
+give me → gimme
+kind of → kinda
+~~~
+Úsalas para entender, pero en textos formales escribe la forma completa.
+
+## Homófonos (suenan igual, se escriben distinto)
+~~~
+there / their / they're
+your / you're
+its / it's
+to / too / two
+weather / whether
+here / hear
+~~~
+
+## Ortografía engañosa
+- «i antes de e, salvo después de c»: believe, receive.
+- Dobles consonantes: occurred, necessary, accommodation, separate.
+- Letras mudas: knife, write, psychology, Wednesday, island.
+
+## Cómo practicar
+- **Shadowing:** escucha una frase y repítela inmediatamente, copiando ritmo y entonación.
+- **Grábate** y compara con el original.
+- **Pares mínimos** (ship/sheep, bed/bad) con YouGlish.
+- Pulsa los ejemplos de esta lección para oírlos.`),
+    clave: ['Fíate del oído, no de la ortografía.', '-ed suena /t/, /d/ o /ɪd/ según el sonido anterior.', 'Shadowing y grabarte son las prácticas más útiles.'],
+    practica: [],
+  },
 ];
 
 for (const l of lecciones) l.practica = challenges.filter((c) => c.lesson === l.id).map((c) => c.id);
