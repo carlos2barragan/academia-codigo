@@ -540,6 +540,358 @@ SELECT nombre FROM cadena ORDER BY nivel;
     learn: ['Índices B-tree y la regla de la columna más a la izquierda', 'Índices compuestos y orden de columnas', 'Índices cubrientes', 'Leer EXPLAIN / EXPLAIN QUERY PLAN', 'Costo de los índices en escrituras'],
     search: ['use-the-index-luke.com', 'sqlite.org/queryplanner.html', '"High Performance MySQL"'],
   },
+  {
+    id: 'datos-4', track: 'datos', level: 5, lang: 'python', title: 'Transferencia atómica',
+    brief: `Tabla **cuentas**(id, saldo) con CHECK(saldo >= 0). Escribe **transferir(db, origen, destino, monto)** (db es una conexión sqlite3):\n- **monto <= 0** lanza **ValueError**.\n- Debe ser **atómica**: si algo falla (saldo insuficiente, cuenta bloqueada por un trigger…) **ninguna** de las dos cuentas cambia y la excepción se propaga.\n- Si todo va bien, la transacción queda **confirmada** (commit).`,
+    starter: `def transferir(db, origen, destino, monto):
+    # db es una conexión sqlite3
+    pass
+`,
+    solution: `def transferir(db, origen, destino, monto):
+    if monto <= 0:
+        raise ValueError("el monto debe ser positivo")
+    with db:
+        db.execute("UPDATE cuentas SET saldo = saldo - ? WHERE id = ?", (monto, origen))
+        db.execute("UPDATE cuentas SET saldo = saldo + ? WHERE id = ?", (monto, destino))
+`,
+    checks: [
+      [/def\s+transferir\s*\(\s*db\s*,\s*origen\s*,\s*destino\s*,\s*monto\s*\)/, 'Firma transferir(db, origen, destino, monto)', 'Respeta la firma pedida.'],
+      [/with\s+db\b|\.commit\s*\(|\.rollback\s*\(|BEGIN/i, 'Usas una transacción', 'Envuelve las dos operaciones en una transacción: with db: o commit/rollback.', 4],
+      [/ValueError/, 'Validas el monto', 'Si monto <= 0 lanza ValueError.', 2],
+      [/\?/, 'Parámetros con ?', 'Usa placeholders (?), nunca interpolación de texto en SQL.', 2],
+      [/saldo\s*-\s*\?/i, 'Debitas del origen', 'Resta el monto de la cuenta origen.'],
+      [/saldo\s*\+\s*\?/i, 'Acreditas al destino', 'Suma el monto a la cuenta destino.'],
+    ],
+    hints: ['"with db:" confirma al terminar bien y deshace todo si hay una excepción.', 'Si el primer UPDATE se aplica y el segundo falla, sin transacción quedas con dinero perdido.'],
+    learn: ['ACID: atomicidad, consistencia, aislamiento, durabilidad', 'Niveles de aislamiento y anomalías (lecturas sucias, fantasmas)', 'Bloqueos, deadlocks y orden de adquisición', 'Sagas para transacciones entre servicios'],
+    search: ['"Designing Data-Intensive Applications" capítulo 7', 'sqlite.org/lang_transaction.html', 'docs.python.org: sqlite3 transaction control'],
+  },
+  {
+    id: 'datos-5', track: 'datos', level: 6, lang: 'markdown', title: 'Guía: una consulta pasó de 50 ms a 8 s',
+    brief: `En producción, una consulta que tardaba **50 ms** hoy tarda **8 segundos**. Nadie tocó el código.\nEscribe tu **guía de diagnóstico** paso a paso: cómo **confirmas** el problema, qué **miras** (plan de ejecución, índices, estadísticas, bloqueos, volumen de datos, patrón N+1, caché), qué **arreglos pruebas y en qué orden**, cómo **verificas** la mejora sin romper otra cosa y cómo **evitas que vuelva** a pasar.`,
+    starter: `# Guía de diagnóstico: consulta lenta\n\nEscribe aquí tu guía.\n`,
+    solution: `# Guía de diagnóstico: consulta lenta
+
+## 1. Confirmar y acotar
+- Medir: percentiles p50/p95/p99 en el monitoreo; ¿es solo esa consulta o toda la base?
+- ¿Cuándo empezó? Cruzar con despliegues, crecimiento de datos y cambios de configuración.
+- Reproducir la consulta con los mismos parámetros en una réplica.
+
+## 2. Mirar
+- Plan de ejecución (EXPLAIN ANALYZE): ¿pasó de buscar con índice a recorrer toda la tabla?
+- Estadísticas desactualizadas: ejecutar ANALYZE; un plan malo suele venir de estadísticas viejas.
+- Índices: ¿falta uno? ¿hay hinchazón (bloat)? ¿se perdió o cambió?
+- Bloqueos y contención: sesiones esperando locks, transacciones largas.
+- Volumen: la tabla creció 10x y el plan que servía ya no sirve.
+- Patrón N+1: ¿el código hace miles de consultas pequeñas en vez de una?
+- Recursos: CPU, IO, memoria, tasa de aciertos de caché.
+
+## 3. Arreglos, del menos al más invasivo
+1. Actualizar estadísticas.
+2. Añadir o reordenar un índice (compuesto, cubriente).
+3. Reescribir la consulta (evitar funciones sobre columnas indexadas, paginación por clave).
+4. Cachear resultados.
+5. Particionar o archivar datos antiguos.
+
+## 4. Verificar
+- Medir antes y después con los mismos datos; comparar el plan; probar en staging con volumen real.
+- Revisar que el nuevo índice no degrade las escrituras.
+
+## 5. Prevenir
+- Alertas por latencia p95 y por consultas lentas (slow query log).
+- Revisión de planes en pull requests para consultas críticas; pruebas de carga periódicas; un runbook documentado.
+`,
+    checks: [
+      [/explain|plan de ejecuci[oó]n|query plan/i, 'Plan de ejecución', 'Empieza por EXPLAIN / el plan de ejecución.', 3],
+      [/[ií]ndice/i, 'Índices', 'Revisa si falta un índice o cambió.', 2],
+      [/estad[ií]stic|analyze|vacuum/i, 'Estadísticas', 'Considera estadísticas desactualizadas (ANALYZE).', 2],
+      [/lock|bloqueo|contenci[oó]n|deadlock|transacci[oó]n larga/i, 'Bloqueos y contención', 'Mira bloqueos y transacciones largas.', 2],
+      [/n\s*\+\s*1/i, 'Patrón N+1', 'Revisa el patrón N+1 en el código de la aplicación.'],
+      [/m[eé]trica|monitor|p95|p99|latencia|slow query/i, 'Métricas y monitoreo', 'Apóyate en métricas (p95/p99, slow query log).', 2],
+      [/antes y despu[eé]s|benchmark|medir|comparar|staging/i, 'Verificar con medición', 'Mide antes y después para verificar.', 2],
+      [/alerta|prevenir|regresi[oó]n|runbook|revisi[oó]n de planes/i, 'Prevención', 'Define cómo evitas que vuelva a ocurrir.', 2],
+      [/volumen|creci[oó]|cantidad de datos|tama[ñn]o/i, 'Volumen de datos', 'Considera el crecimiento del volumen de datos.'],
+    ],
+    hints: ['Un cambio de rendimiento sin cambio de código casi siempre es datos (volumen, estadísticas) o contención.', 'Ordena los arreglos del menos invasivo al más invasivo.'],
+    learn: ['EXPLAIN ANALYZE y lectura de planes', 'Estadísticas del optimizador', 'Observabilidad de bases de datos', 'Contención y locks', 'Particionado y archivado'],
+    search: ['use-the-index-luke.com', 'Documentación de PostgreSQL: Using EXPLAIN', '"SRE Workbook" (Google)'],
+  },
+
+  // ───────────── SEGURIDAD Y OPERACIÓN ─────────────
+  {
+    id: 'ops-1', track: 'ops', level: 4, lang: 'python', title: 'Arregla la inyección SQL',
+    brief: `Este código es **vulnerable a inyección SQL**. Corrígelo sin cambiar la firma de **buscar_usuario(db, nombre)** (db es una conexión sqlite3 con la tabla usuarios(id, nombre, email)).\nAdemás escribe **buscar_por_ids(db, ids)**: recibe una lista de ids y devuelve esos usuarios con **marcadores (?)** generados según la cantidad de ids, **sin interpolar valores**. Una lista vacía devuelve [].`,
+    starter: `def buscar_usuario(db, nombre):
+    consulta = f"SELECT id, nombre, email FROM usuarios WHERE nombre = '{nombre}'"
+    return db.execute(consulta).fetchall()
+
+def buscar_por_ids(db, ids):
+    pass
+`,
+    solution: `def buscar_usuario(db, nombre):
+    return db.execute(
+        "SELECT id, nombre, email FROM usuarios WHERE nombre = ?", (nombre,)
+    ).fetchall()
+
+def buscar_por_ids(db, ids):
+    ids = list(ids)
+    if not ids:
+        return []
+    marcas = ",".join("?" * len(ids))
+    return db.execute(
+        f"SELECT id, nombre, email FROM usuarios WHERE id IN ({marcas})", ids
+    ).fetchall()
+`,
+    checks: [
+      [/execute\s*\([^)]*\?[^)]*,\s*[\(\[]/, 'Consulta parametrizada con ?', 'Pasa los valores como segundo argumento de execute con marcadores ?.', 4],
+      [/^(?![\s\S]*WHERE\s+nombre\s*=\s*'\{)/, 'Sin interpolar el nombre', 'No metas el nombre dentro del texto SQL con f-string.', 3],
+      [/def\s+buscar_por_ids\s*\(\s*db\s*,\s*ids\s*\)/, 'Función buscar_por_ids', 'Define buscar_por_ids(db, ids).'],
+      [/IN\s*\(/i, 'Usas IN (...)', 'Filtra con WHERE id IN (...).'],
+      [/\"\?\"\s*\*|\"\,\"\.join|join\s*\(/, 'Marcadores generados', 'Genera los ? según len(ids): ",".join("?" * len(ids)).', 2],
+    ],
+    hints: ['El controlador sustituye los ? de forma segura: el valor nunca se interpreta como SQL.', 'Para IN con lista, genera tantos ? como elementos; los valores siguen yendo aparte.'],
+    learn: ['Inyección SQL y consultas parametrizadas', 'OWASP Top 10', 'ORMs y su protección (y sus límites)', 'Mínimo privilegio en la base de datos', 'Validación vs escape'],
+    search: ['owasp.org/www-community/attacks/SQL_Injection', 'cheatsheetseries.owasp.org', '"Web Application Security" (Andrew Hoffman)'],
+  },
+  {
+    id: 'ops-2', track: 'ops', level: 4, title: 'Autoescalado y disponibilidad en Kubernetes',
+    brief: `Para el Deployment **api**, escribe en YAML:\n- un **HorizontalPodAutoscaler** (autoscaling/v2) con **mínimo 3** y **máximo 10** réplicas, objetivo de **CPU al 70%**,\n- un **PodDisruptionBudget** que garantice **al menos 2 pods disponibles** durante mantenimientos, para los pods con la etiqueta app: api.`,
+    starter: `apiVersion: autoscaling/v2\n`,
+    solution: `apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: api
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api
+  minReplicas: 3
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: api
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: api
+`,
+    checks: [
+      [/apiVersion:\s*autoscaling\/v2/, 'API autoscaling/v2', 'Usa apiVersion: autoscaling/v2.'],
+      [/kind:\s*HorizontalPodAutoscaler/, 'HorizontalPodAutoscaler', 'Declara kind: HorizontalPodAutoscaler.', 2],
+      [/scaleTargetRef:[\s\S]*kind:\s*Deployment[\s\S]*name:\s*api/, 'Apunta al Deployment api', 'scaleTargetRef debe apuntar al Deployment api.', 2],
+      [/minReplicas:\s*3/, 'minReplicas 3', 'Configura minReplicas: 3.'],
+      [/maxReplicas:\s*10/, 'maxReplicas 10', 'Configura maxReplicas: 10.'],
+      [/averageUtilization:\s*70/, 'CPU al 70%', 'Usa target.averageUtilization: 70.', 2],
+      [/kind:\s*PodDisruptionBudget/, 'PodDisruptionBudget', 'Añade kind: PodDisruptionBudget (separado con ---).', 2],
+      [/minAvailable:\s*2|maxUnavailable:\s*1/, 'Garantía de disponibilidad', 'Define minAvailable: 2.', 2],
+      [/matchLabels:[\s\S]*app:\s*api/, 'Selector de pods', 'El PDB selecciona los pods con app: api.'],
+    ],
+    hints: ['El HPA necesita que los pods declaren requests de CPU para calcular el porcentaje.', 'El PDB protege contra desalojos voluntarios (drenar un nodo), no contra caídas inesperadas.'],
+    learn: ['HPA, VPA y Cluster Autoscaler', 'Requests/limits y su efecto en el autoescalado', 'PodDisruptionBudgets y actualizaciones de nodos', 'Autoescalado por métricas personalizadas (KEDA)'],
+    search: ['kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale', 'kubernetes.io/docs/tasks/run-application/configure-pdb', 'keda.sh'],
+  },
+  {
+    id: 'ops-3', track: 'ops', level: 5, title: 'SLO y alerta de errores en Prometheus',
+    brief: `Tu servicio tiene un **SLO de 99,5% de disponibilidad** en 30 días. Escribe una **regla de alerta de Prometheus** (YAML con groups/rules) que:\n- se llame **HighErrorRate**,\n- dispare cuando la **proporción de respuestas 5xx** supere el **2%** en los últimos 5 minutos,\n- se mantenga **10 minutos** antes de avisar (for),\n- tenga **labels** con severity: page y **annotations** con summary y runbook_url.`,
+    starter: `groups:\n`,
+    solution: `groups:
+  - name: api-slo
+    rules:
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_requests_total{status=~"5.."}[5m]))
+            /
+          sum(rate(http_requests_total[5m])) > 0.02
+        for: 10m
+        labels:
+          severity: page
+        annotations:
+          summary: "Más del 2% de respuestas 5xx durante 10 minutos"
+          runbook_url: "https://wiki.interna/runbooks/high-error-rate"
+`,
+    checks: [
+      [/^groups:/m, 'Sección groups', 'Empieza con groups:'],
+      [/rules:/, 'Sección rules', 'Declara rules: dentro del grupo.'],
+      [/alert:\s*HighErrorRate/, 'Alerta HighErrorRate', 'Usa alert: HighErrorRate.', 2],
+      [/expr:/, 'Expresión', 'Define expr:'],
+      [/rate\s*\(/, 'Usas rate()', 'Usa rate(...) sobre contadores, no el contador directo.', 2],
+      [/\[5m\]/, 'Ventana de 5 minutos', 'Usa la ventana [5m].'],
+      [/5\.\./, 'Filtra 5xx', 'Filtra los estados 5xx con status=~"5..".', 2],
+      [/\/[\s\S]*>\s*0\.02|>\s*0\.02/, 'Proporción mayor al 2%', 'Divide errores entre total y compara > 0.02.', 2],
+      [/for:\s*10m/, 'for: 10m', 'Añade for: 10m para evitar falsas alarmas.', 2],
+      [/severity:\s*page/, 'Severidad page', 'Añade labels.severity: page.'],
+      [/annotations:[\s\S]*summary:/, 'Anotación summary', 'Añade annotations.summary.'],
+      [/runbook/i, 'Enlace a runbook', 'Añade annotations.runbook_url.'],
+    ],
+    hints: ['rate() convierte un contador creciente en una tasa por segundo.', '"for" evita que un pico breve despierte a alguien de madrugada.'],
+    learn: ['SLI, SLO y presupuesto de error', 'Alertas basadas en síntomas, no en causas', 'Burn rate y alertas multiventana', 'Runbooks y reducción de fatiga de alertas', 'Los cuatro golden signals'],
+    search: ['"Site Reliability Engineering" (Google) capítulos de SLO y alertas', 'prometheus.io/docs/practices/alerting', '"The SRE Workbook": Alerting on SLOs'],
+  },
+  {
+    id: 'ops-4', track: 'ops', level: 5, title: 'Endurece el contenedor y la red',
+    brief: `Escribe en YAML:\n- un **Deployment** "api" cuyo contenedor se ejecute **sin root** (runAsNonRoot), con **sistema de archivos de solo lectura**, **sin escalada de privilegios** y **sin capacidades de Linux** (drop ALL),\n- una **NetworkPolicy** que **bloquee todo el tráfico de entrada** a los pods app: api salvo el que venga de pods con la etiqueta app: frontend en el puerto **8000**.`,
+    starter: `apiVersion: apps/v1\n`,
+    solution: `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      containers:
+        - name: api
+          image: miorg/api:1.0.0
+          ports:
+            - containerPort: 8000
+          securityContext:
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api-solo-frontend
+spec:
+  podSelector:
+    matchLabels:
+      app: api
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: frontend
+      ports:
+        - protocol: TCP
+          port: 8000
+`,
+    checks: [
+      [/kind:\s*Deployment/, 'Deployment', 'Declara kind: Deployment.'],
+      [/runAsNonRoot:\s*true/, 'Sin root', 'Añade securityContext.runAsNonRoot: true.', 2],
+      [/readOnlyRootFilesystem:\s*true/, 'Sistema de archivos de solo lectura', 'Añade readOnlyRootFilesystem: true.', 2],
+      [/allowPrivilegeEscalation:\s*false/, 'Sin escalada de privilegios', 'Añade allowPrivilegeEscalation: false.', 2],
+      [/drop:\s*\[?\s*["']?ALL/, 'Sin capacidades (drop ALL)', 'Quita todas las capacidades: capabilities.drop: ["ALL"].', 2],
+      [/kind:\s*NetworkPolicy/, 'NetworkPolicy', 'Añade kind: NetworkPolicy (separado con ---).', 2],
+      [/policyTypes:[\s\S]*Ingress/, 'Tipo Ingress', 'Declara policyTypes: [Ingress].', 2],
+      [/podSelector:[\s\S]*app:\s*api/, 'Selecciona los pods api', 'El podSelector de la política apunta a app: api.'],
+      [/from:[\s\S]*app:\s*frontend/, 'Solo desde frontend', 'Permite solo from: pods con app: frontend.', 2],
+      [/port:\s*8000/, 'Solo el puerto 8000', 'Limita al puerto 8000.'],
+    ],
+    hints: ['Una NetworkPolicy que selecciona un pod lo pone en "denegar todo" para los tipos listados, y solo permite lo que añadas.', 'Un contenedor de solo lectura necesita volúmenes emptyDir para lo que deba escribir.'],
+    learn: ['Principio de mínimo privilegio', 'Pod Security Standards', 'NetworkPolicies y segmentación', 'Escaneo de imágenes y SBOM', 'Gestión de secretos'],
+    search: ['kubernetes.io/docs/concepts/security', 'kubernetes.io/docs/concepts/services-networking/network-policies', 'OWASP Kubernetes Top 10', 'CIS Benchmarks'],
+  },
+  {
+    id: 'ops-5', track: 'ops', level: 6, lang: 'markdown', title: 'Postmortem sin culpables',
+    brief: `Escenario: un despliegue un viernes a las 16:00 subió una migración que **bloqueó la tabla de pagos 47 minutos**. Los clientes no pudieron pagar y se perdieron unas 1 200 operaciones. Se detectó por quejas en redes, no por alertas.\nEscribe el **postmortem**: **resumen e impacto**, **línea de tiempo**, **causa raíz** (con "5 porqués"), **qué salió bien**, **qué salió mal**, y **acciones** con responsable y fecha. Sin culpar a personas: analiza el **sistema**.`,
+    starter: `# Postmortem\n\nEscribe aquí tu postmortem.\n`,
+    solution: `# Postmortem: bloqueo de pagos del viernes
+
+## Resumen e impacto
+- Duración: 47 minutos (16:05 a 16:52). Impacto: pagos no disponibles; unas 1.200 operaciones perdidas o reintentadas. Severidad 1.
+
+## Línea de tiempo
+- 16:00 Despliegue de la migración. 16:05 empieza el bloqueo. 16:20 primeras quejas en redes. 16:32 se abre el incidente. 16:45 se identifica la migración. 16:52 se cancela y se restablece.
+
+## Causa raíz (5 porqués)
+1. Los pagos fallaron porque la tabla estaba bloqueada.
+2. Estaba bloqueada porque la migración añadió una columna con valor por defecto sobre una tabla enorme.
+3. La migración se probó en staging con 10.000 filas, no con volumen real.
+4. No existe una revisión obligatoria de migraciones para tablas críticas.
+5. El proceso de despliegue no distingue cambios de esquema riesgosos ni limita despliegues en horas pico.
+
+## Qué salió bien
+- El equipo de guardia se coordinó rápido una vez abierto el incidente y la comunicación a clientes fue clara.
+
+## Qué salió mal
+- Se detectó por clientes, no por alertas: no teníamos alerta sobre tasa de pagos exitosos.
+- Desplegar un viernes por la tarde redujo la capacidad de respuesta.
+- No había plan de rollback documentado para la migración.
+
+## Acciones
+- Crear alerta sobre tasa de pagos exitosos. Responsable: Plataforma. Fecha: 15 de noviembre.
+- Revisión obligatoria de migraciones en tablas críticas y pruebas con volumen real. Responsable: Datos. Fecha: 30 de noviembre.
+- Política de no desplegar en viernes por la tarde salvo emergencias. Responsable: Ingeniería. Fecha: 8 de noviembre.
+- Plantilla de plan de rollback en cada pull request de esquema. Responsable: Plataforma. Fecha: 22 de noviembre.
+`,
+    checks: [
+      [/resumen|impacto/i, 'Resumen e impacto', 'Empieza con el resumen y el impacto medido.', 2],
+      [/\d+\s*(minutos|min|operaciones|clientes|%)/i, 'Impacto con números', 'Cuantifica el impacto (duración, operaciones, clientes).'],
+      [/l[ií]nea de tiempo|timeline|cronolog/i, 'Línea de tiempo', 'Incluye una línea de tiempo con horas.', 2],
+      [/16:\d\d|\d{1,2}:\d{2}/, 'Horas concretas', 'Usa horas concretas en la línea de tiempo.'],
+      [/causa ra[ií]z|root cause/i, 'Causa raíz', 'Identifica la causa raíz.', 2],
+      [/porqu[eé]s|por qu[eé]|5 whys|cinco por/i, 'Cinco porqués', 'Profundiza con los "5 porqués".', 2],
+      [/sali[oó] bien|what went well|lo que funcion[oó]/i, 'Qué salió bien', 'Incluye lo que salió bien.'],
+      [/sali[oó] mal|what went wrong|lo que fall[oó]/i, 'Qué salió mal', 'Incluye lo que salió mal.'],
+      [/acci[oó]n|acciones|action items|responsable/i, 'Acciones con responsable', 'Define acciones con responsable.', 2],
+      [/fecha|plazo|deadline|\d{1,2}\s+de\s+\w+/i, 'Acciones con fecha', 'Cada acción necesita fecha.', 2],
+      [/sin culp|blameless|sistema|proceso/i, 'Enfoque en el sistema', 'Analiza procesos y sistema, no personas.'],
+    ],
+    hints: ['Si la causa raíz es "alguien se equivocó", sigue preguntando por qué el sistema permitió ese error.', 'Una acción sin responsable y fecha casi nunca se hace.'],
+    learn: ['Postmortems sin culpables', 'Análisis de causa raíz y factores contribuyentes', 'Detección vs mitigación vs prevención', 'Gestión de incidentes (roles, comunicación)', 'Cultura de aprendizaje'],
+    search: ['"Site Reliability Engineering" (Google) capítulo de postmortems', 'Etsy: Debriefing Facilitation Guide', '"Incident Management" de PagerDuty (response.pagerduty.com)'],
+  },
+
+  // ───────────── IA APLICADA AVANZADA ─────────────
+  {
+    id: 'ia-1', track: 'ia', level: 4, title: 'RAG: similitud y búsqueda top-k',
+    brief: `Piezas centrales de un sistema RAG:\n- **coseno(a, b)**: similitud coseno entre dos vectores (0.0 si alguno es el vector cero).\n- **buscar(consulta, documentos, k=3)**: \`documentos\` es una lista de (texto, vector). Devuelve los **k textos** más parecidos a la consulta, del más al menos parecido.`,
+    starter: `import math
+
+def coseno(a, b):
+    pass
+
+def buscar(consulta, documentos, k=3):
+    pass
+`,
+    solution: `import math
+
+def coseno(a, b):
+    num = sum(x * y for x, y in zip(a, b))
+    na = math.sqrt(sum(x * x for x in a))
+    nb = math.sqrt(sum(y * y for y in b))
+    if na == 0 or nb == 0:
+        return 0.0
+    return num / (na * nb)
+
+def buscar(consulta, documentos, k=3):
+    ranking = sorted(documentos, key=lambda d: coseno(consulta, d[1]), reverse=True)
+    return [texto for texto, _ in ranking[:k]]
+`,
+    checks: [
+      [/def\s+coseno\s*\(\s*a\s*,\s*b\s*\)/, 'Función coseno(a, b)', 'Define def coseno(a, b):'],
+      [/zip\s*\(/, 'Producto punto con zip', 'Calcula el producto punto recorriendo ambos vectores con zip.'],
+      [/sqrt|\*\*\s*0\.5|norm/, 'Normas de los vectores', 'Divide por el producto de las normas (math.sqrt).', 2],
+      [/==\s*0|if\s+not\s+\w+/, 'Protege contra el vector cero', 'Evita la división por cero devolviendo 0.0.', 2],
+      [/sorted\s*\(|heapq\.nlargest|\.sort\s*\(/, 'Ordenas por similitud', 'Ordena los documentos por similitud descendente.', 2],
+      [/\[\s*:\s*k\s*\]|nlargest\s*\(\s*k/, 'Devuelves k resultados', 'Recorta a los k primeros.'],
+    ],
+    hints: ['El coseno mide el ángulo entre vectores: ignora la longitud, solo cuenta la dirección.', 'Con muchos documentos, heapq.nlargest evita ordenar todo.'],
+    learn: ['Embeddings y similitud semántica', 'Bases de datos vectoriales e índices aproximados (HNSW)', 'Pipeline RAG: trocear, indexar, recuperar, generar', 'Evaluar la recuperación (recall@k)'],
+    search: ['"RAG explained"', 'docs de pgvector y de bases vectoriales', 'Anthropic: Contextual Retrieval'],
+  },
 ];
 
 module.exports = { tracks, challenges };
