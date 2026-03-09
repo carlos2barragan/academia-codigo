@@ -180,6 +180,366 @@ class CircuitBreaker:
     learn: ['Técnica de ventana deslizante (sliding window)', 'Análisis O(n) amortizado', 'Perfilar antes de optimizar (cProfile)', 'Estructuras: dict vs set'],
     search: ['neetcode.io: Sliding Window', '"leetcode 3 longest substring without repeating"', 'docs.python.org: profilers'],
   },
+  {
+    id: 'prod-5', track: 'prod', level: 6, title: 'Pruebas que atrapan bugs',
+    brief: `Aquí no escribes la función: escribes **las pruebas**.\n**fusionar_intervalos(lista)** junta intervalos que se superponen **o se tocan**: [[1,3],[2,6],[8,10]] → [[1,6],[8,10]] y [[1,4],[4,5]] → [[1,5]]. Devuelve una lista ordenada y **no modifica la entrada**.\nEscribe **probar(f)**: recibe una implementación y usa **assert**. Debe **pasar con la correcta** y **fallar con 6 implementaciones defectuosas** (no ordena, no une los que se tocan, pierde el último, muta la entrada, falla con lista vacía, no toma el máximo).`,
+    starter: `def probar(fusionar):
+    # recibe una implementación de fusionar_intervalos
+    # lanza AssertionError (con assert) si detecta que es incorrecta
+    pass
+`,
+    solution: `def probar(fusionar):
+    assert fusionar([]) == []
+    assert fusionar([[1, 3], [2, 6], [8, 10]]) == [[1, 6], [8, 10]]
+    assert fusionar([[8, 10], [1, 3], [2, 6]]) == [[1, 6], [8, 10]]
+    assert fusionar([[1, 4], [4, 5]]) == [[1, 5]]
+    assert fusionar([[1, 10], [2, 3]]) == [[1, 10]]
+    assert fusionar([[1, 2], [5, 6], [9, 10]]) == [[1, 2], [5, 6], [9, 10]]
+    entrada = [[5, 6], [1, 2]]
+    copia = [x[:] for x in entrada]
+    fusionar(entrada)
+    assert entrada == copia
+`,
+    checks: [
+      [/def\s+probar\s*\(\s*\w+\s*\)/, 'Función probar(f)', 'Define def probar(fusionar):'],
+      [/\bassert\b/, 'Usas assert', 'Verifica con assert.', 2],
+      [/\[\s*\]/, 'Caso de lista vacía', 'Prueba la lista vacía.'],
+      [/\[\s*\d+\s*,\s*\d+\s*\]\s*,\s*\[\s*\d+\s*,\s*\d+\s*\]/, 'Casos con varios intervalos', 'Prueba combinaciones de varios intervalos.'],
+      [/copy|\[:\]|list\s*\(|\.copy\s*\(/, 'Compruebas que no se muta la entrada', 'Guarda una copia de la entrada y compárala después de llamar.', 2],
+    ],
+    hints: ['Una buena prueba sale de pensar cómo puede fallar una implementación: orden, bordes, vacío, efectos secundarios.', 'Los intervalos que se tocan ([1,4] y [4,5]) y los contenidos ([1,10] y [2,3]) son los bordes clásicos.'],
+    learn: ['Mutation testing: ¿tus pruebas detectan cambios en el código?', 'Casos borde y partición de equivalencia', 'Property-based testing (Hypothesis)', 'Pruebas como documentación'],
+    search: ['hypothesis.readthedocs.io', '"mutation testing mutmut"', '"Software Engineering at Google" capítulo de testing'],
+  },
+
+  // ───────────── DISEÑO DE SISTEMAS ─────────────
+  {
+    id: 'sys-1', track: 'sys', level: 4, lang: 'python', title: 'Hashing consistente',
+    brief: `Implementa **AnilloHash(nodos, replicas=100)** para repartir claves entre servidores.\n- **obtener(clave)** devuelve el nodo responsable (LookupError si el anillo está vacío).\n- **agregar(nodo)** y **quitar(nodo)**.\n- Usa **réplicas virtuales** por nodo y búsqueda binaria (bisect).\nAl agregar un nodo solo debe moverse una fracción de las claves, no casi todas como con "hash % N".`,
+    starter: `import hashlib
+import bisect
+
+class AnilloHash:
+    def __init__(self, nodos=(), replicas=100):
+        pass
+
+    def agregar(self, nodo):
+        pass
+
+    def quitar(self, nodo):
+        pass
+
+    def obtener(self, clave):
+        pass
+`,
+    solution: `import hashlib
+import bisect
+
+def _hash(valor):
+    return int(hashlib.md5(valor.encode()).hexdigest(), 16)
+
+class AnilloHash:
+    def __init__(self, nodos=(), replicas=100):
+        self.replicas = replicas
+        self._claves = []
+        self._anillo = {}
+        for n in nodos:
+            self.agregar(n)
+
+    def agregar(self, nodo):
+        for i in range(self.replicas):
+            h = _hash(f"{nodo}#{i}")
+            self._anillo[h] = nodo
+            bisect.insort(self._claves, h)
+
+    def quitar(self, nodo):
+        for i in range(self.replicas):
+            h = _hash(f"{nodo}#{i}")
+            if self._anillo.get(h) == nodo:
+                del self._anillo[h]
+                self._claves.remove(h)
+
+    def obtener(self, clave):
+        if not self._claves:
+            raise LookupError("anillo vacío")
+        i = bisect.bisect(self._claves, _hash(clave)) % len(self._claves)
+        return self._anillo[self._claves[i]]
+`,
+    checks: [
+      [/class\s+AnilloHash/, 'Clase AnilloHash', 'Declara class AnilloHash:'],
+      [/hashlib|hash\s*\(/, 'Función de hash', 'Usa una función de hash estable (hashlib.md5); hash() de Python cambia entre ejecuciones.', 2],
+      [/bisect/, 'Búsqueda binaria con bisect', 'Mantén las posiciones ordenadas y busca con bisect.', 2],
+      [/replicas/, 'Réplicas virtuales', 'Crea varias posiciones virtuales por nodo para equilibrar.', 2],
+      [/%\s*len\s*\(/, 'El anillo da la vuelta', 'Al pasar el final del anillo vuelve al principio: índice % len.', 2],
+      [/LookupError|raise/, 'Anillo vacío lanza error', 'Si no hay nodos, lanza LookupError.'],
+    ],
+    hints: ['El anillo es una lista ordenada de posiciones; la clave pertenece al primer nodo que encuentras en sentido horario.', 'Sin réplicas virtuales los nodos quedan muy desiguales.'],
+    learn: ['Particionado y rebalanceo', 'Consistent hashing y vnodes', 'Hot keys y desbalance', 'Rendezvous hashing como alternativa'],
+    search: ['"Designing Data-Intensive Applications" capítulo 6 (particionado)', 'Paper de Dynamo (Amazon)', '"consistent hashing explained"'],
+  },
+  {
+    id: 'sys-2', track: 'sys', level: 4, title: 'Diseño: chat en tiempo real',
+    brief: `Escribe el **documento de diseño** de un chat en tiempo real (1 a 1 y grupos) para 5 millones de usuarios activos al día.\nCubre: **requisitos** y estimaciones, **conexiones** (WebSockets u otra opción y por qué), cómo se entregan los mensajes a usuarios **offline**, **orden** y entrega (al menos una vez / duplicados), **almacenamiento**, **presencia** (en línea/desconectado), **escalado** de las conexiones y los **trade-offs** principales.`,
+    starter: `# Diseño: chat en tiempo real\n\nEscribe aquí tu documento de diseño, una sección por tema.\n`,
+    solution: `# Diseño: chat en tiempo real
+
+## Requisitos y estimaciones
+- Funcionales: mensajes 1 a 1 y de grupo, historial, estado de entrega, presencia.
+- No funcionales: latencia < 200 ms, disponibilidad alta, orden por conversación.
+- 5M usuarios/día, 40 mensajes/usuario → 200M mensajes/día ≈ 2.300 msg/s promedio, pico 3x.
+
+## Conexiones
+- WebSockets con servidores de gateway sin estado de negocio; long polling como alternativa de respaldo.
+- Un servicio de sesiones (Redis) mapea usuario → gateway para enrutar mensajes.
+
+## Entrega y usuarios offline
+- Entrega al menos una vez con ack del cliente y reintentos; el cliente deduplica por id de mensaje (UUID/ULID).
+- Si el usuario está offline, el mensaje queda en su bandeja y se envía una notificación push; al reconectar sincroniza desde su último id visto.
+
+## Orden
+- Un id monótono por conversación (secuencia o ULID) garantiza orden dentro de cada conversación; no hay orden global.
+
+## Almacenamiento
+- Cassandra/DynamoDB particionado por conversation_id (escrituras altas, lectura por rango); metadatos de usuarios en SQL.
+
+## Presencia
+- Heartbeat cada 30 s en Redis con TTL; la presencia se difunde solo a contactos activos para evitar tormentas.
+
+## Escalado
+- Gateways escalan horizontalmente detrás de un balanceador con conexiones persistentes; cola (Kafka) para fan-out de grupos grandes.
+
+## Trade-offs
+- Entrega al menos una vez frente a exactamente una vez: simple y robusto a costa de deduplicar en el cliente.
+- Fan-out en escritura frente a lectura: más almacenamiento pero lecturas rápidas; para grupos enormes se usa lectura.
+`,
+    checks: [
+      [/requisit/i, 'Requisitos', 'Empieza por requisitos funcionales y no funcionales.'],
+      [/\d+\s*(k|M|millones|msg|mensajes|\/s|ms)/i, 'Estimaciones con números', 'Estima mensajes por segundo y almacenamiento con números.'],
+      [/websocket|long\s*polling|SSE|server-sent/i, 'Tecnología de conexión', 'Explica cómo mantienes la conexión (WebSockets, long polling).', 2],
+      [/offline|desconectad|push|bandeja|cola/i, 'Usuarios offline', 'Explica qué pasa con un usuario desconectado.', 2],
+      [/orden|secuencia|ULID|id monót|timestamp|reloj/i, 'Orden de mensajes', 'Explica cómo garantizas el orden.', 2],
+      [/duplicad|idempot|at.least.once|al menos una vez|ack/i, 'Entrega y duplicados', 'Explica la semántica de entrega (ack, duplicados, idempotencia).', 2],
+      [/presencia|heartbeat|en línea|online/i, 'Presencia', 'Describe cómo funciona la presencia.'],
+      [/cassandra|dynamo|particion|shard|sql|base de datos/i, 'Almacenamiento', 'Define dónde guardas los mensajes y cómo particionas.'],
+      [/escal|balanceador|horizontal|kafka|fan-?out/i, 'Escalado', 'Explica cómo escalas las conexiones.'],
+      [/trade-?off|compromis|ventaja|desventaja|alternativa/i, 'Trade-offs', 'Nombra lo que sacrificas con cada decisión.', 2],
+    ],
+    hints: ['Un servidor de WebSockets mantiene miles de conexiones abiertas: piensa cómo encuentras en cuál está el destinatario.', 'No existe el orden global barato; define el orden por conversación.'],
+    learn: ['Conexiones persistentes y gateways', 'Semánticas de entrega: at most / at least / exactly once', 'Fan-out en escritura vs en lectura', 'Colas y backpressure'],
+    search: ['"System Design Interview" (Alex Xu) capítulo de chat', 'Blog de ingeniería de WhatsApp y Discord', '"Designing Data-Intensive Applications" capítulos 11 y 12'],
+  },
+  {
+    id: 'sys-3', track: 'sys', level: 5, title: 'Diseño: notificaciones fiables con colas',
+    brief: `Diseña un **sistema de notificaciones** (correo, push y SMS) que atienda eventos de 20 servicios internos.\nDebe cubrir: **colas** y por qué, **idempotencia** (no mandar dos veces), **reintentos** con backoff, **dead-letter queue**, **límites de tasa** de los proveedores externos, **prioridades**, el patrón **outbox** para no perder eventos entre la base de datos y la cola, y **observabilidad**.`,
+    starter: `# Diseño: sistema de notificaciones\n\nEscribe aquí tu documento de diseño.\n`,
+    solution: `# Diseño: sistema de notificaciones
+
+## Requisitos
+- Correo, push y SMS; 20 productores; picos de 50k eventos/min; ninguna notificación crítica se pierde.
+
+## Arquitectura
+- Los servicios publican eventos a una cola (Kafka o SQS). Workers por canal consumen y llaman al proveedor.
+- Colas separadas por canal y prioridad para que una campaña masiva no retrase un código de verificación.
+
+## Outbox
+- Cada servicio escribe el evento en una tabla outbox dentro de la misma transacción que el cambio de negocio; un publicador lee la tabla y envía a la cola, evitando perder eventos entre la base de datos y la cola.
+
+## Idempotencia
+- Cada notificación lleva una clave de idempotencia (evento + destinatario + plantilla); el worker la registra antes de enviar y descarta repetidos. Entrega al menos una vez en la cola, efecto único gracias a la clave.
+
+## Reintentos y dead-letter
+- Errores transitorios: reintento con backoff exponencial y jitter, hasta N veces. Los que agotan reintentos van a una dead-letter queue con alerta y herramienta de reproceso manual.
+
+## Límites de tasa
+- Cada proveedor tiene su límite: un token bucket por proveedor en el worker; si responde 429 se respeta Retry-After y se aplica backpressure.
+
+## Prioridades
+- Cola de alta prioridad (códigos, alertas de seguridad) con más workers; baja prioridad (marketing) con ventanas horarias y preferencias del usuario.
+
+## Observabilidad
+- Métricas: latencia p95 de entrega, tasa de error por proveedor, profundidad de cola, tamaño de la DLQ; trazas con id de notificación; alertas por antigüedad del mensaje más viejo.
+`,
+    checks: [
+      [/cola|queue|kafka|sqs|rabbit/i, 'Colas', 'Usa colas para desacoplar productores y envío.', 2],
+      [/idempot|deduplic|clave de/i, 'Idempotencia', 'Explica cómo evitas enviar dos veces.', 3],
+      [/reintent|retry|backoff/i, 'Reintentos con backoff', 'Define reintentos con backoff exponencial.', 2],
+      [/dead.?letter|DLQ|cola de errores/i, 'Dead-letter queue', 'Añade una dead-letter queue para lo que no se puede entregar.', 2],
+      [/rate.?limit|l[ií]mite de tasa|token bucket|429|backpressure/i, 'Límites del proveedor', 'Respeta los límites de tasa de los proveedores.', 2],
+      [/prioridad|priorit/i, 'Prioridades', 'Separa notificaciones críticas de las masivas.'],
+      [/outbox/i, 'Patrón outbox', 'Usa el patrón outbox para no perder eventos entre la base de datos y la cola.', 3],
+      [/m[eé]trica|observab|traza|alerta|p95|latencia|monitor/i, 'Observabilidad', 'Define métricas, trazas y alertas.', 2],
+      [/al menos una vez|at.least.once|exactamente una|exactly.once/i, 'Semántica de entrega', 'Declara la semántica de entrega que garantizas.'],
+    ],
+    hints: ['Exactamente una vez casi nunca existe de extremo a extremo: lo habitual es "al menos una vez" más idempotencia.', 'Pregunta qué pasa si el servicio cae justo después de guardar en la base y antes de publicar en la cola.'],
+    learn: ['Patrón outbox y CDC', 'Idempotencia y claves de deduplicación', 'Dead-letter queues', 'Backpressure y colas por prioridad', 'Observabilidad de colas'],
+    search: ['microservices.io: Transactional outbox', '"Enterprise Integration Patterns"', 'Documentación de Kafka y SQS sobre semánticas de entrega'],
+  },
+  {
+    id: 'sys-4', track: 'sys', level: 5, title: 'Escribe un ADR: monolito o microservicios',
+    brief: `Una startup con **8 desarrolladores**, un monolito que funciona y 40 mil usuarios debate pasar a microservicios.\nEscribe un **ADR** (Architecture Decision Record) con: **contexto**, **decisión**, **alternativas** consideradas, **consecuencias** (buenas y malas), **riesgos** y **cuándo revisar** la decisión. Toma posición y justifícala con datos del contexto.`,
+    starter: `# ADR: arquitectura del backend\n\nEscribe aquí tu ADR.\n`,
+    solution: `# ADR-007: Mantener un monolito modular
+
+## Estado
+Aceptado.
+
+## Contexto
+- 8 desarrolladores, un monolito en un solo despliegue, 40 mil usuarios, 3 incidentes al trimestre, sin necesidades de escalado independiente.
+- El dolor real es el tiempo de pruebas (35 min) y los conflictos en un par de módulos, no el rendimiento.
+
+## Decisión
+Mantener un monolito modular: módulos con fronteras claras (billing, catálogo, usuarios), sin acceso directo a las tablas de otros módulos, y pipeline de pruebas por módulo.
+
+## Alternativas consideradas
+1. Microservicios completos: autonomía de despliegue, pero con 8 personas añade operación (red, trazas distribuidas, versionado de contratos) que no podemos pagar.
+2. Extraer solo billing como servicio: tiene sentido si cambia por cumplimiento normativo; se pospone.
+3. Seguir como está: barato, pero los acoplamientos seguirán creciendo.
+
+## Consecuencias
+- Positivas: un despliegue, depuración simple, transacciones locales, costos bajos.
+- Negativas: un fallo grave afecta a todo, el escalado es de todo o nada, disciplina de módulos necesaria para que no se degrade.
+
+## Riesgos
+- Que los módulos se acoplen igualmente. Mitigación: pruebas de arquitectura que fallen ante dependencias prohibidas.
+
+## Cuándo revisar
+- Si el equipo supera 25 personas, si un módulo necesita escalar 10x distinto del resto o si los despliegues bloquean más de un día por semana. Revisión en 6 meses con métricas de lead time y tasa de fallos.
+`,
+    checks: [
+      [/contexto/i, 'Contexto', 'Empieza con el contexto: equipo, tamaño, dolores reales.'],
+      [/decisi[oó]n/i, 'Decisión', 'Declara la decisión de forma explícita.', 2],
+      [/alternativa|opci[oó]n|considera/i, 'Alternativas', 'Lista las alternativas que descartaste y por qué.', 2],
+      [/consecuencia/i, 'Consecuencias', 'Nombra consecuencias.', 2],
+      [/ventaja|positiv|beneficio/i, 'Consecuencias buenas', 'Incluye lo que ganas.'],
+      [/desventaja|negativ|costo|coste|riesgo/i, 'Consecuencias malas', 'Incluye lo que pierdes y los riesgos.', 2],
+      [/revis|cuándo|cuando.*(equipo|supere|cambie)|criterio de|reevalu/i, 'Cuándo revisar', 'Define bajo qué condiciones se revisa la decisión.', 2],
+      [/\d+\s*(personas|desarrolladores|usuarios|min|%)/i, 'Datos concretos', 'Apóyate en números del contexto (equipo, usuarios, tiempos).'],
+      [/monolito/i, 'Habla del monolito', 'Compara explícitamente con el monolito actual.'],
+      [/microservicio/i, 'Habla de microservicios', 'Compara explícitamente con microservicios.'],
+    ],
+    hints: ['Un ADR bueno registra el porqué, no solo el qué: dentro de un año nadie recordará el contexto.', 'Una decisión sin condiciones de revisión se convierte en dogma.'],
+    learn: ['ADRs y documentación de decisiones', 'Monolito modular', 'Costos ocultos de microservicios (ley de Conway)', 'Reversibilidad: decisiones de una puerta vs dos puertas'],
+    search: ['adr.github.io', '"Monolith First" (Martin Fowler)', '"Building Microservices" (Sam Newman)', '"Software Architecture: The Hard Parts"'],
+  },
+  {
+    id: 'sys-5', track: 'sys', level: 6, title: 'Migración de base de datos sin downtime',
+    brief: `Debes **migrar** la tabla "pedidos" de 800 millones de filas a un nuevo esquema (y a otro servidor) **sin parar el servicio**.\nEscribe el **plan**: patrón **expand/contract**, **dual write** o captura de cambios, **backfill** controlado, **verificación** de consistencia, **feature flags** para el corte, plan de **rollback** en cada fase, y qué **métricas** vigilas.`,
+    starter: `# Plan de migración sin downtime\n\nEscribe aquí tu plan.\n`,
+    solution: `# Plan de migración de "pedidos"
+
+## Principios
+- Cada fase es reversible y desplegable por separado. Nunca un cambio incompatible a la vez.
+
+## Fase 1: expandir
+- Crear el nuevo esquema y la nueva base sin tocar la lectura ni la escritura actuales. Código compatible con ambos esquemas (expand).
+
+## Fase 2: dual write
+- La aplicación escribe en la base vieja (fuente de verdad) y en la nueva detrás de un feature flag. Alternativa: captura de cambios (CDC) con Debezium si no se puede tocar el código.
+- Si falla la escritura nueva, se registra y se reconcilia; nunca falla la petición.
+
+## Fase 3: backfill
+- Copia por lotes de 10.000 filas, ordenados por id, con límite de velocidad según la carga de la base y reanudable desde el último id.
+
+## Fase 4: verificación
+- Comparación por checksum por rangos y muestreo de lecturas dobles (shadow reads) que comparan resultados y miden diferencias.
+
+## Fase 5: corte gradual
+- Con feature flag, lecturas al 1%, 10%, 50% y 100% en la nueva base. Cada paso con criterios de avance y métricas.
+
+## Rollback
+- En cada fase basta con apagar el flag: la base vieja sigue siendo la fuente de verdad hasta el final.
+
+## Fase 6: contraer
+- Tras 2 semanas estable, dejar de escribir en la vieja, archivar y eliminar columnas y código antiguo (contract).
+
+## Métricas
+- Latencia p95/p99, tasa de error, lag de replicación, diferencias en shadow reads, uso de CPU e IO de ambas bases.
+`,
+    checks: [
+      [/expand|expandir|contract|contraer/i, 'Expand/contract', 'Usa el patrón expand/contract: cambios compatibles hacia atrás en fases.', 3],
+      [/dual.?write|doble escritura|escribe en ambas|CDC|change data capture|debezium/i, 'Doble escritura o CDC', 'Explica cómo mantienes ambas bases sincronizadas.', 3],
+      [/backfill|relleno|copia por lotes|lotes/i, 'Backfill', 'Describe la copia histórica por lotes controlada.', 2],
+      [/verific|checksum|shadow|comparaci[oó]n|consisten/i, 'Verificación de consistencia', 'Verifica la consistencia antes del corte.', 2],
+      [/feature.?flag|bandera|flag/i, 'Feature flags', 'Controla el corte con feature flags.', 2],
+      [/rollback|revertir|marcha atr[aá]s|volver atr[aá]s/i, 'Rollback', 'Define cómo vuelves atrás en cada fase.', 3],
+      [/m[eé]trica|latencia|p95|p99|lag|monitor/i, 'Métricas', 'Define qué vigilas durante la migración.', 2],
+      [/gradual|1\s*%|porcentaje|canary|progresiv/i, 'Corte gradual', 'Haz el corte de forma gradual, no de golpe.'],
+      [/fuente de verdad|source of truth/i, 'Fuente de verdad', 'Indica cuál base es la fuente de verdad en cada fase.'],
+    ],
+    hints: ['Si todas las fases son reversibles, un fallo es un incidente pequeño, no una catástrofe.', 'Una verificación que solo mira conteos pierde diferencias de contenido.'],
+    learn: ['Expand/contract (parallel change)', 'CDC y Debezium', 'Shadow reads y verificación', 'Migraciones de esquema online (gh-ost, pt-online-schema-change)', 'Estrategias de rollback'],
+    search: ['"Refactoring Databases" (Ambler y Sadalage)', 'Blog de ingeniería de Stripe: online migrations', 'martinfowler.com: ParallelChange'],
+  },
+
+  // ───────────── DATOS AVANZADOS ─────────────
+  {
+    id: 'datos-1', track: 'datos', level: 4, title: 'Funciones de ventana: el que más gana',
+    brief: `Tablas: **deptos**(id, nombre) y **empleados**(id, nombre, depto_id, sueldo, jefe_id).\n\nDevuelve, para **cada departamento**, el empleado que **más gana**. Columnas: depto, nombre. Ordena por depto.\nUsa una **función de ventana** (ROW_NUMBER o RANK).`,
+    starter: `-- tu consulta aquí\n`,
+    solution: `SELECT depto, nombre
+FROM (
+  SELECT d.nombre AS depto, e.nombre AS nombre,
+         ROW_NUMBER() OVER (PARTITION BY d.id ORDER BY e.sueldo DESC) AS pos
+  FROM empleados e
+  JOIN deptos d ON d.id = e.depto_id
+)
+WHERE pos = 1
+ORDER BY depto;
+`,
+    checks: [
+      [/\bOVER\s*\(/i, 'Usas una función de ventana', 'Usa ROW_NUMBER() OVER (...).', 3],
+      [/PARTITION\s+BY/i, 'PARTITION BY', 'Particiona por departamento con PARTITION BY.', 3],
+      [/ROW_NUMBER|RANK|DENSE_RANK/i, 'ROW_NUMBER o RANK', 'Numera con ROW_NUMBER() o RANK().', 2],
+      [/ORDER\s+BY[\s\S]*sueldo\s+DESC/i, 'Ordenas por sueldo descendente', 'Dentro de la ventana ordena por sueldo DESC.', 2],
+      [/\bJOIN\s+deptos\b/i, 'Unes con deptos', 'Une con deptos para mostrar su nombre.'],
+    ],
+    hints: ['ROW_NUMBER() numera las filas dentro de cada partición según el orden dado.', 'No puedes filtrar por una función de ventana en el mismo SELECT: envuélvela en una subconsulta o CTE.'],
+    learn: ['Funciones de ventana: ROW_NUMBER, RANK, LAG, LEAD, SUM OVER', 'PARTITION BY vs GROUP BY', 'Top-N por grupo', 'Orden lógico de ejecución de SQL'],
+    search: ['sqlite.org/windowfunctions.html', '"sql window functions tutorial"', '"Modern SQL" (modern-sql.com)'],
+  },
+  {
+    id: 'datos-2', track: 'datos', level: 4, title: 'CTE recursivo: cadena de mando',
+    brief: `Tablas: **empleados**(id, nombre, depto_id, sueldo, jefe_id).\n\nDevuelve los **nombres de todos los jefes de Pedro**, desde su jefe directo hacia arriba hasta el jefe máximo (usa jefe_id). Una columna, ordenada de más cercano a más lejano.`,
+    starter: `-- tu consulta aquí\n`,
+    solution: `WITH RECURSIVE cadena(id, nombre, jefe_id, nivel) AS (
+  SELECT j.id, j.nombre, j.jefe_id, 1
+  FROM empleados p
+  JOIN empleados j ON j.id = p.jefe_id
+  WHERE p.nombre = 'Pedro'
+  UNION ALL
+  SELECT e.id, e.nombre, e.jefe_id, c.nivel + 1
+  FROM empleados e
+  JOIN cadena c ON e.id = c.jefe_id
+)
+SELECT nombre FROM cadena ORDER BY nivel;
+`,
+    checks: [
+      [/WITH\s+RECURSIVE/i, 'WITH RECURSIVE', 'Usa WITH RECURSIVE para recorrer la jerarquía.', 3],
+      [/UNION(\s+ALL)?/i, 'UNION entre base y paso recursivo', 'Une el caso base con el paso recursivo con UNION ALL.', 3],
+      [/jefe_id/i, 'Sigues jefe_id', 'Avanza por la columna jefe_id.', 2],
+      [/nivel|depth|profundidad|level/i, 'Controlas el nivel', 'Lleva un contador de nivel para ordenar del más cercano al más lejano.', 2],
+      [/ORDER\s+BY/i, 'Ordenas el resultado', 'Ordena por nivel.'],
+      [/'Pedro'/i, 'Parte de Pedro', 'El caso base arranca en el empleado Pedro.'],
+    ],
+    hints: ['Un CTE recursivo tiene dos partes: el caso base y el paso que se repite hasta no encontrar filas nuevas.', 'Guarda un nivel que sube en 1 en cada paso para poder ordenar.'],
+    learn: ['CTEs y CTEs recursivos', 'Modelar jerarquías: lista de adyacencia, ruta materializada, conjuntos anidados', 'Detección de ciclos en recursión', 'Grafos en SQL'],
+    search: ['sqlite.org/lang_with.html', '"recursive cte hierarchy sql"', '"SQL Antipatterns" (Bill Karwin)'],
+  },
+  {
+    id: 'datos-3', track: 'datos', level: 5, title: 'Índices: que la consulta use el orden',
+    brief: `La tabla **pedidos**(id, cliente_id, fecha, total) tiene 30 000 filas y esta consulta es lenta:\n\nSELECT total FROM pedidos WHERE cliente_id = 42 AND fecha >= '2025-06-01' ORDER BY fecha;\n\nEscribe la(s) sentencia(s) **CREATE INDEX** para que la consulta **busque con índice**, **no recorra la tabla** y **no tenga que ordenar aparte**. Se comprobará con EXPLAIN QUERY PLAN.`,
+    starter: `-- tu CREATE INDEX aquí\n`,
+    solution: `CREATE INDEX idx_pedidos_cliente_fecha ON pedidos(cliente_id, fecha);
+`,
+    checks: [
+      [/CREATE\s+(UNIQUE\s+)?INDEX/i, 'Creas un índice', 'Usa CREATE INDEX nombre ON tabla(columnas).', 3],
+      [/ON\s+pedidos\s*\(/i, 'Sobre la tabla pedidos', 'El índice es ON pedidos(...).', 2],
+      [/\(\s*cliente_id\s*,\s*fecha/i, 'Índice compuesto (cliente_id, fecha)', 'Igualdad primero, rango/orden después: (cliente_id, fecha).', 4],
+    ],
+    hints: ['En un índice compuesto, las columnas de igualdad van primero y la de rango u orden después.', 'Un índice solo sobre cliente_id obliga a ordenar el resultado aparte.'],
+    learn: ['Índices B-tree y la regla de la columna más a la izquierda', 'Índices compuestos y orden de columnas', 'Índices cubrientes', 'Leer EXPLAIN / EXPLAIN QUERY PLAN', 'Costo de los índices en escrituras'],
+    search: ['use-the-index-luke.com', 'sqlite.org/queryplanner.html', '"High Performance MySQL"'],
+  },
 ];
 
 module.exports = { tracks, challenges };
