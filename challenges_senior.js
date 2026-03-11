@@ -1243,6 +1243,63 @@ Ejemplo: "En el PR de la semana pasada (situación) no incluiste pruebas y no re
     learn: ['Modelo SBI y feedback radical candor', 'Mentoría vs coaching vs patrocinio', 'Delegar con claridad y apoyo', 'Planes de mejora de desempeño', 'Seguridad psicológica'],
     search: ['"The Manager\'s Path" (Camille Fournier)', '"Radical Candor" (Kim Scott)', '"The Making of a Manager" (Julie Zhuo)', 'Center for Creative Leadership: SBI'],
   },
+  {
+    id: 'lider-5', track: 'lider', level: 6, title: 'Estrategia técnica a 6 meses',
+    brief: `Eres el ingeniero senior de una empresa con 25 desarrolladores. Los **despliegues son semanales y dolorosos**, hay **muchos incidentes** (4 al mes) y **la entrega de funcionalidades se ha ralentizado** (lo que antes tardaba 2 semanas ahora tarda 6). La dirección te pide una **estrategia técnica para 6 meses**.\nEscribe un **documento de una página** con: **diagnóstico** (con datos y cómo los obtendrías), **metas medibles** (por ejemplo métricas DORA), **prioridades** (qué harás primero y por qué), **qué NO harás**, **trade-offs**, **riesgos**, cómo **comunicarás el avance** y cómo **alineas** a otros equipos y stakeholders.`,
+    starter: `# Estrategia técnica a 6 meses\n\nEscribe aquí tu documento.\n`,
+    solution: `# Estrategia técnica: próximos 6 meses
+
+## Diagnóstico
+- Síntomas: despliegues semanales (cada uno con riesgo alto), 4 incidentes al mes, plazos de funcionalidades de 2 a 6 semanas.
+- Antes de afirmar causas, mediré durante 2 semanas: frecuencia de despliegue, lead time de cambios, tasa de fallos en cambios y tiempo de recuperación (métricas DORA), más una revisión de los últimos 12 incidentes por categoría y entrevistas con 8 desarrolladores.
+- Hipótesis: lotes grandes y pruebas lentas hacen que cada despliegue sea arriesgado, y eso frena la entrega.
+
+## Metas medibles (a 6 meses)
+- Despliegues: de semanales a diarios.
+- Lead time de un cambio: de 6 a 2 semanas.
+- Tasa de fallos en cambios: de 25% a menos de 10%.
+- Incidentes: de 4 a 1 por mes. Tiempo de recuperación por debajo de 1 hora.
+
+## Prioridades
+1. Mejorar el pipeline de CI/CD y las pruebas automáticas más lentas (mayor impacto en lead time y confianza).
+2. Despliegues pequeños con feature flags y rollback automático.
+3. Observabilidad: alertas basadas en SLO para detectar antes de que lo hagan los clientes.
+4. Reducir los 3 módulos que causan más incidentes (según los datos).
+
+## Qué NO haré
+- No reescribiré el sistema entero ni migraré a microservicios: el riesgo y el costo no se justifican con los datos.
+- No añadiré nuevas herramientas sin retirar otras.
+
+## Trade-offs
+- Dedicar un 30% de la capacidad a esto retrasa algunas funcionalidades; a cambio, acelera todas las siguientes. Lo acordaré con producto trimestre a trimestre.
+
+## Riesgos
+- Que la presión de entrega recorte el tiempo asignado. Mitigación: acuerdo explícito de capacidad con la dirección.
+- Resistencia al cambio. Mitigación: empezar con un equipo piloto y mostrar resultados.
+
+## Comunicación del avance
+- Panel público con las 4 métricas actualizado semanalmente; resumen mensual de 1 página para la dirección con logros, riesgos y decisiones pendientes.
+
+## Alineación con otros equipos
+- Reunión inicial con producto, soporte y los líderes de cada equipo para acordar metas y capacidad; un grupo de trabajo quincenal de plataforma; cada equipo elige un responsable del cambio.
+`,
+    checks: [
+      [/diagn[oó]stic/i, 'Diagnóstico', 'Empieza con un diagnóstico.', 2],
+      [/medir|m[eé]trica|datos|entrevista|revisar los .*incidentes/i, 'Basado en datos', 'Apóyate en datos y explica cómo los obtienes antes de decidir.', 3],
+      [/DORA|lead time|frecuencia de despliegue|tasa de fallos|tiempo de recuperaci[oó]n|MTTR/i, 'Métricas DORA', 'Usa métricas DORA (frecuencia, lead time, tasa de fallos, recuperación).', 3],
+      [/\d+\s*(%|a|por mes|semanas|d[ií]as|horas)/i, 'Metas con números', 'Fija metas medibles con números.', 2],
+      [/prioridad|primero|en orden/i, 'Prioridades', 'Ordena tus prioridades y justifica por qué.', 2],
+      [/no har[eé]|qu[eé] no|no vamos a|descart/i, 'Qué NO harás', 'Declara explícitamente lo que no harás.', 3],
+      [/trade-?off|compromis|a cambio|a costa|sacrific/i, 'Trade-offs', 'Nombra lo que sacrificas.', 2],
+      [/riesgo/i, 'Riesgos', 'Incluye riesgos y mitigaciones.', 2],
+      [/comunic|panel|resumen mensual|informe|actualiz/i, 'Comunicación del avance', 'Explica cómo comunicas el avance.', 2],
+      [/aline|stakeholder|producto|otros equipos|direcci[oó]n|acuerd/i, 'Alineación con stakeholders', 'Explica cómo alineas a otros equipos y a la dirección.', 2],
+      [/piloto|incremental|fase|trimestre|mes\s*\d/i, 'Plan incremental', 'Plantea un avance por fases o con un piloto.'],
+    ],
+    hints: ['Un buen estratega dice qué NO hará: sin eso no es una estrategia, es una lista de deseos.', 'Mide antes de prescribir: tu diagnóstico puede estar equivocado.'],
+    learn: ['Métricas DORA y el libro Accelerate', 'Estrategia técnica: diagnóstico, política guía y acciones coherentes', 'Priorizar por impacto y esfuerzo', 'Gestión de stakeholders y comunicación a la dirección', 'Capacidad y deuda técnica como inversión'],
+    search: ['"Good Strategy / Bad Strategy" (Richard Rumelt)', '"Accelerate" (Forsgren, Humble, Kim)', '"Staff Engineer" (Will Larson)', 'dora.dev'],
+  },
 ];
 
 module.exports = { tracks, challenges };
