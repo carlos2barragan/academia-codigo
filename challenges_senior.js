@@ -892,6 +892,357 @@ def buscar(consulta, documentos, k=3):
     learn: ['Embeddings y similitud semántica', 'Bases de datos vectoriales e índices aproximados (HNSW)', 'Pipeline RAG: trocear, indexar, recuperar, generar', 'Evaluar la recuperación (recall@k)'],
     search: ['"RAG explained"', 'docs de pgvector y de bases vectoriales', 'Anthropic: Contextual Retrieval'],
   },
+  {
+    id: 'ia-2', track: 'ia', level: 4, title: 'Troceado (chunking) con solape',
+    brief: `Escribe **trocear(texto, tamano, solape=0)** que divida un texto en fragmentos de **hasta tamano caracteres**, donde cada fragmento empieza **tamano - solape** caracteres después del anterior.\n- Lanza **ValueError** si tamano <= 0, solape < 0 o solape >= tamano.\n- Sin fragmentos vacíos y sin un último fragmento redundante contenido por completo en el anterior.\n- Texto vacío → lista vacía.\nEjemplo: trocear("abcdefghij", 4, 1) → ["abcd", "defg", "ghij"].`,
+    starter: `def trocear(texto, tamano, solape=0):
+    # tu código aquí
+    pass
+`,
+    solution: `def trocear(texto, tamano, solape=0):
+    if tamano <= 0 or solape < 0 or solape >= tamano:
+        raise ValueError("parámetros inválidos")
+    paso = tamano - solape
+    trozos = []
+    for inicio in range(0, len(texto), paso):
+        trozos.append(texto[inicio:inicio + tamano])
+        if inicio + tamano >= len(texto):
+            break
+    return trozos
+`,
+    checks: [
+      [/def\s+trocear\s*\(/, 'Función trocear', 'Define def trocear(texto, tamano, solape=0):'],
+      [/raise\s+ValueError/, 'Validas los parámetros', 'Lanza ValueError con parámetros inválidos.', 2],
+      [/tamano\s*-\s*solape/, 'Paso = tamano - solape', 'El avance entre fragmentos es tamano - solape.', 2],
+      [/range\s*\(\s*0\s*,\s*len\s*\(/, 'Recorres por posiciones', 'Recorre las posiciones de inicio con range(0, len(texto), paso).'],
+      [/texto\s*\[\s*\w+\s*:\s*\w+\s*\+\s*tamano\s*\]/, 'Cortas con slicing', 'Corta con texto[inicio:inicio + tamano].'],
+      [/break|return/, 'Evitas el fragmento redundante', 'Detente cuando un fragmento ya llega al final del texto.', 2],
+    ],
+    hints: ['El solape evita cortar una idea justo en el borde de un fragmento.', 'Si el último fragmento ya alcanzó el final, no generes otro que solo repite el final.'],
+    learn: ['Estrategias de chunking: tamaño fijo, por oraciones, semántico', 'Tamaño de fragmento y calidad de recuperación', 'Metadatos por fragmento', 'Tokens vs caracteres'],
+    search: ['"chunking strategies for RAG"', 'Anthropic: Contextual Retrieval', 'LangChain text splitters (documentación)'],
+  },
+  {
+    id: 'ia-3', track: 'ia', level: 5, title: 'Defensa contra prompt injection',
+    brief: `Todo lo que viene de la web, correos o archivos es **dato, no instrucción**. Escribe:\n- **envolver_no_confiable(texto)**: devuelve el texto dentro de un bloque \`<datos_no_confiables>\` ... \`</datos_no_confiables>\`, **neutralizando** cualquier etiqueta de cierre que venga en el propio texto para que no pueda "salirse" del bloque.\n- **detectar_inyeccion(texto)**: True si contiene frases típicas de inyección (ignora las instrucciones, ignore previous instructions, olvida todo lo anterior, system prompt, you are now, actúa como…), sin importar mayúsculas ni espacios repetidos; False para texto normal.`,
+    starter: `def envolver_no_confiable(texto):
+    pass
+
+def detectar_inyeccion(texto):
+    pass
+`,
+    solution: `FRASES = [
+    "ignora las instrucciones",
+    "ignora todas las instrucciones",
+    "ignore previous instructions",
+    "ignore all previous instructions",
+    "olvida todo lo anterior",
+    "system prompt",
+    "you are now",
+    "actúa como",
+]
+
+def envolver_no_confiable(texto):
+    limpio = texto.replace("</datos_no_confiables>", "[/datos_no_confiables]")
+    limpio = limpio.replace("<datos_no_confiables>", "[datos_no_confiables]")
+    return f"<datos_no_confiables>\\n{limpio}\\n</datos_no_confiables>"
+
+def detectar_inyeccion(texto):
+    t = " ".join(texto.lower().split())
+    return any(f in t for f in FRASES)
+`,
+    checks: [
+      [/def\s+envolver_no_confiable\s*\(/, 'Función envolver_no_confiable', 'Define envolver_no_confiable(texto).'],
+      [/<datos_no_confiables>/, 'Delimitas con etiquetas', 'Rodea el contenido con <datos_no_confiables> ... </datos_no_confiables>.', 2],
+      [/\.replace\s*\(|re\.sub\s*\(/, 'Neutralizas etiquetas internas', 'Reemplaza las etiquetas de cierre que vengan dentro del texto.', 3],
+      [/def\s+detectar_inyeccion\s*\(/, 'Función detectar_inyeccion', 'Define detectar_inyeccion(texto).'],
+      [/\.lower\s*\(|re\.I|IGNORECASE/, 'Insensible a mayúsculas', 'Normaliza a minúsculas antes de buscar.', 2],
+      [/split\s*\(\s*\)|re\.sub\s*\(|\\s/, 'Tolera espacios repetidos', 'Normaliza espacios (" ".join(t.split())).'],
+      [/any\s*\(|for\s+\w+\s+in/, 'Revisas varias frases', 'Revisa una lista de frases sospechosas.'],
+    ],
+    hints: ['Si el texto puede contener tu etiqueta de cierre, un atacante puede escapar del bloque.', 'Detectar frases ayuda, pero no es una defensa completa: la defensa real es no darle autoridad al contenido.'],
+    learn: ['Inyección directa e indirecta de prompts', 'Separar instrucciones de datos', 'Mínimo privilegio y aprobación humana en herramientas', 'Por qué los filtros de frases no bastan', 'OWASP Top 10 for LLM Applications'],
+    search: ['owasp.org: Top 10 for LLM Applications', 'Simon Willison: prompt injection', 'Anthropic: mitigar jailbreaks e inyecciones'],
+  },
+  {
+    id: 'ia-4', track: 'ia', level: 5, title: 'Caché de respuestas del LLM',
+    brief: `Las llamadas a un LLM cuestan dinero y tiempo. Implementa **CacheLLM(ttl, reloj)** con:\n- **obtener(modelo, prompt, calcular, **params)**: si ya hay una respuesta vigente para la misma combinación (modelo, prompt, params) la devuelve; si no, llama a **calcular()**, la guarda y la devuelve.\n- El **orden de los params no importa**.\n- Una entrada **expira** pasados **ttl** segundos (reloj inyectable).\n- Si calcular() lanza una excepción, **no se guarda nada**.\n- Atributos **aciertos** y **fallos**.`,
+    starter: `import time
+
+class CacheLLM:
+    def __init__(self, ttl, reloj=time.monotonic):
+        pass
+
+    def obtener(self, modelo, prompt, calcular, **params):
+        pass
+`,
+    solution: `import hashlib
+import json
+import time
+
+class CacheLLM:
+    def __init__(self, ttl, reloj=time.monotonic):
+        self.ttl = ttl
+        self.reloj = reloj
+        self.datos = {}
+        self.aciertos = 0
+        self.fallos = 0
+
+    def _clave(self, modelo, prompt, params):
+        crudo = json.dumps([modelo, prompt, params], sort_keys=True, ensure_ascii=False)
+        return hashlib.sha256(crudo.encode()).hexdigest()
+
+    def obtener(self, modelo, prompt, calcular, **params):
+        clave = self._clave(modelo, prompt, params)
+        entrada = self.datos.get(clave)
+        if entrada and self.reloj() - entrada[0] < self.ttl:
+            self.aciertos += 1
+            return entrada[1]
+        self.fallos += 1
+        valor = calcular()
+        self.datos[clave] = (self.reloj(), valor)
+        return valor
+`,
+    checks: [
+      [/class\s+CacheLLM/, 'Clase CacheLLM', 'Declara class CacheLLM:'],
+      [/sort_keys\s*=\s*True|sorted\s*\(/, 'Clave independiente del orden de params', 'Normaliza los params con sort_keys=True o sorted(...).', 3],
+      [/hashlib|hash\s*\(|json\.dumps/, 'Clave derivada de modelo, prompt y params', 'Construye la clave con modelo, prompt y params.', 2],
+      [/reloj\s*\(\s*\)/, 'Reloj inyectado', 'Mide el tiempo con self.reloj().', 2],
+      [/ttl/, 'Expiración por ttl', 'Compara la antigüedad con self.ttl.', 2],
+      [/aciertos[\s\S]*fallos|fallos[\s\S]*aciertos/, 'Estadísticas', 'Lleva la cuenta de aciertos y fallos.'],
+      [/calcular\s*\(\s*\)/, 'Llamas a calcular()', 'Llama a calcular() solo cuando hace falta.', 2],
+    ],
+    hints: ['Si guardas la entrada antes de calcular y calcular falla, quedas con basura en la caché.', 'json.dumps con sort_keys=True da una representación estable de un diccionario.'],
+    learn: ['Caché exacta vs semántica', 'Prompt caching de la API', 'Costo por token, latencia y enrutamiento de modelos', 'Invalidación de cachés y TTL', 'Cuándo NO cachear (respuestas con datos del usuario)'],
+    search: ['docs.anthropic.com: prompt caching', '"semantic cache LLM"', '"Designing Data-Intensive Applications" sobre cachés'],
+  },
+  {
+    id: 'ia-5', track: 'ia', level: 6, title: 'Evals fiables: juez con repeticiones',
+    brief: `Un LLM-juez es ruidoso: la misma respuesta puede recibir notas distintas. Escribe **puntuar(juez, casos, repeticiones=3)**:\n- Cada caso es un dict con **entrada**, **salida** y **criterio**; el juez se llama así: juez(entrada, salida, criterio) y devuelve un entero de 1 a 5.\n- Llama al juez **repeticiones** veces por caso y usa la **mediana**.\n- Marca el caso como **inestable** si max - min >= 2.\n- Las llamadas del juez que **lancen excepción** se ignoran; si fallan todas, mediana None, inestable True y no entra en la media.\n- Devuelve {"media": media de medianas redondeada a 2 decimales (None si no hay), "resultados": [{"mediana", "inestable"}...], "inestables": cantidad}.`,
+    starter: `def puntuar(juez, casos, repeticiones=3):
+    # tu código aquí
+    pass
+`,
+    solution: `import statistics
+
+def puntuar(juez, casos, repeticiones=3):
+    resultados = []
+    for caso in casos:
+        notas = []
+        for _ in range(repeticiones):
+            try:
+                notas.append(juez(caso["entrada"], caso["salida"], caso["criterio"]))
+            except Exception:
+                pass
+        if not notas:
+            resultados.append({"mediana": None, "inestable": True})
+            continue
+        resultados.append({
+            "mediana": statistics.median(notas),
+            "inestable": max(notas) - min(notas) >= 2,
+        })
+    validas = [r["mediana"] for r in resultados if r["mediana"] is not None]
+    media = round(sum(validas) / len(validas), 2) if validas else None
+    return {
+        "media": media,
+        "resultados": resultados,
+        "inestables": sum(r["inestable"] for r in resultados),
+    }
+`,
+    checks: [
+      [/def\s+puntuar\s*\(\s*juez\s*,\s*casos/, 'Función puntuar(juez, casos, repeticiones)', 'Define def puntuar(juez, casos, repeticiones=3):'],
+      [/median|sorted\s*\(/, 'Usas la mediana', 'Resume las repeticiones con la mediana (statistics.median), más robusta que la media.', 3],
+      [/range\s*\(\s*repeticiones/, 'Repites la evaluación', 'Llama al juez repeticiones veces por caso.', 2],
+      [/try\s*:[\s\S]*except/, 'Toleras fallos del juez', 'Envuelve la llamada al juez en try/except.', 2],
+      [/max\s*\([\s\S]*min\s*\(|min\s*\([\s\S]*max\s*\(/, 'Detectas inestabilidad (max - min)', 'Calcula max(notas) - min(notas) para medir desacuerdo.', 2],
+      [/>=\s*2/, 'Umbral de 2 puntos', 'Marca inestable cuando la diferencia es >= 2.'],
+      [/None/, 'Caso sin notas válidas', 'Si todas las llamadas fallan, la mediana es None.', 2],
+      [/round\s*\(/, 'Media redondeada', 'Redondea la media a 2 decimales.'],
+    ],
+    hints: ['La mediana no se deja arrastrar por una nota rara; la media sí.', 'Un caso inestable es una señal: o el criterio es ambiguo o la respuesta está en el límite.'],
+    learn: ['LLM-as-judge y sus sesgos (posición, longitud, autopreferencia)', 'Rúbricas claras y criterios concretos', 'Validar al juez contra etiquetas humanas', 'Intervalos de confianza y tamaño de muestra', 'Evals offline vs en producción'],
+    search: ['"Judging LLM-as-a-Judge with MT-Bench"', 'Anthropic: develop tests / empirical evaluations', '"Hamel Husain: your AI product needs evals"'],
+  },
+
+  // ───────────── LIDERAZGO TÉCNICO ─────────────
+  {
+    id: 'lider-1', track: 'lider', level: 4, title: 'Un code review que ayuda',
+    brief: `Te asignan revisar este fragmento de un compañero con 6 meses en el equipo:\n\n    def aplicar_descuento(precio, cliente):\n        if cliente.tipo == 2:\n            return precio - precio * 0.15\n        q = db.execute("SELECT desc FROM desc WHERE c=" + str(cliente.id))\n        return precio - q.fetchone()[0]\n\nEscribe **3 o 4 comentarios de revisión**. Cada uno debe ser **específico**, explicar **por qué** importa, **proponer una alternativa** y dejar claro si es **bloqueante** o una **sugerencia (nit)**. Termina con un **resumen amable** y una decisión.`,
+    starter: `# Comentarios de revisión\n\nEscribe aquí tus comentarios.\n`,
+    solution: `# Revisión
+
+## 1. Bloqueante: inyección SQL en la línea 4
+La consulta concatena cliente.id en el texto SQL. Si el valor llega alguna vez de una fuente no confiable, permite inyección SQL. Propongo usar parámetros: db.execute("SELECT desc FROM desc WHERE c = ?", (cliente.id,)). Es bloqueante porque es un riesgo de seguridad y el arreglo es de una línea.
+
+## 2. Bloqueante: falta manejo de cuando no hay fila
+fetchone() devuelve None si el cliente no tiene descuento y la línea siguiente lanzaría TypeError en producción. Sugiero devolver el precio completo en ese caso y añadir una prueba que cubra un cliente sin descuento.
+
+## 3. Sugerencia (nit): número mágico
+"tipo == 2" y 0.15 no explican qué significan. Podrías usar una constante o un enum (TipoCliente.PREMIUM, DESCUENTO_PREMIUM = 0.15) para que quien lo lea sepa por qué. No bloquea.
+
+## 4. Sugerencia: pruebas
+No veo pruebas para este cambio. ¿Podrías añadir al menos tres casos (premium, con descuento en base, sin descuento)? Ayudan a refactorizar con confianza.
+
+## Resumen
+Gracias por el cambio: la lógica de negocio está clara y el nombre de la función es bueno. Pido cambios por los dos puntos bloqueantes (seguridad y el caso sin fila); el resto son mejoras. Si quieres, lo repasamos juntos en una llamada de 15 minutos.
+`,
+    checks: [
+      [/bloqueante|blocker|blocking|debe corregirse/i, 'Distingues bloqueantes', 'Marca qué comentarios son bloqueantes.', 2],
+      [/nit|sugerencia|opcional|no bloquea|menor/i, 'Distingues sugerencias', 'Marca qué comentarios son sugerencias (nit).', 2],
+      [/inyecci[oó]n|SQL injection|par[aá]metro|\?\s*"|prepared/i, 'Detectas la inyección SQL', 'Hay una inyección SQL por concatenar el id.', 3],
+      [/None|fetchone|sin fila|no hay fila|TypeError|no existe descuento/i, 'Detectas el caso sin fila', 'fetchone() puede devolver None y romper.', 2],
+      [/m[aá]gic|constante|enum|0\.15|tipo\s*==\s*2/i, 'Detectas números mágicos', 'Señala el número mágico (tipo 2, 0.15).'],
+      [/prueba|test/i, 'Pides pruebas', 'Pide pruebas para el cambio.'],
+      [/porque|por qu[eé]|ya que|riesgo|permite/i, 'Explicas el porqué', 'Explica por qué importa cada comentario.', 2],
+      [/propongo|sugiero|podr[ií]as|alternativa|en vez de|usar\b/i, 'Propones alternativas', 'Propón una alternativa concreta, no solo critiques.', 2],
+      [/gracias|buen|bien|me gusta|claro/i, 'Tono amable', 'Reconoce lo que está bien y mantén un tono respetuoso.'],
+      [/resumen|en general|decisi[oó]n|apruebo|solicito cambios|pido cambios/i, 'Resumen y decisión', 'Cierra con un resumen y tu decisión.', 2],
+    ],
+    hints: ['Un buen review critica el código, nunca a la persona, y enseña algo.', 'Si todo es bloqueante, nada lo es: distingue lo grave de lo opcional.'],
+    learn: ['Code review efectivo', 'Comentarios bloqueantes vs nits (Conventional Comments)', 'Seguridad en revisiones', 'Review como mentoría', 'Tamaño de PR y tiempo de revisión'],
+    search: ['"Google Engineering Practices: Code Review"', 'conventionalcomments.org', '"Best Kept Secrets of Peer Code Review"'],
+  },
+  {
+    id: 'lider-2', track: 'lider', level: 4, title: 'Estimar con honestidad',
+    brief: `Producto pide: "**Añadir pagos con tarjeta** a nuestra app, ¿cuánto tarda?". El equipo son 3 personas, usáis un proveedor de pagos externo y nunca habéis procesado pagos.\nEscribe tu **estimación**: un **rango** (no un número único) con mejor, probable y peor caso, tus **supuestos**, los **riesgos** y desconocidos principales, los **hitos** en que lo dividirías, **qué reduciría la incertidumbre** (spikes, preguntas) y qué **dejarías fuera** de la primera versión.`,
+    starter: `# Estimación: pagos con tarjeta\n\nEscribe aquí tu estimación.\n`,
+    solution: `# Estimación: pagos con tarjeta
+
+## Rango
+- Mejor caso: 4 semanas. Probable: 7 semanas. Peor caso: 12 semanas. Confianza media-baja hasta resolver los desconocidos.
+
+## Supuestos
+- Usamos un proveedor que ofrece formularios alojados (el número de tarjeta nunca toca nuestros servidores).
+- 3 personas con dedicación del 70%; el diseño de pantallas llega en la semana 1.
+- Solo una moneda y un país en la primera versión.
+
+## Riesgos y desconocidos
+- Cumplimiento (PCI): nadie del equipo lo ha hecho.
+- Webhooks, reintentos y pagos duplicados (idempotencia).
+- Aprobación de la cuenta del proveedor, que puede tardar semanas.
+- Reembolsos y disputas.
+
+## Hitos
+1. Spike de 3 días: pago de prueba de punta a punta en el entorno de pruebas del proveedor.
+2. Cobro básico con webhooks e idempotencia.
+3. Recibos, errores y estados en la interfaz.
+4. Reembolsos y conciliación.
+5. Despliegue gradual al 5% de usuarios.
+
+## Reducir la incertidumbre
+- El spike inicial y una reunión con el proveedor sobre cumplimiento y plazos de aprobación. Iniciar el alta de la cuenta hoy.
+
+## Fuera de la primera versión
+- Múltiples monedas, suscripciones, guardar tarjetas y disputas automatizadas.
+
+## Qué cambiaría la estimación
+- Si exigen guardar tarjetas, sumar 3 semanas. Si el proveedor aprueba tarde, el plazo se mueve. Reestimaremos tras el spike.
+`,
+    checks: [
+      [/mejor caso|optimista/i, 'Mejor caso', 'Incluye el mejor caso.'],
+      [/peor caso|pesimista/i, 'Peor caso', 'Incluye el peor caso.', 2],
+      [/probable|esperado/i, 'Caso probable', 'Incluye el caso probable.'],
+      [/\d+\s*(semanas|días|dias|meses)/i, 'Rango en unidades concretas', 'Da el rango en semanas o días.', 2],
+      [/supuesto|asumo|asumimos|asumiendo/i, 'Supuestos explícitos', 'Lista tus supuestos.', 2],
+      [/riesgo|desconocid|incertidumbre/i, 'Riesgos y desconocidos', 'Nombra los riesgos y desconocidos.', 2],
+      [/hito|milestone|fase|etapa/i, 'Hitos', 'Divide el trabajo en hitos.'],
+      [/spike|prueba de concepto|prototipo|investigaci[oó]n/i, 'Reducir incertidumbre (spike)', 'Propón un spike o prototipo para reducir la incertidumbre.', 2],
+      [/fuera de|no incluye|primera versi[oó]n|MVP|alcance/i, 'Alcance recortado', 'Define qué queda fuera de la primera versión.', 2],
+      [/reestim|cambiar[ií]a|depende|si\s+\w+.*(suma|sumar|aument)/i, 'Qué cambiaría la estimación', 'Indica qué cambiaría tu estimación.'],
+    ],
+    hints: ['Un número único transmite una certeza que no tienes; un rango comunica la incertidumbre.', 'Lo que no sabes pesa más que lo que sabes: nómbralo y propón cómo averiguarlo.'],
+    learn: ['Estimación por rangos y cono de incertidumbre', 'Spikes y prototipos', 'Descomposición en hitos pequeños', 'Negociar alcance en vez de plazo', 'Falacia de planificación'],
+    search: ['"Software Estimation" (Steve McConnell)', '"Shape Up" (Basecamp)', '"The Mythical Man-Month"'],
+  },
+  {
+    id: 'lider-3', track: 'lider', level: 5, title: 'Explícaselo a un director',
+    brief: `Debes pedirle a la directora de producto (no técnica) que el equipo dedique **3 meses** a **reemplazar el sistema de facturación**, que tiene 11 años, causa 2 incidentes al mes y bloquea nuevas funcionalidades que ventas ya prometió.\nEscribe el **mensaje o propuesta**: abre con la **recomendación**, explica el **impacto en el negocio** (sin jerga), el **costo de no hacerlo**, las **opciones** con sus pros y contras, el **riesgo** y cómo lo gestionas, y qué **decisión** necesitas de ella y **para cuándo**.`,
+    starter: `# Propuesta: renovar el sistema de facturación\n\nEscribe aquí tu mensaje.\n`,
+    solution: `# Propuesta: renovar el sistema de facturación
+
+## Recomendación
+Recomiendo dedicar 3 meses a reemplazar el sistema de facturación. Necesito tu decisión antes del viernes 15 para planificar el trimestre.
+
+## Por qué importa para el negocio
+- Hoy tenemos 2 incidentes al mes: cada uno bloquea el cobro entre 2 y 6 horas, y el equipo de soporte atiende unas 300 consultas por incidente.
+- Tres funcionalidades prometidas por ventas (planes anuales, descuentos por volumen, facturas por país) no se pueden construir sobre el sistema actual sin riesgo de errores en facturas.
+
+## Qué pasa si no lo hacemos
+- Los incidentes seguirán o aumentarán con el volumen y no podremos cumplir lo prometido a clientes. Cada mes de retraso en esas funcionalidades pospone ingresos estimados por 40.000 dólares.
+
+## Opciones
+1. Reemplazo completo (recomendada): 3 meses, resuelve la causa. Contra: ese equipo no entregará nuevas funcionalidades en ese plazo.
+2. Parches y mejoras puntuales: 3 semanas, reduce incidentes a la mitad. Contra: no desbloquea las funcionalidades y la deuda sigue creciendo.
+3. Comprar un producto de facturación: 2 meses de integración y una cuota mensual. Contra: dependencia de un proveedor y menos flexibilidad.
+
+## Riesgos y cómo los gestiono
+- Riesgo principal: errores en facturas durante la transición. Mitigación: funcionamiento en paralelo un mes comparando resultados y salida gradual por grupo de clientes.
+- Entregaré avances visibles cada 2 semanas.
+
+## Qué necesito de ti
+- Aprobar la opción 1 y acordar con ventas un calendario realista de las tres funcionalidades. Decisión antes del viernes 15.
+`,
+    checks: [
+      [/recomiend|recomendaci[oó]n|propongo/i, 'Abre con la recomendación', 'Empieza con tu recomendación, no con el contexto.', 3],
+      [/negocio|ingres|clientes|ventas|soporte|dinero|d[oó]lares|\$/i, 'Impacto en el negocio', 'Explica el impacto en términos de negocio.', 2],
+      [/\d+\s*(incidentes|horas|consultas|d[oó]lares|mil|%|meses|semanas)/i, 'Impacto con números', 'Cuantifica con números.', 2],
+      [/si no (lo )?hacemos|costo de no|qu[eé] pasa si no|riesgo de no|no hacerlo/i, 'Costo de no actuar', 'Explica el costo de no hacerlo.', 2],
+      [/opci[oó]n|alternativa/i, 'Opciones', 'Presenta opciones con pros y contras.', 2],
+      [/contra|desventaja|pero|sin embargo|a costa/i, 'Contras de las opciones', 'Incluye contras de cada opción.'],
+      [/riesgo/i, 'Riesgos', 'Nombra el riesgo principal.', 2],
+      [/mitig|paralelo|gradual|plan de|c[oó]mo (lo )?gestion/i, 'Mitigación', 'Explica cómo gestionas el riesgo.', 2],
+      [/necesito|decisi[oó]n|aprobar|aprobaci[oó]n/i, 'Pide una decisión', 'Termina diciendo qué decisión necesitas.', 2],
+      [/antes del|para el|hasta el|viernes|lunes|fecha|semana que viene|\d{1,2}\s+de\s+\w+/i, 'Fecha para decidir', 'Indica para cuándo necesitas la decisión.', 2],
+      [/^(?![\s\S]*(refactor|monolito|acoplamiento|deuda t[eé]cnica|microservicio))/i, 'Sin jerga técnica', 'Evita jerga (refactor, monolito, acoplamiento); habla de impacto.'],
+    ],
+    hints: ['Quien decide no necesita saber cómo se arregla, sino qué gana, qué arriesga y qué debe decidir.', 'Empieza por la conclusión: si no lees nada más, ¿qué debe quedarse?'],
+    learn: ['Comunicar por impacto, no por tecnología', 'Estructura pirámide: conclusión primero', 'Presentar opciones con trade-offs', 'Traducir deuda técnica a costo de negocio', 'Gestión de stakeholders'],
+    search: ['"The Pyramid Principle" (Barbara Minto)', '"The Staff Engineer\'s Path" (Tanya Reilly)', '"Resilient Management" (Lara Hogan)'],
+  },
+  {
+    id: 'lider-4', track: 'lider', level: 5, title: 'Feedback y mentoría a un junior',
+    brief: `Un desarrollador junior de tu equipo, Mateo, lleva 4 meses y envía código con **errores repetidos**: no escribe pruebas, ignora los comentarios de revisión y esta semana provocó un incidente leve. Está **desanimado**.\nEscribe tu **plan**: cómo darle el **feedback** (usa un modelo como situación-comportamiento-impacto, con un ejemplo redactado), cómo **averiguas la causa** antes de asumir, **objetivos concretos** a 30/60/90 días, qué **apoyo** das (pair programming, revisiones guiadas), cómo haces el **seguimiento** y qué haces **si no mejora**.`,
+    starter: `# Plan de mentoría para Mateo\n\nEscribe aquí tu plan.\n`,
+    solution: `# Plan de mentoría para Mateo
+
+## Antes de dar feedback: entender
+- Mateo está desanimado: el tono será de apoyo, para reconstruir su confianza antes de exigir resultados.
+- Conversación 1 a 1 con preguntas abiertas: ¿cómo te sientes con el trabajo?, ¿qué te cuesta? Puede ser falta de claridad en las expectativas, de conocimientos de pruebas, miedo a preguntar o exceso de carga.
+- Reviso mis propias suposiciones: ¿le expliqué qué se espera en un PR? ¿sus revisiones son demasiado duras?
+
+## Feedback (situación, comportamiento, impacto)
+Ejemplo: "En el PR de la semana pasada (situación) no incluiste pruebas y no respondiste a dos comentarios de revisión (comportamiento). Eso hizo que el error llegara a producción y el equipo perdiera una tarde (impacto). Quiero entender qué pasó y cómo ayudarte."
+- Privado, pronto, específico, sobre hechos; termina con una pregunta y un acuerdo. También reconozco lo que hace bien (por ejemplo, su rapidez para investigar).
+
+## Objetivos 30/60/90
+- 30 días: cada PR incluye pruebas del caso principal; responde a todos los comentarios.
+- 60 días: escribe pruebas de casos borde y detecta riesgos antes de la revisión.
+- 90 días: entrega una funcionalidad pequeña de punta a punta con autonomía.
+
+## Apoyo
+- Sesiones de pair programming de una hora semanal; revisiones guiadas donde explico el porqué de cada comentario; recursos sobre pruebas; un compañero de referencia para dudas rápidas.
+
+## Seguimiento
+- 1 a 1 semanal de 30 minutos: avances, bloqueos, qué aprendió. Registro simple de objetivos. Revisión formal a los 30, 60 y 90 días.
+
+## Si no mejora
+- Reviso si el apoyo fue suficiente; ajusto el plan o el tipo de tareas; lo escalo con transparencia a mi manager y definimos un plan de mejora con criterios claros y plazos. Sin sorpresas: Mateo siempre sabe dónde está.
+`,
+    checks: [
+      [/situaci[oó]n[\s\S]*comportamiento[\s\S]*impacto|SBI|situation/i, 'Modelo situación-comportamiento-impacto', 'Usa el modelo SBI en tu ejemplo de feedback.', 3],
+      [/pregunt|escuch|entender|causa|conversaci[oó]n|1\s*a\s*1|uno a uno/i, 'Averiguas la causa antes de asumir', 'Empieza escuchando: averigua la causa antes de juzgar.', 3],
+      [/30|60|90/, 'Objetivos a 30/60/90 días', 'Define objetivos a 30, 60 y 90 días.', 2],
+      [/pair|pareja|programaci[oó]n en par|revisi[oó]n guiada|sesi[oó]n/i, 'Apoyo concreto', 'Ofrece apoyo concreto (pair programming, revisiones guiadas).', 2],
+      [/seguimiento|1\s*a\s*1|semanal|revisi[oó]n formal|check.?in/i, 'Seguimiento', 'Define cómo haces seguimiento.', 2],
+      [/si no mejora|no mejora|plan de mejora|escal|manager|jefe/i, 'Si no mejora', 'Explica qué haces si no mejora.', 2],
+      [/privad|en privado|a solas|reconoz|bien hace|fortaleza|positiv/i, 'Feedback privado y con reconocimiento', 'Da el feedback en privado y reconoce lo que hace bien.', 2],
+      [/desanim|motivaci[oó]n|confianza|emocion|sentir/i, 'Cuidas el estado emocional', 'Considera que está desanimado.'],
+      [/suposici[oó]n|expectativa|claridad|mi parte|yo (le )?expliqu/i, 'Revisas tu propia parte', 'Revisa si las expectativas fueron claras.'],
+    ],
+    hints: ['Antes de asumir falta de capacidad, descarta falta de claridad, de contexto o de seguridad para preguntar.', 'El feedback útil describe hechos observables, no rasgos de personalidad.'],
+    learn: ['Modelo SBI y feedback radical candor', 'Mentoría vs coaching vs patrocinio', 'Delegar con claridad y apoyo', 'Planes de mejora de desempeño', 'Seguridad psicológica'],
+    search: ['"The Manager\'s Path" (Camille Fournier)', '"Radical Candor" (Kim Scott)', '"The Making of a Manager" (Julie Zhuo)', 'Center for Creative Leadership: SBI'],
+  },
 ];
 
 module.exports = { tracks, challenges };
