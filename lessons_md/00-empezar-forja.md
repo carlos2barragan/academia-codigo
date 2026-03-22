@@ -19,6 +19,9 @@ Forja no es un curso en vídeo: es un gimnasio de código con teoría a mano. Ap
 | **Aprender** | Lecciones cortas que explican lo que necesitas antes de cada grupo de retos. |
 | **Guía de experto** | El panorama completo: plan de 12 meses, rangos, proyectos, empleo y dónde seguir. |
 
+## Si nunca has programado
+Empieza por el grupo **Fundamentos: escribir tu primer código**, en Aprender. Ahí está cómo crear una variable, escribir un bloque, recorrer una lista, hacer una función con `return` y leer un error. Sin eso, los retos no se pueden empezar.
+
 ## Cómo funciona un reto
 - Cada reto tiene un enunciado, un editor y un botón **Calificar** (atajo: `Ctrl+Enter`).
 - La nota va del 1 al 10. Con **7 o más** superas el reto y se abre el siguiente de la ruta.

@@ -746,12 +746,13 @@ grupos.splice(1, 0, ...GIT.grupos);
 lecciones.splice(lecciones.findIndex((l) => l.grupo === 'backend'), 0, ...GIT.lecciones);
 
 // Lenguajes, infraestructura, agentes y Parte 2 (archivos .md en lessons_md/).
-// "Empieza aquí" va primero; el resto, después de Backend y antes del inglés.
+// "Empieza aquí" y "Fundamentos" van primero; el resto, después de Backend y antes del inglés.
 const MD = require('./lessons_md');
-grupos.unshift(...MD.grupos.filter((g) => g.id === 'empezar'));
-lecciones.unshift(...MD.lecciones.filter((l) => l.grupo === 'empezar'));
-grupos.push(...MD.grupos.filter((g) => g.id !== 'empezar'));
-lecciones.push(...MD.lecciones.filter((l) => l.grupo !== 'empezar'));
+const PRIMERO = ['empezar', 'fundamentos'];
+grupos.unshift(...MD.grupos.filter((g) => PRIMERO.includes(g.id)));
+lecciones.unshift(...MD.lecciones.filter((l) => PRIMERO.includes(l.grupo)));
+grupos.push(...MD.grupos.filter((g) => !PRIMERO.includes(g.id)));
+lecciones.push(...MD.lecciones.filter((l) => !PRIMERO.includes(l.grupo)));
 
 // Inglés: al final, después de los tutoriales de programación.
 const INGLES = require('./lessons_ingles');

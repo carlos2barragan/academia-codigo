@@ -19,6 +19,7 @@ const DIR = path.join(__dirname, 'lessons_md');
 
 const grupos = [
   { id: 'empezar', nombre: 'Empieza aquí', texto: 'Cómo sacarle el máximo a esta plataforma y cómo estudiar para que se te quede.' },
+  { id: 'fundamentos', nombre: 'Fundamentos: escribir tu primer código', texto: 'Variables, bloques, bucles, funciones, errores y peticiones HTTP. Lo que necesitas saber escribir antes de hacer el primer reto.' },
   { id: 'sql', nombre: 'Bases de datos y SQL', texto: 'Preguntarle datos a una base de datos: filtrar, unir tablas y agrupar. Prepara los retos de la ruta SQL.' },
   { id: 'java', nombre: 'Java', texto: 'Clases, colecciones, interfaces y concurrencia en el lenguaje más usado en backend empresarial.' },
   { id: 'python', nombre: 'Python', texto: 'Procesar texto y datos, y las herramientas que hacen a Python elegante: decoradores, generadores y asyncio.' },
