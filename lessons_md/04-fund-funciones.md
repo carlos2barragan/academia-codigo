@@ -78,3 +78,101 @@ def min_max(nums):
 
 menor, mayor = min_max([3, 9, 1])   # menor = 1, mayor = 9
 ~~~
+
+## Variables locales
+Lo que creas dentro de una función solo existe ahí dentro:
+
+~~~
+def f():
+    secreto = 42
+    return secreto
+
+f()
+print(secreto)    # NameError: secreto solo existía dentro de f
+~~~
+
+Si necesitas el valor fuera, devuélvelo con `return`.
+
+## Cómo resolver un reto, paso a paso
+Ejemplo de enunciado: "Escribe **contar_mayores(nums, limite)** que devuelva cuántos números de la lista son mayores que `limite`."
+
+El editor ya te da esto:
+
+~~~
+def contar_mayores(nums, limite):
+    # tu código aquí
+    pass
+~~~
+
+`pass` significa "aquí no hay nada todavía". Bórralo cuando escribas tu código.
+
+**1. Entiende la entrada y la salida.** Recibo una lista y un número. Devuelvo un número (un contador).
+
+**2. Inventa ejemplos a mano.**
+
+~~~
+contar_mayores([1, 5, 8, 2], 3)   # 5 y 8 son mayores que 3: devuelve 2
+contar_mayores([], 3)             # lista vacía: devuelve 0
+contar_mayores([3, 3], 3)         # 3 no es MAYOR que 3: devuelve 0
+~~~
+
+**3. Escribe los pasos en español.**
+
+~~~
+contador empieza en 0
+por cada número de la lista:
+    si es mayor que el límite: sumar 1 al contador
+devolver el contador
+~~~
+
+**4. Tradúcelo línea a línea.**
+
+~~~
+def contar_mayores(nums, limite):
+    contador = 0
+    for n in nums:
+        if n > limite:
+            contador += 1
+    return contador
+~~~
+
+**5. Pruébalo tú antes de calificar.** Debajo de la función (sin sangría) puedes llamarla e imprimir:
+
+~~~
+print(contar_mayores([1, 5, 8, 2], 3))   # espero 2
+print(contar_mayores([], 3))             # espero 0
+~~~
+
+**6. Califica** con el botón o `Ctrl+Enter`, lee qué prueba falla y vuelve al paso que corresponda.
+
+## Así sí y así no
+- **No** cambies el nombre de la función ni el número de parámetros. Si el reto dice `separar(nums)`, las pruebas llaman a `separar(...)`. `Separar` o `separar_lista` no existen para ellas.
+- **No** pidas datos con `input()` dentro de la función. Los datos te llegan por los parámetros.
+- **No** uses `print` en lugar de `return` (ver arriba).
+- **No** dejes el `pass` y además código: no rompe nada, pero sobra.
+- **Sí** valida los casos raros al principio de la función, antes del caso normal:
+
+~~~
+def promedio(nums):
+    if not nums:          # lista vacía
+        return 0
+    return sum(nums) / len(nums)
+~~~
+
+- **Sí** escribe funciones pequeñas que hagan una sola cosa. Si una función hace tres cosas, pártela en tres.
+
+## Cómo se ordena un archivo de Python
+De arriba abajo, lo habitual es:
+
+~~~
+import math                  # 1. imports (librerías que usas)
+
+LIMITE = 100                 # 2. constantes, en MAYÚSCULAS
+
+def area_circulo(radio):     # 3. funciones
+    return math.pi * radio ** 2
+
+print(area_circulo(2))       # 4. el código que se ejecuta (pruebas manuales, etc.)
+~~~
+
+Una función tiene que estar definida **antes** de la línea que la llama.
