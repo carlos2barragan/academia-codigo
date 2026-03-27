@@ -20,7 +20,7 @@ Forja no es un curso en vídeo: es un gimnasio de código con teoría a mano. Ap
 | **Guía de experto** | El panorama completo: plan de 12 meses, rangos, proyectos, empleo y dónde seguir. |
 
 ## Si nunca has programado
-Empieza por el grupo **Fundamentos: escribir tu primer código**, en Aprender. Ahí está cómo crear una variable, escribir un bloque, recorrer una lista, hacer una función con `return` y leer un error. Sin eso, los retos no se pueden empezar.
+Sigue **Tu plan de 4 semanas** (la siguiente lección): te dice qué leer y qué retos hacer cada día. Empieza por el grupo **Fundamentos: escribir tu primer código**, en Aprender, y por el camino **Python paso a paso** del mapa: veinte retos diminutos, cada uno con una sola idea nueva, que te llevan de tu primer `return` a los retos normales de Python.
 
 ## Cómo funciona un reto
 - Cada reto tiene un enunciado, un editor y un botón **Calificar** (atajo: `Ctrl+Enter`).

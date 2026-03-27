@@ -5,6 +5,11 @@ min: 12
 titulo: Hacer una petición HTTP desde tu código
 resumen: Pedir datos a una API con Python y con JavaScript, leer el JSON de la respuesta y manejar los errores.
 practica: bk-1, bk-2
+objetivos:
+- Pedir datos a una API con GET y enviarlos con POST.
+- Convertir JSON en diccionarios y al revés.
+- Comprobar el código de estado antes de usar la respuesta.
+- Manejar los fallos de red con timeout y try/except.
 clave:
 - Una petición tiene un método (GET para leer, POST para enviar), una URL y, a veces, un cuerpo en JSON.
 - Comprueba siempre el código de estado antes de usar la respuesta: 2xx bien, 4xx error tuyo, 5xx error del servidor.

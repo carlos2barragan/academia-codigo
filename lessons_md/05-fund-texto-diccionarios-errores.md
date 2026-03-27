@@ -4,7 +4,12 @@ grupo: fundamentos
 min: 11
 titulo: Texto, diccionarios y cómo leer un error
 resumen: Recorrer y transformar texto, guardar pares clave-valor en diccionarios y entender el mensaje de error de Python.
-practica: py-2
+practica: pb-19, pb-20, py-2
+objetivos:
+- Guardar y consultar datos en un diccionario sin KeyError.
+- Contar cosas con un diccionario.
+- Leer un mensaje de error de Python y encontrar la línea que falla.
+- Capturar un error esperado con try y except.
 clave:
 - Un texto (str) se recorre como una lista: letra a letra. Sus métodos devuelven un texto nuevo.
 - Un diccionario guarda pares clave: valor. Accede con d[clave] o, si puede no existir, con d.get(clave, defecto).

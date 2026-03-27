@@ -4,7 +4,12 @@ grupo: fundamentos
 min: 11
 titulo: Bloques de código, sangría y decisiones con if
 resumen: Cómo se estructura un bloque, por qué la sangría importa en Python y cómo tomar decisiones con if, elif y else.
-practica: log-3
+practica: pb-5, pb-6, pb-7, pb-8, pb-9, log-3
+objetivos:
+- Escribir un bloque con dos puntos y sangría sin errores.
+- Tomar decisiones con if, elif y else, en el orden correcto.
+- Combinar condiciones con and, or y not.
+- Devolver True o False directamente desde una comparación.
 clave:
 - Un bloque empieza con una línea que termina en dos puntos y su contenido va sangrado 4 espacios.
 - Todo lo que tiene la misma sangría pertenece al mismo bloque.

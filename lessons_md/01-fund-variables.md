@@ -4,6 +4,12 @@ grupo: fundamentos
 min: 10
 titulo: Tu primer código: variables, tipos y print
 resumen: Qué es una variable, cómo se crea, qué tipos de datos existen y cómo ver lo que hace tu programa.
+practica: pb-1, pb-2, pb-4
+objetivos:
+- Crear variables y cambiar su valor.
+- Distinguir números, texto y booleanos, y convertir de uno a otro.
+- Hacer cuentas con + - * / // y %.
+- Mezclar texto y variables con una f-string.
 clave:
 - Una variable se crea al asignarle un valor: nombre = valor. El = guarda, no compara.
 - Los tipos básicos son int, float, str, bool y None. Cada uno se comporta distinto.

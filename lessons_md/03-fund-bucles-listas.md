@@ -4,7 +4,12 @@ grupo: fundamentos
 min: 11
 titulo: Listas y bucles: repetir sin copiar y pegar
 resumen: Crear listas, recorrerlas con for, contar con range y repetir con while.
-practica: log-1, log-2
+practica: pb-10, pb-11, pb-12, pb-13, pb-14, log-1, log-2
+objetivos:
+- Crear listas, leer sus elementos y añadir otros nuevos.
+- Recorrer una lista con for y contar con range.
+- Usar el patrón acumulador para sumar, contar o filtrar.
+- Saber dónde va el return para no salir del bucle antes de tiempo.
 clave:
 - Una lista guarda varios valores en orden: [1, 2, 3]. El primer elemento es el 0.
 - for x in lista recorre cada elemento; for i in range(n) cuenta de 0 a n-1.

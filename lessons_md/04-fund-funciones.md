@@ -4,7 +4,12 @@ grupo: fundamentos
 min: 12
 titulo: Funciones, return y cómo resolver un reto de Forja
 resumen: Qué es una función, la diferencia entre return y print, y los pasos para pasar del enunciado a código que supera las pruebas.
-practica: log-1, py-1
+practica: pb-1, pb-3, log-1
+objetivos:
+- Crear funciones con parámetros y llamarlas.
+- Saber por qué las pruebas necesitan return y no print.
+- Pasar de un enunciado a código en seis pasos.
+- Probar tu función tú mismo antes de corregir.
 clave:
 - def nombre(parametros): crea una función. Los parámetros son las entradas.
 - return devuelve el resultado y termina la función. print solo lo muestra en pantalla.

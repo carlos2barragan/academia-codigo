@@ -7,6 +7,8 @@
 //   titulo: Título de la lección
 //   resumen: Una frase que aparece en el índice.
 //   practica: sql-1, sql-2
+//   objetivos:
+//   - Lo que sabrás hacer al terminar (opcional).
 //   clave:
 //   - Idea para recordar uno.
 //   - Idea para recordar dos.
@@ -24,6 +26,8 @@ const grupos = [
   { id: 'java', nombre: 'Java', texto: 'Clases, colecciones, interfaces y concurrencia en el lenguaje más usado en backend empresarial.' },
   { id: 'python', nombre: 'Python', texto: 'Procesar texto y datos, y las herramientas que hacen a Python elegante: decoradores, generadores y asyncio.' },
   { id: 'estructuras', nombre: 'Estructuras de datos y diseño', texto: 'Las piezas con las que se construye todo: pilas, cachés, grafos, y cómo pasar de un problema a un diseño.' },
+  { id: 'docker', nombre: 'Docker desde cero', texto: 'Qué es un contenedor, los comandos del día a día, cómo escribir un Dockerfile y cómo levantar varios servicios con Compose.' },
+  { id: 'cloud', nombre: 'La nube: AWS, Azure y Google Cloud', texto: 'Lo que piden muchísimas ofertas de trabajo: servicios, permisos, redes, desplegar tu contenedor y cómo prepararte para el empleo.' },
   { id: 'infra', nombre: 'Infraestructura y despliegue', texto: 'Contenedores, automatización, CI/CD, Kubernetes y Terraform: llevar tu código a producción.' },
   { id: 'agentes', nombre: 'Agentes de IA', texto: 'Llamar a un LLM, darle herramientas y rodearlo de un arnés fiable y medible.' },
   { id: 'prod', nombre: 'Senior: código de producción', texto: 'Resiliencia, rendimiento y pruebas que atrapan bugs. Para la Parte 2.' },
@@ -36,20 +40,22 @@ const grupos = [
 function parse(raw, file) {
   const m = raw.replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!m) throw new Error(`${file}: falta el bloque --- inicial`);
-  const meta = { clave: [] };
-  let inClave = false;
+  // Una clave sin valor seguida de líneas "- " es una lista (clave, objetivos).
+  const meta = { clave: [], objetivos: [] };
+  let lista = null;
   for (const line of m[1].split('\n')) {
-    if (inClave && line.startsWith('- ')) { meta.clave.push(line.slice(2).trim()); continue; }
+    if (lista && line.startsWith('- ')) { meta[lista].push(line.slice(2).trim()); continue; }
     const i = line.indexOf(':');
     if (i < 1) continue;
     const k = line.slice(0, i).trim(), v = line.slice(i + 1).trim();
-    inClave = k === 'clave';
-    if (!inClave) meta[k] = v;
+    lista = v ? null : k;
+    if (lista) meta[k] = meta[k] || [];
+    else meta[k] = v;
   }
   for (const k of ['id', 'grupo', 'min', 'titulo', 'resumen']) if (!meta[k]) throw new Error(`${file}: falta "${k}"`);
   return {
     id: meta.id, grupo: meta.grupo, min: Number(meta.min), titulo: meta.titulo, resumen: meta.resumen,
-    cuerpo: m[2].trim() + '\n', clave: meta.clave,
+    cuerpo: m[2].trim() + '\n', clave: meta.clave, objetivos: meta.objetivos,
     practica: meta.practica ? meta.practica.split(',').map((s) => s.trim()).filter(Boolean) : [],
   };
 }

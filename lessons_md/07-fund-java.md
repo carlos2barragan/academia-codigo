@@ -5,6 +5,11 @@ min: 12
 titulo: Lo mismo en Java: estructura de un programa
 resumen: Clase, main, punto y coma, llaves y tipos declarados. Lo que necesitas antes de los retos de Java.
 practica: java-1, java-2
+objetivos:
+- Reconocer la estructura de un programa Java: clase, main, llaves y punto y coma.
+- Declarar variables con su tipo.
+- Traducir if, for y funciones de Python a Java.
+- Evitar los errores de compilación más comunes.
 clave:
 - Todo el código Java vive dentro de una clase, y el programa empieza en public static void main(String[] args).
 - Cada instrucción termina en punto y coma y los bloques van entre llaves { }.
