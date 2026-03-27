@@ -11,6 +11,7 @@ const api = async (url, opts) => {
   if (!r.ok) throw new Error(data.error || 'Error');
   return data;
 };
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Texto con **negrita**, listas con "- " y párrafos
 function prose(text) {
@@ -31,29 +32,58 @@ function toast(msg) {
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2800);
 }
 
-const lockIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>';
+// ── Dibujos ───────────────────────────────────────────────
+const svg = (body, vb = '0 0 24 24', extra = '') => `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${body}</svg>`;
+const lockIcon = svg('<rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 018 0v4"/>');
+const icons = {
+  star: svg('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor"/>'),
+  play: svg('<path d="M8 5l11 7-11 7z" fill="currentColor"/>'),
+  book: svg('<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 21V5M9 7h6"/>'),
+  code: svg('<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>'),
+  check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', '0 0 24 24', 'stroke-width="3.5"'),
+};
+
+// Chispa, la llama de la forja. Encendida si llevas racha; apagada (gris y dormida) si no.
+function chispa(lit) {
+  const fuera = lit ? '#EF3B3B' : '#D3DAEB', dentro = lit ? '#FFD23F' : '#EEF1F8';
+  const cara = lit
+    ? '<circle cx="26" cy="57" r="3.2" fill="#141414"/><circle cx="38" cy="57" r="3.2" fill="#141414"/><path d="M27 64q5 4.5 10 0" stroke="#141414" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    : '<path d="M23 57h6M35 57h6" stroke="#141414" stroke-width="3" stroke-linecap="round"/><path d="M29 65h6" stroke="#141414" stroke-width="3" stroke-linecap="round"/>';
+  return `<svg viewBox="0 0 64 80" aria-hidden="true"><path d="M32 4C40 18 56 28 56 50C56 66 45 76 32 76S8 66 8 50C8 38 16 30 20 22C22 32 26 36 30 36C28 24 28 14 32 4Z" fill="${fuera}" stroke="#141414" stroke-width="3.5" stroke-linejoin="round"/><path d="M32 34C38 44 46 50 46 58C46 68 40 72 32 72S18 68 18 58C18 52 24 46 32 34Z" fill="${dentro}"/>${cara}</svg>`;
+}
+
 const scoreClass = (n) => (n >= 7 ? 'ok' : n >= 4 ? 'mid' : 'low');
 const track = (id) => state.tracks.find((t) => t.id === id);
+const dias = (n) => `${n} día${n === 1 ? '' : 's'}`;
 
 function testsBlock(r) {
   if (r.runError) return `<div class="runlog bad"><h3>Tu código no pudo ejecutarse</h3><pre>${esc(r.runError)}</pre></div>`;
   if (r.runNote) return `<div class="runlog"><h3>No se ejecutó</h3><p>${esc(r.runNote)}</p></div>`;
   if (!r.tests) return '';
   const ok = r.tests.filter((t) => t.ok).length;
-  return `<div class="runlog"><h3>Pruebas ejecutadas: ${ok} de ${r.tests.length} pasan</h3><ul>${r.tests.map((t) => `<li class="${t.ok ? 'pass' : 'fail'}"><span aria-hidden="true">${t.ok ? '✓' : '✗'}</span><span class="sr">${t.ok ? 'Pasa: ' : 'Falla: '}</span>${esc(t.name)}</li>`).join('')}</ul></div>`;
+  return `<div class="runlog"><h3>Pruebas: pasan ${ok} de ${r.tests.length}</h3><ul>${r.tests.map((t) => `<li class="${t.ok ? 'pass' : 'fail'}"><span aria-hidden="true">${t.ok ? '✓' : '✗'}</span><span class="sr">${t.ok ? 'Pasa: ' : 'Falla: '}</span>${esc(t.name)}</li>`).join('')}</ul></div>`;
 }
 
 function renderRank() {
-  const { xp, maxXp, rank } = state;
+  const { xp, maxXp, rank, hoy } = state;
   const target = rank.next ? rank.next.xp : maxXp;
+  $('#brandChispa').innerHTML = chispa(true);
   $('#rank').innerHTML = `
-    <strong>${esc(rank.name)}</strong>
-    <div class="xpbar" role="progressbar" aria-label="Progreso de experiencia" aria-valuemin="0" aria-valuemax="${maxXp}" aria-valuenow="${xp}"><i style="transform:scaleX(${Math.min(1, xp / maxXp)})"></i></div>
-    <small>${xp}/${maxXp} XP${rank.next ? ` · siguiente: ${esc(rank.next.name)} a los ${target}` : ''}</small>`;
+    <span class="flamita ${hoy.racha ? 'on' : ''}" title="Días seguidos practicando">${chispa(hoy.racha > 0)}${hoy.racha}<span class="sr"> ${dias(hoy.racha)} de racha</span></span>
+    <div class="who">
+      <strong>${esc(rank.name)}</strong>
+      <div class="xpbar" role="progressbar" aria-label="Puntos de experiencia" aria-valuemin="0" aria-valuemax="${maxXp}" aria-valuenow="${xp}"><i style="transform:scaleX(${Math.min(1, xp / maxXp)})"></i></div>
+      <small>${xp} XP${rank.next ? `, te faltan ${target - xp} para ${esc(rank.next.name)}` : ''}</small>
+    </div>`;
 }
+
+// Las rutas alternan los colores de la paleta (amarillo, azul, rojo y azul claro) en lugar de los suyos propios.
+const PALETA = ['#FFD23F', '#6E9BFF', '#FF6B6B', '#BFD3FF'];
 
 async function refresh() {
   state = await api('/api/state');
+  state.tracks.forEach((t, i) => { t.color = PALETA[i % PALETA.length]; });
+  for (const m of state.hoy.misiones) if (m.tipo === 'reto') m.color = state.tracks.find((t) => t.name === m.ruta)?.color || m.color;
   renderRank();
 }
 
@@ -63,25 +93,65 @@ function nav(name) {
   });
 }
 
+// ── Inicio: el fuego y las misiones de hoy ────────────────
+function todayHtml() {
+  const { racha, hoyHecho, semana, misiones } = state.hoy;
+  const titulo = racha ? `${dias(racha)} de racha` : 'Tu fuego está apagado';
+  const msg = !racha ? 'Haz una misión de hoy para encenderlo. Cada día que practiques, crecerá un poco más.'
+    : hoyHecho ? 'Hoy ya practicaste. Vuelve mañana para que siga creciendo.'
+      : '¡Que no se apague! Haz una misión hoy y sumas otro día.';
+  const hechas = misiones.filter((m) => m.done).length;
+  const mision = (m) => {
+    const href = m.tipo === 'leccion' ? `#/leccion/${m.id}` : `#/reto/${m.id}`;
+    const tipo = m.tipo === 'leccion' ? 'Lee la lección' : m.repaso ? `Repaso de ${m.ruta}` : `Reto de ${m.ruta}`;
+    const go = m.done ? '¡Hecha!' : m.tipo === 'leccion' ? `${m.min} min` : m.repaso ? 'Repasar' : 'Jugar';
+    const ico = m.done ? icons.check : m.tipo === 'leccion' ? icons.book : icons.code;
+    const c = m.tipo === 'reto' ? `style="--c:${m.color}"` : '';
+    return `<a class="mission ${m.done ? 'done' : ''}" href="${href}" ${c}>
+      <span class="ico">${ico}</span>
+      <span><b>${esc(m.titulo)}</b><small>${esc(tipo)}</small></span>
+      <span class="go">${go}</span></a>`;
+  };
+  const all = state.tracks.filter((t) => (t.part || 1) < 3).flatMap((t) => t.challenges.map((c) => ({ ...c, track: t })));
+  const next = all.find((c) => c.status === 'open' && !misiones.some((m) => m.id === c.id));
+  return `<section class="today" aria-label="Hoy">
+    <div class="hearth">
+      <div class="fire ${racha ? 'on' : ''}" style="--grow:${Math.min(racha, 10) / 10}">${chispa(racha > 0)}<div class="logs"></div></div>
+      <div><h1>${titulo}</h1><p class="msg">${msg}</p></div>
+      <div class="week" aria-label="Últimos 7 días">${semana.map((d) => `<span class="${d.on ? 'on' : ''} ${d.hoy ? 'hoy' : ''}" title="${d.hoy ? 'Hoy' : ''}">${d.dia}<span class="sr">${d.on ? ', practicaste' : ', sin practicar'}</span></span>`).join('')}</div>
+    </div>
+    <div class="missions">
+      <h2>Misiones de hoy <small>${hechas} de ${misiones.length} hechas</small></h2>
+      ${misiones.map(mision).join('')}
+      ${misiones.length && hechas === misiones.length ? '<p class="all-done">¡Misiones completadas! Mañana tendrás otras nuevas. Si quieres más, sigue por el mapa.</p>' : ''}
+      ${next ? `<p class="next-hint">También te espera en el mapa: <a href="#/reto/${next.id}">${esc(next.title)}</a></p>` : ''}
+    </div>
+  </section>`;
+}
+
 // ── Mapa ──────────────────────────────────────────────────
+const ZIG = [0, 1, 2, 1];
 function trailHtml(t) {
   const solved = t.challenges.filter((c) => c.status === 'done').length;
   let lastLevel = 0;
-  const items = t.challenges.map((c) => {
+  const items = t.challenges.map((c, i) => {
     const head = c.level !== lastLevel ? `<li class="lvl" aria-hidden="true">${lvl(t, c.level)}</li>` : '';
     lastLevel = c.level;
     const badge = c.best ? `<span class="badge ${scoreClass(c.best)}">${c.best}/10</span>` : '';
-    const why = c.lock === 'part' ? 'Se abre al terminar la Parte 1' : 'Bloqueado: supera el reto anterior';
-    const intentos = c.attempts ? `${c.attempts} intento${c.attempts > 1 ? 's' : ''}` : 'Disponible';
+    const why = c.lock === 'part' ? 'Se abre al terminar la Parte 1' : 'Supera el anterior para abrirlo';
+    const intentos = c.attempts ? `${c.attempts} intento${c.attempts > 1 ? 's' : ''}` : '¡Te toca!';
+    const zig = `style="--zig:${ZIG[i % ZIG.length]}"`;
     const body = c.status === 'locked'
-      ? `<div class="fog" aria-disabled="true"><div class="t">${esc(c.title)}</div><div class="m">${lockIcon}<span>${why}</span></div></div>`
-      : `<a href="#/reto/${c.id}"><div class="t">${esc(c.title)}</div><div class="m">${badge}<span>${c.status === 'done' ? 'Superado' : intentos}</span></div></a>`;
-    return `${head}<li class="node ${c.status}">${body}</li>`;
+      ? `<div class="fog" aria-disabled="true"><span class="stone">${lockIcon}</span><span><span class="t">${esc(c.title)}</span><span class="sr">. ${why}</span></span></div>`
+      : `<a href="#/reto/${c.id}"><span class="stone">${c.status === 'done' ? icons.star : icons.play}</span><span><span class="t">${esc(c.title)}</span><span class="m">${badge}${c.status === 'done' ? 'Superado' : intentos}</span></span></a>`;
+    return `${head}<li class="node ${c.status}" ${zig}>${body}</li>`;
   }).join('');
   return `<section class="trail" style="--c:${t.color}" aria-labelledby="t-${t.id}">
-    <h2 id="t-${t.id}"><i></i>${esc(t.name)}</h2>
-    <p class="blurb">${esc(t.blurb)}</p>
-    <span class="count">${solved}/${t.challenges.length} superados</span>
+    <header>
+      <h2 id="t-${t.id}">${esc(t.name)}</h2>
+      <p class="blurb">${esc(t.blurb)}</p>
+      <span class="count">${solved} de ${t.challenges.length} superados</span>
+    </header>
     <ol class="path">${items}</ol>
   </section>`;
 }
@@ -89,55 +159,52 @@ function trailHtml(t) {
 function home() {
   nav('home');
   document.title = 'Forja de código';
-  const all = state.tracks.filter((t) => (t.part || 1) < 3).flatMap((t) => t.challenges.map((c) => ({ ...c, track: t })));
-  const p3 = state.tracks.filter((t) => t.part === 3);
-  const p3all = p3.flatMap((t) => t.challenges);
-  const p3done = p3all.filter((c) => c.status === 'done').length;
-  const next = all.find((c) => c.status === 'open') || null;
-  const done = all.filter((c) => c.status === 'done').length;
   const p1 = state.tracks.filter((t) => (t.part || 1) === 1);
   const p2 = state.tracks.filter((t) => t.part === 2);
+  const p3 = state.tracks.filter((t) => t.part === 3);
   const p2s = state.part2;
   const p2all = p2.flatMap((t) => t.challenges);
   const p2done = p2all.filter((c) => c.status === 'done').length;
-
-  const titulo = done === 0 ? 'Empieza por el primer reto de cualquier ruta' : `${done} de ${all.length} retos superados`;
-  const cta = next
-    ? `<a class="btn primary" href="#/reto/${next.id}">Continuar: ${esc(next.title)}</a><small>${esc(next.track.name)} · ${lvl(next.track, next.level)}</small>`
-    : '<strong>Completaste todo. Ya tienes el mapa de un experto.</strong>';
-  const grader = state.grader === 'claude' ? 'Claude, con comentarios detallados' : 'local por rúbrica (añade una API key para que lo corrija Claude)';
+  const p3all = p3.flatMap((t) => t.challenges);
+  const p3done = p3all.filter((c) => c.status === 'done').length;
+  const grader = state.grader === 'claude' ? 'Te corrige Claude, con comentarios.' : 'Te corrige una rúbrica local. Con una clave de API, te corregirá Claude.';
   const p2text = p2s.unlocked
-    ? `Abierta. Llevas ${p2done} de ${p2all.length} retos. Aquí se entrena lo que separa a un senior: diseño, operación, seguridad, datos, IA aplicada y liderazgo.`
-    : `Se abre al superar los ${p2s.total} retos de la Parte 1. Llevas ${p2s.done}.`;
+    ? `Llevas ${p2done} de ${p2all.length}. Aquí se entrena lo que hace un senior: diseño, operación, seguridad, datos, IA aplicada y liderazgo.`
+    : `Se abre cuando superes los ${p2s.total} retos de la Parte 1. Llevas ${p2s.done}.`;
   const gate = p2s.unlocked ? '' : `<div class="gate" role="progressbar" aria-label="Progreso para abrir la Parte 2" aria-valuemin="0" aria-valuemax="${p2s.total}" aria-valuenow="${p2s.done}"><i style="transform:scaleX(${p2s.done / p2s.total})"></i></div>`;
 
   main.innerHTML = `
-    <section class="hero">
-      <div>
-        <h1>${titulo}</h1>
-        <p>Cada reto se califica del 1 al 10. Con 7 o más abres el siguiente. Cuando envías un intento real, se desbloquea la solución de referencia para que compares.</p>
-      </div>
-      <div class="cta">
-        ${cta}
-        <small>Calificación: ${grader}</small>
-      </div>
-    </section>
+    ${todayHtml()}
     <header class="part-head">
       <h2>Parte 1: Fundamentos</h2>
-      <p>De cero a junior sólido. Ocho áreas, de fácil a difícil. Cada ruta tiene su <a href="#/aprender">lección</a> (también enlazada dentro de cada reto). Si es tu primera vez, empieza por <a href="#/leccion/l-empezar-forja">Cómo usar Forja</a> y la ruta Pensamiento lógico.</p>
+      <p>Cada camino va de fácil a difícil. Con 7 de 10 o más, superas el reto y se abre el siguiente. ${grader} ¿Primera vez? Empieza por <a href="#/leccion/l-empezar-forja">cómo usar Forja</a> y las lecciones de <a href="#/aprender">Fundamentos</a>.</p>
     </header>
     <div class="map">${p1.map(trailHtml).join('')}</div>
-    <header class="part-head part2 ${p2s.unlocked ? 'open' : 'closed'}">
+    <header class="part-head ${p2s.unlocked ? 'open' : 'closed'}">
       <h2>Parte 2: Senior</h2>
       <p>${p2text}</p>
       ${gate}
     </header>
     <div class="map">${p2.map(trailHtml).join('')}</div>
-    <header class="part-head part2 ingles">
+    <header class="part-head">
       <h2>Parte 3: Inglés</h2>
-      <p>Aparte de la programación: no bloquea nada y no suma a tu rango. Lleva ${p3done} de ${p3all.length} retos. Empieza por <a href="#/leccion/l-en-metodo">el método</a>, lee las lecciones de la sección Aprender y haz los retos en orden. Pulsa los ejemplos en inglés de cada lección para oírlos.</p>
+      <p>Va aparte: no cierra nada ni suma a tu rango. Llevas ${p3done} de ${p3all.length}. Empieza por <a href="#/leccion/l-en-metodo">el método</a> y pulsa los ejemplos de cada lección para oírlos.</p>
     </header>
     <div class="map">${p3.map(trailHtml).join('')}</div>`;
+}
+
+// Confeti: solo al superar un reto, y nunca con movimiento reducido.
+function confetti() {
+  if (reduceMotion()) return;
+  const colores = ['#EF3B3B', '#FFD23F', '#2F6BFF', '#141414', '#FFFFFF'];
+  const box = document.createElement('div');
+  box.className = 'confetti'; box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = Array.from({ length: 40 }, () => {
+    const left = Math.random() * 100, x = (Math.random() - 0.5) * 240, r = (Math.random() - 0.5) * 1080;
+    return `<i style="left:${left}%;background:${colores[Math.floor(Math.random() * colores.length)]};--x:${x}px;--r:${r}deg;--d:${1.3 + Math.random()}s;animation-delay:${Math.random() * 0.25}s"></i>`;
+  }).join('');
+  document.body.append(box);
+  setTimeout(() => box.remove(), 2800);
 }
 
 // ── Reto ──────────────────────────────────────────────────
@@ -148,17 +215,19 @@ async function challengePage(id) {
   const t = track(c.track);
   document.title = `${c.title} · Forja de código`;
   let shownHints = 0;
+  const esMision = state.hoy.misiones.some((m) => m.id === c.id && !m.done);
 
   main.innerHTML = `
-    <nav class="crumbs" aria-label="Ruta" style="--c:${t.color}"><a href="#/">Mapa</a><span aria-hidden="true">/</span><span>${esc(t.name)}</span><span aria-hidden="true">/</span><span>${lvl(t, c.level)}</span></nav>
+    <nav class="crumbs" aria-label="Ruta"><a href="#/">Inicio</a><span aria-hidden="true">/</span><span>${esc(t.name)}</span><span aria-hidden="true">/</span><span>${lvl(t, c.level)}</span></nav>
     <div class="challenge" style="--c:${t.color}">
       <div class="brief">
         <h1>${esc(c.title)}</h1>
         <div class="chips">
           <span class="chip track">${esc(t.name)}</span><span class="chip">${lvl(t, c.level)}</span>
-          <span class="chip">${c.runnable ? 'Se ejecuta con pruebas reales' : 'Se evalúa por rúbrica'}</span>
+          ${esMision ? '<span class="chip">Misión de hoy</span>' : ''}
+          <span class="chip">${c.runnable ? 'Se prueba de verdad' : 'Se corrige por rúbrica'}</span>
           ${c.lesson ? `<a class="chip lesson-chip" href="#/leccion/${c.lesson.id}">Lección: ${esc(c.lesson.titulo)}${c.lesson.leida ? ' ✓' : ''}</a>` : ''}
-          <span class="chip" id="best">${c.best ? `Mejor nota: ${c.best}/10` : 'Sin calificar'}</span>
+          <span class="chip" id="best">${c.best ? `Mejor nota: ${c.best}/10` : 'Sin nota aún'}</span>
         </div>
         <div class="prose">${prose(c.brief)}</div>
         <div class="hints">
@@ -169,16 +238,16 @@ async function challengePage(id) {
       </div>
       <div>
         <div class="editor">
-          <div class="bar"><span>${esc(c.lang)}</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> para calificar</span></div>
+          <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><span>${esc(c.lang)}</span></span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> para corregir</span></div>
           <div class="code">
             <div class="gutter" id="gutter" aria-hidden="true"></div>
             <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Tu solución" aria-describedby="tabhelp"></textarea>
           </div>
         </div>
-        <p id="tabhelp" class="actions"><small>Tab inserta sangría. Pulsa Esc y luego Tab para salir del editor con el teclado.</small></p>
+        <p id="tabhelp" class="actions"><small>Tab mete sangría. Para salir del editor con el teclado, pulsa Esc y luego Tab.</small></p>
         <div class="actions">
-          <button class="btn primary" id="grade" type="button">Calificar mi solución</button>
-          <button class="btn" id="reset" type="button">Volver al código inicial</button>
+          <button class="btn primary" id="grade" type="button">Corregir mi código</button>
+          <button class="btn" id="reset" type="button">Empezar de nuevo</button>
           <a class="btn" id="nextBtn" href="#/reto/${c.next || ''}" hidden>Siguiente reto</a>
         </div>
         <div id="out" aria-live="polite"></div>
@@ -214,32 +283,32 @@ async function challengePage(id) {
 
   function renderSolution(ch, fresh) {
     $('#sol').innerHTML = ch.solutionUnlocked
-      ? `<div class="panel solution"><h2>Solución de referencia</h2><pre class="${fresh ? 'reveal' : ''}"><code>${esc(ch.solution)}</code></pre></div>`
-      : `<div class="panel solution locked">${lockIcon.replace('16', '28').replace('16', '28')}<p>La solución se desbloquea cuando envíes tu primer intento.</p></div>`;
+      ? `<div class="panel solution"><h2>Una solución para comparar</h2><pre class="${fresh ? 'reveal' : ''}"><code>${esc(ch.solution)}</code></pre></div>`
+      : `<div class="panel solution locked">${lockIcon}<p>Cuando envíes tu primer intento, aquí aparecerá una solución para comparar.</p></div>`;
   }
   function renderNext(ch) {
     const btn = $('#nextBtn');
     btn.hidden = !(ch.best >= state.pass && ch.next);
     if (ch.next) btn.href = `#/reto/${ch.next}`;
-    $('#best').textContent = ch.best ? `Mejor nota: ${ch.best}/10` : 'Sin calificar';
+    $('#best').textContent = ch.best ? `Mejor nota: ${ch.best}/10` : 'Sin nota aún';
   }
   renderSolution(c, false);
   renderNext(c);
   if (c.last) renderResult(c.last, false);
 
   function renderResult(r, animate) {
-    const col = r.score >= 7 ? 'var(--ok)' : r.score >= 4 ? 'var(--warn)' : 'var(--bad)';
-    const verdict = r.score >= 9 ? 'Nivel profesional' : r.score >= 7 ? 'Reto superado' : r.score >= 4 ? 'Vas bien, falta pulir' : 'Aún no está';
-    const sub = r.score >= 7 ? 'Abriste el siguiente reto. Compara con la solución de referencia y busca qué harías distinto.' : 'Con 7 o más superas el reto. Corrige lo que falta y vuelve a calificar.';
+    const col = r.score >= 7 ? 'var(--azul)' : r.score >= 4 ? 'var(--amarillo)' : 'var(--rojo)';
+    const verdict = r.score >= 9 ? '¡Como un profesional!' : r.score >= 7 ? '¡Reto superado!' : r.score >= 4 ? 'Casi, sigue puliendo' : 'Todavía no';
+    const sub = r.score >= 7 ? 'Se abrió el siguiente reto. Mira la solución de abajo y busca qué harías distinto.' : 'Con 7 o más superas el reto. Arregla lo que falta y vuelve a corregir.';
     const list = (arr, empty) => (arr && arr.length ? `<ul>${arr.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p class="none">${empty}</p>`);
     $('#out').innerHTML = `
       <div class="panel">
         <div class="result">
           <div class="ring" style="--rc:${col}">
-            <svg width="112" height="112" viewBox="0 0 112 112" aria-hidden="true"><circle class="bg" cx="56" cy="56" r="44"/><circle class="fg" cx="56" cy="56" r="44" style="stroke-dashoffset:${animate ? 276.46 : 276.46 * (1 - r.score / 10)}"/></svg>
+            <svg width="120" height="120" viewBox="0 0 112 112" aria-hidden="true"><circle class="edge" cx="56" cy="56" r="51"/><circle class="bg" cx="56" cy="56" r="44"/><circle class="fg" cx="56" cy="56" r="44" style="stroke-dashoffset:${animate ? 276.46 : 276.46 * (1 - r.score / 10)}"/></svg>
             <b>${r.score}<small>de 10</small></b>
           </div>
-          <div class="verdict"><h2>${verdict}</h2><p>${sub}</p><p>${(r.source === 'claude' ? 'Calificado por Claude' : 'Calificación local') + (r.executed ? ', con tu código ejecutado.' : ' por rúbrica.')}</p></div>
+          <div class="verdict"><h2>${verdict}</h2><p>${sub}</p><p>${(r.source === 'claude' ? 'Te corrigió Claude' : 'Corrección local') + (r.executed ? ', ejecutando tu código.' : ' por rúbrica.')}</p></div>
         </div>
         ${testsBlock(r)}
         <div class="feedback">
@@ -256,22 +325,26 @@ async function challengePage(id) {
 
   async function submit() {
     const btn = $('#grade');
-    btn.disabled = true; btn.textContent = 'Calificando…';
+    btn.disabled = true; btn.textContent = 'Corrigiendo…';
     try {
+      const rachaAntes = state.hoy.racha;
       const { result, challenge, state: st } = await api('/api/submit', {
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ id: c.id, code: ta.value }),
       });
       const wasUnlocked = c.solutionUnlocked;
       c = { ...c, ...challenge };
-      state = st; renderRank();
+      await refresh();
       renderResult(result, true);
       renderSolution(challenge, !wasUnlocked && challenge.solutionUnlocked);
       renderNext(challenge);
-      if (result.score >= st.pass) toast(`Reto superado con ${result.score}/10`);
-      $('#out').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+      if (result.score >= st.pass) {
+        confetti();
+        toast(esMision ? `¡Misión cumplida con ${result.score}/10!` : `¡Superado con ${result.score}/10!`);
+      } else if (st.hoy.racha > rachaAntes) toast(`Tu fuego sigue vivo: ${dias(st.hoy.racha)} de racha`);
+      $('#out').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'nearest' });
     } catch (e) { toast(e.message); }
-    btn.disabled = false; btn.textContent = 'Calificar mi solución';
+    btn.disabled = false; btn.textContent = 'Corregir mi código';
   }
   $('#grade').addEventListener('click', submit);
 }
@@ -279,11 +352,11 @@ async function challengePage(id) {
 // ── Guía ──────────────────────────────────────────────────
 async function guidePage() {
   nav('guia');
-  document.title = 'Guía de experto · Forja de código';
+  document.title = 'Guía · Forja de código';
   const g = await api('/api/guide');
   const cur = state.rank.index;
   main.innerHTML = `<div class="guide">
-    <h1>Cómo llegar a ser experto con esta plataforma</h1>
+    <h1>Cómo llegar a ser experto con Forja</h1>
     <p class="lead">Los retos te dan la práctica. Esta guía te dice en qué orden avanzar, qué hábitos importan y dónde seguir cuando termines.</p>
 
     <section class="verdict-box">
@@ -300,12 +373,12 @@ async function guidePage() {
     <section>
       <h2>Tu camino por rangos</h2>
       <p>Tu rango sube con la suma de tus mejores notas. Hay ${state.maxXp} puntos en juego.</p>
-      <ol class="steps">${g.stages.map((s, i) => `<li class="${i === cur ? 'on' : ''}"><b>${esc(s.name)}</b><span>${esc(s.text)}</span><em>${s.xp} XP${i === cur ? ' · estás aquí' : ''}</em></li>`).join('')}</ol>
+      <ol class="steps">${g.stages.map((s, i) => `<li class="${i === cur ? 'on' : ''}"><b>${esc(s.name)}</b><span>${esc(s.text)}</span><em>${s.xp} XP${i === cur ? ', estás aquí' : ''}</em></li>`).join('')}</ol>
     </section>
 
     <section>
       <h2>Hábitos que te vuelven experto</h2>
-      <p>La plataforma califica, pero el aprendizaje se queda por cómo practicas.</p>
+      <p>Forja te corrige, pero lo que aprendes depende de cómo practicas.</p>
       <div class="grid">${g.habits.map((h) => `<div class="card"><h3>${esc(h.t)}</h3><p>${esc(h.d)}</p></div>`).join('')}</div>
     </section>
 
@@ -314,7 +387,7 @@ async function guidePage() {
       <p>${esc(g.agentes.intro)}</p>
       <div class="grid">${g.agentes.piezas.map((p) => `<div class="card"><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p></div>`).join('')}</div>
       <p class="note"><strong>Modelos abiertos y Hermes.</strong> ${esc(g.agentes.hermes)}</p>
-      <h3 style="margin:28px 0 10px;font-size:1.15rem">Reglas de ingeniería para agentes</h3>
+      <h3 style="margin:28px 0 10px;font-size:1.3rem">Reglas de ingeniería para agentes</h3>
       <ul class="rules">${g.agentes.ingenieria.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
     </section>
 
@@ -325,7 +398,7 @@ async function guidePage() {
     </section>
 
     <section>
-      <h2>Lo que la plataforma no cubre</h2>
+      <h2>Lo que Forja no cubre</h2>
       <p>${esc(g.huecos.intro)}</p>
       <div class="grid">${g.huecos.items.map((h) => `<div class="card"><h3>${esc(h.t)}</h3><p>${esc(h.d)}</p><p class="tag">${esc(h.r)}</p></div>`).join('')}</div>
     </section>
@@ -333,7 +406,7 @@ async function guidePage() {
     <section>
       <h2>Para conseguir y mejorar tu empleo</h2>
       <ol class="rules">${g.empleo.pasos.map((p) => `<li>${esc(p)}</li>`).join('')}</ol>
-      <h3 style="margin:28px 0 10px;font-size:1.15rem">Certificaciones que suelen pesar</h3>
+      <h3 style="margin:28px 0 10px;font-size:1.3rem">Certificaciones que suelen pesar</h3>
       <div class="grid">${g.empleo.certs.map((c) => `<div class="card"><h3>${esc(c.n)}</h3><p>${esc(c.d)}</p></div>`).join('')}</div>
       <p class="note">${esc(g.empleo.nota)}</p>
     </section>
@@ -348,17 +421,17 @@ async function guidePage() {
       <h2>Camino a senior</h2>
       <p>${esc(g.senior.intro)}</p>
       <div class="grid">${g.senior.diferencias.map((d) => `<div class="card"><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p></div>`).join('')}</div>
-      <h3 style="margin:28px 0 10px;font-size:1.15rem">Los siguientes 12 meses después de la Parte 1</h3>
+      <h3 style="margin:28px 0 10px;font-size:1.3rem">Los siguientes 12 meses después de la Parte 1</h3>
       <ol class="steps plan">${g.senior.plan.map((p) => `<li><b>${esc(p.t)}</b><span>${esc(p.d)}</span></li>`).join('')}</ol>
-      <h3 style="margin:28px 0 10px;font-size:1.15rem">Hábitos de un senior</h3>
+      <h3 style="margin:28px 0 10px;font-size:1.3rem">Hábitos de un senior</h3>
       <div class="grid">${g.senior.habitos.map((h) => `<div class="card"><h3>${esc(h.t)}</h3><p>${esc(h.d)}</p></div>`).join('')}</div>
-      <h3 style="margin:28px 0 10px;font-size:1.15rem">Lecturas para el nivel senior</h3>
+      <h3 style="margin:28px 0 10px;font-size:1.3rem">Lecturas para el nivel senior</h3>
       <ul class="rules">${g.senior.lecturas.map(([t, d]) => `<li><strong>${esc(t)}.</strong> ${esc(d)}</li>`).join('')}</ul>
     </section>
 
     <section class="res">
       <h2>Dónde buscar</h2>
-      <p>Verifica los enlaces al usarlos: los sitios cambian de dirección con el tiempo.</p>
+      <p>Comprueba los enlaces al usarlos: los sitios cambian de dirección con el tiempo.</p>
       ${g.buscar.map((gr) => `<h3>${esc(gr.grupo)}</h3><ul>${gr.items.map(([n, u, d]) => `<li><b>${esc(n)}</b>${u ? `<code>${esc(u)}</code>` : '<span></span>'}<p>${esc(d)}</p></li>`).join('')}</ul>`).join('')}
     </section>
   </div>`;
@@ -375,7 +448,7 @@ async function route() {
     else if (h.startsWith('leccion/')) await lessonPage(h.slice(8));
     else home();
   } catch (e) {
-    main.innerHTML = `<div class="panel"><h2>No se pudo cargar</h2><p>${esc(e.message)}. Comprueba que el servidor esté corriendo (npm start).</p></div>`;
+    main.innerHTML = `<div class="panel"><h2>No se pudo cargar</h2><p>${esc(e.message)}. Comprueba que el servidor esté encendido (npm start o iniciar.bat).</p></div>`;
   }
   window.scrollTo(0, 0);
 }

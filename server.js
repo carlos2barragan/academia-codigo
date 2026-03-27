@@ -80,10 +80,79 @@ function rankOf(xp) {
   return { name: GUIDE.stages[idx].name, index: idx, next: next && { name: next.name, xp: next.xp } };
 }
 
+// ── Misiones del día y racha ──────────────────────────────
+const dayKey = (d = new Date()) => d.toLocaleDateString('sv'); // AAAA-MM-DD en hora local
+
+// Barajado con semilla: el mismo día da siempre las mismas misiones.
+function seeded(arr, seedText) {
+  let h = 2166136261;
+  for (const ch of seedText) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const rnd = () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+// Una lección sin leer y dos retos: el siguiente de dos rutas distintas o, si no quedan, un repaso.
+// Se eligen entre las tres primeras rutas abiertas, dando prioridad a las que ya empezaste.
+function pickDaily(db, hoy) {
+  const items = [];
+  const leccion = LESSONS.lecciones.find((l) => !l.grupo.startsWith('en-') && !lessonRead(db, l.id));
+  if (leccion) items.push({ tipo: 'leccion', id: leccion.id });
+  const empezada = (c) => byTrack(c.track).some((x) => db.attempts[x.id]);
+  const frontera = TRACKS.filter((t) => partOf(t.id) < 3)
+    .map((t) => byTrack(t.id).find((c) => statusOf(db, c) === 'open')).filter(Boolean)
+    .sort((a, b) => empezada(b) - empezada(a));
+  const retos = seeded(frontera.slice(0, 3), hoy).slice(0, 2).map((c) => ({ tipo: 'reto', id: c.id }));
+  if (retos.length < 2) {
+    const repasos = seeded(CODE_CHALLENGES.filter((c) => statusOf(db, c) === 'done' && best(db, c.id) < 10), hoy);
+    retos.push(...repasos.slice(0, 2 - retos.length).map((c) => ({ tipo: 'reto', id: c.id, repaso: true })));
+  }
+  return [...items, ...retos];
+}
+
+// Devuelve true si ha creado las misiones de hoy (hay que guardar).
+function ensureDaily(db) {
+  const hoy = dayKey();
+  if (db.daily?.date === hoy) return false;
+  db.daily = { date: hoy, items: pickDaily(db, hoy), done: [] };
+  return true;
+}
+
+function markActivity(db, id) {
+  db.days = db.days || {};
+  db.days[dayKey()] = (db.days[dayKey()] || 0) + 1;
+  if (id && db.daily?.items.some((x) => x.id === id) && !db.daily.done.includes(id)) db.daily.done.push(id);
+}
+
+function dailyView(db) {
+  const days = db.days || {};
+  const cur = new Date();
+  if (!days[dayKey(cur)]) cur.setDate(cur.getDate() - 1); // la racha sigue viva hasta que acabe el día
+  let racha = 0;
+  while (days[dayKey(cur)]) { racha++; cur.setDate(cur.getDate() - 1); }
+  const semana = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(); d.setDate(d.getDate() - 6 + i);
+    return { dia: 'DLMXJVS'[d.getDay()], on: Boolean(days[dayKey(d)]), hoy: i === 6 };
+  });
+  const misiones = (db.daily?.items || []).map((x) => {
+    const done = db.daily.done.includes(x.id);
+    if (x.tipo === 'leccion') {
+      const l = lessonById(x.id);
+      return l && { tipo: 'leccion', id: l.id, titulo: l.titulo, min: l.min, done };
+    }
+    const c = CHALLENGES.find((y) => y.id === x.id);
+    const t = c && TRACKS.find((y) => y.id === c.track);
+    return c && { tipo: 'reto', id: c.id, titulo: c.title, ruta: t.name, color: t.color, repaso: Boolean(x.repaso), done };
+  }).filter(Boolean);
+  return { racha, hoyHecho: Boolean(days[dayKey()]), semana, misiones };
+}
+
 function stateView(db) {
   const xp = totalXp(db);
   return {
     xp, maxXp: CODE_CHALLENGES.length * 10, pass: PASS, rank: rankOf(xp), part2: part2State(db), grader: API_KEY ? 'claude' : 'local',
+    hoy: dailyView(db),
     tracks: TRACKS.map((t) => ({
       ...t,
       challenges: byTrack(t.id).map((c) => ({
@@ -222,7 +291,11 @@ function challengeView(db, c) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
-    if (url.pathname === '/api/state') return send(res, 200, stateView(readDb()));
+    if (url.pathname === '/api/state') {
+      const db = readDb();
+      if (ensureDaily(db)) writeDb(db);
+      return send(res, 200, stateView(db));
+    }
     if (url.pathname === '/api/guide') return send(res, 200, GUIDE);
     if (url.pathname === '/api/lessons') return send(res, 200, lessonsView(readDb()));
 
@@ -245,7 +318,8 @@ const server = http.createServer(async (req, res) => {
       if (!lessonById(id)) return send(res, 400, { error: 'Datos inválidos' });
       const db = readDb();
       db.lessons = db.lessons || {};
-      if (leida === false) delete db.lessons[id]; else db.lessons[id] = new Date().toISOString();
+      ensureDaily(db);
+      if (leida === false) delete db.lessons[id]; else { db.lessons[id] = new Date().toISOString(); markActivity(db, id); }
       writeDb(db);
       return send(res, 200, { ok: true, leida: lessonRead(db, id) });
     }
@@ -273,6 +347,8 @@ const server = http.createServer(async (req, res) => {
       a.last = { ...result, at: new Date().toISOString() };
       if (!result.empty && result.score >= 3) a.unlocked = true; // un intento real desbloquea la solución
       db.attempts[c.id] = a;
+      ensureDaily(db);
+      if (!result.empty) markActivity(db, result.score >= PASS ? c.id : null); // cualquier intento real cuenta para la racha
       writeDb(db);
       return send(res, 200, { result: a.last, challenge: challengeView(db, c), state: stateView(db) });
     }
