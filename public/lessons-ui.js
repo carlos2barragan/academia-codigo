@@ -76,8 +76,8 @@ async function lessonsPage() {
   const data = await api('/api/lessons');
   const leidas = data.lecciones.filter((l) => l.leida).length;
   main.innerHTML = `<div class="guide">
-    <h1>Todo lo que necesitas saber, antes de cada reto</h1>
-    <p class="lead">Una lección por cada grupo de retos: lógica, Git, backend, SQL, Java, Python, estructuras, infraestructura, agentes de IA, la Parte 2 Senior e inglés. Léelas en orden o consúltalas cuando un reto se atasque, haz los retos que enlazan y marca cada lección como leída. Llevas ${leidas} de ${data.lecciones.length}.</p>
+    <h1>Aprende lo que necesitas antes de cada reto</h1>
+    <p class="lead">Lecciones cortas, en orden. Si nunca has programado, empieza por Fundamentos. Al terminar una, márcala como leída y haz los retos que te propone. Llevas ${leidas} de ${data.lecciones.length}.</p>
     ${data.grupos.map((g) => `<section>
       <h2>${esc(g.nombre)}</h2>
       <p>${esc(g.texto)}</p>
@@ -114,6 +114,8 @@ async function lessonPage(id) {
     await api('/api/lesson-read', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: l.id, leida: next }) });
     btn.setAttribute('aria-pressed', String(next));
     btn.textContent = next ? 'Marcada como leída ✓' : 'Marcar como leída';
-    if (next) toast('Lección marcada como leída');
+    const eraMision = state.hoy.misiones.some((m) => m.id === l.id && !m.done);
+    await refresh();
+    if (next) toast(eraMision ? '¡Misión cumplida! Lección leída' : 'Lección marcada como leída');
   });
 }
