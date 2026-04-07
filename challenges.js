@@ -597,6 +597,19 @@ const GITR = require('./challenges_git');
 TRACKS.splice(1, 0, GITR.track);
 C.splice(LOGICA.challenges.length, 0, ...GITR.challenges);
 
+// Python paso a paso: la primera ruta de todas, para quien nunca ha programado.
+const PYBASE = require('./challenges_pybase');
+TRACKS.unshift(PYBASE.track);
+C.unshift(...PYBASE.challenges);
+
+// Docker paso a paso: justo antes de Infraestructura.
+const DOCKER = require('./challenges_docker');
+TRACKS.splice(TRACKS.findIndex((t) => t.id === 'infra'), 0, DOCKER.track);
+C.splice(C.findIndex((c) => c.track === 'infra'), 0, ...DOCKER.challenges);
+const CLOUD = require('./challenges_cloud');
+TRACKS.splice(TRACKS.findIndex((t) => t.id === 'infra'), 0, CLOUD.track);
+C.splice(C.findIndex((c) => c.track === 'infra'), 0, ...CLOUD.challenges);
+
 // Parte 2: Senior (se agrega al final).
 const SENIOR = require('./challenges_senior');
 TRACKS.push(...SENIOR.tracks);
