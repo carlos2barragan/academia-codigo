@@ -99,6 +99,7 @@ async function lessonPage(id) {
     <nav class="crumbs" aria-label="Ruta"><a href="#/aprender">Aprender</a><span aria-hidden="true">/</span><span>${l.min} min de lectura</span></nav>
     <h1>${esc(l.titulo)}</h1>
     <p class="lead">${esc(l.resumen)}</p>
+    ${l.objetivos?.length ? `<aside class="goals"><h2>Al terminar sabrás</h2><ul>${l.objetivos.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></aside>` : ''}
     <div class="lbody">${lessonBody(l.cuerpo)}</div>
     <aside class="keybox"><h2>Para recordar</h2><ul>${l.clave.map((k) => `<li>${esc(k)}</li>`).join('')}</ul></aside>
     ${l.retos.length ? `<aside class="practice"><h2>Ahora practícalo</h2><div class="retolinks">${l.retos.map(retoLink).join('')}</div></aside>` : ''}
