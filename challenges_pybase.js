@@ -85,6 +85,350 @@ Esta función recibe **dos** datos. Dentro de ella puedes usar los dos nombres.`
     learn: ['Funciones con varios parámetros', 'Variables locales'],
     search: ['"python funciones parámetros"'],
   },
+  {
+    id: 'pb-4', track: 'pybase', level: 1, lesson: 'l-fund-variables', title: 'Calcular un descuento',
+    brief: `Completa **precio_final(precio, descuento)**. El descuento viene en porcentaje.
+
+Ejemplos:
+- precio_final(100, 20) → 80 (el 20 % de 100 es 20)
+- precio_final(50, 10) → 45
+- precio_final(30, 0) → 30
+
+Fórmula: lo que descuentas es precio * descuento / 100. El precio final es el precio menos eso.`,
+    starter: `def precio_final(precio, descuento):
+    # 1. Calcula cuánto se descuenta:  rebaja = precio * descuento / 100
+    # 2. Devuelve el precio menos la rebaja
+    pass
+`,
+    solution: `def precio_final(precio, descuento):
+    rebaja = precio * descuento / 100
+    return precio - rebaja
+`,
+    checks: [
+      [/def\s+precio_final\s*\(\s*\w+\s*,\s*\w+\s*\)/, 'Función precio_final', 'No cambies la primera línea.'],
+      [/\/\s*100/, 'Divides entre 100', 'Un porcentaje se divide entre 100.', 2],
+      [/return\s+/, 'Usas return', 'Devuelve el precio final con return.'],
+    ],
+    hints: ['Haz el cálculo en dos variables: primero la rebaja y después el resultado.', 'rebaja = precio * descuento / 100', 'return precio - rebaja'],
+    learn: ['Orden de las operaciones', 'División con / (da decimales)'],
+    search: ['"python división float"'],
+  },
+  {
+    id: 'pb-5', track: 'pybase', level: 1, lesson: 'l-fund-bloques', title: 'Devolver True o False: ¿es par?',
+    brief: `Completa **es_par(n)** para que devuelva **True** si el número es par y **False** si no.
+
+Ejemplos: es_par(4) → True, es_par(7) → False, es_par(0) → True
+
+Truco: n % 2 es lo que sobra al dividir entre 2. En los pares sobra 0.`,
+    starter: `def es_par(n):
+    # Una comparación ya es True o False:
+    # n % 2 == 0  vale True cuando n es par.
+    pass
+`,
+    solution: `def es_par(n):
+    return n % 2 == 0
+`,
+    checks: [
+      [/def\s+es_par\s*\(\s*\w+\s*\)/, 'Función es_par', 'No cambies la primera línea.'],
+      [/%\s*2/, 'Usas el resto (%)', 'Un número es par si n % 2 == 0.', 2],
+      [/return\s+/, 'Usas return', 'Devuelve el resultado de la comparación.'],
+    ],
+    hints: ['7 % 2 da 1; 8 % 2 da 0.', 'Recuerda: == compara y = guarda.', 'return n % 2 == 0'],
+    learn: ['El operador % (módulo)', 'Booleanos: True y False'],
+    search: ['"python operador módulo"'],
+  },
+
+  // ───── Decisiones: if, elif, else ─────
+  {
+    id: 'pb-6', track: 'pybase', level: 2, lesson: 'l-fund-bloques', title: 'Tres caminos: el signo de un número',
+    brief: `Completa **signo(n)** para que devuelva el texto:
+- **"positivo"** si n es mayor que 0,
+- **"negativo"** si n es menor que 0,
+- **"cero"** si n es 0.
+
+Ejemplos: signo(5) → "positivo", signo(-2) → "negativo", signo(0) → "cero"`,
+    starter: `def signo(n):
+    if n > 0:
+        return "positivo"
+    # añade un elif para los negativos
+    # y un else para el cero
+`,
+    solution: `def signo(n):
+    if n > 0:
+        return "positivo"
+    elif n < 0:
+        return "negativo"
+    else:
+        return "cero"
+`,
+    checks: [
+      [/def\s+signo\s*\(\s*\w+\s*\)/, 'Función signo', 'No cambies la primera línea.'],
+      [/\belif\b/, 'Usas elif', 'Añade elif n < 0: para el segundo caso.', 2],
+      [/\belse\s*:/, 'Usas else', 'El último caso va en else: (sin condición).'],
+    ],
+    hints: ['Cada rama necesita dos puntos al final y su return sangrado 4 espacios.', 'elif n < 0:\n        return "negativo"', 'else:\n        return "cero"'],
+    learn: ['if, elif y else', 'Sangría de los bloques'],
+    search: ['"python if elif else"'],
+  },
+  {
+    id: 'pb-7', track: 'pybase', level: 2, lesson: 'l-fund-bloques', title: 'El orden importa: nota en palabras',
+    brief: `Completa **nota_texto(nota)** que recibe un número del 0 al 10 y devuelve:
+- menos de 5 → **"suspenso"**
+- de 5 a menos de 7 → **"aprobado"**
+- de 7 a menos de 9 → **"notable"**
+- 9 o más → **"sobresaliente"**
+
+Ejemplos: nota_texto(4) → "suspenso", nota_texto(5) → "aprobado", nota_texto(8.5) → "notable", nota_texto(10) → "sobresaliente"
+
+Pista de pensamiento: si empiezas comprobando lo más alto (nota >= 9), las demás condiciones salen solas.`,
+    starter: `def nota_texto(nota):
+    if nota >= 9:
+        return "sobresaliente"
+    # sigue con elif, de mayor a menor
+`,
+    solution: `def nota_texto(nota):
+    if nota >= 9:
+        return "sobresaliente"
+    elif nota >= 7:
+        return "notable"
+    elif nota >= 5:
+        return "aprobado"
+    else:
+        return "suspenso"
+`,
+    checks: [
+      [/def\s+nota_texto\s*\(\s*\w+\s*\)/, 'Función nota_texto', 'No cambies la primera línea.'],
+      [/elif[\s\S]*elif/, 'Encadenas varios elif', 'Necesitas un elif para notable y otro para aprobado.', 2],
+      [/>=\s*7|<\s*9/, 'Separas notable', 'Notable es nota >= 7 (tras descartar el sobresaliente).'],
+    ],
+    hints: ['Python mira las condiciones de arriba abajo y se queda con la primera que se cumple.', 'Después de nota >= 9, pon elif nota >= 7: → "notable".', 'Luego elif nota >= 5: → "aprobado", y else: → "suspenso".'],
+    learn: ['Encadenar condiciones', 'Por qué el orden de los elif importa'],
+    search: ['"python elif orden"'],
+  },
+  {
+    id: 'pb-8', track: 'pybase', level: 2, lesson: 'l-fund-bloques', title: 'Dos condiciones a la vez: and',
+    brief: `En un concierto solo puede entrar quien tiene **18 años o más** y además **tiene entrada**.
+
+Completa **puede_entrar(edad, tiene_entrada)**. tiene_entrada vale True o False. Devuelve True o False.
+
+Ejemplos: puede_entrar(20, True) → True, puede_entrar(20, False) → False, puede_entrar(16, True) → False`,
+    starter: `def puede_entrar(edad, tiene_entrada):
+    # and da True solo si las dos condiciones son True
+    pass
+`,
+    solution: `def puede_entrar(edad, tiene_entrada):
+    return edad >= 18 and tiene_entrada
+`,
+    checks: [
+      [/def\s+puede_entrar\s*\(\s*\w+\s*,\s*\w+\s*\)/, 'Función puede_entrar', 'No cambies la primera línea.'],
+      [/\band\b/, 'Combinas con and', 'Las dos condiciones se unen con and.', 2],
+      [/>=\s*18|>\s*17/, 'Compruebas la edad', 'La edad mínima es 18: edad >= 18.'],
+    ],
+    hints: ['Primero escribe la condición de la edad: edad >= 18', 'tiene_entrada ya es True o False, no hace falta compararlo.', 'return edad >= 18 and tiene_entrada'],
+    learn: ['Operadores and, or y not'],
+    search: ['"python operadores lógicos"'],
+  },
+  {
+    id: 'pb-9', track: 'pybase', level: 2, lesson: 'l-fund-bloques', title: 'Comparar dos números sin max',
+    brief: `Completa **mayor_de_dos(a, b)** para que devuelva el más grande de los dos, **sin usar max()**.
+
+Ejemplos: mayor_de_dos(3, 8) → 8, mayor_de_dos(10, 2) → 10, mayor_de_dos(5, 5) → 5`,
+    starter: `def mayor_de_dos(a, b):
+    # si a es mayor que b, devuelve a; si no, devuelve b
+    pass
+`,
+    solution: `def mayor_de_dos(a, b):
+    if a > b:
+        return a
+    return b
+`,
+    checks: [
+      [/def\s+mayor_de_dos\s*\(\s*\w+\s*,\s*\w+\s*\)/, 'Función mayor_de_dos', 'No cambies la primera línea.'],
+      [/\bif\b/, 'Usas un if', 'Compara a y b con un if.', 2],
+      [/^(?![\s\S]*\bmax\s*\()/, 'Sin usar max()', 'Hazlo con un if, sin max().'],
+    ],
+    hints: ['if a > b:', 'Dentro del if: return a. Fuera (sin sangría extra): return b.'],
+    learn: ['Comparaciones', 'Un return dentro de un if termina la función'],
+    search: ['"python if return"'],
+  },
+
+  // ───── Bucles y listas ─────
+  {
+    id: 'pb-10', track: 'pybase', level: 3, lesson: 'l-fund-bucles', title: 'Tu primer bucle: sumar del 1 al n',
+    brief: `Completa **suma_hasta(n)** para que devuelva 1 + 2 + 3 + … + n, usando un **for**.
+
+Ejemplos: suma_hasta(3) → 6, suma_hasta(5) → 15, suma_hasta(0) → 0
+
+range(1, n + 1) da los números del 1 al n (el último no se incluye, por eso el + 1).`,
+    starter: `def suma_hasta(n):
+    total = 0                      # 1. antes del bucle
+    for i in range(1, n + 1):
+        # 2. dentro del bucle: suma i al total
+        pass
+    # 3. después del bucle: devuelve el total
+`,
+    solution: `def suma_hasta(n):
+    total = 0
+    for i in range(1, n + 1):
+        total += i
+    return total
+`,
+    checks: [
+      [/def\s+suma_hasta\s*\(\s*\w+\s*\)/, 'Función suma_hasta', 'No cambies la primera línea.'],
+      [/for\s+\w+\s+in\s+range/, 'Usas for con range', 'Recorre los números con for i in range(1, n + 1):', 2],
+      [/\+=|=\s*\w+\s*\+/, 'Acumulas', 'Dentro del bucle: total += i'],
+      [/^ {4}return|^\treturn/m, 'return fuera del bucle', 'El return va al nivel del for, no dentro.'],
+    ],
+    hints: ['Cambia pass por total += i (o total = total + i).', 'El return va con 4 espacios, alineado con for, no con 8.', 'return total'],
+    learn: ['El bucle for', 'range()', 'Patrón acumulador'],
+    search: ['"python for range"'],
+  },
+  {
+    id: 'pb-11', track: 'pybase', level: 3, lesson: 'l-fund-bucles', title: 'Recorrer una lista: sumar sin sum',
+    brief: `Completa **suma_lista(nums)** para que devuelva la suma de todos los números de la lista, **sin usar sum()**.
+
+Ejemplos: suma_lista([1, 2, 3]) → 6, suma_lista([]) → 0, suma_lista([-4, 4, 10]) → 10
+
+Es igual que el reto anterior, pero recorriendo una lista en lugar de un range.`,
+    starter: `def suma_lista(nums):
+    total = 0
+    # for n in nums:
+    #     ...
+    return total
+`,
+    solution: `def suma_lista(nums):
+    total = 0
+    for n in nums:
+        total += n
+    return total
+`,
+    checks: [
+      [/def\s+suma_lista\s*\(\s*\w+\s*\)/, 'Función suma_lista', 'No cambies la primera línea.'],
+      [/for\s+\w+\s+in\s+\w+/, 'Recorres la lista', 'for n in nums:', 2],
+      [/^(?![\s\S]*\bsum\s*\()/, 'Sin usar sum()', 'Súmalo tú con un bucle.'],
+    ],
+    hints: ['En cada vuelta, n vale el siguiente número de la lista.', 'for n in nums:\n        total += n'],
+    learn: ['Recorrer una lista con for'],
+    search: ['"python recorrer lista"'],
+  },
+  {
+    id: 'pb-12', track: 'pybase', level: 3, lesson: 'l-fund-bucles', title: 'Contar con condición',
+    brief: `Completa **contar_positivos(nums)** para que devuelva **cuántos** números de la lista son mayores que 0.
+
+Ejemplos: contar_positivos([3, -1, 0, 8]) → 2, contar_positivos([]) → 0, contar_positivos([-5, -2]) → 0
+
+El 0 no es positivo.`,
+    starter: `def contar_positivos(nums):
+    contador = 0
+    for n in nums:
+        # si n es mayor que 0, suma 1 al contador
+        pass
+    return contador
+`,
+    solution: `def contar_positivos(nums):
+    contador = 0
+    for n in nums:
+        if n > 0:
+            contador += 1
+    return contador
+`,
+    checks: [
+      [/def\s+contar_positivos\s*\(\s*\w+\s*\)/, 'Función contar_positivos', 'No cambies la primera línea.'],
+      [/if\s+\w+\s*>\s*0/, 'Filtras los positivos', 'Dentro del for: if n > 0:', 2],
+      [/\+=\s*1|=\s*\w+\s*\+\s*1/, 'Cuentas de uno en uno', 'contador += 1 (no sumes n: aquí cuentas, no sumas).'],
+    ],
+    hints: ['Un if dentro de un for se sangra 8 espacios, y su contenido 12.', 'if n > 0:\n            contador += 1'],
+    learn: ['Contar frente a sumar', 'if dentro de un for'],
+    search: ['"python contar elementos lista condición"'],
+  },
+  {
+    id: 'pb-13', track: 'pybase', level: 3, lesson: 'l-fund-bucles', title: 'Crear una lista nueva: solo los pares',
+    brief: `Completa **solo_pares(nums)** para que devuelva una **lista nueva** con los números pares, en el mismo orden.
+
+Ejemplos: solo_pares([1, 2, 3, 4]) → [2, 4], solo_pares([7, 9]) → [], solo_pares([]) → []
+
+Para añadir algo al final de una lista: lista.append(valor)`,
+    starter: `def solo_pares(nums):
+    resultado = []          # lista vacía antes del bucle
+    # recorre nums y añade a resultado los que sean pares
+    return resultado
+`,
+    solution: `def solo_pares(nums):
+    resultado = []
+    for n in nums:
+        if n % 2 == 0:
+            resultado.append(n)
+    return resultado
+`,
+    checks: [
+      [/def\s+solo_pares\s*\(\s*\w+\s*\)/, 'Función solo_pares', 'No cambies la primera línea.'],
+      [/\.append\s*\(|\[[^\]]*for\s+\w+\s+in/, 'Construyes la lista', 'Añade cada par con resultado.append(n).', 2],
+      [/%\s*2/, 'Compruebas la paridad', 'Un número es par si n % 2 == 0.'],
+    ],
+    hints: ['Es el patrón del reto anterior, pero en vez de contar, guardas el número.', 'for n in nums:\n        if n % 2 == 0:\n            resultado.append(n)'],
+    learn: ['append', 'Construir una lista en un bucle'],
+    search: ['"python append lista"'],
+  },
+  {
+    id: 'pb-14', track: 'pybase', level: 3, lesson: 'l-fund-bucles', title: 'La tabla de multiplicar',
+    brief: `Completa **tabla(n)** para que devuelva una lista con n×1, n×2, …, n×10.
+
+Ejemplos:
+- tabla(3) → [3, 6, 9, 12, 15, 18, 21, 24, 27, 30]
+- tabla(0) → diez ceros`,
+    starter: `def tabla(n):
+    resultado = []
+    # usa for i in range(1, 11): y añade n * i
+    return resultado
+`,
+    solution: `def tabla(n):
+    resultado = []
+    for i in range(1, 11):
+        resultado.append(n * i)
+    return resultado
+`,
+    checks: [
+      [/def\s+tabla\s*\(\s*\w+\s*\)/, 'Función tabla', 'No cambies la primera línea.'],
+      [/range\s*\(\s*1\s*,\s*11\s*\)|range\s*\(\s*10\s*\)/, 'Diez vueltas', 'range(1, 11) da del 1 al 10.', 2],
+      [/\.append\s*\(|\[[^\]]*for/, 'Llenas la lista', 'resultado.append(n * i)'],
+    ],
+    hints: ['range(1, 11) da 1, 2, …, 10.', 'resultado.append(n * i) dentro del for.'],
+    learn: ['range con inicio y fin'],
+    search: ['"python range inicio fin"'],
+  },
+
+  // ───── Texto y diccionarios ─────
+  {
+    id: 'pb-15', track: 'pybase', level: 4, lesson: 'l-fund-recetas', title: 'Recorrer un texto: contar una letra',
+    brief: `Completa **contar_letra(texto, letra)** para que devuelva cuántas veces aparece la letra en el texto, **sin usar .count()**.
+
+Ejemplos: contar_letra("banana", "a") → 3, contar_letra("hola", "z") → 0, contar_letra("", "a") → 0
+
+Un texto se recorre con for igual que una lista: letra a letra.`,
+    starter: `def contar_letra(texto, letra):
+    veces = 0
+    for c in texto:
+        # si c es igual a letra, suma 1
+        pass
+    return veces
+`,
+    solution: `def contar_letra(texto, letra):
+    veces = 0
+    for c in texto:
+        if c == letra:
+            veces += 1
+    return veces
+`,
+    checks: [
+      [/def\s+contar_letra\s*\(\s*\w+\s*,\s*\w+\s*\)/, 'Función contar_letra', 'No cambies la primera línea.'],
+      [/for\s+\w+\s+in\s+\w+/, 'Recorres el texto', 'for c in texto:', 2],
+      [/==/, 'Comparas cada letra', 'if c == letra:'],
+      [/^(?![\s\S]*\.count\s*\()/, 'Sin usar .count()', 'Hazlo con el bucle.'],
+    ],
+    hints: ['En cada vuelta, c es una letra del texto.', 'if c == letra:\n            veces += 1'],
+    learn: ['Recorrer un texto con for'],
+    search: ['"python recorrer string"'],
+  },
 ];
 
 module.exports = { track, challenges };
