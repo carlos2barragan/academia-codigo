@@ -94,21 +94,31 @@ function seeded(arr, seedText) {
 }
 
 // Una lección sin leer y dos retos: el siguiente de dos rutas distintas o, si no quedan, un repaso.
-// Se eligen entre las tres primeras rutas abiertas, dando prioridad a las que ya empezaste.
+// El primer reto es siempre el siguiente de la ruta más temprana (Python paso a paso mientras no se
+// termine); el segundo sale, por sorteo del día, de las dos rutas siguientes, primero las ya empezadas.
 function pickDaily(db, hoy) {
   const items = [];
   const leccion = LESSONS.lecciones.find((l) => !l.grupo.startsWith('en-') && !lessonRead(db, l.id));
   if (leccion) items.push({ tipo: 'leccion', id: leccion.id });
   const empezada = (c) => byTrack(c.track).some((x) => db.attempts[x.id]);
   const frontera = TRACKS.filter((t) => partOf(t.id) < 3)
-    .map((t) => byTrack(t.id).find((c) => statusOf(db, c) === 'open')).filter(Boolean)
-    .sort((a, b) => empezada(b) - empezada(a));
-  const retos = seeded(frontera.slice(0, 3), hoy).slice(0, 2).map((c) => ({ tipo: 'reto', id: c.id }));
-  if (retos.length < 2) {
-    const repasos = seeded(CODE_CHALLENGES.filter((c) => statusOf(db, c) === 'done' && best(db, c.id) < 10), hoy);
-    retos.push(...repasos.slice(0, 2 - retos.length).map((c) => ({ tipo: 'reto', id: c.id, repaso: true })));
+    .map((t) => byTrack(t.id).find((c) => statusOf(db, c) === 'open')).filter(Boolean);
+  let [primero, ...resto] = frontera;
+  const retos = primero ? [primero] : [];
+  // Mientras no se llegue a los bucles de Python paso a paso, el segundo reto no pide programar (Git, Docker…).
+  const pbHechos = byTrack('pybase').filter((c) => statusOf(db, c) === 'done').length;
+  if (primero?.track === 'pybase' && pbHechos < 14) {
+    const sinCodigo = resto.filter((c) => !['python', 'java'].includes(TRACKS.find((t) => t.id === c.track).lang));
+    if (sinCodigo.length) resto = sinCodigo;
   }
-  return [...items, ...retos];
+  resto.sort((a, b) => empezada(b) - empezada(a));
+  retos.push(...seeded(resto.slice(0, 2), hoy).slice(0, 1));
+  const misiones = retos.map((c) => ({ tipo: 'reto', id: c.id }));
+  if (misiones.length < 2) {
+    const repasos = seeded(CODE_CHALLENGES.filter((c) => statusOf(db, c) === 'done' && best(db, c.id) < 10), hoy);
+    misiones.push(...repasos.slice(0, 2 - misiones.length).map((c) => ({ tipo: 'reto', id: c.id, repaso: true })));
+  }
+  return [...items, ...misiones];
 }
 
 // Devuelve true si ha creado las misiones de hoy (hay que guardar).

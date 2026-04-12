@@ -177,7 +177,7 @@ function home() {
     ${todayHtml()}
     <header class="part-head">
       <h2>Parte 1: Fundamentos</h2>
-      <p>Cada camino va de fácil a difícil. Con 7 de 10 o más, superas el reto y se abre el siguiente. ${grader} ¿Primera vez? Empieza por <a href="#/leccion/l-empezar-forja">cómo usar Forja</a> y las lecciones de <a href="#/aprender">Fundamentos</a>.</p>
+      <p>Cada camino va de fácil a difícil. Con 7 de 10 o más, superas el reto y se abre el siguiente. ${grader} ¿Primera vez? Sigue <a href="#/leccion/l-plan-4-semanas">el plan de 4 semanas</a> y empieza por el camino <strong>Python paso a paso</strong>.</p>
     </header>
     <div class="map">${p1.map(trailHtml).join('')}</div>
     <header class="part-head ${p2s.unlocked ? 'open' : 'closed'}">

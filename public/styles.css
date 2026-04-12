@@ -392,3 +392,12 @@ code, pre, textarea { font-family: var(--mono); font-variant-ligatures: none; fo
 .part-head.open h2::after, .week span.on, .hint::before { color: var(--negro); }
 .trail .count { color: var(--texto); }
 .node.locked .stone { color: var(--linea); }
+
+/* Objetivos de la lección: qué sabrás hacer al terminar. */
+.goals { margin: 0 0 24px; padding: 18px 22px; border-radius: 24px; border: var(--borde); background: var(--azul-claro); box-shadow: var(--sombra); }
+.goals h2 { font-size: 1.25rem; margin-bottom: 8px; }
+.goals ul { margin: 0; padding-left: 22px; }
+.goals li + li { margin-top: 4px; }
+.goals li::marker { color: var(--amarillo); }
+/* Las pistas pueden traer una línea de código en varias líneas. */
+.hint { white-space: pre-line; }

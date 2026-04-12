@@ -429,6 +429,166 @@ Un texto se recorre con for igual que una lista: letra a letra.`,
     learn: ['Recorrer un texto con for'],
     search: ['"python recorrer string"'],
   },
+  {
+    id: 'pb-16', track: 'pybase', level: 4, lesson: 'l-fund-recetas', title: 'Dar la vuelta a un texto',
+    brief: `Completa **invertir(texto)** para que devuelva el texto al revés.
+
+Ejemplos: invertir("hola") → "aloh", invertir("a") → "a", invertir("") → ""
+
+Hay dos formas: con un bucle que va pegando cada letra **delante**, o con el corte texto[::-1]. Prueba las dos.`,
+    starter: `def invertir(texto):
+    resultado = ""
+    for c in texto:
+        # pega c DELANTE de lo que llevas: resultado = c + resultado
+        pass
+    return resultado
+`,
+    solution: `def invertir(texto):
+    return texto[::-1]
+`,
+    checks: [
+      [/def\s+invertir\s*\(\s*\w+\s*\)/, 'Función invertir', 'No cambies la primera línea.'],
+      [/\[\s*::\s*-1\s*\]|=\s*\w+\s*\+\s*\w+|reversed\s*\(/, 'Inviertes el texto', 'resultado = c + resultado dentro del bucle, o texto[::-1].', 2],
+      [/return\s+/, 'Usas return', 'Devuelve el texto invertido.'],
+    ],
+    hints: ['Con "hola": "" → "h" → "oh" → "loh" → "aloh". Cada letra nueva va delante.', 'resultado = c + resultado', 'Versión corta: return texto[::-1]'],
+    learn: ['Construir un texto en un bucle', 'Slicing con paso -1'],
+    search: ['"python invertir string"'],
+  },
+  {
+    id: 'pb-17', track: 'pybase', level: 4, lesson: 'l-fund-recetas', title: 'Limpiar un texto',
+    brief: `Completa **limpiar(texto)** para que devuelva el texto en **minúsculas** y **solo con letras y números** (sin espacios ni signos).
+
+Ejemplos:
+- limpiar("Hola, Mundo!") → "holamundo"
+- limpiar("A 1 b 2") → "a1b2"
+- limpiar("¿¡?!") → ""
+
+Es justo lo que necesitas para el reto de palíndromos (py-1).`,
+    starter: `def limpiar(texto):
+    resultado = ""
+    for c in texto:
+        # si c es letra o número (c.isalnum()), añade c.lower() al resultado
+        pass
+    return resultado
+`,
+    solution: `def limpiar(texto):
+    resultado = ""
+    for c in texto:
+        if c.isalnum():
+            resultado += c.lower()
+    return resultado
+`,
+    checks: [
+      [/def\s+limpiar\s*\(\s*\w+\s*\)/, 'Función limpiar', 'No cambies la primera línea.'],
+      [/isalnum|isalpha/, 'Filtras letras y números', 'Usa c.isalnum() para quedarte con letras y números.', 2],
+      [/\.lower\s*\(/, 'Pasas a minúsculas', 'Usa .lower().', 2],
+    ],
+    hints: ['"a".isalnum() es True; " ".isalnum() y ",".isalnum() son False.', 'if c.isalnum():\n            resultado += c.lower()'],
+    learn: ['isalnum() y lower()', 'Normalizar texto antes de comparar'],
+    search: ['"python isalnum"'],
+  },
+  {
+    id: 'pb-18', track: 'pybase', level: 4, lesson: 'l-fund-recetas', title: 'Partir un texto: las iniciales',
+    brief: `Completa **iniciales(nombre)** para que devuelva la primera letra de cada palabra, en mayúscula y juntas.
+
+Ejemplos:
+- iniciales("ana maría lópez") → "AML"
+- iniciales("Luis") → "L"
+- iniciales("") → ""
+
+texto.split() parte un texto en una lista de palabras: "ana maría".split() → ["ana", "maría"]`,
+    starter: `def iniciales(nombre):
+    resultado = ""
+    for palabra in nombre.split():
+        # palabra[0] es su primera letra; pásala a mayúscula con .upper()
+        pass
+    return resultado
+`,
+    solution: `def iniciales(nombre):
+    resultado = ""
+    for palabra in nombre.split():
+        resultado += palabra[0].upper()
+    return resultado
+`,
+    checks: [
+      [/def\s+iniciales\s*\(\s*\w+\s*\)/, 'Función iniciales', 'No cambies la primera línea.'],
+      [/\.split\s*\(/, 'Partes en palabras', 'Usa nombre.split().', 2],
+      [/\[\s*0\s*\]/, 'Tomas la primera letra', 'palabra[0] es la primera letra.'],
+      [/\.upper\s*\(/, 'Pasas a mayúscula', 'Usa .upper().'],
+    ],
+    hints: ['Recorre la lista que devuelve split().', 'resultado += palabra[0].upper()'],
+    learn: ['split()', 'Índices: texto[0]'],
+    search: ['"python split"'],
+  },
+  {
+    id: 'pb-19', track: 'pybase', level: 4, lesson: 'l-fund-datos-errores', title: 'Tu primer diccionario: contar palabras',
+    brief: `Completa **contar_palabras(texto)** para que devuelva un **diccionario** con cuántas veces aparece cada palabra. Pasa el texto a minúsculas primero.
+
+Ejemplos:
+- contar_palabras("el gato y el perro") → {"el": 2, "gato": 1, "y": 1, "perro": 1}
+- contar_palabras("Hola hola") → {"hola": 2}
+- contar_palabras("") → {}`,
+    starter: `def contar_palabras(texto):
+    conteo = {}
+    for palabra in texto.lower().split():
+        # conteo.get(palabra, 0) da lo que lleva esa palabra (o 0 si es nueva)
+        # súmale 1 y guárdalo en conteo[palabra]
+        pass
+    return conteo
+`,
+    solution: `def contar_palabras(texto):
+    conteo = {}
+    for palabra in texto.lower().split():
+        conteo[palabra] = conteo.get(palabra, 0) + 1
+    return conteo
+`,
+    checks: [
+      [/def\s+contar_palabras\s*\(\s*\w+\s*\)/, 'Función contar_palabras', 'No cambies la primera línea.'],
+      [/\{\s*\}|dict\s*\(|Counter|defaultdict/, 'Creas un diccionario', 'Empieza con conteo = {}.'],
+      [/\.get\s*\(|\bin\s+conteo|Counter|defaultdict/, 'Manejas las palabras nuevas', 'conteo.get(palabra, 0) evita el KeyError.', 2],
+      [/\.lower\s*\(/, 'Ignoras mayúsculas', 'Usa texto.lower().'],
+    ],
+    hints: ['conteo["el"] = 1 crea o cambia la clave "el".', 'conteo[palabra] = conteo.get(palabra, 0) + 1'],
+    learn: ['Diccionarios', 'get con valor por defecto'],
+    search: ['"python diccionario get"'],
+  },
+  {
+    id: 'pb-20', track: 'pybase', level: 4, lesson: 'l-fund-datos-errores', title: 'Recorrer un diccionario: el mejor alumno',
+    brief: `Completa **mejor_alumno(notas)**. Recibe un diccionario nombre → nota y devuelve el **nombre** de quien tiene la nota más alta. Si el diccionario está vacío, devuelve **None**.
+
+Ejemplos:
+- mejor_alumno({"Ana": 7, "Luis": 9, "Zoe": 8}) → "Luis"
+- mejor_alumno({"Ana": 5}) → "Ana"
+- mejor_alumno({}) → None
+
+Con notas.items() recorres nombre y nota a la vez.`,
+    starter: `def mejor_alumno(notas):
+    mejor_nombre = None
+    mejor_nota = None
+    for nombre, nota in notas.items():
+        # si es el primero (mejor_nota is None) o tiene más nota, guárdalo
+        pass
+    return mejor_nombre
+`,
+    solution: `def mejor_alumno(notas):
+    mejor_nombre = None
+    mejor_nota = None
+    for nombre, nota in notas.items():
+        if mejor_nota is None or nota > mejor_nota:
+            mejor_nombre = nombre
+            mejor_nota = nota
+    return mejor_nombre
+`,
+    checks: [
+      [/def\s+mejor_alumno\s*\(\s*\w+\s*\)/, 'Función mejor_alumno', 'No cambies la primera línea.'],
+      [/\.items\s*\(|max\s*\(/, 'Recorres el diccionario', 'for nombre, nota in notas.items():', 2],
+      [/is\s+None|not\s+notas|len\s*\(/, 'Tienes en cuenta el caso vacío', 'Empieza con mejor_nombre = None para el diccionario vacío.'],
+    ],
+    hints: ['Es el mismo patrón que "el mayor de una lista", pero guardando también el nombre.', 'if mejor_nota is None or nota > mejor_nota:', 'Dentro del if, actualiza las dos variables: mejor_nombre = nombre y mejor_nota = nota.'],
+    learn: ['items() de un diccionario', 'None como "todavía no hay ninguno"'],
+    search: ['"python dict items"'],
+  },
 ];
 
 module.exports = { track, challenges };
