@@ -2,5 +2,10 @@
   "name": "academia-codigo",
   "version": "1.0.0",
   "private": true,
-  "scripts": { "start": "node server.js" }
+  "scripts": {
+    "start": "node server.js",
+    "revisar": "node scripts/revisar.js",
+    "revisar:todo": "node scripts/revisar.js --todo",
+    "hooks": "git config core.hooksPath .githooks"
+  }
 }
