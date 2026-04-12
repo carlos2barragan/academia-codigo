@@ -21,6 +21,7 @@ const DIR = path.join(__dirname, 'lessons_md');
 
 const grupos = [
   { id: 'empezar', nombre: 'Empieza aquí', texto: 'Cómo sacarle el máximo a esta plataforma y cómo estudiar para que se te quede.' },
+  { id: 'proyectos', nombre: 'Proyectos para tu GitHub', texto: 'Un proyecto pequeño al final de cada etapa, para subir a GitHub y enseñar en una entrevista. Empieza por cómo subirlos.' },
   { id: 'fundamentos', nombre: 'Fundamentos: escribir tu primer código', texto: 'Variables, bloques, bucles, funciones, errores y peticiones HTTP. Lo que necesitas saber escribir antes de hacer el primer reto.' },
   { id: 'sql', nombre: 'Bases de datos y SQL', texto: 'Preguntarle datos a una base de datos: filtrar, unir tablas y agrupar. Prepara los retos de la ruta SQL.' },
   { id: 'java', nombre: 'Java', texto: 'Clases, colecciones, interfaces y concurrencia en el lenguaje más usado en backend empresarial.' },
@@ -28,7 +29,10 @@ const grupos = [
   { id: 'estructuras', nombre: 'Estructuras de datos y diseño', texto: 'Las piezas con las que se construye todo: pilas, cachés, grafos, y cómo pasar de un problema a un diseño.' },
   { id: 'docker', nombre: 'Docker desde cero', texto: 'Qué es un contenedor, los comandos del día a día, cómo escribir un Dockerfile y cómo levantar varios servicios con Compose.' },
   { id: 'cloud', nombre: 'La nube: AWS, Azure y Google Cloud', texto: 'Lo que piden muchísimas ofertas de trabajo: servicios, permisos, redes, desplegar tu contenedor y cómo prepararte para el empleo.' },
+  { id: 'kubernetes', nombre: 'Kubernetes desde cero', texto: 'Pods, Deployments, Services, configuración, salud, actualizaciones sin cortes e Ingress, con un clúster en tu propio PC.' },
+  { id: 'terraform', nombre: 'Terraform desde cero', texto: 'Infraestructura como código: crear, cambiar y borrar infraestructura con archivos .tf, gratis en tu PC con Docker y después en la nube.' },
   { id: 'infra', nombre: 'Infraestructura y despliegue', texto: 'Contenedores, automatización, CI/CD, Kubernetes y Terraform: llevar tu código a producción.' },
+  { id: 'iaauto', nombre: 'IA y automatizaciones desde cero', texto: 'Qué es un LLM, prompts, usar la API con JSON fiable, qué es un harness y cómo construir el tuyo, Hermes Agent y Claude Code, MCP y automatizaciones que funcionan solas.' },
   { id: 'agentes', nombre: 'Agentes de IA', texto: 'Llamar a un LLM, darle herramientas y rodearlo de un arnés fiable y medible.' },
   { id: 'prod', nombre: 'Senior: código de producción', texto: 'Resiliencia, rendimiento y pruebas que atrapan bugs. Para la Parte 2.' },
   { id: 'sis', nombre: 'Senior: sistemas y datos', texto: 'Diseño de sistemas distribuidos y bases de datos avanzadas. Para la Parte 2.' },

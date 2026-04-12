@@ -85,8 +85,25 @@ Un programa pequeño, pero tuyo de principio a fin:
 
 Si lo consigues, has usado en un solo proyecto todo lo del mes: funciones, diccionarios, peticiones, Git y Docker.
 
-## Y después: la nube
-Cuando termines, el siguiente paso que más piden las ofertas es **la nube** (AWS, Azure y Google Cloud). En Aprender, el grupo **La nube** tiene su propio plan de 4 semanas más: servicios, permisos, redes, subir tu mini proyecto a internet y qué certificación hacer primero.
+## Proyectos para tu GitHub
+Además de los retos, al final de cada etapa hay un **proyecto pequeño** para subir a GitHub (grupo **Proyectos para tu GitHub** en Aprender). En este mes caben los tres primeros:
+
+- **Proyecto 1, calculadora de notas**: el día 7, en lugar del repaso, o el fin de semana de la semana 1.
+- **Proyecto 2, analizador de texto**: el día 14.
+- **Proyecto 3, tareas en la terminal**: el día 21, con ramas y pull requests.
+
+El mini proyecto de los días 27 y 28 es un primer contacto con el **Proyecto 4, API del tiempo en Docker**. Si lo terminas, ya tienes cuatro proyectos en tu GitHub.
+
+## Y después: la nube, Kubernetes y Terraform
+Cuando termines, lo siguiente que más piden las ofertas es, por este orden:
+
+1. **La nube** (AWS, Azure y Google Cloud): tiene su propio plan de 4 semanas en la lección de empleo del grupo La nube. Proyecto 5: tu API en internet.
+2. **Kubernetes desde cero**: un clúster en tu PC. Proyecto 6: tu API en Kubernetes.
+3. **Terraform desde cero**: infraestructura como código, gratis con Docker. Proyecto 7.
+4. **Infraestructura**: CI/CD con GitHub Actions. Proyecto 8: todo automático y tu portafolio listo.
+5. **IA y automatizaciones desde cero** y **Agentes de IA**: prompts, harnesses, Hermes Agent, MCP y automatizaciones. Proyecto 9: tu agente que trabaja solo cada mañana.
+
+A una hora al día, cuenta con unas 2 o 3 semanas para cada uno.
 
 ## Cómo saber si vas bien
 - **Vas bien** si al final de cada semana puedes reescribir los retos del día de repaso sin mirar.
