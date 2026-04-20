@@ -609,6 +609,20 @@ C.splice(C.findIndex((c) => c.track === 'infra'), 0, ...DOCKER.challenges);
 const CLOUD = require('./challenges_cloud');
 TRACKS.splice(TRACKS.findIndex((t) => t.id === 'infra'), 0, CLOUD.track);
 C.splice(C.findIndex((c) => c.track === 'infra'), 0, ...CLOUD.challenges);
+for (const extra of [require('./challenges_k8s'), require('./challenges_terraform')]) {
+  TRACKS.splice(TRACKS.findIndex((t) => t.id === 'infra'), 0, extra.track);
+  C.splice(C.findIndex((c) => c.track === 'infra'), 0, ...extra.challenges);
+}
+
+// IA y automatizaciones paso a paso: justo antes de Agentes de IA.
+const IA = require('./challenges_ia');
+TRACKS.splice(TRACKS.findIndex((t) => t.id === 'agentes'), 0, IA.track);
+C.splice(C.findIndex((c) => c.track === 'agentes'), 0, ...IA.challenges);
+
+// Proyectos para tu GitHub: cierran la Parte 1.
+const PROYECTOS = require('./challenges_proyectos');
+TRACKS.push(PROYECTOS.track);
+C.push(...PROYECTOS.challenges);
 
 // Parte 2: Senior (se agrega al final).
 const SENIOR = require('./challenges_senior');
