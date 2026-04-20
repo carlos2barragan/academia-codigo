@@ -5,11 +5,11 @@ const inlineMd = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(
 // Markdown mínimo: ## títulos, listas con "- ", tablas con |, bloques ~~~ y **negrita**
 function lessonBody(text) {
   const out = [];
-  let list = [], table = [], code = null, ordered = false;
+  let list = [], table = [], code = null, ordered = false, start = 1;
   const flushList = () => {
     if (list.length) {
-      const tag = ordered ? 'ol' : 'ul';
-      out.push(`<${tag}>` + list.map((l) => '<li>' + inlineMd(l) + '</li>').join('') + `</${tag}>`);
+      const open = ordered ? (start > 1 ? `<ol start="${start}">` : '<ol>') : '<ul>';
+      out.push(open + list.map((l) => '<li>' + inlineMd(l) + '</li>').join('') + (ordered ? '</ol>' : '</ul>'));
       list = [];
     }
   };
@@ -29,7 +29,11 @@ function lessonBody(text) {
     } else if (code) code.push(line);
     else if (line.startsWith('|')) { flushList(); table.push(line.trim()); }
     else if (line.startsWith('- ')) { flushTable(); if (ordered) flushList(); ordered = false; list.push(line.slice(2)); }
-    else if (/^\d+\. /.test(line)) { flushTable(); if (!ordered) flushList(); ordered = true; list.push(line.replace(/^\d+\. /, '')); }
+    else if (/^\d+\. /.test(line)) {
+      flushTable(); if (!ordered) flushList();
+      if (!list.length) start = parseInt(line, 10);
+      ordered = true; list.push(line.replace(/^\d+\. /, ''));
+    }
     else {
       flushList(); flushTable();
       if (line.startsWith('## ')) out.push('<h2>' + inlineMd(line.slice(3)) + '</h2>');
@@ -112,7 +116,10 @@ async function lessonPage(id) {
   $('#readBtn').addEventListener('click', async (e) => {
     const btn = e.currentTarget;
     const next = btn.getAttribute('aria-pressed') !== 'true';
-    await api('/api/lesson-read', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: l.id, leida: next }) });
+    try { await postJson('/api/lesson-read', { id: l.id, leida: next }); } catch (err) {
+      if (err instanceof SinSesion) authPage(); else toast(err.message);
+      return;
+    }
     btn.setAttribute('aria-pressed', String(next));
     btn.textContent = next ? 'Marcada como leída ✓' : 'Marcar como leída';
     const eraMision = state.hoy.misiones.some((m) => m.id === l.id && !m.done);
