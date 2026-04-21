@@ -342,6 +342,166 @@ contar(mensaje) dice cuántos tokens ocupa un mensaje.`,
     learn: ['Ventana de contexto', 'Recorte y resumen del historial'],
     search: ['anthropic.com/engineering/effective-context-engineering-for-ai-agents'],
   },
+  {
+    id: 'ai-9', track: 'iabase', level: 2, lesson: 'l-ia-hermes', title: 'Escribe una skill',
+    lang: 'markdown',
+    brief: `Escribe el **SKILL.md** de una skill para Hermes Agent o Claude Code que prepare el **resumen semanal de tus commits**. Debe tener:
+- la cabecera entre **---** con **name** (en minúsculas y con guiones) y **description** que diga qué hace y **cuándo usarla**;
+- **pasos numerados**, incluido el comando **git log** que usarías;
+- qué hacer **si no hay commits**;
+- el **formato** de salida.`,
+    starter: `---
+name:
+description:
+---
+
+# Resumen semanal de commits
+
+1.
+`,
+    solution: `---
+name: resumen-commits
+description: Prepara un resumen de los commits de la última semana en el repositorio actual. Úsala cuando pidan qué he hecho esta semana, el resumen semanal o un informe de avances.
+---
+
+# Resumen semanal de commits
+
+1. Ejecuta git log --since="7 days ago" --pretty=format:"%h %ad %s" --date=short en la carpeta del repositorio.
+2. Si no hay commits, responde "Esta semana no hay commits en este repositorio." y termina.
+3. Agrupa los commits por tema (funcionalidades, correcciones, documentación) según su mensaje.
+4. Escribe el resumen con el formato de abajo, en español y sin inventar nada que no esté en los commits.
+
+## Formato
+
+Resumen de la semana (N commits)
+- Funcionalidades: ...
+- Correcciones: ...
+- Documentación: ...
+`,
+    checks: [
+      [/^---\s*\n[\s\S]*?^name:\s*[a-z0-9]+(-[a-z0-9]+)+\s*$/m, 'Nombre en minúsculas con guiones', 'name: resumen-commits', 2],
+      [/^description:\s*\S.{25,}/m, 'Descripción', 'description: qué hace y cuándo usarla, en una o dos frases.', 2],
+      [/^description:.*(cuando|úsala|usala|si (piden|pregunta))/im, 'Dice cuándo usarla', 'Añade a la description cuándo debe usarla: "Úsala cuando pidan...".', 2],
+      [/^\s*2\.\s+\S/m, 'Pasos numerados', 'Escribe los pasos con 1., 2., 3....'],
+      [/git\s+log/, 'El comando git log', 'git log --since="7 days ago" ...', 2],
+      [/no hay commits|sin commits|ning[uú]n commit/i, 'Caso sin commits', 'Di qué hacer si no hay commits.'],
+      [/formato/i, 'Formato de salida', 'Añade una sección con el formato del resumen.'],
+    ],
+    hints: ['El agente decide con la description si carga la skill: di cuándo usarla.', 'git log --since="7 days ago" muestra los commits de la última semana.', 'Pide que no invente: solo lo que esté en los commits.'],
+    learn: ['Skills (SKILL.md)', 'Instrucciones para agentes'],
+    search: ['agentskills.io', 'docs.claude.com agent skills'],
+  },
+  {
+    id: 'ai-10', track: 'iabase', level: 3, lesson: 'l-ia-mcp', title: 'Tu propio servidor MCP',
+    brief: `Escribe un **servidor MCP** en Python con **FastMCP** llamado **"notas"** con dos herramientas:
+- **guardar_nota(texto: str) -> str**: añade el texto a la lista **NOTAS** y devuelve **"Nota guardada"**;
+- **buscar_notas(palabra: str) -> str**: devuelve las notas que contienen la palabra (sin importar mayúsculas), una por línea, o **"No hay notas con esa palabra"**.
+
+Cada herramienta con un **docstring** que diga qué hace y cuándo usarla, y al final **mcp.run()**.`,
+    starter: `from mcp.server.fastmcp import FastMCP
+
+mcp = FastMCP("notas")
+NOTAS = []
+
+# @mcp.tool()
+# def guardar_nota(...)
+
+# @mcp.tool()
+# def buscar_notas(...)
+
+# arranca el servidor
+`,
+    solution: `from mcp.server.fastmcp import FastMCP
+
+mcp = FastMCP("notas")
+NOTAS = []
+
+
+@mcp.tool()
+def guardar_nota(texto: str) -> str:
+    """Guarda una nota. Úsala cuando el usuario pida apuntar o recordar algo."""
+    NOTAS.append(texto)
+    return "Nota guardada"
+
+
+@mcp.tool()
+def buscar_notas(palabra: str) -> str:
+    """Busca notas que contienen una palabra. Úsala cuando pregunten qué apuntaron sobre algo."""
+    encontradas = [n for n in NOTAS if palabra.lower() in n.lower()]
+    if not encontradas:
+        return "No hay notas con esa palabra"
+    return "\\n".join(encontradas)
+
+
+if __name__ == "__main__":
+    mcp.run()
+`,
+    checks: [
+      [/FastMCP\(\s*["']notas["']\s*\)/, 'Servidor "notas"', 'mcp = FastMCP("notas")'],
+      [/@mcp\.tool\(\)\s*\ndef\s+guardar_nota\(\s*texto\s*:\s*str\s*\)/, 'guardar_nota como herramienta', '@mcp.tool()\ndef guardar_nota(texto: str) -> str:', 2],
+      [/@mcp\.tool\(\)\s*\ndef\s+buscar_notas\(\s*palabra\s*:\s*str\s*\)/, 'buscar_notas como herramienta', '@mcp.tool()\ndef buscar_notas(palabra: str) -> str:', 2],
+      [/def\s+\w+\([^)]*\)[^:]*:\s*\n\s+"""[^"]{20,}"""/, 'Docstrings que explican', 'Cada herramienta lleva un docstring con qué hace y cuándo usarla: es lo que ve el modelo.', 2],
+      [/\.lower\(\)/, 'Sin importar mayúsculas', 'palabra.lower() in nota.lower()'],
+      [/No hay notas con esa palabra/, 'Mensaje si no hay resultados', 'return "No hay notas con esa palabra"'],
+      [/mcp\.run\(\)/, 'Arrancas el servidor', 'mcp.run()'],
+    ],
+    hints: ['El nombre, los parámetros con tipo y el docstring son la "interfaz" que ve el modelo.', 'Una lista por comprensión filtra: [n for n in NOTAS if ...].'],
+    learn: ['Model Context Protocol', 'Diseño de herramientas'],
+    search: ['modelcontextprotocol.io/quickstart/server', 'github.com/modelcontextprotocol/python-sdk'],
+  },
+  {
+    id: 'ai-11', track: 'iabase', level: 3, lesson: 'l-ia-automatizar', title: 'Diseña una automatización con IA',
+    lang: 'texto',
+    brief: `Diseña una automatización que cada mañana lea las **facturas en PDF** que llegan a un email, saque **proveedor, fecha y total**, las apunte en una hoja de cálculo y avise si alguna es rara. Escribe:
+- el **disparador**,
+- los **pasos**, marcando cuáles hace el **código** y cuáles el **modelo**,
+- cómo **validas** lo que extrae el modelo,
+- qué pasa si algo **falla** (reintentos, alertas),
+- cómo evitas procesar **dos veces** la misma factura,
+- dónde hay un **humano** que aprueba,
+- cómo controlas el **coste** y qué **permisos** tiene.`,
+    starter: `Responde a cada punto del enunciado, uno detrás de otro.
+
+1.
+2.
+3.
+`,
+    solution: `Disparador: cada día a las 8:00 con GitHub Actions (schedule) o el Programador de tareas.
+
+Pasos:
+1. Leer los emails nuevos con PDF adjunto (API del correo, solo lectura) -> código
+2. Saltar los que ya están en la lista de procesados (id del email) -> código
+3. Sacar el texto del PDF -> código
+4. Extraer proveedor, fecha y total en JSON con una herramienta con esquema -> modelo pequeño
+5. Validar el JSON -> código
+6. Apuntar la fila en la hoja de cálculo -> código
+7. Enviar a Slack el resumen y las facturas raras -> código
+
+Validación: compruebo que están las tres claves, que la fecha es una fecha real, que el total es un número positivo y que coincide con algún importe que aparece en el texto del PDF. Si no, la marco como "revisar a mano".
+
+Si falla: reintentos con espera exponencial (3 intentos) para la API del modelo y del correo. Si sigue fallando, alerta por Slack con el error. Todo queda en un log con tokens y coste.
+
+No repetir: guardo el id de cada email procesado; si se ejecuta dos veces, salta los que ya están (idempotencia).
+
+Humano: las facturas raras (total muy distinto al habitual de ese proveedor, proveedor nuevo o validación fallida) no se pagan solas: una persona las revisa y aprueba en Slack.
+
+Coste y permisos: modelo pequeño, máximo 100 facturas por ejecución y límite de gasto en la consola del proveedor. El agente solo puede leer el correo (no enviar) y solo escribir en esa hoja; las claves están en los Secrets de GitHub.
+`,
+    checks: [
+      [/cada (d[ií]a|mañana)|cron|schedule|programador|a las \d/i, 'Disparador', 'Di cuándo se ejecuta: cada día a las 8 con cron, GitHub Actions...'],
+      [todas('c[oó]digo', 'modelo'), 'Código y modelo separados', 'Marca qué pasos hace el código y cuáles el modelo.', 2],
+      [/valid|comprueb/i, 'Validación', 'Explica cómo validas lo que extrae el modelo.', 2],
+      [/reintent|retry/i, 'Reintentos', 'Reintentos con espera para los errores.'],
+      [/alerta|avis|slack|telegram|email/i, 'Alertas', 'Que te llegue un aviso si falla.'],
+      [/idempot|ya procesad|dos veces|duplicad|\bids?\b/i, 'No procesar dos veces', 'Guarda los ids procesados para no repetir.', 2],
+      [/humano|persona|aprueb|revis/i, 'Humano en el bucle', 'Una persona aprueba lo raro o lo irreversible.', 2],
+      [/coste|costo|gasto|l[ií]mite/i, 'Control de coste', 'Modelo pequeño, máximo de llamadas, límite de gasto.'],
+      [/permiso|solo (puede )?leer|s[oó]lo lectura|secret/i, 'Permisos mínimos', 'Solo los permisos necesarios y las claves en secretos.'],
+    ],
+    hints: ['Si puedes dibujar los pasos en un papel, es un flujo fijo: el modelo solo en el paso de extraer.', 'Piensa qué pasa si se ejecuta dos veces o si el modelo se inventa un total.'],
+    learn: ['Flujos con IA', 'Fiabilidad', 'Humano en el bucle'],
+    search: ['anthropic.com/engineering/building-effective-agents', 'docs.n8n.io'],
+  },
 ];
 
 module.exports = { track, challenges };
