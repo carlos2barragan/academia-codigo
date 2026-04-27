@@ -279,6 +279,76 @@ Escribe solo el trozo del contenedor.`,
     learn: ['readinessProbe y livenessProbe', 'requests y limits'],
     search: ['"kubernetes liveness readiness probes"'],
   },
+  {
+    id: 'k8s-7', track: 'k8s', level: 3, lesson: 'l-k8s-operar', title: 'Escalar, actualizar y volver atrás',
+    lang: 'bash',
+    brief: `Tu Deployment **web** tiene un contenedor llamado **web**. Escribe, uno por línea, los comandos para:
+1. subirlo a **5 réplicas**,
+2. cambiar la imagen del contenedor web a **tiempo:1.1**,
+3. esperar y ver cómo va la actualización,
+4. volver a la versión anterior porque la nueva falla,
+5. ver los pods de todos los namespaces.`,
+    starter: `# 1. escalar
+# 2. nueva imagen
+# 3. ver la actualización
+# 4. volver atrás
+# 5. pods de todos los namespaces
+`,
+    solution: `kubectl scale deployment web --replicas=5
+kubectl set image deployment/web web=tiempo:1.1
+kubectl rollout status deployment/web
+kubectl rollout undo deployment/web
+kubectl get pods -A
+`,
+    checks: [
+      [/kubectl\s+scale\s+(deployment\s+web|deployment\/web|deploy\s+web|deploy\/web)\s+--replicas[=\s]5/, 'Escalas a 5', 'kubectl scale deployment web --replicas=5', 2],
+      [/kubectl\s+set\s+image\s+(deployment|deploy)\/web\s+web=tiempo:1\.1/, 'Cambias la imagen', 'kubectl set image deployment/web web=tiempo:1.1 (contenedor=imagen)', 2],
+      [/kubectl\s+rollout\s+status\s+(deployment|deploy)[\/\s]web/, 'Sigues la actualización', 'kubectl rollout status deployment/web'],
+      [/kubectl\s+rollout\s+undo\s+(deployment|deploy)[\/\s]web/, 'Vuelves atrás', 'kubectl rollout undo deployment/web', 2],
+      [/kubectl\s+get\s+pods?\s+(-A|--all-namespaces)/, 'Todos los namespaces', 'kubectl get pods -A'],
+    ],
+    hints: ['rollout es la familia de comandos de las actualizaciones: status, history, undo.', 'En set image, lo de antes del = es el nombre del contenedor.', 'Recuerda cambiar también el archivo: el clúster y Git deben coincidir.'],
+    learn: ['scale', 'Rolling updates', 'rollout undo'],
+    search: ['kubernetes.io/docs/tutorials/kubernetes-basics/update'],
+  },
+  {
+    id: 'k8s-8', track: 'k8s', level: 3, lesson: 'l-k8s-operar', title: 'Un Ingress para tu app',
+    brief: `Escribe un **Ingress** llamado **web** que mande todas las peticiones a **tiempo.local** (ruta **/**, pathType **Prefix**) al Service **web** en el puerto **80**.`,
+    starter: `apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+spec:
+  rules:
+    # - host ...
+`,
+    solution: `apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+spec:
+  rules:
+    - host: tiempo.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  number: 80
+`,
+    checks: [
+      [/-\s*host:\s*tiempo\.local/, 'Host tiempo.local', '- host: tiempo.local', 2],
+      [/-\s*path:\s*\/\s*\n\s+pathType:\s*Prefix/, 'Ruta / con Prefix', '- path: /\n  pathType: Prefix', 2],
+      [/backend:\s*\n\s+service:\s*\n\s+name:\s*web/, 'Backend al Service web', 'backend:\n  service:\n    name: web', 2],
+      [/port:\s*\n\s+number:\s*80/, 'Puerto 80', 'port:\n  number: 80'],
+    ],
+    hints: ['rules es una lista; cada regla tiene host y http.paths.', 'El backend apunta a un Service, nunca a un pod.'],
+    learn: ['Ingress', 'Ingress controller'],
+    search: ['kubernetes.io/docs/concepts/services-networking/ingress'],
+  },
 ];
 
 module.exports = { track, challenges };
