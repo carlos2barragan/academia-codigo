@@ -325,6 +325,96 @@ El estado (terraform.tfstate) y la carpeta .terraform están en el .gitignore. E
 `,
     ['keep_locally = true en docker_image evita que destroy borre tu imagen.', 'Prueba en una carpeta limpia: si init, apply y destroy funcionan a la primera, está bien.']),
 
+  proyecto('pr-8', 3, 'l-proy-cicd', 'Proyecto 8: CI/CD y tu portafolio', 'tiempo-api', '<cómo se ejecuta y qué comprueba el CI>',
+    `Al terminar **Infraestructura**. Añade un **GitHub Actions** en **.github/workflows/ci.yml** que pase las **pruebas**, construya la imagen de **Docker** y valide **Terraform** en cada pull request. Protege main y añade la **insignia** de CI al README.`,
+    [
+      [/actions\/workflows\/[\w.-]+\.ya?ml\/badge\.svg/, 'Insignia de CI', '![CI](https://github.com/tu-usuario/tiempo-api/actions/workflows/ci.yml/badge.svg)', 2],
+      [/GitHub Actions|\.github\/workflows/i, 'Explicas el CI', 'Cuenta qué hace el GitHub Actions.', 2],
+      [/pytest|pruebas/i, 'Pasa las pruebas', 'El CI pasa las pruebas.'],
+      [/docker\s+build|imagen/i, 'Construye la imagen', 'El CI construye la imagen de Docker.'],
+      [/terraform\s+(fmt|validate)|Terraform/, 'Valida Terraform', 'El CI ejecuta terraform fmt -check y validate.'],
+      [/Docker[\s\S]*Kubernetes|Kubernetes[\s\S]*Docker/, 'El proyecto completo', 'Resume todo lo que tiene: Docker, nube, Kubernetes y Terraform.'],
+    ],
+    `Repositorio: https://github.com/carlos/tiempo-api
+
+![CI](https://github.com/carlos/tiempo-api/actions/workflows/ci.yml/badge.svg)
+
+# API del tiempo
+
+API en Python con Flask, empaquetada con Docker, desplegada en Cloud Run, con manifiestos de Kubernetes, infraestructura en Terraform y CI con GitHub Actions.
+
+## Cómo ejecutarlo
+
+- Python: python app.py
+- Docker: docker build -t tiempo:1.0 . y docker run --rm -p 8080:8080 tiempo:1.0
+- Kubernetes: kubectl apply -f k8s/
+- Terraform: cd infra y terraform apply
+
+## CI
+
+En cada pull request, GitHub Actions (.github/workflows/ci.yml) pasa las pruebas con pytest, construye la imagen de Docker y ejecuta terraform fmt -check y terraform validate. main está protegida: solo entra lo que pasa el CI.
+
+## Ejemplo
+
+    GET /tiempo?ciudad=Madrid -> {"ciudad": "Madrid", "temperatura": 21.3}
+
+## Qué aprendí
+
+- A automatizar las comprobaciones para que nada roto llegue a main.
+- A juntar en un proyecto todo lo aprendido: Python, Docker, nube, Kubernetes y Terraform.
+`,
+    ['El workflow va en .github/workflows/ci.yml.', 'Rompe una prueba a propósito para ver el pull request en rojo, y arréglala.']),
+
+  proyecto('pr-9', 3, 'l-proy-agente', 'Proyecto 9: tu agente de automatizaciones', 'agente-tiempo', '<cómo se ejecuta y cómo se programa>',
+    `Al terminar **IA y automatizaciones** y **Agentes**. Construye **agente.py**: un harness propio que usa tu API del tiempo como **herramienta**, con **límite de pasos**, **reintentos** y **log**, que cada mañana te manda el resumen por **Telegram** con **GitHub Actions**. Incluye **evals** y una comparación con **Hermes Agent**.`,
+    [
+      [/python3?\s+agente\.py/, 'Cómo ejecutarlo', 'python agente.py', 2],
+      [/herramienta|tool/i, 'Las herramientas', 'Explica qué herramientas tiene el agente.', 2],
+      [/schedule|cron|cada (d[ií]a|mañana)/i, 'Se ejecuta solo', 'Cuenta cómo se programa (GitHub Actions con schedule).', 2],
+      [/telegram/i, 'Telegram', 'Explica cómo llega el resumen a Telegram.'],
+      [/secret|variable(s)? de entorno|\.env/i, 'Claves seguras', 'Di dónde van las claves: Secrets de GitHub o variables de entorno.', 2],
+      [/eval|acierta|casos de prueba/i, 'Evals', 'Pon cuántas de tus preguntas de prueba acierta.', 2],
+      [/coste|costo|tokens|c[eé]ntimos|euros|\$/i, 'Coste', 'Apunta cuánto cuesta cada ejecución.'],
+      [/hermes/i, 'Comparación con Hermes', 'Compara tu harness con Hermes Agent.'],
+    ],
+    `Repositorio: https://github.com/carlos/agente-tiempo
+
+# Agente del tiempo
+
+Un agente con harness propio que cada mañana consulta mi API del tiempo y me manda un resumen por Telegram.
+
+## Cómo ejecutarlo
+
+    pip install -r requirements.txt
+    python agente.py
+
+Se ejecuta solo cada día a las 6:00 UTC con GitHub Actions (schedule en .github/workflows/diario.yml). Las claves (ANTHROPIC_API_KEY, TELEGRAM_TOKEN, TELEGRAM_CHAT_ID) están en los Secrets del repositorio.
+
+## Cómo funciona
+
+- Herramienta consultar_tiempo(ciudad): llama a mi API del proyecto 4.
+- Harness propio: bucle con límite de 6 pasos, reintentos con espera exponencial y log de cada paso con sus tokens.
+- Si algo falla, manda un aviso a Telegram.
+
+## Ejemplo
+
+    Madrid: 24 °C, soleado.
+    Barcelona: 19 °C, nublado.
+
+## Evals y coste
+
+Acierta 9 de 10 casos de prueba (falla al comparar tres ciudades a la vez). Cada ejecución gasta unos 1.800 tokens: menos de un céntimo al día.
+
+## Comparación con Hermes Agent
+
+Con Hermes hice lo mismo con una skill y una tarea programada en 20 minutos, y me da memoria y Telegram hechos. Con mi harness controlo exactamente los permisos, el log y el coste, y lo puedo probar con un modelo falso.
+
+## Qué aprendí
+
+- Que el agente es el modelo más el harness, y que el harness es código normal.
+- A no dejar una automatización sin log, sin límites y sin aviso de fallos.
+`,
+    ['Parte de tus soluciones de los retos ai-5 y ai-6.', 'Lanza el workflow a mano con workflow_dispatch para probarlo sin esperar a mañana.']),
 ];
 
 module.exports = { track, challenges };
