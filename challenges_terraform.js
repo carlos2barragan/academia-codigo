@@ -255,6 +255,97 @@ resource "docker_container" "web" {
     learn: ['for_each', 'each.key y each.value'],
     search: ['developer.hashicorp.com/terraform/language/meta-arguments/for_each'],
   },
+  {
+    id: 'tf-7', track: 'terraform', level: 3, lesson: 'l-tf-modulos', title: 'Un bucket S3 seguro',
+    brief: `Ahora en AWS. Escribe:
+- un **provider "aws"** con la región en **var.region**,
+- un **aws_s3_bucket "fotos"** con bucket **var.nombre_bucket** y la etiqueta **proyecto = "forja"**,
+- un **aws_s3_bucket_public_access_block "fotos"** que apunte al bucket (**aws_s3_bucket.fotos.id**) con las **cuatro** opciones de bloqueo a **true**.
+
+(Las variables puedes darlas por declaradas.)`,
+    starter: `# provider "aws" { ... }
+
+# resource "aws_s3_bucket" "fotos" { ... }
+
+# resource "aws_s3_bucket_public_access_block" "fotos" { ... }
+`,
+    solution: `provider "aws" {
+  region = var.region
+}
+
+resource "aws_s3_bucket" "fotos" {
+  bucket = var.nombre_bucket
+
+  tags = {
+    proyecto = "forja"
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "fotos" {
+  bucket                  = aws_s3_bucket.fotos.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+`,
+    checks: [
+      [/provider\s+"aws"\s*\{[^}]*region\s*=\s*var\.region/, 'Provider aws con región variable', 'provider "aws" {\n  region = var.region\n}', 2],
+      [/resource\s+"aws_s3_bucket"\s+"fotos"\s*\{[\s\S]*?bucket\s*=\s*var\.nombre_bucket/, 'Bucket con nombre variable', 'bucket = var.nombre_bucket', 2],
+      [/tags\s*=\s*\{[^}]*proyecto\s*=\s*"forja"/, 'Etiqueta proyecto', 'tags = {\n  proyecto = "forja"\n}'],
+      [/resource\s+"aws_s3_bucket_public_access_block"\s+"fotos"[\s\S]*bucket\s*=\s*aws_s3_bucket\.fotos\.id/, 'Bloqueo apuntando al bucket', 'bucket = aws_s3_bucket.fotos.id', 2],
+      [todas('block_public_acls\\s*=\\s*true', 'block_public_policy\\s*=\\s*true', 'ignore_public_acls\\s*=\\s*true', 'restrict_public_buckets\\s*=\\s*true'), 'Las cuatro opciones a true', 'block_public_acls, block_public_policy, ignore_public_acls y restrict_public_buckets = true', 3],
+    ],
+    hints: ['Es lo mismo que con Docker: provider, y recursos que se referencian.', 'El bloqueo de acceso público es un recurso aparte que apunta al bucket.'],
+    learn: ['Provider de AWS', 'Buckets seguros'],
+    search: ['registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_public_access_block'],
+  },
+  {
+    id: 'tf-8', track: 'terraform', level: 3, lesson: 'l-tf-modulos', title: 'Estado remoto y un módulo',
+    brief: `Prepara el proyecto para trabajar en equipo:
+1. en el bloque **terraform**, un **backend "s3"** con bucket **"forja-estado-terraform"**, key **"web/terraform.tfstate"**, region **"eu-west-1"** y **use_lockfile = true**;
+2. un **module "web"** con source **"./modulos/web"** que reciba **nombre = "tiempo"** y **puerto = 8081**;
+3. un **output "url_web"** con el valor **module.web.url**.`,
+    starter: `terraform {
+  # aquí va el backend remoto
+}
+
+# module "web" { ... }
+
+# output "url_web" { ... }
+`,
+    solution: `terraform {
+  backend "s3" {
+    bucket       = "forja-estado-terraform"
+    key          = "web/terraform.tfstate"
+    region       = "eu-west-1"
+    use_lockfile = true
+  }
+}
+
+module "web" {
+  source = "./modulos/web"
+
+  nombre = "tiempo"
+  puerto = 8081
+}
+
+output "url_web" {
+  value = module.web.url
+}
+`,
+    checks: [
+      [/backend\s+"s3"\s*\{/, 'Backend s3', 'terraform {\n  backend "s3" { ... }\n}', 2],
+      [/bucket\s*=\s*"forja-estado-terraform"[\s\S]*key\s*=\s*"web\/terraform\.tfstate"|key\s*=\s*"web\/terraform\.tfstate"[\s\S]*bucket\s*=\s*"forja-estado-terraform"/, 'Bucket y key del estado', 'bucket = "forja-estado-terraform"\nkey    = "web/terraform.tfstate"', 2],
+      [/use_lockfile\s*=\s*true/, 'Bloqueo del estado', 'use_lockfile = true evita que dos personas hagan apply a la vez.', 2],
+      [/module\s+"web"\s*\{[^}]*source\s*=\s*"\.\/modulos\/web"/, 'Módulo con source local', 'module "web" {\n  source = "./modulos/web"\n  ...\n}', 2],
+      [/module\s+"web"\s*\{[^}]*nombre\s*=\s*"tiempo"[^}]*puerto\s*=\s*8081|module\s+"web"\s*\{[^}]*puerto\s*=\s*8081[^}]*nombre\s*=\s*"tiempo"/, 'Le pasas las variables', 'nombre = "tiempo"\npuerto = 8081'],
+      [/output\s+"url_web"\s*\{[^}]*value\s*=\s*module\.web\.url/, 'Output del módulo', 'value = module.web.url'],
+    ],
+    hints: ['El backend va dentro del bloque terraform.', 'Un módulo se usa como una función: source y sus variables.', 'Los outputs de un módulo se leen con module.nombre.output.'],
+    learn: ['Backend remoto', 'Bloqueo del estado', 'Módulos'],
+    search: ['developer.hashicorp.com/terraform/language/settings/backends/s3', 'developer.hashicorp.com/terraform/language/modules'],
+  },
 ];
 
 // Pasa si el texto contiene todas las expresiones (en cualquier orden).
