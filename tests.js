@@ -209,4 +209,4 @@ check("cargar archivo inexistente no falla", lambda: not cargar_memoria(_ruta))
 guardar_memoria({"nombre": "Ana", "temas": ["java", "python"]}, _ruta)
 check("guardar y cargar conserva los datos", lambda: cargar_memoria(_ruta) == {"nombre": "Ana", "temas": ["java", "python"]})
 `),
-}, require('./tests_sql'), require('./tests_senior'), require('./tests_logica'), require('./tests_backend'), require('./tests_git'), require('./tests_ingles'), require('./tests_pybase'));
+}, require('./tests_sql'), require('./tests_senior'), require('./tests_logica'), require('./tests_backend'), require('./tests_git'), require('./tests_ingles'), require('./tests_pybase'), require('./tests_ia'));
