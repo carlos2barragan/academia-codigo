@@ -30,7 +30,8 @@ function tokenize(line) {
 
 function gitEnv(home) {
   const env = {};
-  for (const [k, v] of Object.entries(process.env)) if (!k.toUpperCase().startsWith('GIT_')) env[k] = v;
+  // Sin variables GIT_* del sistema ni claves del servidor (ANTHROPIC_API_KEY y similares).
+  for (const [k, v] of Object.entries(process.env)) if (!k.toUpperCase().startsWith('GIT_') && !/KEY|TOKEN|SECRET|PASSWORD|CLAVE/i.test(k)) env[k] = v;
   return { ...env, HOME: home, USERPROFILE: home, GIT_CONFIG_GLOBAL: path.join(home, '.gitconfig'), GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0', GIT_EDITOR: 'true', GIT_PAGER: 'cat', LC_ALL: 'C', LANGUAGE: 'C' };
 }
 

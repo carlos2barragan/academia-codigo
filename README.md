@@ -34,7 +34,21 @@ No hace falta `npm install`: el proyecto no usa paquetes externos.
 
 ## Arrancar
 
-**En Windows**, haz doble clic en `iniciar.bat`. Abre el navegador en `http://localhost:3000` y arranca el servidor.
+### Como app en Windows (recomendado)
+
+Haz doble clic en **`Instalar Forja.bat`** una sola vez. Crea el acceso directo **Forja** en el escritorio y en el menú Inicio, con su icono.
+
+Desde entonces, abre Forja con ese acceso directo:
+
+- se abre en **su propia ventana**, sin barra del navegador, como cualquier app;
+- arranca el servidor **sin ventana negra**, y si ya estaba encendido solo abre la ventana;
+- el servidor **se apaga solo** cuando llevas 20 minutos sin usar Forja.
+
+Si prefieres instalarla desde dentro, el botón **Instalar app** de la barra superior la instala con el sistema de apps de Edge o Chrome. Esa versión necesita que el servidor esté encendido: ábrela antes con el acceso directo o con `iniciar.bat`.
+
+### Con la consola visible
+
+**En Windows**, haz doble clic en `iniciar.bat`. Arranca el servidor en una ventana de consola (útil para ver errores) y abre Forja en su ventana de app.
 
 **En cualquier sistema**, desde la carpeta del proyecto:
 
@@ -48,9 +62,19 @@ Luego abre <http://localhost:3000>. Para detener el servidor, pulsa `Ctrl+C` en 
 Al arrancar verás en la terminal cómo se van a calificar los retos:
 
 ```
-Academia de código en http://localhost:3000
+Forja de código en http://localhost:3000
 Calificación: local por rúbrica (pon ANTHROPIC_API_KEY en .env para calificar con Claude)
 ```
+
+## Tu cuenta
+
+La primera vez, Forja te pide **crear una cuenta** (usuario y contraseña). Tu racha, tus retos y tus lecciones se guardan en tu cuenta, y la sesión dura 30 días en ese ordenador. Pueden usar Forja varias personas en el mismo ordenador, cada una con su cuenta y su progreso.
+
+- Si ya usabas Forja antes de las cuentas, **la primera cuenta que crees se queda con ese progreso**.
+- La contraseña se guarda cifrada (scrypt con sal). No se puede recuperar: apúntala.
+- Tras 5 contraseñas incorrectas seguidas, ese usuario tiene que esperar 30 segundos.
+
+Las cuentas son **de este ordenador**: no se sincronizan entre equipos ni con el móvil.
 
 ## Configuración opcional
 
@@ -88,23 +112,80 @@ PORT=4000 npm start             # macOS / Linux / Git Bash
 $env:PORT=4000; npm start       # PowerShell
 ```
 
-También puedes poner `PORT=4000` en `.env`. Si cambias el puerto, `iniciar.bat` seguirá abriendo el 3000: entra a mano en la dirección nueva.
+También puedes poner `PORT=4000` en `.env`. Si cambias el puerto, `iniciar.bat` y el acceso directo seguirán abriendo el 3000: entra a mano en la dirección nueva.
+
+### Seguridad
+
+Los retos **ejecutan el código que escribes**, así que el servidor solo escucha en este ordenador (`127.0.0.1` y `::1`), comprueba que las peticiones van dirigidas a `localhost` y solo acepta envíos en JSON desde la propia app. Así, ni otro equipo de la red ni una página web abierta en tu navegador pueden ejecutar código a través de Forja.
+
+Si de verdad necesitas abrirlo a la red, define `HOST` (por ejemplo `HOST=0.0.0.0`). El servidor avisará al arrancar: cualquiera con una cuenta podrá ejecutar código en tu equipo.
 
 ## Tu progreso
 
-Las notas se guardan en `data/progress.json`, que se crea solo y no se sube a Git. Para empezar de cero, detén el servidor y borra ese archivo.
+Todo se guarda en la carpeta `data/`, que se crea sola y no se sube a Git:
+
+```
+data/usuarios.json        Cuentas (con la contraseña cifrada)
+data/sesiones.json        Sesiones abiertas
+data/progreso/<usuario>.json   El progreso de cada cuenta
+```
+
+Para que una cuenta empiece de cero, detén el servidor y borra su archivo de `data/progreso/`. Haz copia de seguridad de `data/` si no quieres perder tu racha.
+
+## Revisar el proyecto
+
+### Revisión automática
+
+```bash
+npm run revisar        # rápida (menos de 1 segundo)
+npm run revisar:todo   # además ejecuta las pruebas reales de los 203 retos (alrededor de 1 minuto)
+```
+
+Comprueba:
+
+- la sintaxis de todo el JavaScript;
+- que las lecciones y los retos se enlacen bien y no tengan ids repetidos;
+- que cada solución de referencia apruebe y que ningún código inicial apruebe;
+- que no haya archivos prohibidos (`.env`, `data/`, `*.tfstate`) ni claves o tokens en el código.
+
+### Pre-commit
+
+Antes de cada commit, Git ejecuta esa revisión rápida sobre lo que vas a commitear. Si encuentra un problema, el commit no se hace y te dice qué arreglar. Se activa **una vez** por copia del repositorio:
+
+```bash
+npm run hooks          # equivale a: git config core.hooksPath .githooks
+```
+
+El hook está en `.githooks/pre-commit`. En una urgencia se puede saltar con `git commit --no-verify`, pero no lo conviertas en costumbre. La lección **Pre-commit: revisar el código antes de cada commit** (en Aprender, grupo Git) explica cómo funciona.
+
+### Agentes revisores (Claude Code)
+
+En `.claude/agents/` hay tres subagentes de Claude Code que **revisan e informan sin cambiar archivos**:
+
+| Agente | Qué revisa |
+| --- | --- |
+| `revisor-seguridad` | Quién puede llegar a la API, la ejecución del código de los retos, las cuentas y sesiones, los secretos y el escapado en el frontend |
+| `revisor-codigo` | Errores, claridad y buenas prácticas, siguiendo el estilo del proyecto (sin dependencias y en español) |
+| `revisor-contenido` | Que las lecciones y los retos sean correctos, claros para principiantes y que las soluciones aprueben |
+
+Úsalos pidiéndoselo a Claude Code, por ejemplo: *"usa el agente revisor-seguridad para revisar mis cambios"*. Con `/agents` los ves y los editas.
 
 ## Estructura del proyecto
 
 ```
-server.js            Servidor HTTP: API de retos, progreso y calificación
+server.js            Servidor HTTP: cuentas, API de retos, progreso y calificación
 runner*.js           Ejecutan el código del estudiante (Python, Java, SQL, Git, inglés)
 challenges*.js       Retos de cada ruta
 tests*.js            Pruebas de los retos
 lessons*.js          Lecciones; lessons_md/ tiene los tutoriales en Markdown
 guide.js             Guía de experto y rangos
 public/              Frontend (HTML, CSS y JS)
-iniciar.bat          Arranque rápido en Windows
+iniciar.bat          Arranque con la consola visible en Windows
+Instalar Forja.bat   Crea los accesos directos de la app
+app/                 Lanzador sin ventana, instalador de accesos directos e icono
+scripts/revisar.js   Revisión automática (la usa el pre-commit)
+.githooks/           Hooks de Git del proyecto (pre-commit)
+.claude/agents/      Agentes revisores de Claude Code
 .env.example         Plantilla de configuración
 ```
 
@@ -114,4 +195,7 @@ iniciar.bat          Arranque rápido en Windows
 - **"No encuentro Python"**: instala Python 3 (en Windows marca *Add python.exe to PATH*) y reinicia el servidor.
 - **"No encuentro el JDK en ..."**: instala un JDK 21 y define `JDK_HOME` con su ruta.
 - **"No encuentro Git"**: instala Git y reinicia el servidor.
-- **`EADDRINUSE` al arrancar**: el puerto 3000 ya está en uso; cierra el otro servidor o cambia `PORT`.
+- **`EADDRINUSE` al arrancar**: el puerto 3000 ya está en uso; seguramente Forja ya está abierta (por ejemplo, desde el acceso directo). Cierra el otro servidor o cambia `PORT`.
+- **El acceso directo no abre nada**: abre `iniciar.bat` para ver el error en la consola.
+- **"Forja está apagada"** en la ventana de la app instalada: ábrela con el acceso directo o con `iniciar.bat` y pulsa Reintentar.
+- **Olvidé mi contraseña**: no se puede recuperar. Con el servidor detenido, borra tu usuario de `data/usuarios.json` y vuelve a crearlo con el mismo nombre: tu progreso de `data/progreso/` sigue ahí.

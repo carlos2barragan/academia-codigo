@@ -5,12 +5,16 @@ const lvl = (t, n) => (t.levels || LEVELS)[n];
 let state = null;
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Si la sesión ha caducado, la API responde 401 con auth: true y se enseña la pantalla de entrar.
+class SinSesion extends Error {}
 const api = async (url, opts) => {
   const r = await fetch(url, opts);
-  const data = await r.json();
+  const data = await r.json().catch(() => ({}));
+  if (r.status === 401 && data.auth) throw new SinSesion(data.error);
   if (!r.ok) throw new Error(data.error || 'Error');
   return data;
 };
+const postJson = (url, body) => api(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Texto con **negrita**, listas con "- " y párrafos
@@ -84,8 +88,87 @@ async function refresh() {
   state = await api('/api/state');
   state.tracks.forEach((t, i) => { t.color = PALETA[i % PALETA.length]; });
   for (const m of state.hoy.misiones) if (m.tipo === 'reto') m.color = state.tracks.find((t) => t.name === m.ruta)?.color || m.color;
+  document.body.classList.remove('sin-sesion');
   renderRank();
+  $('#user').innerHTML = `<span class="who-name" title="Has entrado como ${esc(state.usuario)}">${esc(state.usuario)}</span><button class="btn small" id="salir" type="button">Salir</button>`;
+  $('#salir').addEventListener('click', salir);
 }
+
+// ── Cuenta: entrar, crear cuenta y salir ──────────────────
+async function salir() {
+  try { await postJson('/api/auth/salir', {}); } catch { /* aunque falle, se vuelve a la pantalla de entrar */ }
+  state = null;
+  location.hash = '#/';
+  authPage();
+}
+
+async function authPage(modo) {
+  document.body.classList.add('sin-sesion');
+  $('#rank').innerHTML = ''; $('#user').innerHTML = '';
+  $('#brandChispa').innerHTML = chispa(true);
+  document.title = 'Entrar · Forja de código';
+  let me = { hayCuentas: true, progresoAnterior: false };
+  try { me = await api('/api/auth/me'); } catch { /* se muestra el formulario igualmente */ }
+  modo = modo || (me.hayCuentas ? 'entrar' : 'registro');
+  const registro = modo === 'registro';
+  const aviso = registro && !me.hayCuentas && me.progresoAnterior
+    ? '<p class="auth-note">Tu progreso de antes (racha, retos y lecciones) se guardará en esta cuenta.</p>' : '';
+  main.innerHTML = `<section class="auth">
+    <div class="auth-chispa">${chispa(true)}</div>
+    <h1>${registro ? 'Crea tu cuenta' : 'Entra en Forja'}</h1>
+    <p class="lead">${registro ? 'Tu racha, tus retos y tus lecciones se guardan en tu cuenta.' : 'Sigue donde lo dejaste y que no se apague tu racha.'}</p>
+    ${aviso}
+    <form id="authForm" novalidate>
+      <label for="usuario">Usuario</label>
+      <input id="usuario" name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="20" pattern="[a-z0-9_\\-]{3,20}" aria-describedby="usuarioAyuda">
+      <small id="usuarioAyuda">De 3 a 20 letras minúsculas, números, - o _.</small>
+      <label for="clave">Contraseña</label>
+      <input id="clave" name="clave" type="password" autocomplete="${registro ? 'new-password' : 'current-password'}" required minlength="6" aria-describedby="claveAyuda">
+      <small id="claveAyuda">${registro ? 'Al menos 6 caracteres. Apúntala: no se puede recuperar.' : 'La sesión dura 30 días en este ordenador.'}</small>
+      <p class="auth-error" id="authError" role="alert"></p>
+      <button class="btn primary" type="submit">${registro ? 'Crear cuenta y empezar' : 'Entrar'}</button>
+    </form>
+    <p class="auth-switch">${registro
+      ? (me.hayCuentas ? '¿Ya tienes cuenta? <a href="#" id="cambiar">Entra</a>' : '')
+      : '¿Eres nuevo? <a href="#" id="cambiar">Crea tu cuenta</a>'}</p>
+  </section>`;
+  $('#usuario').focus();
+  $('#cambiar')?.addEventListener('click', (e) => { e.preventDefault(); authPage(registro ? 'entrar' : 'registro'); });
+  $('#authForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button');
+    const usuario = $('#usuario').value.trim().toLowerCase();
+    const clave = $('#clave').value;
+    btn.disabled = true;
+    try {
+      const r = await postJson(registro ? '/api/auth/registro' : '/api/auth/entrar', { usuario, clave });
+      toast(r.migrado ? `¡Hola, ${r.usuario}! Tu progreso de antes ya está en tu cuenta.` : `¡Hola, ${r.usuario}!`);
+      await route();
+    } catch (err) {
+      $('#authError').textContent = err.message;
+      btn.disabled = false;
+    }
+  });
+}
+
+// ── App: instalarla y avisar al servidor de que sigue abierta ──
+let instalar = null;
+addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  instalar = e;
+  $('#instalar').hidden = false;
+});
+$('#instalar').addEventListener('click', async () => {
+  if (!instalar) return;
+  instalar.prompt();
+  await instalar.userChoice;
+  instalar = null;
+  $('#instalar').hidden = true;
+});
+addEventListener('appinstalled', () => { $('#instalar').hidden = true; toast('Forja ya está instalada como app'); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+// Si Forja se abrió desde su acceso directo, el servidor se apaga solo cuando nadie lo usa: este latido lo mantiene encendido.
+setInterval(() => { if (!document.hidden) fetch('/api/ping').catch(() => {}); }, 60_000);
 
 function nav(name) {
   document.querySelectorAll('[data-nav]').forEach((a) => {
@@ -328,10 +411,7 @@ async function challengePage(id) {
     btn.disabled = true; btn.textContent = 'Corrigiendo…';
     try {
       const rachaAntes = state.hoy.racha;
-      const { result, challenge, state: st } = await api('/api/submit', {
-        method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ id: c.id, code: ta.value }),
-      });
+      const { result, challenge, state: st } = await postJson('/api/submit', { id: c.id, code: ta.value });
       const wasUnlocked = c.solutionUnlocked;
       c = { ...c, ...challenge };
       await refresh();
@@ -343,7 +423,10 @@ async function challengePage(id) {
         toast(esMision ? `¡Misión cumplida con ${result.score}/10!` : `¡Superado con ${result.score}/10!`);
       } else if (st.hoy.racha > rachaAntes) toast(`Tu fuego sigue vivo: ${dias(st.hoy.racha)} de racha`);
       $('#out').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'nearest' });
-    } catch (e) { toast(e.message); }
+    } catch (e) {
+      if (e instanceof SinSesion) { authPage(); return; }
+      toast(e.message);
+    }
     btn.disabled = false; btn.textContent = 'Corregir mi código';
   }
   $('#grade').addEventListener('click', submit);
@@ -448,7 +531,8 @@ async function route() {
     else if (h.startsWith('leccion/')) await lessonPage(h.slice(8));
     else home();
   } catch (e) {
-    main.innerHTML = `<div class="panel"><h2>No se pudo cargar</h2><p>${esc(e.message)}. Comprueba que el servidor esté encendido (npm start o iniciar.bat).</p></div>`;
+    if (e instanceof SinSesion) authPage();
+    else main.innerHTML = `<div class="panel"><h2>No se pudo cargar</h2><p>${esc(e.message)}. Comprueba que Forja esté encendida: ábrela desde su acceso directo o con iniciar.bat.</p></div>`;
   }
   window.scrollTo(0, 0);
 }

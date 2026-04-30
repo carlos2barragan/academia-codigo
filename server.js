@@ -1,7 +1,8 @@
-// Servidor sin dependencias: API de retos, progreso y calificación.
+// Servidor sin dependencias: cuentas, API de retos, progreso y calificación.
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const { TRACKS, CHALLENGES } = require('./challenges');
 const GUIDE = require('./guide');
 const LESSONS = require('./lessons');
@@ -12,20 +13,28 @@ for (const l of LESSONS.lecciones) for (const id of l.practica) {
 }
 const { runTests, hasTests } = require('./runner');
 
-const PORT = process.env.PORT || 3000;
+loadEnv(); // antes de leer PORT, HOST y las claves, para que también valgan desde .env
+const PORT = Number(process.env.PORT) || 3000;
+// Solo escucha en este ordenador: los retos ejecutan código, así que nadie de la red debe poder llamar a la API.
+const HOST = process.env.HOST || '127.0.0.1';
 const ROOT = __dirname;
 const PUBLIC = path.join(ROOT, 'public');
 const DATA_DIR = path.join(ROOT, 'data');
-const DATA_FILE = path.join(DATA_DIR, 'progress.json');
+const OLD_PROGRESS = path.join(DATA_DIR, 'progress.json'); // progreso de antes de las cuentas
+const USERS_FILE = path.join(DATA_DIR, 'usuarios.json');
+const SESSIONS_FILE = path.join(DATA_DIR, 'sesiones.json');
+const progressFile = (usuario) => path.join(DATA_DIR, 'progreso', `${usuario}.json`);
 const PASS = 7; // nota mínima para completar el reto y abrir el siguiente
+const SESSION_DAYS = 30;
+// Si lo arranca la app (abrir-forja.ps1), se apaga solo tras estos minutos sin uso.
+const AUTO_STOP_MIN = Number(process.env.FORJA_AUTO_STOP) || 0;
 
-loadEnv();
 const API_KEY = process.env.ANTHROPIC_API_KEY || '';
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
 
 function loadEnv() {
   try {
-    const raw = fs.readFileSync(path.join(ROOT, '.env'), 'utf8');
+    const raw = fs.readFileSync(path.join(__dirname, '.env'), 'utf8');
     for (const line of raw.split(/\r?\n/)) {
       const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/);
       if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
@@ -33,13 +42,90 @@ function loadEnv() {
   } catch { /* sin .env */ }
 }
 
-// ── Progreso ──────────────────────────────────────────────
-function readDb() {
-  try { return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); } catch { return { attempts: {} }; }
+// ── Archivos de datos ─────────────────────────────────────
+function readJson(file, fallback) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
 }
-function writeDb(db) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2));
+function writeJson(file, data) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(data, null, 2));
+}
+
+// ── Progreso (uno por usuario) ────────────────────────────
+function readDb(usuario) {
+  const db = readJson(progressFile(usuario), {});
+  db.attempts = db.attempts || {};
+  return db;
+}
+const writeDb = (usuario, db) => writeJson(progressFile(usuario), db);
+
+// ── Cuentas y sesiones ────────────────────────────────────
+// Las contraseñas se guardan con scrypt y sal propia; las sesiones, como hash del token de la cookie.
+const USUARIO_RE = /^[a-z0-9_-]{3,20}$/;
+const hashClave = (clave, sal) => crypto.scryptSync(clave, sal, 64);
+const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
+
+function crearUsuario(usuario, clave) {
+  const usuarios = readJson(USERS_FILE, {});
+  const primero = Object.keys(usuarios).length === 0;
+  const sal = crypto.randomBytes(16).toString('hex');
+  usuarios[usuario] = { sal, hash: hashClave(clave, sal).toString('hex'), creado: new Date().toISOString() };
+  writeJson(USERS_FILE, usuarios);
+  // La primera cuenta se queda con el progreso que había antes de las cuentas.
+  if (primero && fs.existsSync(OLD_PROGRESS) && !fs.existsSync(progressFile(usuario))) {
+    fs.mkdirSync(path.dirname(progressFile(usuario)), { recursive: true });
+    fs.renameSync(OLD_PROGRESS, progressFile(usuario));
+    return true;
+  }
+  return false;
+}
+
+function claveCorrecta(usuario, clave) {
+  const u = readJson(USERS_FILE, {})[usuario];
+  // Sin usuario también se calcula un hash, para no revelar por el tiempo de respuesta qué usuarios existen.
+  const calculado = hashClave(clave, u ? u.sal : 'sin-usuario');
+  return Boolean(u) && crypto.timingSafeEqual(calculado, Buffer.from(u.hash, 'hex'));
+}
+
+function nuevaSesion(usuario) {
+  const token = crypto.randomBytes(32).toString('hex');
+  const ahora = Date.now();
+  const sesiones = Object.fromEntries(Object.entries(readJson(SESSIONS_FILE, {})).filter(([, s]) => s.expira > ahora));
+  sesiones[hashToken(token)] = { usuario, expira: ahora + SESSION_DAYS * 86_400_000 };
+  writeJson(SESSIONS_FILE, sesiones);
+  return token;
+}
+
+function tokenDe(req) {
+  const m = (req.headers.cookie || '').match(/(?:^|;\s*)forja_sesion=([a-f0-9]{64})/);
+  return m ? m[1] : null;
+}
+
+function usuarioDe(req) {
+  const token = tokenDe(req);
+  const s = token && readJson(SESSIONS_FILE, {})[hashToken(token)];
+  return s && s.expira > Date.now() && readJson(USERS_FILE, {})[s.usuario] ? s.usuario : null;
+}
+
+function cerrarSesion(req) {
+  const token = tokenDe(req);
+  if (!token) return;
+  const sesiones = readJson(SESSIONS_FILE, {});
+  delete sesiones[hashToken(token)];
+  writeJson(SESSIONS_FILE, sesiones);
+}
+
+const cookieSesion = (token) => `forja_sesion=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_DAYS * 86_400}`;
+const cookieBorrada = 'forja_sesion=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0';
+
+// Tras 5 contraseñas mal seguidas, ese usuario espera 30 segundos.
+const fallos = new Map();
+function bloqueado(usuario) { return (fallos.get(usuario)?.hasta || 0) > Date.now(); }
+function anotarFallo(usuario) {
+  const f = fallos.get(usuario) || { n: 0, hasta: 0 };
+  f.n += 1;
+  if (f.n >= 5) { f.n = 0; f.hasta = Date.now() + 30_000; }
+  fallos.set(usuario, f);
 }
 
 const byTrack = (t) => CHALLENGES.filter((c) => c.track === t);
@@ -252,11 +338,30 @@ async function grade(c, code) {
 }
 
 // ── HTTP ──────────────────────────────────────────────────
-const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json' };
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json',
+};
 
-function send(res, code, body, type = 'application/json; charset=utf-8') {
-  res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+function send(res, code, body, type = 'application/json; charset=utf-8', extra = {}) {
+  res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', ...extra });
   res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
+}
+
+// Solo se aceptan peticiones dirigidas a este ordenador por su nombre (evita el "DNS rebinding"),
+// y los POST tienen que ser JSON y venir de la propia app (evita que otra web los mande por ti).
+const HOSTS_VALIDOS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`, `[::1]:${PORT}`]);
+function peticionSegura(req) {
+  const host = (req.headers.host || '').toLowerCase();
+  if (!process.env.HOST && !HOSTS_VALIDOS.has(host)) return 'Dirección no permitida';
+  if (req.method === 'POST') {
+    if (!/^application\/json\b/i.test(req.headers['content-type'] || '')) return 'Se esperaba JSON';
+    const origin = req.headers.origin;
+    if (origin) {
+      try { if (new URL(origin).host.toLowerCase() !== host) return 'Origen no permitido'; } catch { return 'Origen no permitido'; }
+    }
+  }
+  return null;
 }
 
 function readBody(req) {
@@ -298,22 +403,62 @@ function challengeView(db, c) {
   };
 }
 
-const server = http.createServer(async (req, res) => {
+let ultimoUso = Date.now();
+
+async function manejar(req, res) {
   const url = new URL(req.url, 'http://localhost');
+  ultimoUso = Date.now();
   try {
+    const rechazo = peticionSegura(req);
+    if (rechazo) return send(res, 403, { error: rechazo });
+
+    // La app comprueba con esto que el servidor está encendido (y mantiene vivo el apagado automático).
+    if (url.pathname === '/api/ping') return send(res, 200, { forja: true });
+
+    // ── Cuentas ──
+    if (url.pathname === '/api/auth/me') {
+      const usuario = usuarioDe(req);
+      return send(res, 200, { usuario, hayCuentas: Object.keys(readJson(USERS_FILE, {})).length > 0, progresoAnterior: fs.existsSync(OLD_PROGRESS) });
+    }
+    if ((url.pathname === '/api/auth/registro' || url.pathname === '/api/auth/entrar') && req.method === 'POST') {
+      const body = await readBody(req);
+      const usuario = String(body.usuario || '').trim().toLowerCase();
+      const clave = String(body.clave || '');
+      if (!USUARIO_RE.test(usuario)) return send(res, 400, { error: 'El usuario debe tener de 3 a 20 letras minúsculas, números, guiones o guiones bajos.' });
+      if (clave.length < 6 || clave.length > 200) return send(res, 400, { error: 'La contraseña debe tener al menos 6 caracteres.' });
+      let migrado = false;
+      if (url.pathname === '/api/auth/registro') {
+        if (readJson(USERS_FILE, {})[usuario]) return send(res, 409, { error: 'Ese usuario ya existe. Elige otro o entra con él.' });
+        migrado = crearUsuario(usuario, clave);
+      } else {
+        if (bloqueado(usuario)) return send(res, 429, { error: 'Demasiados intentos. Espera 30 segundos y vuelve a probar.' });
+        if (!claveCorrecta(usuario, clave)) { anotarFallo(usuario); return send(res, 401, { error: 'Usuario o contraseña incorrectos.' }); }
+        fallos.delete(usuario);
+      }
+      return send(res, 200, { usuario, migrado }, undefined, { 'set-cookie': cookieSesion(nuevaSesion(usuario)) });
+    }
+    if (url.pathname === '/api/auth/salir' && req.method === 'POST') {
+      cerrarSesion(req);
+      return send(res, 200, { ok: true }, undefined, { 'set-cookie': cookieBorrada });
+    }
+
+    // El resto de la API necesita haber entrado.
+    const usuario = url.pathname.startsWith('/api/') ? usuarioDe(req) : null;
+    if (url.pathname.startsWith('/api/') && !usuario) return send(res, 401, { error: 'Tienes que entrar con tu cuenta.', auth: true });
+
     if (url.pathname === '/api/state') {
-      const db = readDb();
-      if (ensureDaily(db)) writeDb(db);
-      return send(res, 200, stateView(db));
+      const db = readDb(usuario);
+      if (ensureDaily(db)) writeDb(usuario, db);
+      return send(res, 200, { ...stateView(db), usuario });
     }
     if (url.pathname === '/api/guide') return send(res, 200, GUIDE);
-    if (url.pathname === '/api/lessons') return send(res, 200, lessonsView(readDb()));
+    if (url.pathname === '/api/lessons') return send(res, 200, lessonsView(readDb(usuario)));
 
     const lm = url.pathname.match(/^\/api\/lesson\/([\w-]+)$/);
     if (lm) {
       const l = lessonById(lm[1]);
       if (!l) return send(res, 404, { error: 'Lección no encontrada' });
-      const db = readDb();
+      const db = readDb(usuario);
       const i = LESSONS.lecciones.indexOf(l);
       const brief = (x) => x && { id: x.id, titulo: x.titulo };
       return send(res, 200, {
@@ -326,11 +471,11 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/lesson-read' && req.method === 'POST') {
       const { id, leida } = await readBody(req);
       if (!lessonById(id)) return send(res, 400, { error: 'Datos inválidos' });
-      const db = readDb();
+      const db = readDb(usuario);
       db.lessons = db.lessons || {};
       ensureDaily(db);
       if (leida === false) delete db.lessons[id]; else { db.lessons[id] = new Date().toISOString(); markActivity(db, id); }
-      writeDb(db);
+      writeDb(usuario, db);
       return send(res, 200, { ok: true, leida: lessonRead(db, id) });
     }
 
@@ -338,7 +483,7 @@ const server = http.createServer(async (req, res) => {
     if (m) {
       const c = CHALLENGES.find((x) => x.id === m[1]);
       if (!c) return send(res, 404, { error: 'Reto no encontrado' });
-      const db = readDb();
+      const db = readDb(usuario);
       if (statusOf(db, c) === 'locked') return send(res, 403, { error: lockReason(db, c) === 'part' ? 'La Parte 2 (Senior) se abre al superar todos los retos de la Parte 1.' : 'Completa el reto anterior para abrir este.' });
       return send(res, 200, challengeView(db, c));
     }
@@ -347,9 +492,10 @@ const server = http.createServer(async (req, res) => {
       const { id, code } = await readBody(req);
       const c = CHALLENGES.find((x) => x.id === id);
       if (!c || typeof code !== 'string') return send(res, 400, { error: 'Datos inválidos' });
-      const db = readDb();
-      if (statusOf(db, c) === 'locked') return send(res, 403, { error: 'Reto bloqueado' });
+      if (statusOf(readDb(usuario), c) === 'locked') return send(res, 403, { error: 'Reto bloqueado' });
       const result = await grade(c, code.slice(0, 20000));
+      // Se vuelve a leer después de corregir: mientras corregía pudo guardarse otra cosa (otra pestaña, una lección).
+      const db = readDb(usuario);
       const a = db.attempts[c.id] || { best: 0, count: 0, unlocked: false };
       a.count += 1;
       a.best = Math.max(a.best, result.score);
@@ -359,11 +505,12 @@ const server = http.createServer(async (req, res) => {
       db.attempts[c.id] = a;
       ensureDaily(db);
       if (!result.empty) markActivity(db, result.score >= PASS ? c.id : null); // cualquier intento real cuenta para la racha
-      writeDb(db);
-      return send(res, 200, { result: a.last, challenge: challengeView(db, c), state: stateView(db) });
+      writeDb(usuario, db);
+      return send(res, 200, { result: a.last, challenge: challengeView(db, c), state: { ...stateView(db), usuario } });
     }
 
-    if (url.pathname === '/api/reset' && req.method === 'POST') { writeDb({ attempts: {}, lessons: {} }); return send(res, 200, { ok: true }); }
+    if (url.pathname === '/api/reset' && req.method === 'POST') { writeDb(usuario, { attempts: {}, lessons: {} }); return send(res, 200, { ok: true }); }
+    if (url.pathname.startsWith('/api/')) return send(res, 404, { error: 'No encontrado' });
 
     // Archivos estáticos
     const rel = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
@@ -371,11 +518,26 @@ const server = http.createServer(async (req, res) => {
     if (!file.startsWith(PUBLIC + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return send(res, 404, 'No encontrado', 'text/plain; charset=utf-8');
     return send(res, 200, fs.readFileSync(file), MIME[path.extname(file)] || 'application/octet-stream');
   } catch (e) {
-    send(res, 500, { error: e.message });
+    const esDelCliente = /JSON inválido|Demasiado grande/.test(e.message);
+    send(res, esDelCliente ? 400 : 500, { error: e.message });
+  }
+}
+
+const server = http.createServer(manejar);
+server.on('error', (e) => {
+  console.error(e.code === 'EADDRINUSE' ? `El puerto ${PORT} ya está en uso: ¿Forja ya está abierta en otra ventana?` : e.message);
+  process.exit(1);
+});
+
+server.listen(PORT, HOST, () => {
+  console.log(`Forja de código en http://localhost:${PORT}`);
+  console.log(API_KEY ? `Calificación: Claude (${MODEL})` : 'Calificación: local por rúbrica (pon ANTHROPIC_API_KEY en .env para calificar con Claude)');
+  if (process.env.HOST) console.warn(`Aviso: escuchando en ${HOST}. Cualquiera que llegue a esta dirección podrá ejecutar código en este equipo si tiene una cuenta.`);
+  if (AUTO_STOP_MIN) {
+    setInterval(() => { if (Date.now() - ultimoUso > AUTO_STOP_MIN * 60_000) process.exit(0); }, 30_000).unref();
   }
 });
 
-server.listen(PORT, () => {
-  console.log(`Academia de código en http://localhost:${PORT}`);
-  console.log(API_KEY ? `Calificación: Claude (${MODEL})` : 'Calificación: local por rúbrica (pon ANTHROPIC_API_KEY en .env para calificar con Claude)');
-});
+// "localhost" en Windows prueba primero la dirección IPv6 (::1). Si nadie escucha ahí, Windows reintenta un par de
+// segundos antes de pasar a 127.0.0.1, así que también se escucha en ::1 (sigue siendo solo este ordenador).
+if (!process.env.HOST) http.createServer(manejar).on('error', () => { /* sin IPv6: basta con 127.0.0.1 */ }).listen(PORT, '::1');

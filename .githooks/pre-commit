@@ -1,0 +1,6 @@
+#!/bin/sh
+# Pre-commit de Forja: Git lo ejecuta antes de cada commit y, si falla, el commit no se hace.
+# Se activa una vez con:  npm run hooks   (o: git config core.hooksPath .githooks)
+# Saltarlo en una urgencia (no recomendado):  git commit --no-verify
+echo "Revisando antes del commit..."
+exec node scripts/revisar.js --staged

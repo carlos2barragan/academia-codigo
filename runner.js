@@ -48,6 +48,10 @@ const run = (cmd, args, opts) => new Promise((resolve) => {
   });
 });
 
+// El código del estudiante no debe ver las claves del servidor (ANTHROPIC_API_KEY y similares).
+const SECRETO = /KEY|TOKEN|SECRET|PASSWORD|CLAVE/i;
+const envSeguro = (extra = {}) => ({ ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !SECRETO.test(k))), ...extra });
+
 const tidy = (s) => s.trim().split(/\r?\n/).slice(0, 8).join('\n').slice(0, 700);
 const hasTests = (id) => Boolean(TESTS[id]);
 
@@ -64,7 +68,7 @@ async function runPython(code, test, dir) {
   if (!py) return { unavailable: 'No encuentro Python. Instálalo y reinicia el servidor.' };
   const file = path.join(dir, 'solucion.py');
   fs.writeFileSync(file, `${PY_PRELUDE}\n${code}\n\n${test}\n${PY_EPILOGUE}`, 'utf8');
-  const r = await run(py[0], [...py[1], '-X', 'utf8', file], { cwd: dir, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+  const r = await run(py[0], [...py[1], '-X', 'utf8', file], { cwd: dir, env: envSeguro({ PYTHONIOENCODING: 'utf-8' }) });
   if (r.timedOut) return { error: 'Tu código tardó más de 15 segundos. ¿Hay un bucle infinito o una espera sin fin?' };
   const m = r.stdout.match(/@@R@@(.*)/);
   if (!m) return { error: tidy(r.stderr) || 'Tu código no terminó correctamente.' };
@@ -105,7 +109,7 @@ async function runSql(code, test, dir) {
   const guarded = test;
   const file = path.join(dir, 'prueba.py');
   fs.writeFileSync(file, `${PY_PRELUDE}\n${SQL_SETUP}\n${guarded}\n${PY_EPILOGUE}`, 'utf8');
-  const r = await run(py[0], [...py[1], '-X', 'utf8', file], { cwd: dir, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+  const r = await run(py[0], [...py[1], '-X', 'utf8', file], { cwd: dir, env: envSeguro({ PYTHONIOENCODING: 'utf-8' }) });
   if (r.timedOut) return { error: 'Tu consulta tardó demasiado.' };
   const e = r.stdout.match(/@@SQLERR@@(.*)/);
   if (e) return { error: 'Error de SQL: ' + e[1].trim() };
@@ -123,9 +127,9 @@ async function runJava(code, test, dir) {
   fs.writeFileSync(path.join(dir, 'Solucion.java'), src, 'utf8');
   fs.writeFileSync(path.join(dir, 'Test.java'), JAVA_TEST(test), 'utf8');
   const out = path.join(dir, 'out');
-  const c = await run(javac, ['-encoding', 'UTF-8', '-Xlint:none', '-d', out, 'Solucion.java', 'Test.java'], { cwd: dir });
+  const c = await run(javac, ['-encoding', 'UTF-8', '-Xlint:none', '-d', out, 'Solucion.java', 'Test.java'], { cwd: dir, env: envSeguro() });
   if (c.err) return { error: 'No compila:\n' + tidy(c.stderr.replace(new RegExp(dir.replace(/[\\/]/g, '[\\\\/]'), 'g'), '')) };
-  const r = await run(java, ['-Dfile.encoding=UTF-8', '-cp', out, 'Test'], { cwd: dir });
+  const r = await run(java, ['-Dfile.encoding=UTF-8', '-cp', out, 'Test'], { cwd: dir, env: envSeguro() });
   if (r.timedOut) return { error: 'Tu código tardó más de 15 segundos. ¿Bucle infinito o hilos que no terminan (falta shutdown)?' };
   const tests = r.stdout.split(/\r?\n/).filter((l) => l.startsWith('@@T|')).map((l) => {
     const p = l.split('|'); return { name: p.slice(1, -1).join('|'), ok: p[p.length - 1] === 'true' };
