@@ -1,6 +1,6 @@
 # Forja de código
 
-Academia de programación que corre en tu computadora: retos con editor, pruebas reales, lecciones y una guía de experto. Incluye rutas de lógica, Git, Java, Python, estructuras de datos, SQL, backend, infraestructura, agentes de IA, una Parte 2 (Senior) y una Parte 3 (Inglés).
+Academia de programación que corre en tu computadora como una app, con tu cuenta y tu racha diaria: retos con editor, pruebas reales, lecciones y una guía de experto. Incluye rutas de Python paso a paso, lógica, Git, Java, Python, estructuras de datos, Docker, la nube (AWS, Azure y Google Cloud), Kubernetes, Terraform, infraestructura, SQL, backend, IA y automatizaciones, agentes de IA y 9 proyectos para GitHub, además de una Parte 2 (Senior) y una Parte 3 (Inglés).
 
 El servidor no tiene dependencias de npm: solo necesitas Node.js para arrancarlo.
 
@@ -28,9 +28,12 @@ git --version
 ```bash
 git clone https://github.com/carlos2barragan/academia-codigo.git
 cd academia-codigo
+npm run hooks
 ```
 
-No hace falta `npm install`: el proyecto no usa paquetes externos.
+- `npm run hooks` activa el **pre-commit**, que revisa el código antes de cada commit. Hay que ejecutarlo **una vez en cada copia** del repositorio, porque Git no guarda esta configuración en GitHub. Más detalles en [Pre-commit](#pre-commit).
+- No hace falta `npm install`: el proyecto no usa paquetes externos.
+- En Windows, después haz doble clic en `Instalar Forja.bat` para tener Forja como app (ver [Arrancar](#arrancar)).
 
 ## Arrancar
 
