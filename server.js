@@ -364,11 +364,20 @@ function peticionSegura(req) {
   return null;
 }
 
-function readBody(req) {
+function readBody(req, res) {
   return new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
-    req.on('data', (d) => { size += d.length; if (size > 60_000) { reject(new Error('Demasiado grande')); req.destroy(); } else chunks.push(d); });
+    req.on('data', (d) => {
+      size += d.length;
+      if (size > 60_000) {
+        // Cuerpo abusivo: se responde con un error limpio y se corta la conexión para no seguir leyéndolo.
+        if (res && !res.headersSent) send(res, 413, { error: 'El contenido es demasiado grande.' });
+        req.destroy();
+        reject(new Error('Demasiado grande'));
+      } else chunks.push(d);
+    });
     req.on('end', () => { try { resolve(JSON.parse(Buffer.concat(chunks).toString() || '{}')); } catch { reject(new Error('JSON inválido')); } });
+    req.on('error', () => reject(new Error('Conexión interrumpida')));
   });
 }
 
@@ -421,7 +430,7 @@ async function manejar(req, res) {
       return send(res, 200, { usuario, hayCuentas: Object.keys(readJson(USERS_FILE, {})).length > 0, progresoAnterior: fs.existsSync(OLD_PROGRESS) });
     }
     if ((url.pathname === '/api/auth/registro' || url.pathname === '/api/auth/entrar') && req.method === 'POST') {
-      const body = await readBody(req);
+      const body = await readBody(req, res);
       const usuario = String(body.usuario || '').trim().toLowerCase();
       const clave = String(body.clave || '');
       if (!USUARIO_RE.test(usuario)) return send(res, 400, { error: 'El usuario debe tener de 3 a 20 letras minúsculas, números, guiones o guiones bajos.' });
@@ -469,7 +478,7 @@ async function manejar(req, res) {
     }
 
     if (url.pathname === '/api/lesson-read' && req.method === 'POST') {
-      const { id, leida } = await readBody(req);
+      const { id, leida } = await readBody(req, res);
       if (!lessonById(id)) return send(res, 400, { error: 'Datos inválidos' });
       const db = readDb(usuario);
       db.lessons = db.lessons || {};
@@ -489,7 +498,7 @@ async function manejar(req, res) {
     }
 
     if (url.pathname === '/api/submit' && req.method === 'POST') {
-      const { id, code } = await readBody(req);
+      const { id, code } = await readBody(req, res);
       const c = CHALLENGES.find((x) => x.id === id);
       if (!c || typeof code !== 'string') return send(res, 400, { error: 'Datos inválidos' });
       if (statusOf(readDb(usuario), c) === 'locked') return send(res, 403, { error: 'Reto bloqueado' });
@@ -518,7 +527,8 @@ async function manejar(req, res) {
     if (!file.startsWith(PUBLIC + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return send(res, 404, 'No encontrado', 'text/plain; charset=utf-8');
     return send(res, 200, fs.readFileSync(file), MIME[path.extname(file)] || 'application/octet-stream');
   } catch (e) {
-    const esDelCliente = /JSON inválido|Demasiado grande/.test(e.message);
+    if (res.headersSent) return; // ya se respondió (p. ej. 413 por cuerpo grande); no se responde dos veces
+    const esDelCliente = /JSON inválido|Demasiado grande|Conexión interrumpida/.test(e.message);
     send(res, esDelCliente ? 400 : 500, { error: e.message });
   }
 }
