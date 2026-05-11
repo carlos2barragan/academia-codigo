@@ -152,7 +152,7 @@ module.exports = {
     ] },
     { grupo: 'Agentes de IA', items: [
       ['Anthropic: Building effective agents', 'anthropic.com/engineering/building-effective-agents', 'Patrones de workflows y agentes, escrito por quien los construye.'],
-      ['Docs de Claude', 'docs.anthropic.com', 'Messages API, tool use y buenas prácticas.'],
+      ['Docs de Claude', 'platform.claude.com/docs', 'Messages API, tool use y buenas prácticas.'],
       ['Model Context Protocol', 'modelcontextprotocol.io', 'Estándar abierto para conectar herramientas a agentes.'],
       ['Hugging Face Learn', 'huggingface.co/learn', 'Cursos gratuitos de agentes y modelos abiertos.'],
     ] },

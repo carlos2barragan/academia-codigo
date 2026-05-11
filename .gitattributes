@@ -1,2 +1,5 @@
+* text=auto
+*.bat text eol=crlf
+*.ps1 text eol=crlf
 # Los hooks de Git son scripts de sh: con finales de línea CRLF dejan de funcionar.
 .githooks/* text eol=lf
