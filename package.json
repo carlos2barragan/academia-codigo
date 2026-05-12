@@ -2,8 +2,11 @@
   "name": "academia-codigo",
   "version": "1.0.0",
   "private": true,
+  "engines": { "node": ">=20" },
   "scripts": {
     "start": "node server.js",
+    "test": "node --test pruebas/unidad.test.js pruebas/api.test.js",
+    "copia": "node scripts/copia-datos.js",
     "revisar": "node scripts/revisar.js",
     "revisar:todo": "node scripts/revisar.js --todo",
     "hooks": "git config core.hooksPath .githooks"
