@@ -93,3 +93,101 @@ function pickDaily(db, hoy) {
   }
   return [...items, ...misiones];
 }
+
+// Devuelve true si ha creado las misiones de hoy (hay que guardar).
+function ensureDaily(db) {
+  const hoy = dayKey();
+  if (db.daily?.date === hoy) return false;
+  db.daily = { date: hoy, items: pickDaily(db, hoy), done: [] };
+  return true;
+}
+
+function markActivity(db, id) {
+  db.days = db.days || {};
+  db.days[dayKey()] = (db.days[dayKey()] || 0) + 1;
+  if (id && db.daily?.items.some((x) => x.id === id) && !db.daily.done.includes(id)) db.daily.done.push(id);
+}
+
+function dailyView(db) {
+  const days = db.days || {};
+  const cur = new Date();
+  if (!days[dayKey(cur)]) cur.setDate(cur.getDate() - 1); // la racha sigue viva hasta que acabe el día
+  let racha = 0;
+  while (days[dayKey(cur)]) { racha++; cur.setDate(cur.getDate() - 1); }
+  const semana = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(); d.setDate(d.getDate() - 6 + i);
+    return { dia: 'DLMXJVS'[d.getDay()], on: Boolean(days[dayKey(d)]), hoy: i === 6 };
+  });
+  const misiones = (db.daily?.items || []).map((x) => {
+    const done = db.daily.done.includes(x.id);
+    if (x.tipo === 'leccion') {
+      const l = lessonById(x.id);
+      return l && { tipo: 'leccion', id: l.id, titulo: l.titulo, min: l.min, done };
+    }
+    const c = CHALLENGES.find((y) => y.id === x.id);
+    const t = c && TRACKS.find((y) => y.id === c.track);
+    return c && { tipo: 'reto', id: c.id, titulo: c.title, ruta: t.name, track: t.id, color: t.color, repaso: Boolean(x.repaso), done };
+  }).filter(Boolean);
+  return { racha, hoyHecho: Boolean(days[dayKey()]), semana, misiones };
+}
+
+// ── Lo que ve el navegador ────────────────────────────────
+function stateView(db) {
+  const xp = totalXp(db);
+  return {
+    xp, maxXp: CODE_CHALLENGES.length * 10, pass: PASS, rank: rankOf(xp), part2: part2State(db), grader: API_KEY ? 'claude' : 'local',
+    hoy: dailyView(db),
+    tracks: TRACKS.map((t) => ({
+      ...t,
+      challenges: byTrack(t.id).map((c) => ({
+        id: c.id, title: c.title, level: c.level,
+        status: statusOf(db, c), lock: lockReason(db, c), best: best(db, c.id), attempts: db.attempts[c.id]?.count || 0,
+      })),
+    })),
+  };
+}
+
+const retoResumen = (db, id) => {
+  const c = CHALLENGES.find((x) => x.id === id);
+  return { id, title: c.title, status: statusOf(db, c), best: best(db, id) };
+};
+
+function lessonsView(db) {
+  return {
+    grupos: LESSONS.grupos,
+    lecciones: LESSONS.lecciones.map((l) => ({
+      id: l.id, grupo: l.grupo, min: l.min, titulo: l.titulo, resumen: l.resumen, leida: lessonRead(db, l.id),
+      retos: l.practica.map((id) => retoResumen(db, id)),
+    })),
+  };
+}
+
+function lessonView(db, l) {
+  const i = LESSONS.lecciones.indexOf(l);
+  const brief = (x) => x && { id: x.id, titulo: x.titulo };
+  return {
+    ...l, leida: lessonRead(db, l.id),
+    retos: l.practica.map((id) => retoResumen(db, id)),
+    anterior: brief(LESSONS.lecciones[i - 1]), siguiente: brief(LESSONS.lecciones[i + 1]),
+  };
+}
+
+function challengeView(db, c) {
+  const a = db.attempts[c.id];
+  const unlocked = !!a?.unlocked;
+  const lesson = c.lesson && lessonById(c.lesson);
+  return {
+    lesson: lesson ? { id: lesson.id, titulo: lesson.titulo, leida: lessonRead(db, lesson.id) } : null,
+    id: c.id, track: c.track, level: c.level, title: c.title, brief: c.brief, starter: c.starter, hints: c.hints,
+    lang: langOf(c),
+    status: statusOf(db, c), best: best(db, c.id), attempts: a?.count || 0, runnable: hasTests(c.id),
+    code: a?.code || c.starter, last: a?.last || null,
+    solution: unlocked ? c.solution : null, solutionUnlocked: unlocked,
+    next: byTrack(c.track)[byTrack(c.track).indexOf(c) + 1]?.id || null,
+  };
+}
+
+module.exports = {
+  part2State, statusOf, lockReason, totalXp, rankOf, lessonById, lessonRead, seeded, pickDaily, ensureDaily,
+  markActivity, dailyView, stateView, lessonsView, lessonView, challengeView,
+};
