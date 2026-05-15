@@ -17,12 +17,15 @@ Un **agente** no es magia: es un modelo que puede usar herramientas dentro de un
 ~~~
 mensajes = [{"role": "user", "content": pregunta}]
 for _ in range(MAX_PASOS):                         # siempre un límite
-    r = client.messages.create(model=M, max_tokens=1000,
+    r = client.messages.create(model=M, max_tokens=4000,
                                tools=HERRAMIENTAS, messages=mensajes)
     mensajes.append({"role": "assistant", "content": r.content})
 
+    if r.stop_reason == "max_tokens":              # se cortó: no es una respuesta terminada
+        raise RuntimeError("Respuesta cortada: sube max_tokens")
     if r.stop_reason != "tool_use":
-        return texto_final(r)                      # terminó
+        # terminó: la respuesta es el texto de sus bloques de tipo "text"
+        return "".join(b.text for b in r.content if b.type == "text")
 
     resultados = []
     for bloque in r.content:

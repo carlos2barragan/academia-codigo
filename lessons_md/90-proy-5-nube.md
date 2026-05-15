@@ -11,7 +11,7 @@ objetivos:
 - Documentar la arquitectura, el coste y cómo borrarlo.
 clave:
 - Antes de desplegar: MFA y alerta de presupuesto.
-- Cloud Run, Container Apps y App Runner arrancan tu imagen y te dan una URL con HTTPS.
+- Cloud Run, Container Apps y ECS con Fargate arrancan tu imagen y te dan una URL con HTTPS.
 - La app debe escuchar en 0.0.0.0 y en el puerto de PORT (ya lo hace desde el proyecto 4).
 - Haz capturas y borra los recursos: el código y el README se quedan en GitHub.
 ---
@@ -22,7 +22,7 @@ Poner la API del tiempo en internet, con una URL que puedas mandar a cualquiera,
 | --- | --- | --- |
 | Google Cloud | Cloud Run | `gcloud run deploy tiempo --source . --region europe-west1 --allow-unauthenticated` |
 | Azure | Container Apps | `az containerapp up --name tiempo --resource-group rg-tiempo --source .` |
-| AWS | App Runner | Subir la imagen a ECR y crear el servicio desde la consola o la terminal |
+| AWS | ECS Express Mode o ECS con Fargate | Subir la imagen a ECR y crear el servicio desde la consola o la terminal |
 
 Si no sabes cuál, **Cloud Run** es la más sencilla para empezar.
 

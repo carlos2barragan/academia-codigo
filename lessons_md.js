@@ -58,10 +58,13 @@ function parse(raw, file) {
     else meta[k] = v;
   }
   for (const k of ['id', 'grupo', 'min', 'titulo', 'resumen']) if (!meta[k]) throw new Error(`${file}: falta "${k}"`);
+  if (!Number.isFinite(Number(meta.min))) throw new Error(`${file}: "min" debe ser un número de minutos`);
+  // "practica:" puede venir con valor ("a, b"), como lista ("- a") o vacía (una lección sin retos).
+  const practica = Array.isArray(meta.practica) ? meta.practica : String(meta.practica || '').split(',');
   return {
     id: meta.id, grupo: meta.grupo, min: Number(meta.min), titulo: meta.titulo, resumen: meta.resumen,
     cuerpo: m[2].trim() + '\n', clave: meta.clave, objetivos: meta.objetivos,
-    practica: meta.practica ? meta.practica.split(',').map((s) => s.trim()).filter(Boolean) : [],
+    practica: practica.map((s) => s.trim()).filter(Boolean),
   };
 }
 

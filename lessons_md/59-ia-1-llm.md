@@ -26,7 +26,7 @@ Eso tiene consecuencias importantes:
 - **No ejecuta nada por sí mismo.** Solo escribe texto. Para que haga cosas (buscar, leer archivos, mandar un email) hay que darle **herramientas** y un programa que las ejecute. Ese programa es el **arnés** (harness), y lo verás en la lección 3.
 
 ## Tokens
-Los modelos no leen letras ni palabras: leen **tokens**, trozos de unas 3 o 4 letras. "Automatización" pueden ser 3 o 4 tokens. Regla rápida: **1 token ≈ 4 caracteres** en inglés, algo menos en español.
+Los modelos no leen letras ni palabras: leen **tokens**, trozos de unas pocas letras. Regla rápida: **1 token son entre 2,5 y 4 caracteres**, según el modelo y el idioma. Para una cifra exacta, usa la función de contar tokens de la API.
 
 Importan por dos motivos:
 
@@ -41,10 +41,12 @@ Un número que controla cuánto "se arriesga" el modelo al elegir el siguiente t
 | Baja (0 a 0.3) | Elige casi siempre lo más probable: respuestas parecidas cada vez | Extraer datos, clasificar, código |
 | Alta (0.7 a 1) | Más variedad | Ideas, textos creativos |
 
-Para automatizaciones, **temperatura baja**: quieres que haga lo mismo cada vez.
+Es un concepto que verás en muchos sitios, pero **en los modelos actuales de Claude ya no se ajusta**: si mandas `temperature` (o `top_p`), la API responde con error 400. Otros proveedores todavía lo aceptan.
+
+Para que una automatización haga lo mismo cada vez, lo que funciona es otra cosa: un **prompt preciso** con ejemplos, **salidas estructuradas** (un JSON Schema que la respuesta debe cumplir) y **validar** lo que devuelve.
 
 ## Qué modelo usar
-Los proveedores ofrecen familias de modelos, del más listo y caro al más rápido y barato. En Claude, por ejemplo, Opus es el más capaz, Sonnet el equilibrado y Haiku el más rápido y barato. Otros proveedores (OpenAI, Google, modelos abiertos como Llama, Qwen o los Hermes de Nous Research) tienen escalas parecidas.
+Los proveedores ofrecen familias de modelos, del más listo y caro al más rápido y barato. En Claude, por ejemplo, Fable y Opus son los más capaces, Sonnet el equilibrado y Haiku el más rápido y barato (la lista cambia: mírala en la documentación). Otros proveedores (OpenAI, Google, modelos abiertos como Llama, Qwen o los Hermes de Nous Research) tienen escalas parecidas.
 
 | Tarea | Modelo |
 | --- | --- |

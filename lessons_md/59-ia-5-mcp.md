@@ -46,14 +46,16 @@ En Hermes Agent y en otros clientes se añade en su configuración, indicando el
 Con el SDK oficial de MCP para Python:
 
 ~~~
-pip install "mcp[cli]" requests
+pip install "mcp[cli]>=2,<3" requests
 ~~~
+
+Al registrar el servidor con `claude mcp add`, usa el `python` del entorno virtual donde lo instalaste. Y no uses `print()` para depurar: con el transporte stdio, la salida estándar es el canal del protocolo; escribe en `sys.stderr`.
 
 ~~~
 import requests
-from mcp.server.fastmcp import FastMCP
+from mcp.server import MCPServer
 
-mcp = FastMCP("tiempo")
+mcp = MCPServer("tiempo")
 
 @mcp.tool()
 def consultar_tiempo(ciudad: str) -> str:

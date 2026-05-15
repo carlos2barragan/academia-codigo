@@ -23,28 +23,28 @@ client = anthropic.Anthropic()      # lee ANTHROPIC_API_KEY del entorno
 
 respuesta = client.messages.create(
     model="claude-sonnet-5-5",
-    max_tokens=500,
+    max_tokens=4000,
     system="Eres un tutor de programación. Responde breve y con un ejemplo.",
     messages=[
         {"role": "user", "content": "¿Qué es una función?"}
     ],
 )
-print(respuesta.content[0].text)
+print("".join(b.text for b in respuesta.content if b.type == "text"))
 ~~~
 
 Piezas:
 - **system**: instrucciones permanentes sobre cómo comportarse. Se pasa aparte, no como un mensaje más.
 - **messages**: la conversación, alternando `user` y `assistant`. El modelo **no recuerda nada** entre llamadas: tú reenvías el historial cada vez.
-- **max_tokens**: tope de la respuesta.
+- **max_tokens**: tope de la respuesta, contando lo que el modelo piensa antes de contestar. No lo pongas muy bajo o saldrá cortada.
 - **respuesta.content**: lista de bloques. El texto está en los bloques de tipo `text`.
 
 ### Tokens y contexto
-Un **token** es un trozo de texto (en español, aproximadamente 3 o 4 caracteres). Se paga por token de entrada y salida, y hay una **ventana de contexto**: el máximo que cabe entre lo que envías y lo que recibes. Más historial, más coste y más latencia.
+Un **token** es un trozo de texto (entre 2,5 y 4 caracteres, según el modelo y el idioma). Se paga por token de entrada y salida, y hay una **ventana de contexto**: el máximo que cabe entre lo que envías y lo que recibes. Más historial, más coste y más latencia.
 
 ### Variables de entorno
 La clave de API es una contraseña. Se lee del entorno (`os.environ["ANTHROPIC_API_KEY"]`), nunca se escribe en el código ni se sube a Git.
 
-Parámetros que conviene conocer: `temperature` (más bajo = más predecible) y el *streaming* para ir mostrando la respuesta mientras se genera.
+Conviene conocer también el *streaming*, para ir mostrando la respuesta mientras se genera. Ojo: la respuesta es una lista de bloques y el primero puede ser de tipo `thinking` (el modelo pensando); el texto está en los bloques de tipo `text`. Y en los modelos actuales de Claude no se ajusta `temperature` (da error 400): la regularidad se consigue con un prompt preciso y salidas estructuradas.
 
 ## Herramientas (tool use)
 Un modelo solo sabe escribir texto. Para que **actúe** (consultar el clima, leer un archivo, llamar a tu API) le describes funciones disponibles. El modelo decide cuándo usarlas y con qué argumentos.

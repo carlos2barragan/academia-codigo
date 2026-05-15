@@ -41,7 +41,7 @@ agente-tiempo/
 ## Paso a paso
 **Paso 1. Las herramientas.** `consultar_tiempo(ciudad)` llama a tu API (local o la desplegada en el proyecto 5) con `timeout` y devuelve un texto corto. Los errores se devuelven como texto, no como excepción. Commit.
 
-**Paso 2. El harness.** Parte de tu solución del reto **ai-6** y conéctala a la API de verdad: convierte el historial en mensajes, pasa las herramientas con su esquema, y si `stop_reason == "tool_use"` ejecuta la herramienta y devuelve un `tool_result`. Añade:
+**Paso 2. El harness.** Parte de tu solución del reto **ai-6** y conéctala a la API de verdad: convierte el historial en mensajes (añadiendo cada respuesta tal cual, `r.content`), pasa las herramientas con su esquema, y si `stop_reason == "tool_use"` ejecuta la herramienta y devuelve un `tool_result`. Añade:
 
 - límite de pasos (por ejemplo, 6),
 - reintentos con espera para la API (reto **ai-5**),

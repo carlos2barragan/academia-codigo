@@ -8,7 +8,7 @@ practica: cl-7, cl-8, cl-9, cl-10
 objetivos:
 - Iniciar sesión y comprobar quién eres en las tres terminales.
 - Crear, listar y borrar recursos desde la terminal.
-- Desplegar un contenedor en Cloud Run, Azure Container Apps o AWS App Runner.
+- Desplegar un contenedor en Cloud Run, Azure Container Apps o AWS ECS con Fargate.
 - Proteger tu cuenta y controlar el gasto.
 clave:
 - aws, az y gcloud son las terminales de cada nube: lo que haces en la web se puede hacer con un comando.
@@ -58,7 +58,9 @@ Aquí se junta todo lo que ya sabes: tienes una app con su **Dockerfile** y quie
 | --- | --- | --- |
 | Google Cloud | Cloud Run | `gcloud run deploy tiempo --source . --region europe-west1 --allow-unauthenticated` |
 | Azure | Container Apps | `az containerapp up --name tiempo --resource-group rg-forja --source .` |
-| AWS | App Runner o ECS con Fargate | Subes la imagen a ECR (el registro de imágenes de AWS) y creas el servicio apuntando a ella |
+| AWS | ECS Express Mode o ECS con Fargate | Subes la imagen a ECR (el registro de imágenes de AWS) y creas el servicio apuntando a ella |
+
+Si lees sobre **AWS App Runner**: desde el 30 de abril de 2026 no admite clientes nuevos, y AWS recomienda ECS Express Mode en su lugar.
 
 Qué hace cada parte del comando de Cloud Run:
 

@@ -14,7 +14,7 @@ clave:
 - La clave de la API va en una variable de entorno o en .env, nunca en el código ni en Git.
 - La respuesta de un modelo es texto: si tu programa la va a usar, pide JSON y valídalo siempre.
 - Los errores 429 (demasiadas peticiones) y 5xx (servidor) se reintentan esperando cada vez más.
-- Para salidas con estructura fija, una herramienta con esquema es más fiable que pedir JSON en el texto.
+- Para salidas con estructura fija, usa salidas estructuradas (un JSON Schema en `output_config`) y valida el resultado.
 ---
 ## Preparar
 ~~~
@@ -38,17 +38,20 @@ client = anthropic.Anthropic()   # lee ANTHROPIC_API_KEY del entorno
 
 respuesta = client.messages.create(
     model="claude-sonnet-5-5",
-    max_tokens=500,
+    max_tokens=4000,
     system="Eres un tutor de programación. Responde en español y con ejemplos cortos.",
     messages=[{"role": "user", "content": "¿Qué es una lista en Python?"}],
 )
 
-print(respuesta.content[0].text)
+# La respuesta es una lista de bloques. Los modelos actuales a veces "piensan" antes de
+# contestar y el primer bloque es de tipo "thinking" (sin .text): quédate con los de tipo "text".
+texto = "".join(b.text for b in respuesta.content if b.type == "text")
+print(texto)
 print(respuesta.usage.input_tokens, respuesta.usage.output_tokens)
 ~~~
 
 - `model`: qué modelo (mira la lista vigente en la documentación).
-- `max_tokens`: el máximo que puede escribir. Si se corta, `stop_reason` vale `"max_tokens"`.
+- `max_tokens`: el máximo que puede escribir, **contando lo que piensa** antes de responder. Si se queda corto, la respuesta sale cortada y `stop_reason` vale `"max_tokens"`: no lo pongas muy bajo.
 - `system`: las instrucciones generales (rol, reglas, formato).
 - `messages`: la conversación, alternando `user` y `assistant`. Para seguir un chat, añades la respuesta y la siguiente pregunta y lo mandas todo otra vez.
 - `usage`: los tokens gastados. Guárdalos: así sabes cuánto cuesta tu automatización.
@@ -64,35 +67,42 @@ Si pides "responde solo con JSON", casi siempre lo hará. Pero a veces añade un
 
 Y después **valida**: que estén las claves, que los valores tengan sentido (una categoría de la lista, una prioridad entre 1 y 5). Un modelo puede devolver JSON perfecto con una categoría inventada.
 
-## Más fiable: una herramienta con esquema
-Para salidas con estructura fija, define una **herramienta** con un JSON Schema y obliga al modelo a usarla con `tool_choice`. Así la API te devuelve los datos ya estructurados:
+## Más fiable: salidas estructuradas
+Para salidas con estructura fija, pásale a la API un **JSON Schema** en `output_config`. Si la respuesta termina con normalidad, es un JSON que cumple el esquema:
 
 ~~~
-herramienta = {
-    "name": "guardar_ticket",
-    "description": "Guarda la clasificación de un email de soporte.",
-    "input_schema": {
-        "type": "object",
-        "properties": {
-            "categoria": {"type": "string", "enum": ["envio", "devolucion", "pago", "otro"]},
-            "prioridad": {"type": "integer", "minimum": 1, "maximum": 5},
-            "resumen": {"type": "string"},
-        },
-        "required": ["categoria", "prioridad", "resumen"],
+import json
+
+esquema = {
+    "type": "object",
+    "properties": {
+        "categoria": {"type": "string", "enum": ["envio", "devolucion", "pago", "otro"]},
+        "prioridad": {"type": "integer"},
+        "resumen": {"type": "string"},
     },
+    "required": ["categoria", "prioridad", "resumen"],
+    "additionalProperties": False,
 }
+
+email = "Mi pedido lleva dos semanas sin llegar"
 
 r = client.messages.create(
     model="claude-sonnet-5-5",
-    max_tokens=300,
-    tools=[herramienta],
-    tool_choice={"type": "tool", "name": "guardar_ticket"},
-    messages=[{"role": "user", "content": f"<email>{texto}</email>"}],
+    max_tokens=4000,
+    output_config={"format": {"type": "json_schema", "schema": esquema}},
+    messages=[{"role": "user", "content": f"Clasifica este email de soporte:\n<email>{email}</email>"}],
 )
-datos = next(b.input for b in r.content if b.type == "tool_use")
+# Si se cortó ("max_tokens") o el modelo se negó ("refusal"), puede que no cumpla el esquema.
+if r.stop_reason != "end_turn":
+    raise RuntimeError(f"Respuesta incompleta: {r.stop_reason}")
+datos = json.loads(next(b.text for b in r.content if b.type == "text"))
 ~~~
 
-Aun así, valida: el esquema ayuda mucho, pero tu programa es el responsable final.
+Con Pydantic es aún más cómodo: `client.messages.parse(..., output_format=MiModelo)` y lees `r.parsed_output`, ya validado.
+
+Antes se hacía obligando al modelo a usar una herramienta con `tool_choice={"type": "tool", ...}`. **En Claude Sonnet 5.5 eso da error 400**: si usas herramientas, deja `tool_choice` en automático, di en el prompt qué herramienta usar y marca la herramienta con `"strict": True` para que sus argumentos cumplan el esquema.
+
+Aun así, valida lo que no cabe en un esquema (que la prioridad esté entre 1 y 5, que el resumen tenga sentido) y compara los valores de `enum` sin distinguir mayúsculas: el esquema ayuda mucho, pero tu programa es el responsable final.
 
 ## Cuando la API falla
 | Error | Qué significa | Qué hacer |
@@ -108,7 +118,7 @@ Aun así, valida: el esquema ayuda mucho, pero tu programa es el responsable fin
 ## Ahorrar dinero
 - **Caché de prompts**: si mandas muchas veces el mismo principio largo (instrucciones, un documento), marcándolo con `cache_control` el proveedor lo cobra mucho más barato en las siguientes llamadas.
 - **Lotes (batch)**: si no necesitas la respuesta al momento (clasificar 10.000 emails esta noche), la API de lotes es bastante más barata.
-- **Modelo pequeño** para tareas sencillas, y **max_tokens** ajustado.
+- **Modelo pequeño** para tareas sencillas, y un **max_tokens** que deje sitio al pensamiento sin sobrar demasiado.
 
 ## Así sí y así no
 - **Sí** registra en un log cada llamada: modelo, tokens, tiempo y si la salida fue válida.

@@ -123,7 +123,7 @@ async function lessonPage(id) {
     btn.setAttribute('aria-pressed', String(next));
     btn.textContent = next ? 'Marcada como leída ✓' : 'Marcar como leída';
     const eraMision = state.hoy.misiones.some((m) => m.id === l.id && !m.done);
-    await refresh();
+    refresh().catch(() => {});
     if (next) toast(eraMision ? '¡Misión cumplida! Lección leída' : 'Lección marcada como leída');
   });
 }

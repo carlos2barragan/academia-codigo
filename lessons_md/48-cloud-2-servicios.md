@@ -22,7 +22,7 @@ Esta tabla vale oro en entrevistas. Si te sabes una columna, las otras dos son "
 | Para qué | AWS | Azure | Google Cloud |
 | --- | --- | --- | --- |
 | Máquinas virtuales | EC2 | Virtual Machines | Compute Engine |
-| Contenedores sin gestionar servidores | ECS con Fargate, App Runner | Container Apps | Cloud Run |
+| Contenedores sin gestionar servidores | ECS con Fargate | Container Apps | Cloud Run |
 | Kubernetes gestionado | EKS | AKS | GKE |
 | Funciones serverless | Lambda | Azure Functions | Cloud Functions (Cloud Run functions) |
 | Archivos (almacenamiento de objetos) | S3 | Blob Storage | Cloud Storage |

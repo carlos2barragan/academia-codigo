@@ -47,13 +47,13 @@ No son obligatorias, pero ayudan a pasar el primer filtro, sobre todo sin experi
 | Nube | Entrada (conceptos) | Siguiente (técnica) |
 | --- | --- | --- |
 | AWS | AWS Certified Cloud Practitioner | AWS Solutions Architect Associate |
-| Azure | AZ-900 (Azure Fundamentals) | AZ-104 (Administrator) o AZ-204 (Developer) |
+| Azure | AZ-900 (Azure Fundamentals) | AZ-104 (Administrator) o AI-200 (Developer) |
 | Google Cloud | Cloud Digital Leader | Associate Cloud Engineer |
 
 Los nombres y códigos de los exámenes cambian de vez en cuando: compruébalos en la web oficial de cada nube antes de prepararte. Las tres ofrecen formación gratuita oficial (AWS Skill Builder, Microsoft Learn y Google Cloud Skills Boost).
 
 ## Tres proyectos para tu portafolio
-1. **Tu mini proyecto en la nube.** Coge `tiempo.py` (el del plan de 4 semanas), conviértelo en una pequeña API y despliégalo en Cloud Run, Container Apps o App Runner. Pon la URL en el README.
+1. **Tu mini proyecto en la nube.** Coge `tiempo.py` (el del plan de 4 semanas), conviértelo en una pequeña API y despliégalo en Cloud Run, Container Apps o ECS con Fargate. Pon la URL en el README.
 2. **Una API serverless.** Una función (Lambda, Azure Functions o Cloud Functions) que guarda y lee notas en una base de datos NoSQL. Con la política de permisos mínima.
 3. **Todo con código.** Repite el proyecto 1 con Terraform y añade un GitHub Actions que despliega al hacer push a main. Esto es exactamente lo que hace un DevOps junior.
 

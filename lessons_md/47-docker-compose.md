@@ -75,7 +75,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - DATABASE_URL=postgres://app:secreto@db:5432/app
+      - DATABASE_URL=postgres://app:${POSTGRES_PASSWORD}@db:5432/app
     depends_on:
       - db
 
@@ -83,7 +83,7 @@ services:
     image: postgres:16
     environment:
       - POSTGRES_USER=app
-      - POSTGRES_PASSWORD=secreto
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
       - POSTGRES_DB=app
     volumes:
       - datos:/var/lib/postgresql/data
@@ -91,6 +91,8 @@ services:
 volumes:
   datos:
 ~~~
+
+La contraseña no está en el archivo: Compose la toma de un `.env` que está a su lado (y en `.gitignore`), con una línea como `POSTGRES_PASSWORD=algo-largo`.
 
 - `services`: cada contenedor de tu proyecto.
 - `build: .` construye con el Dockerfile de esta carpeta; `image:` usa una imagen ya hecha.

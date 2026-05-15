@@ -86,7 +86,7 @@ Fíjate en las decisiones de diseño:
 
 - **Límite de pasos**: un agente puede entrar en bucle. Sin límite, gasta dinero sin parar.
 - **Los errores vuelven al modelo como texto**: así puede corregirse ("esa herramienta no existe, uso esta otra"). Si el harness se cae con una excepción, el agente muere.
-- **El historial crece en cada paso**: en tareas largas hay que recortarlo o resumirlo (reto ai-8).
+- **El historial crece en cada paso**: en tareas largas hay que recortarlo o resumirlo (reto ai-8). Con la API real, añade cada respuesta tal cual (`r.content`): en modelos que piensan, editar mensajes anteriores y reenviar un bloque de pensamiento puede dar error 400. Antes de recortar, mira qué permite la documentación de tu modelo.
 
 Con la API real, `modelo` sería una función que convierte el historial al formato de mensajes, llama a `client.messages.create` con `tools=...` y traduce la respuesta: si `stop_reason == "tool_use"`, es una decisión de herramienta; si no, es la respuesta final. La lección **El bucle del agente** (en Agentes de IA) lo hace con la API de verdad.
 

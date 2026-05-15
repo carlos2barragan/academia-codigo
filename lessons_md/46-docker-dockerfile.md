@@ -30,6 +30,8 @@ EXPOSE 8000
 CMD ["python", "app.py"]
 ~~~
 
+Este ejemplo se ejecuta como `root` para que sea corto. En producción, añade antes de `CMD` un usuario sin privilegios (`RUN useradd -m app` y `USER app`): si alguien entra en el contenedor, tendrá mucho menos margen.
+
 ## Instrucción a instrucción
 | Instrucción | Qué hace | Cuándo ocurre |
 | --- | --- | --- |
