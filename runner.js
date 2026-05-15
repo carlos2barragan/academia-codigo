@@ -1,83 +1,89 @@
-// Ejecuta el código del estudiante contra pruebas reales (Python y Java).
+// Ejecuta el código del estudiante contra pruebas reales (Python, SQL, Java, Git e inglés).
+// Python y Java corren dentro de una jaula (jaula_python.py y la política de Java): no pueden leer
+// ni escribir fuera de la carpeta temporal del ejercicio, lanzar programas ni usar la red.
+require('./config'); // carga .env antes de leer JDK_HOME
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { execFile } = require('node:child_process');
+const crypto = require('node:crypto');
 const TESTS = require('./tests');
-const { runGit } = require('./runner_git');
 const { runEnglish } = require('./runner_ingles');
+const { run, envSeguro, tidy, tidyFinal, sinRuta } = require('./runner_util');
 
-const TIMEOUT = 15000;
 const JDK = process.env.JDK_HOME || path.join(os.homedir(), 'tools', 'jdk-21');
+const JAULA_PY = fs.readFileSync(path.join(__dirname, 'jaula_python.py'), 'utf8');
 
-const PY_PRELUDE = `
-import json as _json
-_R = []
-def check(nombre, fn):
-    try:
-        ok = bool(fn())
-    except BaseException as e:
-        ok = False
-        nombre = f"{nombre} ({type(e).__name__}: {str(e)[:80]})"
-    _R.append([nombre, ok])
-`;
-const PY_EPILOGUE = `\nprint("@@R@@" + _json.dumps(_R, ensure_ascii=False))\n`;
-
-const JAVA_TEST = (body) => `
-import java.util.*;
-import java.util.concurrent.*;
-public class Test {
-    static void check(String n, Callable<Boolean> f) {
-        boolean ok = false; String m = n;
-        try { ok = f.call(); } catch (Throwable t) { m = n + " (" + t.getClass().getSimpleName() + ")"; }
-        System.out.println("@@T|" + m.replace("|", "/") + "|" + ok);
-    }
-    static boolean lanza(Runnable r) {
-        try { r.run(); } catch (IllegalArgumentException e) { return true; } catch (Throwable t) { return false; }
-        return false;
-    }
-    public static void main(String[] args) throws Exception {
-${body}
-    }
-}
-`;
-
-const run = (cmd, args, opts) => new Promise((resolve) => {
-  execFile(cmd, args, { timeout: TIMEOUT, maxBuffer: 2_000_000, windowsHide: true, ...opts }, (err, stdout, stderr) => {
-    resolve({ err, stdout: String(stdout || ''), stderr: String(stderr || ''), timedOut: !!err && err.killed });
-  });
-});
-
-// El código del estudiante no debe ver las claves del servidor (ANTHROPIC_API_KEY y similares).
-const SECRETO = /KEY|TOKEN|SECRET|PASSWORD|CLAVE/i;
-const envSeguro = (extra = {}) => ({ ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !SECRETO.test(k))), ...extra });
-
-const tidy = (s) => s.trim().split(/\r?\n/).slice(0, 8).join('\n').slice(0, 700);
 const hasTests = (id) => Boolean(TESTS[id]);
+// Marca aleatoria en cada ejecución: el código del estudiante no puede imprimir resultados falsos.
+const nuevaMarca = () => `@@${crypto.randomBytes(12).toString('hex')}@@`;
 
-async function pythonCmd() {
-  for (const c of [['py', ['-3.12']], ['py', ['-3']], ['python', []], ['python3', []]]) {
-    const r = await run(c[0], [...c[1], '--version']);
-    if (!r.err) return c;
+// Los resultados de verdad son los de la última línea con la marca.
+function leerResultados(stdout, marca) {
+  const i = stdout.lastIndexOf(marca);
+  if (i === -1) return null;
+  try { return JSON.parse(stdout.slice(i + marca.length).split(/\r?\n/)[0]).map(([name, ok]) => ({ name: String(name), ok: ok === true })); } catch { return null; }
+}
+
+// ── Python ────────────────────────────────────────────────
+// Se busca una sola vez el python.exe real (sin el lanzador py), para que la jaula se aplique a él.
+let pythonPromesa = null;
+const pythonExe = () => (pythonPromesa ??= (async () => {
+  for (const [cmd, pre] of [['py', ['-3']], ['python', []], ['python3', []]]) {
+    const r = await run(cmd, [...pre, '-c', 'import sys; print(sys.executable if sys.version_info >= (3, 8) else "")'], { env: envSeguro() });
+    const exe = r.stdout.trim();
+    if (!r.err && exe) return exe;
   }
   return null;
+})());
+
+const PY_CABECERA = 'from _forja_jaula import check, fin as _forja_fin\n';
+
+// Quita de la traza la jaula y las rutas temporales, y corrige el número de línea (la cabecera ocupa una).
+function limpiarTraza(stderr, dir, archivo) {
+  const fuera = [];
+  let saltando = false;
+  for (const linea of stderr.split(/\r?\n/)) {
+    if (/^\s*File ".*_forja_jaula\.py"/.test(linea)) { saltando = true; continue; }
+    if (saltando && /^\s{4,}/.test(linea)) continue;
+    saltando = false;
+    fuera.push(linea.replace(new RegExp(`File ".*?${archivo.replace('.', '\\.')}", line (\\d+)`), (_, n) => `Línea ${Math.max(1, n - 1)}`));
+  }
+  return sinRuta(fuera.join('\n'), dir);
+}
+
+function errorPython(r, dir, archivo) {
+  if (r.timedOut) return 'Tu código tardó más de 15 segundos. ¿Hay un bucle infinito o una espera sin fin?';
+  if (r.demasiado) return 'Tu código escribe demasiado en pantalla (más de 2 MB). ¿Hay un print dentro de un bucle muy largo?';
+  if (/EOFError/.test(r.stderr)) return 'Aquí no se puede usar input(): el código se ejecuta sin teclado. Recibe los datos como parámetros de la función.';
+  if (/MemoryError/.test(r.stderr)) return 'Tu código usó demasiada memoria (el límite es 512 MB).';
+  return tidyFinal(limpiarTraza(r.stderr, dir, archivo)) || 'Tu código no terminó correctamente.';
+}
+
+async function correrPython(dir, archivo, fuente) {
+  // La jaula usa funciones de Windows. Sin jaula no se ejecuta nada: mejor decirlo claro.
+  if (process.platform !== 'win32') return { unavailable: 'Los retos de Python y SQL solo se pueden ejecutar en Windows por ahora.' };
+  const py = await pythonExe();
+  if (!py) return { unavailable: 'No encuentro Python 3. Instálalo y reinicia el servidor.' };
+  fs.writeFileSync(path.join(dir, '_forja_jaula.py'), JAULA_PY, 'utf8');
+  fs.writeFileSync(path.join(dir, archivo), fuente, 'utf8');
+  const marca = nuevaMarca();
+  const r = await run(py, ['-E', '-s', '-X', 'utf8', archivo], { cwd: dir, input: marca + '\n', env: envSeguro({ PYTHONIOENCODING: 'utf-8', TEMP: dir, TMP: dir }) });
+  return { r, tests: leerResultados(r.stdout, marca) };
 }
 
 async function runPython(code, test, dir) {
-  const py = await pythonCmd();
-  if (!py) return { unavailable: 'No encuentro Python. Instálalo y reinicia el servidor.' };
-  const file = path.join(dir, 'solucion.py');
-  fs.writeFileSync(file, `${PY_PRELUDE}\n${code}\n\n${test}\n${PY_EPILOGUE}`, 'utf8');
-  const r = await run(py[0], [...py[1], '-X', 'utf8', file], { cwd: dir, env: envSeguro({ PYTHONIOENCODING: 'utf-8' }) });
-  if (r.timedOut) return { error: 'Tu código tardó más de 15 segundos. ¿Hay un bucle infinito o una espera sin fin?' };
-  const m = r.stdout.match(/@@R@@(.*)/);
-  if (!m) return { error: tidy(r.stderr) || 'Tu código no terminó correctamente.' };
-  return { tests: JSON.parse(m[1]).map(([name, ok]) => ({ name, ok })) };
+  const x = await correrPython(dir, 'solucion.py', `${PY_CABECERA}${code}\n\n${test}\n_forja_fin()\n`);
+  if (x.unavailable) return x;
+  if (x.r.timedOut || x.r.demasiado || !x.tests) return { error: errorPython(x.r, dir, 'solucion.py') };
+  return { tests: x.tests };
 }
 
+// ── SQL (con SQLite desde Python) ─────────────────────────
+// El autorizador impide ATTACH: la consulta no puede abrir otras bases de datos del equipo.
 const SQL_SETUP = `
 import sqlite3
 _db = sqlite3.connect(":memory:")
+_db.set_authorizer(lambda accion, *_: sqlite3.SQLITE_DENY if accion in (sqlite3.SQLITE_ATTACH, sqlite3.SQLITE_DETACH) else sqlite3.SQLITE_OK)
 _db.executescript("""
 CREATE TABLE deptos(id INTEGER PRIMARY KEY, nombre TEXT);
 CREATE TABLE empleados(id INTEGER PRIMARY KEY, nombre TEXT, depto_id INTEGER, sueldo REAL, jefe_id INTEGER);
@@ -86,7 +92,7 @@ INSERT INTO empleados VALUES (1,'Ana',2,5000,NULL),(2,'Luis',2,4000,1),(3,'Eva',
 """)
 _sql = open("consulta.sql", encoding="utf-8").read()
 def _falla_sql(e):
-    print("@@SQLERR@@" + str(e))
+    print("@@SQLERR@@" + str(e).replace("not authorized", "no permitido en el ejercicio"))
     raise SystemExit(0)
 def consulta():
     try:
@@ -103,56 +109,122 @@ def script():
 `;
 
 async function runSql(code, test, dir) {
-  const py = await pythonCmd();
-  if (!py) return { unavailable: 'No encuentro Python. Instálalo y reinicia el servidor.' };
   fs.writeFileSync(path.join(dir, 'consulta.sql'), code, 'utf8');
-  const guarded = test;
-  const file = path.join(dir, 'prueba.py');
-  fs.writeFileSync(file, `${PY_PRELUDE}\n${SQL_SETUP}\n${guarded}\n${PY_EPILOGUE}`, 'utf8');
-  const r = await run(py[0], [...py[1], '-X', 'utf8', file], { cwd: dir, env: envSeguro({ PYTHONIOENCODING: 'utf-8' }) });
-  if (r.timedOut) return { error: 'Tu consulta tardó demasiado.' };
-  const e = r.stdout.match(/@@SQLERR@@(.*)/);
+  const x = await correrPython(dir, 'prueba.py', `${PY_CABECERA}${SQL_SETUP}\n${test}\n_forja_fin()\n`);
+  if (x.unavailable) return x;
+  if (x.r.timedOut) return { error: 'Tu consulta tardó demasiado.' };
+  const e = x.r.stdout.match(/@@SQLERR@@(.*)/);
   if (e) return { error: 'Error de SQL: ' + e[1].trim() };
-  const m = r.stdout.match(/@@R@@(.*)/);
-  if (!m) return { error: tidy(r.stderr) || 'La consulta no terminó correctamente.' };
-  return { tests: JSON.parse(m[1]).map(([name, ok]) => ({ name, ok })) };
+  if (!x.tests) return { error: errorPython(x.r, dir, 'prueba.py') };
+  return { tests: x.tests };
 }
+
+// ── Java ──────────────────────────────────────────────────
+// La marca llega por la entrada estándar y se guarda en un campo privado: el SecurityManager
+// impide leerlo por reflexión. ForjaGuardia prohíbe System.exit; la política, todo lo demás.
+const JAVA_TEST = (body) => `
+import java.util.*;
+import java.util.concurrent.*;
+public class Test {
+    private static String marca;
+    private static final List<String> R = new ArrayList<>();
+    static void check(String n, Callable<Boolean> f) {
+        boolean ok = false; String m = n;
+        try { ok = Boolean.TRUE.equals(f.call()); } catch (Throwable t) { m = n + " (" + t.getClass().getSimpleName() + ")"; }
+        synchronized (R) { R.add("[" + q(m) + "," + ok + "]"); }
+    }
+    private static String q(String s) {
+        StringBuilder b = new StringBuilder("\\"");
+        for (char c : s.toCharArray()) { if (c == '"' || c == '\\\\') b.append('\\\\'); if (c >= ' ') b.append(c); }
+        return b.append('"').toString();
+    }
+    static boolean lanza(Runnable r) {
+        try { r.run(); } catch (IllegalArgumentException e) { return true; } catch (Throwable t) { return false; }
+        return false;
+    }
+    public static void main(String[] args) throws Exception {
+        marca = new java.io.BufferedReader(new java.io.InputStreamReader(System.in)).readLine();
+${body}
+        synchronized (R) { System.out.println(); System.out.println(marca + "[" + String.join(",", R) + "]"); System.out.flush(); }
+    }
+}
+`;
+const JAVA_GUARDIA = `public class ForjaGuardia extends SecurityManager {
+    @Override public void checkExit(int status) { throw new SecurityException("En los ejercicios no se puede usar System.exit"); }
+}
+`;
+const JAVA_POLITICA = (dir) => `grant {
+  permission java.lang.RuntimePermission "modifyThread";
+  permission java.lang.RuntimePermission "modifyThreadGroup";
+  permission java.util.PropertyPermission "*", "read";
+  permission java.io.FilePermission "${dir.replace(/\\/g, '/')}/-", "read,write,delete";
+};
+`;
 
 async function runJava(code, test, dir) {
   const javac = path.join(JDK, 'bin', process.platform === 'win32' ? 'javac.exe' : 'javac');
   const java = path.join(JDK, 'bin', process.platform === 'win32' ? 'java.exe' : 'java');
   if (!fs.existsSync(javac)) return { unavailable: `No encuentro el JDK en ${JDK}. Define JDK_HOME o instala un JDK.` };
   // Un archivo solo admite una clase pública: las del estudiante pasan a ser de paquete.
-  const src = code.replace(/^\s*public\s+(?=(?:final\s+|abstract\s+)?(?:class|interface|record|enum)\b)/gm, '');
+  const src = code.replace(/^\s*public\s+(?=(?:final\s+|abstract\s+|sealed\s+|non-sealed\s+|strictfp\s+)*(?:class|interface|record|enum)\b)/gm, '');
   fs.writeFileSync(path.join(dir, 'Solucion.java'), src, 'utf8');
   fs.writeFileSync(path.join(dir, 'Test.java'), JAVA_TEST(test), 'utf8');
+  fs.writeFileSync(path.join(dir, 'ForjaGuardia.java'), JAVA_GUARDIA, 'utf8');
+  fs.writeFileSync(path.join(dir, 'forja.policy'), JAVA_POLITICA(dir), 'utf8');
   const out = path.join(dir, 'out');
-  const c = await run(javac, ['-encoding', 'UTF-8', '-Xlint:none', '-d', out, 'Solucion.java', 'Test.java'], { cwd: dir, env: envSeguro() });
-  if (c.err) return { error: 'No compila:\n' + tidy(c.stderr.replace(new RegExp(dir.replace(/[\\/]/g, '[\\\\/]'), 'g'), '')) };
-  const r = await run(java, ['-Dfile.encoding=UTF-8', '-cp', out, 'Test'], { cwd: dir, env: envSeguro() });
+  const c = await run(javac, ['-encoding', 'UTF-8', '-Xlint:none', '-nowarn', '-d', out, 'Solucion.java', 'Test.java', 'ForjaGuardia.java'], { cwd: dir, env: envSeguro() });
+  if (c.timedOut) return { error: 'Java tardó demasiado en compilar. Vuelve a probar: la primera vez puede ir lento.' };
+  if (c.err) return { error: 'No compila:\n' + tidy(sinRuta(c.stderr.replace(/^Note: .*$/gm, ''), dir)) };
+  const marca = nuevaMarca();
+  const r = await run(java, ['-Xmx256m', '-Djava.security.manager=ForjaGuardia', '-Djava.security.policy==forja.policy', '-Dfile.encoding=UTF-8', '-cp', out, 'Test'],
+    { cwd: dir, input: marca + '\n', env: envSeguro() });
+  if (/Security Manager is not supported|SecurityManager.*not allowed/i.test(r.stderr)) {
+    return { unavailable: 'Tu JDK es demasiado nuevo para ejecutar Java de forma segura en Forja. Usa un JDK del 17 al 23 (por ejemplo el 21) y defínelo en JDK_HOME.' };
+  }
   if (r.timedOut) return { error: 'Tu código tardó más de 15 segundos. ¿Bucle infinito o hilos que no terminan (falta shutdown)?' };
-  const tests = r.stdout.split(/\r?\n/).filter((l) => l.startsWith('@@T|')).map((l) => {
-    const p = l.split('|'); return { name: p.slice(1, -1).join('|'), ok: p[p.length - 1] === 'true' };
-  });
-  if (!tests.length) return { error: tidy(r.stderr) || 'Tu código no produjo resultados.' };
+  if (r.demasiado) return { error: 'Tu código escribe demasiado en pantalla (más de 2 MB).' };
+  const tests = leerResultados(r.stdout, marca);
+  if (!tests) {
+    const err = r.stderr.replace(/^WARNING: .*Security Manager.*$/gm, '');
+    return { error: /OutOfMemoryError/.test(err) ? 'Tu código usó demasiada memoria (el límite es 256 MB).' : tidy(sinRuta(err, dir)) || 'Tu código no produjo resultados.' };
+  }
   return { tests };
+}
+
+// ── Git ───────────────────────────────────────────────────
+// Se ejecuta en otro proceso: así las órdenes de git (que son síncronas) no bloquean el servidor.
+async function runGitAparte(id, code, dir) {
+  const r = await run(process.execPath, [path.join(__dirname, 'runner_git.js'), id, dir], { input: code, timeout: 90_000, env: envSeguro() });
+  if (r.timedOut) return { error: 'Las órdenes tardaron demasiado.' };
+  try { return JSON.parse(r.stdout.trim().split(/\r?\n/).pop()); } catch { return { error: 'No se pudieron ejecutar las órdenes de git.' }; }
 }
 
 async function runTests(id, code) {
   const t = TESTS[id];
   if (!t) return null;
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'forja-'));
+  if (t.lang === 'english') return runEnglish(code, t);
+  const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'forja-')));
   try {
     if (t.lang === 'java') return await runJava(code, t.code, dir);
     if (t.lang === 'sql') return await runSql(code, t.code, dir);
-    if (t.lang === 'git') return runGit(code, t, dir);
-    if (t.lang === 'english') return runEnglish(code, t);
+    if (t.lang === 'git') return await runGitAparte(id, code, dir);
     return await runPython(code, t.code, dir);
   } catch (e) {
     return { error: 'No se pudo ejecutar: ' + e.message };
   } finally {
-    fs.rm(dir, { recursive: true, force: true }, () => {});
+    fs.rm(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 }, () => {});
   }
 }
 
-module.exports = { runTests, hasTests };
+// Borra las carpetas de ejercicios que quedaron de un cierre brusco (de más de un día, para no tocar las de ahora).
+function limpiarTemporales() {
+  const tmp = os.tmpdir();
+  for (const nombre of fs.readdirSync(tmp).filter((n) => n.startsWith('forja-'))) {
+    const dir = path.join(tmp, nombre);
+    try {
+      if (Date.now() - fs.statSync(dir).mtimeMs > 86_400_000) fs.rmSync(dir, { recursive: true, force: true });
+    } catch { /* en uso o sin permiso: ya se borrará otro día */ }
+  }
+}
+
+module.exports = { runTests, hasTests, limpiarTemporales };

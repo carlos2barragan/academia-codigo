@@ -2,7 +2,15 @@
 # Lo usa el acceso directo que crea "Instalar Forja.bat". El servidor se apaga solo cuando nadie usa Forja durante 20 minutos.
 $ErrorActionPreference = 'Stop'
 $raiz = Split-Path -Parent $PSScriptRoot
-$url = 'http://localhost:3000/'
+
+# El puerto sale de .env (PORT=...), como en el servidor; si no hay, el 3000.
+$puerto = 3000
+$envFile = Join-Path $raiz '.env'
+if (Test-Path $envFile) {
+  $m = Select-String -Path $envFile -Pattern '^\s*PORT\s*=\s*["'']?(\d+)["'']?\s*$' | Select-Object -First 1
+  if ($m) { $puerto = [int]$m.Matches[0].Groups[1].Value }
+}
+$url = "http://localhost:$puerto/"
 
 function Aviso($texto) {
   Add-Type -AssemblyName PresentationFramework
@@ -11,10 +19,21 @@ function Aviso($texto) {
 
 function Encendida {
   # Se pregunta a 127.0.0.1 directamente: con "localhost", Windows puede tardar segundos probando antes IPv6.
-  try { return (Invoke-WebRequest 'http://127.0.0.1:3000/api/ping' -UseBasicParsing -TimeoutSec 2).Content -match 'forja' } catch { return $false }
+  try { return (Invoke-WebRequest "http://127.0.0.1:$puerto/api/ping" -UseBasicParsing -TimeoutSec 2).Content -match 'forja' } catch { return $false }
 }
 
-if (-not (Encendida)) {
+# Comprueba que quien escucha en el puerto es node ejecutando un server.js, y no otro programa haciéndose pasar por Forja.
+function EsNuestra {
+  try {
+    $id = (Get-NetTCPConnection -LocalPort $puerto -State Listen -ErrorAction Stop | Select-Object -First 1).OwningProcess
+    $proc = Get-CimInstance Win32_Process -Filter "ProcessId = $id"
+    return ($proc.ExecutablePath -match '\\node\.exe$') -and ($proc.CommandLine -match 'server\.js')
+  } catch { return $true } # si Windows no deja comprobarlo, no se bloquea el arranque
+}
+
+if (Encendida) {
+  if (-not (EsNuestra)) { Aviso "Otro programa está usando el puerto $puerto. Ciérralo, o cambia PORT en el archivo .env de Forja."; exit 1 }
+} else {
   $node = Get-Command node -ErrorAction SilentlyContinue
   if (-not $node) { Aviso 'No encuentro Node.js. Instálalo desde nodejs.org (versión LTS) y vuelve a abrir Forja.'; exit 1 }
   $env:FORJA_AUTO_STOP = '20'

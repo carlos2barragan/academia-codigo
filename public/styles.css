@@ -31,7 +31,7 @@
   --gutter: 16px;
 }
 * { box-sizing: border-box; }
-html { color-scheme: light; }
+html { color-scheme: dark; }
 body {
   margin: 0; background: var(--fondo); color: var(--texto);
   font: 400 1.0625rem/1.6 var(--font); -webkit-font-smoothing: antialiased;
@@ -46,7 +46,8 @@ main { max-width: 1200px; margin: 0 auto; padding: 28px var(--gutter) 96px; outl
 h1, h2, h3 { font-family: var(--display); font-weight: 800; letter-spacing: -0.005em; line-height: 1.15; margin: 0; text-wrap: balance; }
 p { margin: 0; }
 button { font: inherit; color: inherit; cursor: pointer; }
-code, pre, textarea { font-family: var(--mono); font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+/* Sin ligaduras en el código: quien aprende tiene que ver ">=" tal como lo escribe, no "≥". */
+code, pre, textarea, .gutter { font-family: var(--mono); font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
 [hidden] { display: none !important; }
 
 /* ── Barra superior ───────────────────────────────────── */
@@ -205,7 +206,7 @@ code, pre, textarea { font-family: var(--mono); font-variant-ligatures: none; fo
 .chip { font-size: 0.84rem; font-weight: 500; padding: 3px 12px; border-radius: 99px; background: var(--papel-2); border: 2px solid var(--sombra-color); }
 .chip.track { background: var(--c); }
 .chip.lesson-chip { background: var(--azul-claro); text-decoration: none; font-weight: 700; }
-@media (hover: hover) and (pointer: fine) { .chip.lesson-chip:hover { background: #cddbff; } }
+@media (hover: hover) and (pointer: fine) { .chip.lesson-chip:hover { background: #2f3f8a; } }
 .prose { max-width: 62ch; }
 .prose p + p, .prose ul + p, .prose p + ul { margin-top: 12px; }
 .prose ul { margin: 0; padding-left: 22px; }
@@ -213,7 +214,8 @@ code, pre, textarea { font-family: var(--mono); font-variant-ligatures: none; fo
 .prose strong { font-weight: 700; color: var(--amarillo); }
 .hints { margin-top: 24px; padding-top: 20px; border-top: 3px dashed var(--linea); }
 .hints h2, .panel h2 { font-size: 1.3rem; margin-bottom: 10px; }
-.hint { margin: 0 0 10px; padding: 12px 16px 12px 46px; border-radius: 18px; background: var(--amarillo-claro); border: 2px solid var(--sombra-color); font-size: 0.95rem; position: relative; }
+/* white-space: las pistas pueden traer una línea de código en varias líneas. */
+.hint { margin: 0 0 10px; padding: 12px 16px 12px 46px; border-radius: 18px; background: var(--amarillo-claro); border: 2px solid var(--sombra-color); font-size: 0.95rem; position: relative; white-space: pre-line; }
 .hint::before { content: ""; position: absolute; left: 14px; top: 13px; width: 20px; height: 20px; border-radius: 50%; background: var(--amarillo); border: 2px solid var(--sombra-color); }
 
 .editor { border: var(--borde); border-radius: 24px; overflow: hidden; background: var(--pizarra); box-shadow: var(--sombra); }
@@ -387,15 +389,11 @@ code, pre, textarea { font-family: var(--mono); font-variant-ligatures: none; fo
   .confetti { display: none; }
 }
 
-/* Sin ligaduras en el código: quien aprende tiene que ver ">=" tal como lo escribe, no "≥". */
-.code textarea, .gutter, .lbody pre, .lbody code, .solution pre, .runlog pre { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
-
 /* Sobre rellenos brillantes el texto va en negro; sobre el morado, en claro. */
 .trail header, .chip.track, .node.done .stone, .node.open .stone, .mission .ico, .mission.done .ico,
 .lbody th, .toast, .lessons li.read .num, .btn[aria-pressed="true"], .retolink.done, .runlog li.pass > span:first-child,
 .part-head.open h2::after, .week span.on, .hint::before { color: var(--negro); }
 .trail .count { color: var(--texto); }
-.node.locked .stone { color: var(--linea); }
 
 /* Objetivos de la lección: qué sabrás hacer al terminar. */
 .goals { margin: 0 0 24px; padding: 18px 22px; border-radius: 24px; border: var(--borde); background: var(--azul-claro); box-shadow: var(--sombra); }
@@ -403,8 +401,6 @@ code, pre, textarea { font-family: var(--mono); font-variant-ligatures: none; fo
 .goals ul { margin: 0; padding-left: 22px; }
 .goals li + li { margin-top: 4px; }
 .goals li::marker { color: var(--amarillo); }
-/* Las pistas pueden traer una línea de código en varias líneas. */
-.hint { white-space: pre-line; }
 
 /* ── Cuenta: barra y pantalla de entrar ───────────────── */
 .btn.small { min-height: 36px; padding: 0 14px; border-radius: 12px; font-size: 0.9rem; border-color: #fff; box-shadow: none; background: var(--pizarra-2); color: #fff; }

@@ -1,0 +1,161 @@
+// Pruebas de las piezas sueltas: rúbrica, reglas de Git, límites y progreso.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { sinComentarios, aplicarRubrica, notaDe } = require('../rubrica');
+const { checkGitArgs, rutaEscribible, runGit } = require('../runner_git');
+const { runTests } = require('../runner');
+const TESTS = require('../tests');
+const { crearCupos, limitador } = require('../limites');
+const { CHALLENGES, TRACKS } = require('../catalogo');
+const progreso = require('../progreso');
+
+const sinSalir = () => true;
+const git = (linea) => checkGitArgs(linea.split(' '), sinSalir);
+
+test('los comentarios no cuentan, pero el texto de una cadena sí', () => {
+  assert.equal(sinComentarios('python', 'x = 1  # hola').trim(), 'x = 1');
+  assert.equal(sinComentarios('python', 'print("#1")'), 'print("#1")');
+  assert.equal(sinComentarios('java', 'String u = "http://a.b"; // nota').trim(), 'String u = "http://a.b";');
+  assert.equal(sinComentarios('sql', "SELECT '--no' -- nota").trim(), "SELECT '--no'");
+  assert.equal(sinComentarios('yaml', '# web:\nimage: a#b').trim(), 'image: a#b');
+  assert.equal(sinComentarios('bash', '#!/bin/bash\n# nota\nls').replace(/\n+/g, ' '), '#!/bin/bash ls');
+  assert.equal(sinComentarios('hcl', '# a\n// b\n/* c */x = 1').trim(), 'x = 1');
+});
+
+test('la rúbrica pondera, y el peso 0 da consejo pero no nota', () => {
+  const checks = [[/a/, 'a', 'ta', 3], [/b/, 'b', 'tb'], [/z/, 'z', 'tz', 0]];
+  const r = aplicarRubrica(checks, 'python', 'a');
+  assert.equal(r.fraccion, 3 / 4);
+  assert.deepEqual(r.checks.filter((k) => !k.ok).map((k) => k.label), ['b', 'z']);
+  assert.equal(aplicarRubrica(checks, 'python', 'a b').fraccion, 1);
+});
+
+test('enComentario mira también los comentarios', () => {
+  const checks = [[/docker run/, 'orden', 't', 1, { enComentario: true }]];
+  assert.equal(aplicarRubrica(checks, 'dockerfile', '# docker run web').fraccion, 1);
+});
+
+test('el 10 solo si está todo', () => {
+  assert.equal(notaDe(1), 10);
+  assert.equal(notaDe(0.99), 9);
+  assert.equal(notaDe(0), 1);
+});
+
+test('las comprobaciones "sin hacer X" premian no hacerlo', () => {
+  const bk7 = CHALLENGES.find((c) => c.id === 'bk-7');
+  const k = bk7.checks.find((x) => x[1] === 'No construyes SQL con texto');
+  assert.equal(k[0].test('con.execute("SELECT * FROM u WHERE email = ?", (email,))'), true);
+  assert.equal(k[0].test('con.execute(f"SELECT * FROM u WHERE email = {email}")'), false);
+});
+
+test('ai-10 no aprueba si las herramientas no hacen nada, y acepta async', () => {
+  const c = CHALLENGES.find((x) => x.id === 'ai-10');
+  const nota = (code) => notaDe(aplicarRubrica(c.checks, 'python', code).fraccion);
+  assert.ok(nota(c.solution) === 10);
+  assert.ok(nota(c.solution.replace(/\bdef guardar_nota/, 'async def guardar_nota').replace(/\bdef buscar_notas/, 'async def buscar_notas')) === 10);
+  assert.ok(nota(c.solution.replace(/NOTAS\.append\([^)]*\)/, 'pass').replace(/\bin NOTAS\b/, 'in []')) < 10);
+});
+
+test('git: los remotos solo pueden ser locales y cercanos', () => {
+  for (const ok of ['remote add origin ../origin.git', 'push -u origin main', 'push origin main:main', 'fetch origin', 'pull --rebase', 'clone ../origin.git copia', 'config branch.main.remote origin', 'config branch.main.merge refs/heads/main', 'show HEAD:a.txt']) {
+    assert.equal(git(ok), null, ok);
+  }
+  for (const mal of ['remote add origin github.com:foo/bar', 'remote set-url origin host:ruta', 'clone github.com:foo/bar x', 'fetch host:ruta', 'pull host:ruta', 'push host:ruta main', 'remote add origin ../../secreto', 'remote add origin ../a/b', 'clone ../../x y', 'config branch.main.remote C:/Users/alguien/repo', 'config branch.main.remote host:ruta', 'config branch.main.remote ../../x', 'remote add origin ssh://h/r', 'clone ext::sh x']) {
+    assert.ok(git(mal), mal);
+  }
+});
+
+test('git: sigue rechazando claves, opciones y subcomandos peligrosos', () => {
+  for (const mal of ['config core.sshCommand x', 'config core.pager x', 'config remote.origin.url x', 'config url.x.insteadOf y', 'config alias.x !calc', 'daemon', 'submodule add x', 'push --receive-pack=x origin', 'fetch --upload-pack=x origin']) {
+    assert.ok(git(mal), mal);
+  }
+});
+
+test('git: no se pueden crear rutas que fabriquen o imiten un repositorio', () => {
+  for (const ok of ['a.txt', 'src/app.py', '.gitignore', 'config.txt', 'notas/head.md', '../x.txt']) assert.equal(rutaEscribible(ok), true, ok);
+  for (const mal of ['config', 'HEAD', 'foo/config', 'foo/HEAD', 'GIT~1/hooks/x', '.git./config', '.git /config', '.git::$INDEX_ALLOCATION/config', 'a.txt:oculto']) assert.equal(rutaEscribible(mal), false, mal);
+  assert.ok(checkGitArgs(['mv', 'a.txt', 'config'], sinSalir));
+});
+
+test('git: los hooks de un repositorio local no se ejecutan al hacer push', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'forja-prueba-'));
+  try {
+    const ordenes = [
+      'git init --bare foo',
+      "echo '#!/bin/sh' > foo/hooks/pre-receive",
+      "echo 'touch marca-del-hook' >> foo/hooks/pre-receive",
+      'echo hola > a.txt',
+      'git add a.txt',
+      'git commit -m uno',
+      'git push foo main',
+    ].join('\n');
+    const r = runGit(ordenes, { verify: (g) => [['el push llegó', () => g.ok('--git-dir=foo', 'rev-parse', 'main')]] }, dir);
+    assert.deepEqual(r.tests, [{ name: 'el push llegó', ok: true }], JSON.stringify(r));
+    assert.equal(fs.existsSync(path.join(dir, 'work', 'foo', 'marca-del-hook')), false);
+    assert.equal(fs.existsSync(path.join(dir, 'work', 'foo', 'hooks', 'pre-receive')), true);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+  }
+});
+
+test('git: no se puede escribir el config de un repositorio bare', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'forja-prueba-'));
+  try {
+    const r = runGit("git init --bare foo\necho x >> foo/config", { verify: () => [] }, dir);
+    assert.match(r.error, /Escribe a un archivo dentro del proyecto/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+  }
+});
+
+test('jaula: ctypes no se puede importar desde el ejercicio', { skip: process.platform !== 'win32' }, async () => {
+  const pb = CHALLENGES.find((c) => c.track === 'pybase' && TESTS[c.id] && TESTS[c.id].lang !== 'sql');
+  for (const modulo of ['ctypes', '_ctypes']) {
+    const r = await runTests(pb.id, `import ${modulo}\n${pb.solution}`);
+    if (r.unavailable) return; // sin Python en este equipo
+    assert.match(r.error || '', /ctypes no está disponible/, modulo);
+  }
+});
+
+test('cupos: limita por usuario y en total, y soltar libera', () => {
+  const c = crearCupos(3, 2);
+  assert.equal(c.tomar('a'), true);
+  assert.equal(c.tomar('a'), true);
+  assert.equal(c.tomar('a'), false);
+  assert.equal(c.tomar('b'), true);
+  assert.equal(c.tomar('c'), false);
+  c.soltar('a');
+  assert.equal(c.tomar('c'), true);
+});
+
+test('limitador: corta al llegar al máximo', () => {
+  const puede = limitador(2, 60_000);
+  assert.deepEqual([puede(), puede(), puede()], [true, true, false]);
+});
+
+const parte = (id) => TRACKS.find((t) => t.id === id)?.part || 1;
+const dbConTodoP1 = () => {
+  const db = { attempts: {} };
+  for (const c of CHALLENGES) if (parte(c.track) === 1) db.attempts[c.id] = { best: 10, count: 1 };
+  return db;
+};
+
+test('progreso: abrir la Parte 2 queda guardado aunque se añadan retos a la Parte 1', () => {
+  const db = dbConTodoP1();
+  assert.equal(progreso.part2State(db).unlocked, true);
+  assert.equal(db.part2Abierta, true);
+  const luego = { attempts: { ...db.attempts }, part2Abierta: true };
+  delete luego.attempts[CHALLENGES.find((c) => parte(c.track) === 1).id]; // como si fuera un reto nuevo
+  assert.equal(progreso.part2State(luego).unlocked, true);
+  assert.equal(progreso.part2State({ attempts: {} }).unlocked, false);
+});
+
+test('progreso: un reto ya intentado sigue abierto aunque se inserte otro antes', () => {
+  const lista = CHALLENGES.filter((c) => c.track === CHALLENGES[0].track);
+  const db = { attempts: { [lista[2].id]: { best: 3, count: 1 } } };
+  assert.equal(progreso.statusOf(db, lista[2]), 'open');
+  assert.equal(progreso.statusOf({ attempts: {} }, lista[2]), 'locked');
+});

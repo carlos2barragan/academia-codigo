@@ -1,0 +1,160 @@
+// Pruebas de la API de verdad: arrancan server.js en otro puerto con una carpeta de datos temporal.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const fs = require('node:fs');
+const http = require('node:http');
+const os = require('node:os');
+const path = require('node:path');
+
+const SERVIDOR = path.join(__dirname, '..', 'server.js');
+let puertoLibre = 3300 + (process.pid % 500);
+
+async function conServidor(env, fn) {
+  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'forja-prueba-'));
+  const port = puertoLibre++;
+  // ANTHROPIC_API_KEY vacía: estas pruebas no deben llamar a Claude aunque haya una en .env.
+  const hijo = spawn(process.execPath, [SERVIDOR], { env: { ...process.env, PORT: String(port), FORJA_DATA: data, ANTHROPIC_API_KEY: ' ', ...env }, stdio: 'ignore' });
+  const base = `http://127.0.0.1:${port}`;
+  try {
+    for (let i = 0; ; i++) {
+      try { if ((await fetch(`${base}/api/ping`)).ok) break; } catch { /* aún arrancando */ }
+      if (i > 100) throw new Error('El servidor no arrancó');
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    await fn({ base, port, data });
+  } finally {
+    hijo.kill();
+    await new Promise((r) => hijo.on('exit', r));
+    fs.rmSync(data, { recursive: true, force: true, maxRetries: 3 });
+  }
+}
+
+const post = (base, ruta, cuerpo, cookie = '') => fetch(base + ruta, {
+  method: 'POST',
+  headers: { 'content-type': 'application/json', origin: base, ...(cookie ? { cookie } : {}) },
+  body: JSON.stringify(cuerpo),
+});
+const registrar = (base, usuario, extra = {}) => post(base, '/api/auth/registro', { usuario, clave: 'clave-de-prueba', ...extra });
+const cookieDe = (res) => res.headers.get('set-cookie').split(';')[0];
+
+test('registro, entrada y nombres que chocan con JavaScript', async () => {
+  await conServidor({}, async ({ base }) => {
+    assert.equal((await registrar(base, 'ana')).status, 200);
+    assert.equal((await registrar(base, 'ana')).status, 409);
+    assert.equal((await post(base, '/api/auth/entrar', { usuario: 'ana', clave: 'clave-de-prueba' })).status, 200);
+    assert.equal((await post(base, '/api/auth/entrar', { usuario: 'ana', clave: 'otra-clave' })).status, 401);
+    for (const nombre of ['constructor', '__proto__', 'con', 'nul']) {
+      assert.equal((await registrar(base, nombre)).status, 400, `registro de ${nombre}`);
+      assert.equal((await post(base, '/api/auth/entrar', { usuario: nombre, clave: 'clave-de-prueba' })).status, 401, `entrar como ${nombre}`);
+    }
+  });
+});
+
+test('en red y sin invitación, los registros simultáneos solo crean una cuenta', async () => {
+  await conServidor({ HOST: '127.0.0.1' }, async ({ base }) => {
+    const res = await Promise.all(['uno', 'dos', 'tres', 'cuatro'].map((u) => registrar(base, u)));
+    const estados = res.map((r) => r.status).sort();
+    assert.deepEqual(estados, [200, 403, 403, 403]);
+  });
+});
+
+test('en red con invitación, se pide siempre, también para la primera cuenta', async () => {
+  await conServidor({ HOST: '127.0.0.1', FORJA_INVITACION: 'codigo-de-prueba' }, async ({ base }) => {
+    assert.equal((await (await fetch(`${base}/api/auth/me`)).json()).invitacion, true);
+    assert.equal((await registrar(base, 'ana')).status, 403);
+    assert.equal((await registrar(base, 'ana', { invitacion: 'mal' })).status, 403);
+    assert.equal((await registrar(base, 'ana', { invitacion: 'codigo-de-prueba' })).status, 200);
+    assert.equal((await registrar(base, 'luis', { invitacion: 'codigo-de-prueba' })).status, 200);
+  });
+});
+
+test('los POST sin origen, de otro origen o sin JSON se rechazan', async () => {
+  await conServidor({}, async ({ base }) => {
+    const intento = (headers) => fetch(`${base}/api/auth/salir`, { method: 'POST', headers, body: '{}' });
+    assert.equal((await intento({ 'content-type': 'application/json' })).status, 403);
+    assert.equal((await intento({ 'content-type': 'application/json', origin: 'http://evil.example' })).status, 403);
+    assert.equal((await intento({ 'content-type': 'text/plain', origin: base })).status, 403);
+  });
+});
+
+test('un cuerpo demasiado grande recibe un 413 con su mensaje', async () => {
+  await conServidor({}, async ({ port }) => {
+    const respuesta = await new Promise((resolve, reject) => {
+      const req = http.request({ port, host: '127.0.0.1', path: '/api/auth/entrar', method: 'POST', headers: { 'content-type': 'application/json', origin: `http://127.0.0.1:${port}` } }, (res) => {
+        let texto = '';
+        res.on('data', (d) => { texto += d; });
+        res.on('end', () => resolve({ status: res.statusCode, texto }));
+      });
+      req.on('error', reject);
+      req.end(Buffer.alloc(5_000_000, 'x'));
+    });
+    assert.equal(respuesta.status, 413);
+    assert.match(respuesta.texto, /demasiado grande/);
+  });
+});
+
+test('la página lleva CSP y sin sesión la API no contesta', async () => {
+  await conServidor({}, async ({ base }) => {
+    const pagina = await fetch(`${base}/`);
+    assert.match(pagina.headers.get('content-security-policy'), /script-src 'self'/);
+    assert.equal((await fetch(`${base}/api/state`)).status, 401);
+    assert.equal((await fetch(`${base}/..%2fserver.js`)).status, 404);
+  });
+});
+
+test('las peticiones dirigidas a otro nombre se rechazan (DNS rebinding)', async () => {
+  await conServidor({}, async ({ port }) => {
+    const status = await new Promise((resolve, reject) => {
+      http.get({ port, host: '127.0.0.1', path: '/', headers: { host: 'evil.example' } }, (res) => { res.resume(); resolve(res.statusCode); }).on('error', reject);
+    });
+    assert.equal(status, 403);
+  });
+});
+
+test('un envío vacío no borra el último código ni la nota; uno real sí queda', async () => {
+  await conServidor({}, async ({ base, data }) => {
+    const cookie = cookieDe(await registrar(base, 'ana'));
+    const { tracks } = await (await fetch(`${base}/api/state`, { headers: { cookie } })).json();
+    const id = tracks[0].challenges[0].id;
+    const reto = await (await fetch(`${base}/api/challenge/${id}`, { headers: { cookie } })).json();
+    const codigo = '# un intento real pero flojo, con bastante texto\nprint("hola")\n';
+    assert.equal((await post(base, '/api/submit', { id, code: codigo }, cookie)).status, 200);
+    const vacio = await post(base, '/api/submit', { id, code: reto.starter }, cookie);
+    assert.equal((await vacio.json()).result.empty, true);
+    const guardado = JSON.parse(fs.readFileSync(path.join(data, 'progreso', 'ana.json'), 'utf8'));
+    assert.equal(guardado.attempts[id].code, codigo);
+    assert.equal(guardado.attempts[id].count, 1);
+  });
+});
+
+test('un archivo de cuentas dañado da un error claro y no se sobrescribe', async () => {
+  await conServidor({}, async ({ base, data }) => {
+    await registrar(base, 'ana');
+    const archivo = path.join(data, 'usuarios.json');
+    fs.writeFileSync(archivo, '{ roto');
+    const res = await registrar(base, 'luis');
+    assert.equal(res.status, 500);
+    assert.match((await res.json()).error, /dañado/);
+    assert.equal(fs.readFileSync(archivo, 'utf8'), '{ roto');
+  });
+});
+
+test('arrancar hace la copia del día sin sesiones', async () => {
+  const { hacerCopia } = (() => {
+    process.env.FORJA_DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'forja-prueba-'));
+    return require('../datos');
+  })();
+  const data = process.env.FORJA_DATA;
+  try {
+    assert.equal(hacerCopia(), null); // sin cuentas, nada que copiar
+    fs.writeFileSync(path.join(data, 'usuarios.json'), '{}');
+    fs.writeFileSync(path.join(data, 'sesiones.json'), '{}');
+    const destino = hacerCopia();
+    assert.ok(fs.existsSync(path.join(destino, 'usuarios.json')));
+    assert.ok(!fs.existsSync(path.join(destino, 'sesiones.json')));
+    assert.equal(hacerCopia(), null); // la de hoy ya existe
+  } finally {
+    fs.rmSync(data, { recursive: true, force: true });
+  }
+});

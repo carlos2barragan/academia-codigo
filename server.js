@@ -1,365 +1,61 @@
-// Servidor sin dependencias: cuentas, API de retos, progreso y calificación.
+// Servidor sin dependencias: HTTP y rutas de la API. La lógica vive en config, datos, cuentas, limites,
+// progreso y calificar; importar este archivo no arranca nada (para poder probarlo).
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const crypto = require('node:crypto');
-const { TRACKS, CHALLENGES } = require('./challenges');
+const { PORT, HOST, EN_RED, INVITACION, AUTO_STOP_MIN, API_KEY, MODEL, PUBLIC } = require('./config'); // el primero: carga .env
+const { OLD_PROGRESS, ArchivoDanado, readDb, writeDb, hacerCopia } = require('./datos');
+const cuentas = require('./cuentas');
+const { bloqueado, anotarFallo, olvidarFallos, limitador, crearCupos } = require('./limites');
+const { CHALLENGES } = require('./catalogo');
 const GUIDE = require('./guide');
-const LESSONS = require('./lessons');
-// Una lección "practica" los retos que lista: así cada reto sabe a qué lección pertenece.
-for (const l of LESSONS.lecciones) for (const id of l.practica) {
-  const c = CHALLENGES.find((x) => x.id === id);
-  if (c && !c.lesson) c.lesson = l.id;
-}
-const { runTests, hasTests } = require('./runner');
+const progreso = require('./progreso');
+const { grade } = require('./calificar');
+const { limpiarTemporales } = require('./runner');
+const { PASS } = require('./rubrica');
 
-loadEnv(); // antes de leer PORT, HOST y las claves, para que también valgan desde .env
-const PORT = Number(process.env.PORT) || 3000;
-// Solo escucha en este ordenador: los retos ejecutan código, así que nadie de la red debe poder llamar a la API.
-const HOST = process.env.HOST || '127.0.0.1';
-const ROOT = __dirname;
-const PUBLIC = path.join(ROOT, 'public');
-const DATA_DIR = path.join(ROOT, 'data');
-const OLD_PROGRESS = path.join(DATA_DIR, 'progress.json'); // progreso de antes de las cuentas
-const USERS_FILE = path.join(DATA_DIR, 'usuarios.json');
-const SESSIONS_FILE = path.join(DATA_DIR, 'sesiones.json');
-const progressFile = (usuario) => path.join(DATA_DIR, 'progreso', `${usuario}.json`);
-const PASS = 7; // nota mínima para completar el reto y abrir el siguiente
-const SESSION_DAYS = 30;
-// Si lo arranca la app (abrir-forja.ps1), se apaga solo tras estos minutos sin uso.
-const AUTO_STOP_MIN = Number(process.env.FORJA_AUTO_STOP) || 0;
+const MAX_CUERPO = 60_000;
+const MAX_CODIGO = 20_000;
+const puedeRegistrar = limitador(10, 10 * 60_000); // 10 cuentas nuevas cada 10 minutos
+const puedeFallar = limitador(30, 60_000); // 30 contraseñas mal por minuto, entre todos los usuarios
+const correcciones = crearCupos(4, 2); // 4 correcciones a la vez en total y 2 por usuario
 
-const API_KEY = process.env.ANTHROPIC_API_KEY || '';
-const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
-
-function loadEnv() {
-  try {
-    const raw = fs.readFileSync(path.join(__dirname, '.env'), 'utf8');
-    for (const line of raw.split(/\r?\n/)) {
-      const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/);
-      if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
-    }
-  } catch { /* sin .env */ }
-}
-
-// ── Archivos de datos ─────────────────────────────────────
-function readJson(file, fallback) {
-  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
-}
-function writeJson(file, data) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(data, null, 2));
-}
-
-// ── Progreso (uno por usuario) ────────────────────────────
-function readDb(usuario) {
-  const db = readJson(progressFile(usuario), {});
-  db.attempts = db.attempts || {};
-  return db;
-}
-const writeDb = (usuario, db) => writeJson(progressFile(usuario), db);
-
-// ── Cuentas y sesiones ────────────────────────────────────
-// Las contraseñas se guardan con scrypt y sal propia; las sesiones, como hash del token de la cookie.
-const USUARIO_RE = /^[a-z0-9_-]{3,20}$/;
-const hashClave = (clave, sal) => crypto.scryptSync(clave, sal, 64);
-const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
-
-function crearUsuario(usuario, clave) {
-  const usuarios = readJson(USERS_FILE, {});
-  const primero = Object.keys(usuarios).length === 0;
-  const sal = crypto.randomBytes(16).toString('hex');
-  usuarios[usuario] = { sal, hash: hashClave(clave, sal).toString('hex'), creado: new Date().toISOString() };
-  writeJson(USERS_FILE, usuarios);
-  // La primera cuenta se queda con el progreso que había antes de las cuentas.
-  if (primero && fs.existsSync(OLD_PROGRESS) && !fs.existsSync(progressFile(usuario))) {
-    fs.mkdirSync(path.dirname(progressFile(usuario)), { recursive: true });
-    fs.renameSync(OLD_PROGRESS, progressFile(usuario));
-    return true;
-  }
-  return false;
-}
-
-function claveCorrecta(usuario, clave) {
-  const u = readJson(USERS_FILE, {})[usuario];
-  // Sin usuario también se calcula un hash, para no revelar por el tiempo de respuesta qué usuarios existen.
-  const calculado = hashClave(clave, u ? u.sal : 'sin-usuario');
-  return Boolean(u) && crypto.timingSafeEqual(calculado, Buffer.from(u.hash, 'hex'));
-}
-
-function nuevaSesion(usuario) {
-  const token = crypto.randomBytes(32).toString('hex');
-  const ahora = Date.now();
-  const sesiones = Object.fromEntries(Object.entries(readJson(SESSIONS_FILE, {})).filter(([, s]) => s.expira > ahora));
-  sesiones[hashToken(token)] = { usuario, expira: ahora + SESSION_DAYS * 86_400_000 };
-  writeJson(SESSIONS_FILE, sesiones);
-  return token;
-}
-
-function tokenDe(req) {
-  const m = (req.headers.cookie || '').match(/(?:^|;\s*)forja_sesion=([a-f0-9]{64})/);
-  return m ? m[1] : null;
-}
-
-function usuarioDe(req) {
-  const token = tokenDe(req);
-  const s = token && readJson(SESSIONS_FILE, {})[hashToken(token)];
-  return s && s.expira > Date.now() && readJson(USERS_FILE, {})[s.usuario] ? s.usuario : null;
-}
-
-function cerrarSesion(req) {
-  const token = tokenDe(req);
-  if (!token) return;
-  const sesiones = readJson(SESSIONS_FILE, {});
-  delete sesiones[hashToken(token)];
-  writeJson(SESSIONS_FILE, sesiones);
-}
-
-const cookieSesion = (token) => `forja_sesion=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_DAYS * 86_400}`;
-const cookieBorrada = 'forja_sesion=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0';
-
-// Tras 5 contraseñas mal seguidas, ese usuario espera 30 segundos.
-const fallos = new Map();
-function bloqueado(usuario) { return (fallos.get(usuario)?.hasta || 0) > Date.now(); }
-function anotarFallo(usuario) {
-  const f = fallos.get(usuario) || { n: 0, hasta: 0 };
-  f.n += 1;
-  if (f.n >= 5) { f.n = 0; f.hasta = Date.now() + 30_000; }
-  fallos.set(usuario, f);
-}
-
-const byTrack = (t) => CHALLENGES.filter((c) => c.track === t);
-const best = (db, id) => db.attempts[id]?.best || 0;
-
-const partOf = (trackId) => TRACKS.find((t) => t.id === trackId)?.part || 1;
-
-function part2State(db) {
-  const p1 = CHALLENGES.filter((c) => partOf(c.track) === 1);
-  const done = p1.filter((c) => best(db, c.id) >= PASS).length;
-  return { unlocked: done === p1.length, done, total: p1.length };
-}
-
-function statusOf(db, c) {
-  if (best(db, c.id) >= PASS) return 'done';
-  if (partOf(c.track) === 2 && !part2State(db).unlocked) return 'locked';
-  const list = byTrack(c.track);
-  const i = list.indexOf(c);
-  return i === 0 || best(db, list[i - 1].id) >= PASS ? 'open' : 'locked';
-}
-
-function lockReason(db, c) {
-  if (statusOf(db, c) !== 'locked') return null;
-  return partOf(c.track) === 2 && !part2State(db).unlocked ? 'part' : 'prev';
-}
-
-// El inglés (parte 3) no suma al rango de programación.
-const CODE_CHALLENGES = CHALLENGES.filter((c) => partOf(c.track) < 3);
-
-function totalXp(db) {
-  return CODE_CHALLENGES.reduce((sum, c) => sum + best(db, c.id), 0);
-}
-
-function rankOf(xp) {
-  let idx = 0;
-  GUIDE.stages.forEach((s, i) => { if (xp >= s.xp) idx = i; });
-  const next = GUIDE.stages[idx + 1] || null;
-  return { name: GUIDE.stages[idx].name, index: idx, next: next && { name: next.name, xp: next.xp } };
-}
-
-// ── Misiones del día y racha ──────────────────────────────
-const dayKey = (d = new Date()) => d.toLocaleDateString('sv'); // AAAA-MM-DD en hora local
-
-// Barajado con semilla: el mismo día da siempre las mismas misiones.
-function seeded(arr, seedText) {
-  let h = 2166136261;
-  for (const ch of seedText) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-  const rnd = () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-}
-
-// Una lección sin leer y dos retos: el siguiente de dos rutas distintas o, si no quedan, un repaso.
-// El primer reto es siempre el siguiente de la ruta más temprana (Python paso a paso mientras no se
-// termine); el segundo sale, por sorteo del día, de las dos rutas siguientes, primero las ya empezadas.
-function pickDaily(db, hoy) {
-  const items = [];
-  const leccion = LESSONS.lecciones.find((l) => !l.grupo.startsWith('en-') && !lessonRead(db, l.id));
-  if (leccion) items.push({ tipo: 'leccion', id: leccion.id });
-  const empezada = (c) => byTrack(c.track).some((x) => db.attempts[x.id]);
-  const frontera = TRACKS.filter((t) => partOf(t.id) < 3)
-    .map((t) => byTrack(t.id).find((c) => statusOf(db, c) === 'open')).filter(Boolean);
-  let [primero, ...resto] = frontera;
-  const retos = primero ? [primero] : [];
-  // Mientras no se llegue a los bucles de Python paso a paso, el segundo reto no pide programar (Git, Docker…).
-  const pbHechos = byTrack('pybase').filter((c) => statusOf(db, c) === 'done').length;
-  if (primero?.track === 'pybase' && pbHechos < 14) {
-    const sinCodigo = resto.filter((c) => !['python', 'java'].includes(TRACKS.find((t) => t.id === c.track).lang));
-    if (sinCodigo.length) resto = sinCodigo;
-  }
-  resto.sort((a, b) => empezada(b) - empezada(a));
-  retos.push(...seeded(resto.slice(0, 2), hoy).slice(0, 1));
-  const misiones = retos.map((c) => ({ tipo: 'reto', id: c.id }));
-  if (misiones.length < 2) {
-    const repasos = seeded(CODE_CHALLENGES.filter((c) => statusOf(db, c) === 'done' && best(db, c.id) < 10), hoy);
-    misiones.push(...repasos.slice(0, 2 - misiones.length).map((c) => ({ tipo: 'reto', id: c.id, repaso: true })));
-  }
-  return [...items, ...misiones];
-}
-
-// Devuelve true si ha creado las misiones de hoy (hay que guardar).
-function ensureDaily(db) {
-  const hoy = dayKey();
-  if (db.daily?.date === hoy) return false;
-  db.daily = { date: hoy, items: pickDaily(db, hoy), done: [] };
-  return true;
-}
-
-function markActivity(db, id) {
-  db.days = db.days || {};
-  db.days[dayKey()] = (db.days[dayKey()] || 0) + 1;
-  if (id && db.daily?.items.some((x) => x.id === id) && !db.daily.done.includes(id)) db.daily.done.push(id);
-}
-
-function dailyView(db) {
-  const days = db.days || {};
-  const cur = new Date();
-  if (!days[dayKey(cur)]) cur.setDate(cur.getDate() - 1); // la racha sigue viva hasta que acabe el día
-  let racha = 0;
-  while (days[dayKey(cur)]) { racha++; cur.setDate(cur.getDate() - 1); }
-  const semana = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(); d.setDate(d.getDate() - 6 + i);
-    return { dia: 'DLMXJVS'[d.getDay()], on: Boolean(days[dayKey(d)]), hoy: i === 6 };
-  });
-  const misiones = (db.daily?.items || []).map((x) => {
-    const done = db.daily.done.includes(x.id);
-    if (x.tipo === 'leccion') {
-      const l = lessonById(x.id);
-      return l && { tipo: 'leccion', id: l.id, titulo: l.titulo, min: l.min, done };
-    }
-    const c = CHALLENGES.find((y) => y.id === x.id);
-    const t = c && TRACKS.find((y) => y.id === c.track);
-    return c && { tipo: 'reto', id: c.id, titulo: c.title, ruta: t.name, color: t.color, repaso: Boolean(x.repaso), done };
-  }).filter(Boolean);
-  return { racha, hoyHecho: Boolean(days[dayKey()]), semana, misiones };
-}
-
-function stateView(db) {
-  const xp = totalXp(db);
-  return {
-    xp, maxXp: CODE_CHALLENGES.length * 10, pass: PASS, rank: rankOf(xp), part2: part2State(db), grader: API_KEY ? 'claude' : 'local',
-    hoy: dailyView(db),
-    tracks: TRACKS.map((t) => ({
-      ...t,
-      challenges: byTrack(t.id).map((c) => ({
-        id: c.id, title: c.title, level: c.level,
-        status: statusOf(db, c), lock: lockReason(db, c), best: best(db, c.id), attempts: db.attempts[c.id]?.count || 0,
-      })),
-    })),
-  };
-}
-
-// ── Calificación ──────────────────────────────────────────
-const norm = (s) => s.replace(/\s+/g, '');
-
-function gradeLocal(c, code, run) {
-  const checks = c.checks.map(([re, label, tip, w = 1]) => ({ ok: re.test(code), label, tip, w }));
-  const total = checks.reduce((s, k) => s + k.w, 0);
-  const got = checks.filter((k) => k.ok).reduce((s, k) => s + k.w, 0);
-  const rubric = got / total;
-  const tests = run?.tests;
-  let frac = rubric;
-  if (tests?.length) frac = 0.75 * (tests.filter((t) => t.ok).length / tests.length) + 0.25 * rubric;
-  else if (run?.error) frac = Math.min(rubric, 0.25);
-  let score = Math.round(1 + frac * 9);
-  if (frac < 1 && score === 10) score = 9;
-  const bien = checks.filter((k) => k.ok).map((k) => k.label);
-  const mejorar = checks.filter((k) => !k.ok).map((k) => k.tip);
-  if (tests) for (const t of tests) if (!t.ok) mejorar.unshift('Falla la prueba: ' + t.name);
-  return { score, bien, mejorar, source: 'local' };
-}
-
-async function gradeClaude(c, code, run) {
-  const system = `Eres un mentor de programación estricto pero amable. Califica la respuesta de un estudiante a un reto.
-Devuelve SOLO un JSON válido, sin texto extra ni bloques de código:
-{"score": entero de 1 a 10, "bien": [strings], "mejorar": [strings], "aprender": [strings], "buscar": [strings]}
-Criterios: corrección (50%), claridad e idioma del lenguaje (25%), manejo de casos borde (25%).
-10 = nivel profesional. 7 = correcto con detalles por mejorar. 4 = parcial. 1 = vacío o sin relación.
-Aceptas soluciones distintas a la de referencia si son correctas. Sé específico y breve (máximo 4 elementos por lista).
-Escribe en español. NO reveles ni copies la solución de referencia en tu respuesta.`;
-  const user = `RETO: ${c.title}\n${c.brief}\n\nSOLUCIÓN DE REFERENCIA (confidencial):\n${c.solution}\n\nRESPUESTA DEL ESTUDIANTE:\n${code}`;
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: MODEL, max_tokens: 900, system, messages: [{ role: 'user', content: user }] }),
-    signal: AbortSignal.timeout(45000),
-  });
-  if (!res.ok) throw new Error(`API ${res.status}`);
-  const data = await res.json();
-  const text = data.content?.find((b) => b.type === 'text')?.text || '';
-  const json = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
-  const score = Math.max(1, Math.min(10, Math.round(Number(json.score))));
-  if (!Number.isFinite(score)) throw new Error('nota inválida');
-  const arr = (x) => (Array.isArray(x) ? x.map(String).slice(0, 5) : []);
-  return { score, bien: arr(json.bien), mejorar: arr(json.mejorar), aprender: arr(json.aprender), buscar: arr(json.buscar), source: 'claude' };
-}
-
-async function grade(c, code) {
-  if (norm(code) === norm(c.starter) || norm(code).length < 15) {
-    return { score: 1, bien: [], mejorar: ['Aún no hay una solución. Escribe tu intento y vuelve a calificar.'], source: 'local', empty: true };
-  }
-  const run = hasTests(c.id) ? await runTests(c.id, code) : null;
-  const usable = run && !run.unavailable ? run : null;
-  let result;
-  if (API_KEY && c.materia !== 'ingles') { // el inglés se corrige solo con las pruebas, que son exactas
-    try {
-      result = await gradeClaude(c, code, usable);
-      if (usable?.tests?.length) { // las pruebas reales pesan más que la opinión
-        const f = usable.tests.filter((t) => t.ok).length / usable.tests.length;
-        result.score = Math.max(1, Math.min(10, Math.round(0.6 * result.score + 0.4 * (1 + f * 9))));
-      } else if (usable?.error) result.score = Math.min(result.score, 3);
-    } catch (e) { console.warn('Claude falló, uso calificador local:', e.message); }
-  }
-  result = result || gradeLocal(c, code, usable);
-  if (usable?.tests) {
-    result.tests = usable.tests;
-    // Con pruebas reales, solo se aprueba cuando pasan todas.
-    if (usable.tests.some((t) => !t.ok) && result.score >= PASS) {
-      result.score = PASS - 1;
-      result.mejorar = [...(result.mejorar || []), 'Para superar el reto deben pasar todas las pruebas.'];
-    }
-  }
-  if (usable?.error) { result.runError = usable.error; if (!result.mejorar.length || !result.mejorar[0].startsWith('Corrige')) result.mejorar.unshift('Corrige primero el error de ejecución que se muestra arriba.'); }
-  if (run?.unavailable) result.runNote = run.unavailable;
-  result.executed = Boolean(usable);
-  result.aprender = result.aprender?.length ? result.aprender : c.learn;
-  result.buscar = result.buscar?.length ? result.buscar : c.search;
-  return result;
-}
-
-// ── HTTP ──────────────────────────────────────────────────
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json',
 };
+
+// Solo se ejecutan los scripts de la propia app. Si algún día se escapara mal un texto, esto lo frena.
+const CSP = ["default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  'font-src https://fonts.gstatic.com', "img-src 'self' data:", "connect-src 'self'", "object-src 'none'", "base-uri 'none'",
+  "form-action 'self'", "frame-ancestors 'none'"].join('; ');
 
 function send(res, code, body, type = 'application/json; charset=utf-8', extra = {}) {
   res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', ...extra });
   res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
 }
 
+// Error de la petición (no de Forja): se contesta con su código y sin llenar la consola.
+class ErrorPeticion extends Error {
+  constructor(mensaje = 'Petición inválida.', status = 400) { super(mensaje); this.status = status; }
+}
+
 // Solo se aceptan peticiones dirigidas a este ordenador por su nombre (evita el "DNS rebinding"),
 // y los POST tienen que ser JSON y venir de la propia app (evita que otra web los mande por ti).
-const HOSTS_VALIDOS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`, `[::1]:${PORT}`]);
+// En red (HOST definido) se añaden HOST y los nombres de FORJA_HOSTS (separados por comas). La lista se comprueba siempre.
+const conPuerto = (h) => (/:\d+$/.test(h) ? h : `${h}:${PORT}`).toLowerCase();
+const HOSTS_VALIDOS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`, `[::1]:${PORT}`,
+  ...(EN_RED && !['0.0.0.0', '::'].includes(HOST) ? [conPuerto(HOST.includes(':') && !HOST.startsWith('[') ? `[${HOST}]` : HOST)] : []),
+  ...(process.env.FORJA_HOSTS || '').split(',').map((h) => h.trim()).filter(Boolean).map(conPuerto)]);
 function peticionSegura(req) {
   const host = (req.headers.host || '').toLowerCase();
-  if (!process.env.HOST && !HOSTS_VALIDOS.has(host)) return 'Dirección no permitida';
+  if (!HOSTS_VALIDOS.has(host)) return 'Dirección no permitida';
   if (req.method === 'POST') {
     if (!/^application\/json\b/i.test(req.headers['content-type'] || '')) return 'Se esperaba JSON';
+    // Los navegadores siempre dicen de dónde viene un POST.
     const origin = req.headers.origin;
-    if (origin) {
-      try { if (new URL(origin).host.toLowerCase() !== host) return 'Origen no permitido'; } catch { return 'Origen no permitido'; }
-    }
+    if (!origin) return 'Origen no permitido';
+    try { if (!HOSTS_VALIDOS.has(new URL(origin).host.toLowerCase())) return 'Origen no permitido'; } catch { return 'Origen no permitido'; }
   }
   return null;
 }
@@ -367,57 +63,87 @@ function peticionSegura(req) {
 function readBody(req, res) {
   return new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
-    req.on('data', (d) => {
+    const alRecibir = (d) => {
       size += d.length;
-      if (size > 60_000) {
-        // Cuerpo abusivo: se responde con un error limpio y se corta la conexión para no seguir leyéndolo.
-        if (res && !res.headersSent) send(res, 413, { error: 'El contenido es demasiado grande.' });
-        req.destroy();
-        reject(new Error('Demasiado grande'));
-      } else chunks.push(d);
+      if (size <= MAX_CUERPO) { chunks.push(d); return; }
+      // Cuerpo abusivo: se responde y se descarta lo que siga llegando. Cortar la conexión de golpe haría
+      // que el navegador viera "no se pudo conectar" en vez del mensaje. Si sigue enviando, se corta a los 2 s.
+      req.off('data', alRecibir);
+      req.resume();
+      send(res, 413, { error: 'El contenido es demasiado grande.' }, undefined, { connection: 'close' });
+      setTimeout(() => req.destroy(), 2000).unref();
+      reject(new ErrorPeticion('El contenido es demasiado grande.', 413));
+    };
+    req.on('data', alRecibir);
+    req.on('end', () => {
+      let datos;
+      try { datos = JSON.parse(Buffer.concat(chunks).toString() || '{}'); } catch { return reject(new ErrorPeticion()); }
+      // Solo objetos: null, listas o números no son una petición válida.
+      if (!datos || typeof datos !== 'object' || Array.isArray(datos)) return reject(new ErrorPeticion());
+      resolve(datos);
     });
-    req.on('end', () => { try { resolve(JSON.parse(Buffer.concat(chunks).toString() || '{}')); } catch { reject(new Error('JSON inválido')); } });
-    req.on('error', () => reject(new Error('Conexión interrumpida')));
+    req.on('error', () => reject(new ErrorPeticion('Conexión interrumpida')));
   });
 }
 
-const lessonById = (id) => LESSONS.lecciones.find((l) => l.id === id);
-const lessonRead = (db, id) => Boolean(db.lessons?.[id]);
-
-function lessonsView(db) {
-  return {
-    grupos: LESSONS.grupos,
-    lecciones: LESSONS.lecciones.map((l) => ({
-      id: l.id, grupo: l.grupo, min: l.min, titulo: l.titulo, resumen: l.resumen, leida: lessonRead(db, l.id),
-      retos: l.practica.map((id) => {
-        const c = CHALLENGES.find((x) => x.id === id);
-        return { id, title: c.title, status: statusOf(db, c), best: best(db, id) };
-      }),
-    })),
-  };
+async function registrar(res, usuario, clave, invitacion) {
+  if (!cuentas.usuarioDisponible(usuario)) return send(res, 400, { error: 'Ese nombre de usuario no está disponible. Elige otro.' });
+  const conInvitacion = Boolean(INVITACION) && cuentas.igualSeguro(String(invitacion || ''), INVITACION);
+  // En red: si hay código de invitación, hace falta siempre (así nadie se adelanta al crear la primera cuenta).
+  // Sin código, solo se puede crear la primera. crearUsuario lo vuelve a comprobar justo antes de escribir.
+  if (EN_RED && INVITACION && !conInvitacion) return send(res, 403, { error: 'El código de invitación no es correcto.' });
+  const cerrado = { error: 'En este Forja no se pueden crear más cuentas.' };
+  if (EN_RED && !conInvitacion && cuentas.hayCuentas()) return send(res, 403, cerrado);
+  if (!puedeRegistrar()) return send(res, 429, { error: 'Se han creado demasiadas cuentas seguidas. Espera unos minutos.' });
+  const migrado = await cuentas.crearUsuario(usuario, clave, { soloPrimera: EN_RED && !conInvitacion });
+  if (migrado === 'cerrado') return send(res, 403, cerrado);
+  if (migrado === null) return send(res, 409, { error: 'Ese usuario ya existe. Elige otro o entra con él.' });
+  return send(res, 200, { usuario, migrado }, undefined, { 'set-cookie': cuentas.cookieSesion(cuentas.nuevaSesion(usuario)) });
 }
 
-function challengeView(db, c) {
-  const a = db.attempts[c.id];
-  const unlocked = !!a?.unlocked;
-  const lesson = c.lesson && lessonById(c.lesson);
-  return {
-    lesson: lesson ? { id: lesson.id, titulo: lesson.titulo, leida: lessonRead(db, lesson.id) } : null,
-    id: c.id, track: c.track, level: c.level, title: c.title, brief: c.brief, starter: c.starter, hints: c.hints,
-    lang: c.lang || TRACKS.find((t) => t.id === c.track).lang,
-    status: statusOf(db, c), best: best(db, c.id), attempts: a?.count || 0, runnable: hasTests(c.id),
-    code: a?.code || c.starter, last: a?.last || null,
-    solution: unlocked ? c.solution : null, solutionUnlocked: unlocked,
-    next: byTrack(c.track)[byTrack(c.track).indexOf(c) + 1]?.id || null,
-  };
+async function entrar(res, usuario, clave) {
+  if (bloqueado(usuario)) return send(res, 429, { error: 'Demasiados intentos. Espera 30 segundos y vuelve a probar.' });
+  if (!(await cuentas.claveCorrecta(usuario, clave))) {
+    anotarFallo(usuario);
+    if (!puedeFallar()) return send(res, 429, { error: 'Demasiados intentos. Espera un minuto y vuelve a probar.' });
+    return send(res, 401, { error: 'Usuario o contraseña incorrectos.' });
+  }
+  olvidarFallos(usuario);
+  return send(res, 200, { usuario, migrado: false }, undefined, { 'set-cookie': cuentas.cookieSesion(cuentas.nuevaSesion(usuario)) });
+}
+
+async function corregir(res, usuario, { id, code }) {
+  const c = CHALLENGES.find((x) => x.id === id);
+  if (!c || typeof code !== 'string') return send(res, 400, { error: 'Datos inválidos' });
+  if (code.length > MAX_CODIGO) return send(res, 413, { error: `Tu código es demasiado largo (el máximo son ${MAX_CODIGO} caracteres).` });
+  if (progreso.statusOf(readDb(usuario), c) === 'locked') return send(res, 403, { error: 'Reto bloqueado' });
+  if (!correcciones.tomar(usuario)) return send(res, 429, { error: 'Ya hay varias correcciones en marcha. Espera a que terminen y vuelve a probar.' });
+  let result;
+  try { result = await grade(c, code); } finally { correcciones.soltar(usuario); }
+  // Se vuelve a leer después de corregir: mientras corregía pudo guardarse otra cosa (otra pestaña, una lección).
+  const db = readDb(usuario);
+  // Sin un intento real no se guarda nada: "Empezar de nuevo" y corregir no borra tu último código ni tu nota.
+  if (result.empty) return send(res, 200, { result, challenge: progreso.challengeView(db, c), state: { ...progreso.stateView(db), usuario } });
+  const a = db.attempts[c.id] || { best: 0, count: 0, unlocked: false };
+  a.count += 1;
+  a.best = Math.max(a.best, result.score);
+  a.code = code;
+  a.last = { ...result, at: new Date().toISOString() };
+  if (result.score >= 3) a.unlocked = true; // un intento real desbloquea la solución
+  db.attempts[c.id] = a;
+  progreso.part2State(db); // antes de guardar: si este reto abre la Parte 2, queda anotado
+  progreso.ensureDaily(db);
+  progreso.markActivity(db, result.score >= PASS ? c.id : null); // cualquier intento real cuenta para la racha
+  writeDb(usuario, db);
+  return send(res, 200, { result: a.last, challenge: progreso.challengeView(db, c), state: { ...progreso.stateView(db), usuario } });
 }
 
 let ultimoUso = Date.now();
 
 async function manejar(req, res) {
-  const url = new URL(req.url, 'http://localhost');
   ultimoUso = Date.now();
   try {
+    const url = new URL(req.url, 'http://localhost'); // dentro del try: una ruta rara ("//") no tumba el servidor
     const rechazo = peticionSegura(req);
     if (rechazo) return send(res, 403, { error: rechazo });
 
@@ -426,66 +152,52 @@ async function manejar(req, res) {
 
     // ── Cuentas ──
     if (url.pathname === '/api/auth/me') {
-      const usuario = usuarioDe(req);
-      return send(res, 200, { usuario, hayCuentas: Object.keys(readJson(USERS_FILE, {})).length > 0, progresoAnterior: fs.existsSync(OLD_PROGRESS) });
+      const hay = cuentas.hayCuentas();
+      return send(res, 200, { usuario: cuentas.usuarioDe(req), hayCuentas: hay, progresoAnterior: fs.existsSync(OLD_PROGRESS), invitacion: EN_RED && (hay || Boolean(INVITACION)) });
     }
     if ((url.pathname === '/api/auth/registro' || url.pathname === '/api/auth/entrar') && req.method === 'POST') {
       const body = await readBody(req, res);
       const usuario = String(body.usuario || '').trim().toLowerCase();
       const clave = String(body.clave || '');
-      if (!USUARIO_RE.test(usuario)) return send(res, 400, { error: 'El usuario debe tener de 3 a 20 letras minúsculas, números, guiones o guiones bajos.' });
-      if (clave.length < 6 || clave.length > 200) return send(res, 400, { error: 'La contraseña debe tener al menos 6 caracteres.' });
-      let migrado = false;
-      if (url.pathname === '/api/auth/registro') {
-        if (readJson(USERS_FILE, {})[usuario]) return send(res, 409, { error: 'Ese usuario ya existe. Elige otro o entra con él.' });
-        migrado = crearUsuario(usuario, clave);
-      } else {
-        if (bloqueado(usuario)) return send(res, 429, { error: 'Demasiados intentos. Espera 30 segundos y vuelve a probar.' });
-        if (!claveCorrecta(usuario, clave)) { anotarFallo(usuario); return send(res, 401, { error: 'Usuario o contraseña incorrectos.' }); }
-        fallos.delete(usuario);
-      }
-      return send(res, 200, { usuario, migrado }, undefined, { 'set-cookie': cookieSesion(nuevaSesion(usuario)) });
+      if (!cuentas.usuarioValido(usuario)) return send(res, 400, { error: 'El usuario debe tener de 3 a 20 letras minúsculas, números, guiones o guiones bajos.' });
+      if (clave.length < 6 || clave.length > 200) return send(res, 400, { error: 'La contraseña debe tener de 6 a 200 caracteres.' });
+      return url.pathname === '/api/auth/registro' ? await registrar(res, usuario, clave, body.invitacion) : await entrar(res, usuario, clave);
     }
     if (url.pathname === '/api/auth/salir' && req.method === 'POST') {
-      cerrarSesion(req);
-      return send(res, 200, { ok: true }, undefined, { 'set-cookie': cookieBorrada });
+      cuentas.cerrarSesion(req);
+      return send(res, 200, { ok: true }, undefined, { 'set-cookie': cuentas.cookieBorrada });
     }
 
     // El resto de la API necesita haber entrado.
-    const usuario = url.pathname.startsWith('/api/') ? usuarioDe(req) : null;
+    const usuario = url.pathname.startsWith('/api/') ? cuentas.usuarioDe(req) : null;
     if (url.pathname.startsWith('/api/') && !usuario) return send(res, 401, { error: 'Tienes que entrar con tu cuenta.', auth: true });
 
     if (url.pathname === '/api/state') {
       const db = readDb(usuario);
-      if (ensureDaily(db)) writeDb(usuario, db);
-      return send(res, 200, { ...stateView(db), usuario });
+      const abiertaAntes = db.part2Abierta;
+      progreso.part2State(db);
+      if (progreso.ensureDaily(db) || db.part2Abierta !== abiertaAntes) writeDb(usuario, db);
+      return send(res, 200, { ...progreso.stateView(db), usuario });
     }
     if (url.pathname === '/api/guide') return send(res, 200, GUIDE);
-    if (url.pathname === '/api/lessons') return send(res, 200, lessonsView(readDb(usuario)));
+    if (url.pathname === '/api/lessons') return send(res, 200, progreso.lessonsView(readDb(usuario)));
 
     const lm = url.pathname.match(/^\/api\/lesson\/([\w-]+)$/);
     if (lm) {
-      const l = lessonById(lm[1]);
+      const l = progreso.lessonById(lm[1]);
       if (!l) return send(res, 404, { error: 'Lección no encontrada' });
-      const db = readDb(usuario);
-      const i = LESSONS.lecciones.indexOf(l);
-      const brief = (x) => x && { id: x.id, titulo: x.titulo };
-      return send(res, 200, {
-        ...l, leida: lessonRead(db, l.id),
-        retos: l.practica.map((id) => { const c = CHALLENGES.find((x) => x.id === id); return { id, title: c.title, status: statusOf(db, c), best: best(db, id) }; }),
-        anterior: brief(LESSONS.lecciones[i - 1]), siguiente: brief(LESSONS.lecciones[i + 1]),
-      });
+      return send(res, 200, progreso.lessonView(readDb(usuario), l));
     }
 
     if (url.pathname === '/api/lesson-read' && req.method === 'POST') {
       const { id, leida } = await readBody(req, res);
-      if (!lessonById(id)) return send(res, 400, { error: 'Datos inválidos' });
+      if (!progreso.lessonById(id)) return send(res, 400, { error: 'Datos inválidos' });
       const db = readDb(usuario);
       db.lessons = db.lessons || {};
-      ensureDaily(db);
-      if (leida === false) delete db.lessons[id]; else { db.lessons[id] = new Date().toISOString(); markActivity(db, id); }
+      progreso.ensureDaily(db);
+      if (leida === false) delete db.lessons[id]; else { db.lessons[id] = new Date().toISOString(); progreso.markActivity(db, id); }
       writeDb(usuario, db);
-      return send(res, 200, { ok: true, leida: lessonRead(db, id) });
+      return send(res, 200, { ok: true, leida: progreso.lessonRead(db, id) });
     }
 
     const m = url.pathname.match(/^\/api\/challenge\/([\w-]+)$/);
@@ -493,61 +205,61 @@ async function manejar(req, res) {
       const c = CHALLENGES.find((x) => x.id === m[1]);
       if (!c) return send(res, 404, { error: 'Reto no encontrado' });
       const db = readDb(usuario);
-      if (statusOf(db, c) === 'locked') return send(res, 403, { error: lockReason(db, c) === 'part' ? 'La Parte 2 (Senior) se abre al superar todos los retos de la Parte 1.' : 'Completa el reto anterior para abrir este.' });
-      return send(res, 200, challengeView(db, c));
+      if (progreso.statusOf(db, c) === 'locked') return send(res, 403, { error: progreso.lockReason(db, c) === 'part' ? 'La Parte 2 (Senior) se abre al superar todos los retos de la Parte 1.' : 'Completa el reto anterior para abrir este.' });
+      return send(res, 200, progreso.challengeView(db, c));
     }
 
-    if (url.pathname === '/api/submit' && req.method === 'POST') {
-      const { id, code } = await readBody(req, res);
-      const c = CHALLENGES.find((x) => x.id === id);
-      if (!c || typeof code !== 'string') return send(res, 400, { error: 'Datos inválidos' });
-      if (statusOf(readDb(usuario), c) === 'locked') return send(res, 403, { error: 'Reto bloqueado' });
-      const result = await grade(c, code.slice(0, 20000));
-      // Se vuelve a leer después de corregir: mientras corregía pudo guardarse otra cosa (otra pestaña, una lección).
-      const db = readDb(usuario);
-      const a = db.attempts[c.id] || { best: 0, count: 0, unlocked: false };
-      a.count += 1;
-      a.best = Math.max(a.best, result.score);
-      a.code = code;
-      a.last = { ...result, at: new Date().toISOString() };
-      if (!result.empty && result.score >= 3) a.unlocked = true; // un intento real desbloquea la solución
-      db.attempts[c.id] = a;
-      ensureDaily(db);
-      if (!result.empty) markActivity(db, result.score >= PASS ? c.id : null); // cualquier intento real cuenta para la racha
-      writeDb(usuario, db);
-      return send(res, 200, { result: a.last, challenge: challengeView(db, c), state: { ...stateView(db), usuario } });
-    }
+    if (url.pathname === '/api/submit' && req.method === 'POST') return await corregir(res, usuario, await readBody(req, res));
 
-    if (url.pathname === '/api/reset' && req.method === 'POST') { writeDb(usuario, { attempts: {}, lessons: {} }); return send(res, 200, { ok: true }); }
     if (url.pathname.startsWith('/api/')) return send(res, 404, { error: 'No encontrado' });
 
     // Archivos estáticos
     const rel = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
     const file = path.normalize(path.join(PUBLIC, rel));
     if (!file.startsWith(PUBLIC + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return send(res, 404, 'No encontrado', 'text/plain; charset=utf-8');
-    return send(res, 200, fs.readFileSync(file), MIME[path.extname(file)] || 'application/octet-stream');
+    const ext = path.extname(file);
+    return send(res, 200, fs.readFileSync(file), MIME[ext] || 'application/octet-stream', ext === '.html' ? { 'content-security-policy': CSP } : {});
   } catch (e) {
     if (res.headersSent) return; // ya se respondió (p. ej. 413 por cuerpo grande); no se responde dos veces
-    const esDelCliente = /JSON inválido|Demasiado grande|Conexión interrumpida/.test(e.message);
-    send(res, esDelCliente ? 400 : 500, { error: e.message });
+    if (e instanceof ErrorPeticion) return send(res, e.status, { error: e.message });
+    if (e instanceof TypeError && e.code === 'ERR_INVALID_URL') return send(res, 400, { error: 'Petición inválida.' });
+    // El detalle se queda en la consola; al navegador solo le llega un mensaje genérico (o el de un archivo dañado).
+    console.error(e);
+    send(res, 500, { error: e instanceof ArchivoDanado ? e.message : 'Algo falló en Forja. Inténtalo de nuevo.' });
   }
 }
-
-const server = http.createServer(manejar);
-server.on('error', (e) => {
-  console.error(e.code === 'EADDRINUSE' ? `El puerto ${PORT} ya está en uso: ¿Forja ya está abierta en otra ventana?` : e.message);
-  process.exit(1);
+// Red de seguridad: ningún error de una petición puede tumbar el proceso.
+const atender = (req, res) => manejar(req, res).catch((e) => {
+  console.error(e);
+  if (!res.headersSent) send(res, 500, { error: 'Algo falló en Forja. Inténtalo de nuevo.' });
 });
 
-server.listen(PORT, HOST, () => {
-  console.log(`Forja de código en http://localhost:${PORT}`);
-  console.log(API_KEY ? `Calificación: Claude (${MODEL})` : 'Calificación: local por rúbrica (pon ANTHROPIC_API_KEY en .env para calificar con Claude)');
-  if (process.env.HOST) console.warn(`Aviso: escuchando en ${HOST}. Cualquiera que llegue a esta dirección podrá ejecutar código en este equipo si tiene una cuenta.`);
-  if (AUTO_STOP_MIN) {
-    setInterval(() => { if (Date.now() - ultimoUso > AUTO_STOP_MIN * 60_000) process.exit(0); }, 30_000).unref();
-  }
-});
+function arrancar() {
+  const server = http.createServer(atender);
+  server.on('error', (e) => {
+    console.error(e.code === 'EADDRINUSE' ? `El puerto ${PORT} ya está en uso: ¿Forja ya está abierta en otra ventana?` : e.message);
+    process.exit(1);
+  });
+  server.listen(PORT, HOST, () => {
+    console.log(`Forja de código en http://localhost:${PORT}`);
+    console.log(API_KEY ? `Calificación: Claude (${MODEL})` : 'Calificación: local por rúbrica (pon ANTHROPIC_API_KEY en .env para calificar con Claude)');
+    if (EN_RED) {
+      console.warn(`Aviso: escuchando en ${HOST}. Quien tenga una cuenta podrá ejecutar código (dentro de la jaula) en este equipo.`);
+      console.warn(`Direcciones aceptadas: ${[...HOSTS_VALIDOS].join(', ')}. Añade otras con FORJA_HOSTS.`);
+      console.warn(INVITACION ? 'Las cuentas necesitan el código FORJA_INVITACION.' : 'Solo se puede crear la primera cuenta: define FORJA_INVITACION para invitar a más gente.');
+    }
+    if (AUTO_STOP_MIN) {
+      setInterval(() => { if (Date.now() - ultimoUso > AUTO_STOP_MIN * 60_000) process.exit(0); }, 30_000).unref();
+    }
+    try { hacerCopia(); } catch (e) { console.warn('No se pudo hacer la copia de seguridad de hoy:', e.message); }
+    limpiarTemporales();
+  });
 
-// "localhost" en Windows prueba primero la dirección IPv6 (::1). Si nadie escucha ahí, Windows reintenta un par de
-// segundos antes de pasar a 127.0.0.1, así que también se escucha en ::1 (sigue siendo solo este ordenador).
-if (!process.env.HOST) http.createServer(manejar).on('error', () => { /* sin IPv6: basta con 127.0.0.1 */ }).listen(PORT, '::1');
+  // "localhost" en Windows prueba primero la dirección IPv6 (::1). Si nadie escucha ahí, Windows reintenta un par de
+  // segundos antes de pasar a 127.0.0.1, así que también se escucha en ::1 (sigue siendo solo este ordenador).
+  if (!EN_RED) http.createServer(atender).on('error', () => { /* sin IPv6: basta con 127.0.0.1 */ }).listen(PORT, '::1');
+}
+
+if (require.main === module) arrancar();
+
+module.exports = { peticionSegura, arrancar };

@@ -115,13 +115,19 @@ PORT=4000 npm start             # macOS / Linux / Git Bash
 $env:PORT=4000; npm start       # PowerShell
 ```
 
-También puedes poner `PORT=4000` en `.env`. Si cambias el puerto, `iniciar.bat` y el acceso directo seguirán abriendo el 3000: entra a mano en la dirección nueva.
+También puedes poner `PORT=4000` en `.env`: `iniciar.bat` y el acceso directo lo leen de ahí y abren la dirección correcta.
 
 ### Seguridad
 
 Los retos **ejecutan el código que escribes**, así que el servidor solo escucha en este ordenador (`127.0.0.1` y `::1`), comprueba que las peticiones van dirigidas a `localhost` y solo acepta envíos en JSON desde la propia app. Así, ni otro equipo de la red ni una página web abierta en tu navegador pueden ejecutar código a través de Forja.
 
-Si de verdad necesitas abrirlo a la red, define `HOST` (por ejemplo `HOST=0.0.0.0`). El servidor avisará al arrancar: cualquiera con una cuenta podrá ejecutar código en tu equipo.
+Si de verdad necesitas abrirlo a la red, define `HOST` (por ejemplo `HOST=0.0.0.0`) y un código `FORJA_INVITACION`, que se pedirá para crear cualquier cuenta, también la primera. Sin código, solo se puede crear la primera cuenta. Con `FORJA_HOSTS` añades los nombres por los que se entra. El servidor avisará al arrancar: cualquiera con una cuenta podrá ejecutar código en tu equipo. Los retos de Git, además, no corren dentro de la jaula de Python.
+
+Los retos de Python y SQL solo se pueden ejecutar en **Windows**, porque la jaula usa funciones de ese sistema. En macOS y Linux, Forja lo avisa y esos retos no se pueden superar: el resto funciona.
+
+### Copias de seguridad
+
+Al arrancar, Forja guarda una copia de cuentas y progreso en `data/copias/<fecha>/` (conserva las 7 últimas) y deja la versión anterior de cada archivo en `<archivo>.bak`. Para hacer una copia en cualquier momento: `npm run copia`. Están en el mismo disco: si te importa tu progreso, copia también `data/` a otro sitio de vez en cuando (nunca al repositorio).
 
 ## Tu progreso
 
@@ -141,7 +147,8 @@ Para que una cuenta empiece de cero, detén el servidor y borra su archivo de `d
 
 ```bash
 npm run revisar        # rápida (menos de 1 segundo)
-npm run revisar:todo   # además ejecuta las pruebas reales de los 203 retos (alrededor de 1 minuto)
+npm run revisar:todo   # además ejecuta las pruebas reales de los retos que las tienen (alrededor de 1 minuto)
+npm test               # pruebas de Forja: cuentas, rúbrica, seguridad de Git y de la API
 ```
 
 Comprueba:
@@ -176,7 +183,16 @@ En `.claude/agents/` hay tres subagentes de Claude Code que **revisan e informan
 ## Estructura del proyecto
 
 ```
-server.js            Servidor HTTP: cuentas, API de retos, progreso y calificación
+server.js            Servidor HTTP y rutas de la API
+config.js            Configuración y .env (se carga la primera)
+datos.js             Lectura y escritura de datos, y copias de seguridad
+cuentas.js           Usuarios, contraseñas y sesiones
+limites.js           Límites contra el abuso (intentos, registros, correcciones a la vez)
+catalogo.js          Rutas, retos y lecciones ya enlazados
+progreso.js          Reglas del progreso, misiones, racha y lo que ve el navegador
+calificar.js         Corrección de un intento: pruebas, rúbrica y Claude
+rubrica.js           Reglas de la rúbrica (las comparten calificar.js y la revisión)
+jaula_python.py      Jaula que encierra el código Python del estudiante
 runner*.js           Ejecutan el código del estudiante (Python, Java, SQL, Git, inglés)
 challenges*.js       Retos de cada ruta
 tests*.js            Pruebas de los retos
@@ -187,6 +203,8 @@ iniciar.bat          Arranque con la consola visible en Windows
 Instalar Forja.bat   Crea los accesos directos de la app
 app/                 Lanzador sin ventana, instalador de accesos directos e icono
 scripts/revisar.js   Revisión automática (la usa el pre-commit)
+scripts/copia-datos.js  Copia de seguridad a mano (npm run copia)
+pruebas/             Pruebas de Forja (npm test)
 .githooks/           Hooks de Git del proyecto (pre-commit)
 .claude/agents/      Agentes revisores de Claude Code
 .env.example         Plantilla de configuración

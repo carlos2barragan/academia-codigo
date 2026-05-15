@@ -229,7 +229,7 @@ module.exports = {
     verify: (g) => [
       ['existe el remoto origin', () => g.ok('remote', 'get-url', 'origin')],
       ['origin apunta a origin.git', () => /origin\.git$/.test(g.out('remote', 'get-url', 'origin'))],
-      ['origin recibió main con tus commits', () => g.run(g.root + '/origin.git', ['rev-parse', 'main']).out.trim() === g.out('rev-parse', 'HEAD')],
+      ['origin recibió main con tus commits', () => g.run(g.root + '/origin.git', ['--git-dir=.', 'rev-parse', 'main']).out.trim() === g.out('rev-parse', 'HEAD')],
       ['main sigue a origin/main (upstream)', () => g.out('rev-parse', '--abbrev-ref', '@{u}') === 'origin/main'],
     ],
   }),
@@ -250,7 +250,7 @@ module.exports = {
     verify: (g) => [
       ['no hay commits de fusión (historia lineal)', () => g.out('rev-list', '--merges', '--count', 'HEAD') === '0'],
       ['tienes el commit de tu colega y el tuyo', () => same(g.lines('log', '--format=%s'), ['Agrego mi funcion', 'Colega agrega docs', 'Inicio'])],
-      ['origin/main ya tiene tu commit', () => g.run(g.root + '/origin.git', ['rev-parse', 'main']).out.trim() === g.out('rev-parse', 'HEAD')],
+      ['origin/main ya tiene tu commit', () => g.run(g.root + '/origin.git', ['--git-dir=.', 'rev-parse', 'main']).out.trim() === g.out('rev-parse', 'HEAD')],
       ['no quedan cambios sin guardar', () => g.out('status', '--porcelain') === ''],
     ],
   }),

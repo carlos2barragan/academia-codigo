@@ -8,7 +8,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 // Si la sesión ha caducado, la API responde 401 con auth: true y se enseña la pantalla de entrar.
 class SinSesion extends Error {}
 const api = async (url, opts) => {
-  const r = await fetch(url, opts);
+  const r = await fetch(url, opts).catch(() => { throw new Error('No se pudo conectar con Forja'); });
   const data = await r.json().catch(() => ({}));
   if (r.status === 401 && data.auth) throw new SinSesion(data.error);
   if (!r.ok) throw new Error(data.error || 'Error');
@@ -56,7 +56,8 @@ function chispa(lit) {
   return `<svg viewBox="0 0 64 80" aria-hidden="true"><path d="M32 4C40 18 56 28 56 50C56 66 45 76 32 76S8 66 8 50C8 38 16 30 20 22C22 32 26 36 30 36C28 24 28 14 32 4Z" fill="${fuera}" stroke="#141414" stroke-width="3.5" stroke-linejoin="round"/><path d="M32 34C38 44 46 50 46 58C46 68 40 72 32 72S18 68 18 58C18 52 24 46 32 34Z" fill="${dentro}"/>${cara}</svg>`;
 }
 
-const scoreClass = (n) => (n >= 7 ? 'ok' : n >= 4 ? 'mid' : 'low');
+const aprobado = () => state?.pass ?? 7; // la manda el servidor; 7 solo por si aún no ha llegado
+const scoreClass = (n) => (n >= aprobado() ? 'ok' : n >= 4 ? 'mid' : 'low');
 const track = (id) => state.tracks.find((t) => t.id === id);
 const dias = (n) => `${n} día${n === 1 ? '' : 's'}`;
 
@@ -85,9 +86,12 @@ function renderRank() {
 const PALETA = ['#FFD23F', '#6E9BFF', '#FF6B6B', '#BFD3FF'];
 
 async function refresh() {
+  const rangoAntes = state?.rank.index;
   state = await api('/api/state');
   state.tracks.forEach((t, i) => { t.color = PALETA[i % PALETA.length]; });
-  for (const m of state.hoy.misiones) if (m.tipo === 'reto') m.color = state.tracks.find((t) => t.name === m.ruta)?.color || m.color;
+  for (const m of state.hoy.misiones) if (m.tipo === 'reto') m.color = state.tracks.find((t) => t.id === m.track)?.color || m.color;
+  // El lector de pantalla solo oye el rango cuando sube (no en cada página).
+  if (rangoAntes !== undefined && state.rank.index > rangoAntes) toast(`¡Subes de rango! Ahora eres ${state.rank.name}.`);
   document.body.classList.remove('sin-sesion');
   renderRank();
   $('#user').innerHTML = `<span class="who-name" title="Has entrado como ${esc(state.usuario)}">${esc(state.usuario)}</span><button class="btn small" id="salir" type="button">Salir</button>`;
@@ -125,6 +129,9 @@ async function authPage(modo) {
       <label for="clave">Contraseña</label>
       <input id="clave" name="clave" type="password" autocomplete="${registro ? 'new-password' : 'current-password'}" required minlength="6" aria-describedby="claveAyuda">
       <small id="claveAyuda">${registro ? 'Al menos 6 caracteres. Apúntala: no se puede recuperar.' : 'La sesión dura 30 días en este ordenador.'}</small>
+      ${registro && me.invitacion ? `<label for="invitacion">Código de invitación</label>
+      <input id="invitacion" name="invitacion" autocomplete="off" spellcheck="false" required aria-describedby="invitacionAyuda">
+      <small id="invitacionAyuda">Te lo da quien gestiona este Forja.</small>` : ''}
       <p class="auth-error" id="authError" role="alert"></p>
       <button class="btn primary" type="submit">${registro ? 'Crear cuenta y empezar' : 'Entrar'}</button>
     </form>
@@ -141,7 +148,8 @@ async function authPage(modo) {
     const clave = $('#clave').value;
     btn.disabled = true;
     try {
-      const r = await postJson(registro ? '/api/auth/registro' : '/api/auth/entrar', { usuario, clave });
+      const invitacion = $('#invitacion')?.value.trim();
+      const r = await postJson(registro ? '/api/auth/registro' : '/api/auth/entrar', { usuario, clave, ...(invitacion ? { invitacion } : {}) });
       toast(r.migrado ? `¡Hola, ${r.usuario}! Tu progreso de antes ya está en tu cuenta.` : `¡Hola, ${r.usuario}!`);
       await route();
     } catch (err) {
@@ -168,7 +176,8 @@ $('#instalar').addEventListener('click', async () => {
 addEventListener('appinstalled', () => { $('#instalar').hidden = true; toast('Forja ya está instalada como app'); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 // Si Forja se abrió desde su acceso directo, el servidor se apaga solo cuando nadie lo usa: este latido lo mantiene encendido.
-setInterval(() => { if (!document.hidden) fetch('/api/ping').catch(() => {}); }, 60_000);
+// Sigue con la ventana minimizada (al consultar documentación, por ejemplo); al cerrarla, el latido se detiene solo.
+setInterval(() => { fetch('/api/ping').catch(() => {}); }, 60_000);
 
 function nav(name) {
   document.querySelectorAll('[data-nav]').forEach((a) => {
@@ -260,7 +269,7 @@ function home() {
     ${todayHtml()}
     <header class="part-head">
       <h2>Parte 1: Fundamentos</h2>
-      <p>Cada camino va de fácil a difícil. Con 7 de 10 o más, superas el reto y se abre el siguiente. ${grader} ¿Primera vez? Sigue <a href="#/leccion/l-plan-4-semanas">el plan de 4 semanas</a> y empieza por el camino <strong>Python paso a paso</strong>.</p>
+      <p>Cada camino va de fácil a difícil. Con ${state.pass} de 10 o más, superas el reto y se abre el siguiente. ${grader} ¿Primera vez? Sigue <a href="#/leccion/l-plan-4-semanas">el plan de 4 semanas</a> y empieza por el camino <strong>Python paso a paso</strong>.</p>
     </header>
     <div class="map">${p1.map(trailHtml).join('')}</div>
     <header class="part-head ${p2s.unlocked ? 'open' : 'closed'}">
@@ -339,7 +348,15 @@ async function challengePage(id) {
     </div>`;
 
   const ta = $('#code'), gutter = $('#gutter');
-  ta.value = c.code;
+  // Lo escrito sin enviar se guarda en este navegador: ir a la lección y volver no lo borra.
+  const claveBorrador = `forja:${state.usuario}:${c.id}`;
+  const borrador = {
+    leer() { try { return localStorage.getItem(claveBorrador); } catch { return null; } },
+    guardar(texto) { try { localStorage.setItem(claveBorrador, texto); } catch { /* sin almacenamiento */ } },
+    borrar() { try { localStorage.removeItem(claveBorrador); } catch { /* sin almacenamiento */ } },
+  };
+  ta.value = borrador.leer() ?? c.code;
+  ta.addEventListener('input', () => borrador.guardar(ta.value));
   const lines = () => { gutter.textContent = Array.from({ length: ta.value.split('\n').length }, (_, i) => i + 1).join('\n'); };
   lines();
   ta.addEventListener('input', lines);
@@ -347,7 +364,7 @@ async function challengePage(id) {
   let escaped = false;
   ta.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { escaped = true; return; }
-    if (e.key === 'Tab' && !escaped) {
+    if (e.key === 'Tab' && !e.shiftKey && !escaped) {
       e.preventDefault();
       const pad = c.lang === 'yaml' ? '  ' : '    ';
       ta.setRangeText(pad, ta.selectionStart, ta.selectionEnd, 'end'); lines();
@@ -362,7 +379,7 @@ async function challengePage(id) {
     }
     if (shownHints >= c.hints.length) $('#hintBtn').hidden = true;
   });
-  $('#reset').addEventListener('click', () => { ta.value = c.starter; lines(); ta.focus(); });
+  $('#reset').addEventListener('click', () => { ta.value = c.starter; borrador.borrar(); lines(); ta.focus(); });
 
   function renderSolution(ch, fresh) {
     $('#sol').innerHTML = ch.solutionUnlocked
@@ -380,9 +397,10 @@ async function challengePage(id) {
   if (c.last) renderResult(c.last, false);
 
   function renderResult(r, animate) {
-    const col = r.score >= 7 ? 'var(--azul)' : r.score >= 4 ? 'var(--amarillo)' : 'var(--rojo)';
-    const verdict = r.score >= 9 ? '¡Como un profesional!' : r.score >= 7 ? '¡Reto superado!' : r.score >= 4 ? 'Casi, sigue puliendo' : 'Todavía no';
-    const sub = r.score >= 7 ? 'Se abrió el siguiente reto. Mira la solución de abajo y busca qué harías distinto.' : 'Con 7 o más superas el reto. Arregla lo que falta y vuelve a corregir.';
+    const pass = aprobado();
+    const col = r.score >= pass ? 'var(--azul)' : r.score >= 4 ? 'var(--amarillo)' : 'var(--rojo)';
+    const verdict = r.score >= 9 ? '¡Como un profesional!' : r.score >= pass ? '¡Reto superado!' : r.score >= 4 ? 'Casi, sigue puliendo' : 'Todavía no';
+    const sub = r.score >= pass ? 'Se abrió el siguiente reto. Mira la solución de abajo y busca qué harías distinto.' : `Con ${pass} o más superas el reto. Arregla lo que falta y vuelve a corregir.`;
     const list = (arr, empty) => (arr && arr.length ? `<ul>${arr.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p class="none">${empty}</p>`);
     $('#out').innerHTML = `
       <div class="panel">
@@ -408,16 +426,24 @@ async function challengePage(id) {
 
   async function submit() {
     const btn = $('#grade');
+    if (btn.disabled) return; // ya está corrigiendo (p. ej. Ctrl+Enter dos veces)
     btn.disabled = true; btn.textContent = 'Corrigiendo…';
     try {
       const rachaAntes = state.hoy.racha;
       const { result, challenge, state: st } = await postJson('/api/submit', { id: c.id, code: ta.value });
+      borrador.borrar();
+      // Corregir tarda: si mientras tanto te fuiste a otra página, el resultado no se pinta en ella.
+      if (!ta.isConnected) {
+        refresh().catch(() => {});
+        toast(`${c.title}: ${result.score}/10`);
+        return;
+      }
       const wasUnlocked = c.solutionUnlocked;
       c = { ...c, ...challenge };
-      await refresh();
       renderResult(result, true);
       renderSolution(challenge, !wasUnlocked && challenge.solutionUnlocked);
       renderNext(challenge);
+      refresh().catch(() => {}); // la nota ya está guardada y a la vista: si esto falla, no se pierde nada
       if (result.score >= st.pass) {
         confetti();
         toast(esMision ? `¡Misión cumplida con ${result.score}/10!` : `¡Superado con ${result.score}/10!`);
@@ -521,6 +547,7 @@ async function guidePage() {
 }
 
 // ── Router ────────────────────────────────────────────────
+let primeraCarga = true;
 async function route() {
   try {
     await refresh();
@@ -535,6 +562,9 @@ async function route() {
     else main.innerHTML = `<div class="panel"><h2>No se pudo cargar</h2><p>${esc(e.message)}. Comprueba que Forja esté encendida: ábrela desde su acceso directo o con iniciar.bat.</p></div>`;
   }
   window.scrollTo(0, 0);
+  // Tras navegar, el lector de pantalla y el teclado empiezan en el contenido nuevo.
+  if (!primeraCarga && !document.body.classList.contains('sin-sesion')) main.focus({ preventScroll: true });
+  primeraCarga = false;
 }
 addEventListener('hashchange', route);
 route();

@@ -3,7 +3,7 @@
 
 function normEn(s) {
   const WHO = '(?:he|she|it|that|there|here|what|who|where|how|when|why|everyone|everybody|nobody|somebody|someone|this)';
-  let t = String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’‘`´]/g, "'");
+  let t = String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’‘`´]/g, "'");
   t = t
     .replace(/\b(can't|cannot|cant)\b/g, 'can not')
     .replace(/\bwon't\b/g, 'will not')
