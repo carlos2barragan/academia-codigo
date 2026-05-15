@@ -48,7 +48,7 @@ Ejemplo:
     ],
     hints: ['Piensa en cómo le encargarías la tarea a alguien nuevo que no sabe nada.', 'Los ejemplos son lo que más mejora la respuesta de un modelo.'],
     learn: ['Ingeniería de prompts', 'Ejemplos (few-shot)', 'Delimitadores'],
-    search: ['docs.anthropic.com prompt engineering overview'],
+    search: ['platform.claude.com/docs: prompt engineering overview'],
   },
   {
     id: 'ai-2', track: 'iabase', level: 1, lesson: 'l-ia-llm', title: '¿Cuánto cuesta tu automatización?',
@@ -393,14 +393,14 @@ Resumen de la semana (N commits)
   },
   {
     id: 'ai-10', track: 'iabase', level: 3, lesson: 'l-ia-mcp', title: 'Tu propio servidor MCP',
-    brief: `Escribe un **servidor MCP** en Python con **FastMCP** llamado **"notas"** con dos herramientas:
+    brief: `Escribe un **servidor MCP** en Python con **MCPServer** (el SDK oficial de MCP, versión 2) llamado **"notas"** con dos herramientas:
 - **guardar_nota(texto: str) -> str**: añade el texto a la lista **NOTAS** y devuelve **"Nota guardada"**;
 - **buscar_notas(palabra: str) -> str**: devuelve las notas que contienen la palabra (sin importar mayúsculas), una por línea, o **"No hay notas con esa palabra"**.
 
 Cada herramienta con un **docstring** que diga qué hace y cuándo usarla, y al final **mcp.run()**.`,
-    starter: `from mcp.server.fastmcp import FastMCP
+    starter: `from mcp.server import MCPServer
 
-mcp = FastMCP("notas")
+mcp = MCPServer("notas")
 NOTAS = []
 
 # @mcp.tool()
@@ -411,9 +411,9 @@ NOTAS = []
 
 # arranca el servidor
 `,
-    solution: `from mcp.server.fastmcp import FastMCP
+    solution: `from mcp.server import MCPServer
 
-mcp = FastMCP("notas")
+mcp = MCPServer("notas")
 NOTAS = []
 
 
@@ -437,10 +437,12 @@ if __name__ == "__main__":
     mcp.run()
 `,
     checks: [
-      [/FastMCP\(\s*["']notas["']\s*\)/, 'Servidor "notas"', 'mcp = FastMCP("notas")'],
-      [/@mcp\.tool\(\)\s*\ndef\s+guardar_nota\(\s*texto\s*:\s*str\s*\)/, 'guardar_nota como herramienta', '@mcp.tool()\ndef guardar_nota(texto: str) -> str:', 2],
-      [/@mcp\.tool\(\)\s*\ndef\s+buscar_notas\(\s*palabra\s*:\s*str\s*\)/, 'buscar_notas como herramienta', '@mcp.tool()\ndef buscar_notas(palabra: str) -> str:', 2],
-      [/def\s+\w+\([^)]*\)[^:]*:\s*\n\s+"""[^"]{20,}"""/, 'Docstrings que explican', 'Cada herramienta lleva un docstring con qué hace y cuándo usarla: es lo que ve el modelo.', 2],
+      [/MCPServer\(\s*["']notas["']\s*\)/, 'Servidor "notas"', 'mcp = MCPServer("notas")'],
+      [/@mcp\.tool\(\)\s*\n(?:async\s+)?def\s+guardar_nota\(\s*texto\s*:\s*str\s*\)/, 'guardar_nota como herramienta', '@mcp.tool()\ndef guardar_nota(texto: str) -> str:', 2],
+      [/@mcp\.tool\(\)\s*\n(?:async\s+)?def\s+buscar_notas\(\s*palabra\s*:\s*str\s*\)/, 'buscar_notas como herramienta', '@mcp.tool()\ndef buscar_notas(palabra: str) -> str:', 2],
+      [/(?:def\s+\w+\([^)]*\)[^:]*:\s*\n\s+"""[^"]{20,}"""[\s\S]*?){2}/, 'Docstrings que explican', 'Cada herramienta lleva un docstring con qué hace y cuándo usarla: es lo que ve el modelo.', 2],
+      [/NOTAS\.append\s*\(/, 'guardar_nota guarda de verdad', 'Añade la nota a la lista: NOTAS.append(texto).', 2],
+      [/\bin\s+NOTAS\b/, 'buscar_notas recorre las notas', 'Recorre la lista: [n for n in NOTAS if ...].', 2],
       [/\.lower\(\)/, 'Sin importar mayúsculas', 'palabra.lower() in nota.lower()'],
       [/No hay notas con esa palabra/, 'Mensaje si no hay resultados', 'return "No hay notas con esa palabra"'],
       [/mcp\.run\(\)/, 'Arrancas el servidor', 'mcp.run()'],

@@ -75,7 +75,7 @@ const challenges = [
       [/while\b/, 'Bucle while con dos punteros', 'Usa while con dos índices (i y j) que avanzan.', 2],
       [/\+=\s*1/, 'Avanzas los punteros', 'Cada vez que consumes un elemento, avanza su índice.'],
       [/extend|\+\s*\w+\s*\[\s*\w+\s*:|\[\s*\w+\s*:\s*\]/, 'Copias el sobrante', 'Cuando una lista se acaba, copia lo que queda de la otra.', 2],
-      [/(?<!\.)\bsorted\s*\(|\.sort\s*\(/, 'No ordenas con sorted/sort', 'Intenta sin sorted(): usa dos punteros.', 0],
+      [/^(?![\s\S]*(?:(?<!\.)\bsorted\s*\(|\.sort\s*\())/, 'No ordenas con sorted/sort', 'Intenta sin sorted(): usa dos punteros.', 0],
     ],
     hints: ['Compara a[i] con b[j] y toma el menor.', 'El while termina cuando alguna lista se agota; falta lo que sobra de la otra.', 'extend(a[i:]) copia el resto de a desde la posición i.'],
     learn: ['Técnica de dos punteros', 'Invariantes de bucle', 'Complejidad lineal frente a ordenar de nuevo'],

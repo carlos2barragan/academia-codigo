@@ -267,8 +267,8 @@ class AnilloHash:
 `,
     checks: [
       [/class\s+AnilloHash/, 'Clase AnilloHash', 'Declara class AnilloHash:'],
-      [/hashlib|hash\s*\(/, 'Función de hash', 'Usa una función de hash estable (hashlib.md5); hash() de Python cambia entre ejecuciones.', 2],
-      [/bisect/, 'Búsqueda binaria con bisect', 'Mantén las posiciones ordenadas y busca con bisect.', 2],
+      [/hashlib\.\w+\s*\(|hash\s*\(/, 'Función de hash', 'Usa una función de hash estable (hashlib.md5); hash() de Python cambia entre ejecuciones.', 2],
+      [/bisect\.\w+\s*\(|bisect_\w+\s*\(|insort\s*\(/, 'Búsqueda binaria con bisect', 'Mantén las posiciones ordenadas y busca con bisect.', 2],
       [/replicas/, 'Réplicas virtuales', 'Crea varias posiciones virtuales por nodo para equilibrar.', 2],
       [/%\s*len\s*\(/, 'El anillo da la vuelta', 'Al pasar el final del anillo vuelve al principio: índice % len.', 2],
       [/LookupError|raise/, 'Anillo vacío lanza error', 'Si no hay nodos, lanza LookupError.'],
@@ -1014,7 +1014,7 @@ class CacheLLM:
     ],
     hints: ['Si guardas la entrada antes de calcular y calcular falla, quedas con basura en la caché.', 'json.dumps con sort_keys=True da una representación estable de un diccionario.'],
     learn: ['Caché exacta vs semántica', 'Prompt caching de la API', 'Costo por token, latencia y enrutamiento de modelos', 'Invalidación de cachés y TTL', 'Cuándo NO cachear (respuestas con datos del usuario)'],
-    search: ['docs.anthropic.com: prompt caching', '"semantic cache LLM"', '"Designing Data-Intensive Applications" sobre cachés'],
+    search: ['platform.claude.com/docs: prompt caching', '"semantic cache LLM"', '"Designing Data-Intensive Applications" sobre cachés'],
   },
   {
     id: 'ia-5', track: 'ia', level: 6, title: 'Evals fiables: juez con repeticiones',

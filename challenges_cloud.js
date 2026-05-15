@@ -88,14 +88,14 @@ Al principio escribe qué nube eliges.`,
 1. Fotos: S3, porque es almacenamiento de objetos barato y casi infinito, pensado para archivos.
 2. Miniaturas: Lambda, disparada por el evento de "archivo subido" en S3. Solo se paga cuando se sube una foto.
 3. Usuarios y álbumes: RDS con PostgreSQL, porque son datos con relaciones y la nube gestiona copias y actualizaciones.
-4. API: ECS con Fargate (o App Runner), porque ya tengo la imagen de Docker y no quiero gestionar servidores.
+4. API: ECS con Fargate, porque ya tengo la imagen de Docker y no quiero gestionar servidores.
 `,
     checks: [
       [/S3|Blob|Cloud Storage/i, 'Fotos en almacenamiento de objetos', 'Los archivos van en S3, Blob Storage o Cloud Storage.', 2],
       [/Lambda|Functions/i, 'Miniaturas con una función', 'Una tarea corta que reacciona a algo: Lambda, Azure Functions o Cloud Functions.', 2],
       [/evento|trigger|dispar|cuando se sube|al subir/i, 'La función se dispara con un evento', 'Explica que la función se ejecuta cuando llega la foto.'],
       [/RDS|Aurora|Azure SQL|Azure Database|Cloud SQL|PostgreSQL|MySQL/i, 'Base de datos SQL', 'Datos con relaciones: SQL gestionada.', 2],
-      [/ECS|Fargate|App Runner|Container Apps|Cloud Run|App Service/i, 'API en contenedor gestionado', 'Con Dockerfile: ECS/Fargate, App Runner, Container Apps o Cloud Run.', 2],
+      [/ECS|Fargate|App Runner|Container Apps|Cloud Run|App Service/i, 'API en contenedor gestionado', 'Con Dockerfile: ECS/Fargate, Container Apps o Cloud Run.', 2],
       [/porque|ya que|para que/i, 'Justificas', 'Añade el porqué de cada elección.'],
     ],
     hints: ['Archivos: almacenamiento de objetos. Tablas: SQL. Tarea corta tras un evento: función. Imagen de Docker: contenedor gestionado.', 'Mira la tabla de equivalencias de la lección.'],
@@ -341,7 +341,7 @@ gcloud run services delete tiempo --region europe-west1
       [/gcloud\s+run\s+deploy\s+[^\n]*--allow-unauthenticated/, 'Accesible por cualquiera', '--allow-unauthenticated'],
       [/gcloud\s+run\s+services\s+list/, 'Listas los servicios', 'gcloud run services list'],
       [/gcloud\s+run\s+services\s+delete\s+tiempo/, 'Borras el servicio', 'gcloud run services delete tiempo --region europe-west1'],
-      [/\bPORT\b/, 'La variable PORT', 'Cloud Run le dice a tu app el puerto en la variable PORT.', 2],
+      [/\bPORT\b/, 'La variable PORT', 'Cloud Run le dice a tu app el puerto en la variable PORT.', 2, { enComentario: true }],
     ],
     hints: ['Cloud Run construye la imagen por ti con --source .', 'Sin --allow-unauthenticated, la URL pide permisos.', 'Lee el puerto con os.environ.get("PORT", 8080).'],
     learn: ['gcloud', 'Cloud Run', 'Variable PORT'],

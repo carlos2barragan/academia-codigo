@@ -150,7 +150,7 @@ CMD ["python", "app.py"]
 `,
     checks: [
       [/^\s*EXPOSE\s+5000\b/im, 'EXPOSE 5000', 'EXPOSE 5000 documenta el puerto de la app.', 2],
-      [/docker\s+run\s+[^\n]*-p\s+8080:5000[^\n]*\bweb\b/, 'Publicas 8080 → 5000', 'docker run -p 8080:5000 web (primero tu PC, luego el contenedor)', 3],
+      [/docker\s+run\s+[^\n]*-p\s+8080:5000[^\n]*\bweb\b/, 'Publicas 8080 → 5000', 'docker run -p 8080:5000 web (primero tu PC, luego el contenedor)', 3, { enComentario: true }],
     ],
     hints: ['EXPOSE no abre nada por sí solo: solo avisa de qué puerto usa la app.', 'El que abre de verdad es -p en docker run: -p 8080:5000.'],
     learn: ['EXPOSE', 'Publicar puertos con -p'],
@@ -179,7 +179,7 @@ CMD ["python", "app.py"]
 `,
     checks: [
       [/^\s*ENV\s+MODO[=\s]+produccion/im, 'ENV con valor por defecto', 'ENV MODO=produccion', 2],
-      [/docker\s+run\s+[^\n]*(-e|--env)\s+MODO=desarrollo[^\n]*\bapi\b/, 'Cambias la variable al ejecutar', 'docker run -e MODO=desarrollo api', 3],
+      [/docker\s+run\s+[^\n]*(-e|--env)\s+MODO=desarrollo[^\n]*\bapi\b/, 'Cambias la variable al ejecutar', 'docker run -e MODO=desarrollo api', 3, { enComentario: true }],
     ],
     hints: ['ENV deja la variable fijada dentro de la imagen.', '-e en docker run la cambia solo para ese contenedor.'],
     learn: ['ENV', 'docker run -e'],
@@ -244,11 +244,11 @@ Cuidado: en YAML la sangría es de **2 espacios** y cuenta.`,
     id: 'dk-9', track: 'docker', level: 3, lesson: 'l-docker-compose', title: 'Compose: app con base de datos',
     lang: 'yaml',
     brief: `Amplía Compose con una base de datos. Escribe un **compose.yaml** con:
-- servicio **web**: build: ., puerto **8000:8000**, la variable **DATABASE_URL=postgres://app:secreto@db:5432/app** y **depends_on: db**;
-- servicio **db**: imagen **postgres:16**, variables **POSTGRES_USER=app**, **POSTGRES_PASSWORD=secreto**, **POSTGRES_DB=app** y un volumen con nombre **datos** montado en **/var/lib/postgresql/data**;
+- servicio **web**: build: ., puerto **8000:8000**, la variable **DATABASE_URL=postgres://app:\${POSTGRES_PASSWORD}@db:5432/app** y **depends_on: db**;
+- servicio **db**: imagen **postgres:16**, variables **POSTGRES_USER=app**, **POSTGRES_PASSWORD=\${POSTGRES_PASSWORD}**, **POSTGRES_DB=app** y un volumen con nombre **datos** montado en **/var/lib/postgresql/data**;
 - al final, la sección **volumes:** declarando **datos**.
 
-Fíjate en que web se conecta a la base de datos usando **db** como nombre de máquina.`,
+Fíjate en que web se conecta a la base de datos usando **db** como nombre de máquina. La contraseña no se escribe en el archivo: Compose la toma del **.env** que está a su lado (y en .gitignore).`,
     starter: `services:
   web:
     build: .
@@ -267,7 +267,7 @@ volumes:
     ports:
       - "8000:8000"
     environment:
-      - DATABASE_URL=postgres://app:secreto@db:5432/app
+      - DATABASE_URL=postgres://app:\${POSTGRES_PASSWORD}@db:5432/app
     depends_on:
       - db
 
@@ -275,7 +275,7 @@ volumes:
     image: postgres:16
     environment:
       - POSTGRES_USER=app
-      - POSTGRES_PASSWORD=secreto
+      - POSTGRES_PASSWORD=\${POSTGRES_PASSWORD}
       - POSTGRES_DB=app
     volumes:
       - datos:/var/lib/postgresql/data

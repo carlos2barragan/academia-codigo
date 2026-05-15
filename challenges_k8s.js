@@ -160,7 +160,7 @@ spec:
       [/^ {2}selector:\s*\n {4}app:\s*web/m, 'Selector app: web', '  selector:\n    app: web  (en un Service no lleva matchLabels)', 3],
       [/-\s*port:\s*80\b/, 'Puerto del Service 80', '- port: 80', 2],
       [/targetPort:\s*8080/, 'targetPort 8080', 'targetPort: 8080 es el puerto del contenedor.', 2],
-      [/kubectl\s+port-forward\s+(service|svc)\/web\s+8080:80/, 'Port-forward al Service', 'kubectl port-forward service/web 8080:80', 2],
+      [/kubectl\s+port-forward\s+(service|svc)\/web\s+8080:80/, 'Port-forward al Service', 'kubectl port-forward service/web 8080:80', 2, { enComentario: true }],
     ],
     hints: ['El Service encuentra los pods por etiqueta, no por nombre.', 'port: el del Service. targetPort: el del contenedor.'],
     learn: ['Service', 'port y targetPort'],
