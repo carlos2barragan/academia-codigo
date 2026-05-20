@@ -11,7 +11,7 @@ const grupos = [
   { id: 'en-gram', nombre: 'Gramática intermedia y avanzada (B1–B2)', texto: 'Tiempos perfectos, futuro, condicionales, modales, pasiva y estilo indirecto: lo que te hace sonar fluido.' },
   { id: 'en-vocab', nombre: 'Vocabulario y expresiones', texto: 'Falsos amigos, phrasal verbs, collocations, preposiciones e idioms. Las palabras que nadie te explica bien.' },
   { id: 'en-trabajo', nombre: 'Inglés para trabajar y programar', texto: 'Emails, entrevistas, reuniones y el inglés técnico del día a día de un desarrollador.' },
-  { id: 'en-sonido', nombre: 'Pronunciación y ortografía', texto: 'Cómo suena el inglés y cómo se escribe, con los problemas típicos de quien habla español.' },
+  { id: 'en-sonido', nombre: 'Escuchar, hablar y pronunciar', texto: 'Entrenar el oído, perder el miedo a hablar y sonar claro, con los problemas típicos de quien habla español.' },
 ];
 
 const lecciones = [
@@ -40,8 +40,18 @@ Cambridge estima en torno a 200 horas de estudio guiado por nivel, y más a medi
 
 ## Cómo usar esta plataforma
 - Lee la lección, haz los retos que enlaza y repite los que fallen hasta que salgan todos bien.
+- En cada reto, lee primero **Cómo se hace**: los pasos, un ejemplo resuelto, trucos y las trampas típicas de ese tema.
 - En cada lección, **pulsa sobre los ejemplos en inglés** (los que se ven como código) para oírlos.
+- En cada reto, tras tu primer intento, usa **Escucha y habla**: pulsa **Oír** (o **Lento**) y repite la frase con **Decirlo**. El navegador te escucha y marca en rojo las palabras que no entendió.
+- Haz los **dictados** (ruta Pronunciación, escucha y ortografía): es la mejor forma de entrenar el oído.
 - Lleva un **cuaderno de errores**: anota cada frase que falló, escríbela bien y vuelve a ella a los tres días.
+
+## Cómo se aprende cada habilidad
+| Habilidad | Cómo se entrena | Dónde |
+| Escuchar | Mucho audio, repetido, con transcripción y dictados | Lección "Escuchar para entender" y los dictados |
+| Hablar | Repetir en voz alta (shadowing), grabarte y conversar | Lección "Hablar" y el botón Decirlo |
+| Leer | Textos cortos de tu nivel, todos los días | Artículos de BBC Learning English |
+| Escribir | Un párrafo al día y los retos de esta plataforma | Retos con corrección automática |
 
 ## Recursos gratuitos y fiables
 - British Council LearnEnglish: lecciones, gramática y audios por nivel.
@@ -773,6 +783,134 @@ I expected the request to return 200, but it returns 500.
   },
 
   // ───────────── PRONUNCIACIÓN ─────────────
+  {
+    id: 'l-en-escuchar', grupo: 'en-sonido', min: 12, titulo: 'Escuchar para entender: cómo entrenar el oído',
+    resumen: 'Por qué no entiendes a los nativos aunque sepas las palabras, y el método de escucha activa que lo arregla.',
+    cuerpo: md(`Si lees una frase y la entiendes, pero al oírla no, el problema no es el vocabulario: es **cómo suena el inglés hablado**. Las palabras se pegan, las pequeñas casi desaparecen y la frase suena como un solo bloque. Eso se entrena.
+
+## Por qué cuesta: tres fenómenos
+**1. Palabras débiles.** Las palabras de gramática se dicen rápido y con una vocal neutra (schwa):
+| Escrita | Cómo suena |
+| «to» | tə |
+| «of» | əv, a veces solo ə |
+| «and» | ən |
+| «can» | kən |
+| «for» | fər |
+Así «a cup of tea» suena "a cuppa tea" y «I want to go» suena "I wanna go".
+
+**2. Linking (encadenar).** Si una palabra acaba en consonante y la siguiente empieza por vocal, se unen:
+~~~
+turn it off      → tur-ni-toff
+pick it up       → pi-ki-tup
+an hour          → a-nour
+not at all       → no-ta-tall
+~~~
+
+**3. Sonidos que se comen.** La t y la d entre consonantes casi no se oyen: «next day», «last night», «I don't know». En inglés americano la t entre vocales suena como una r suave: «water», «better», «a lot of».
+
+## El método de escucha activa (4 pasadas)
+Elige un audio de 1 a 3 minutos **con transcripción** y un poco por encima de tu nivel (entiendes el 70 u 80 %).
+- **Pasada 1, sin texto:** solo la idea general. ¿De qué habla? ¿Quién?
+- **Pasada 2, sin texto:** apunta palabras clave y números.
+- **Pasada 3, con la transcripción:** subraya lo que no captaste. Casi siempre son palabras débiles o encadenadas.
+- **Pasada 4, sin texto:** vuelve a escuchar. Ahora lo entiendes todo: tu oído acaba de aprender.
+Después, haz shadowing con dos o tres frases (mira la lección de hablar).
+
+## Trucos que funcionan
+- **Repite el mismo audio** varios días. Al principio, repetir enseña más que escuchar cosas nuevas.
+- **Subtítulos en escalera:** de español a inglés y de inglés a nada. No te quedes en español: lees y no escuchas.
+- **Baja la velocidad** a 0.75 en YouTube o en podcasts cuando estés empezando, y súbela poco a poco.
+- **Escucha pasiva y activa:** la pasiva (de fondo, en el bus) acostumbra el oído; la activa (con atención y transcripción) enseña. Necesitas las dos.
+- **Anticipa:** antes de oír, piensa qué palabras van a salir según el tema.
+- **No traduzcas mientras escuchas:** quédate con imágenes e ideas, no con palabras sueltas.
+
+## Trampas típicas
+- Querer entender cada palabra: te pierdes la siguiente frase. Busca la idea.
+- Escuchar solo cosas demasiado difíciles: si entiendes menos de la mitad, baja de nivel.
+- Escuchar sin texto nunca: sin comprobar, no sabes qué te perdiste.
+
+## El dictado: la prueba de verdad
+Escribir lo que oyes te obliga a oír cada palabra. Haz los **retos de dictado** de esta plataforma: pulsa **Oír**, luego **Lento** y escribe. Cuando falles una palabra, pregúntate si era débil, encadenada o comida: así aprendes a oírla.
+
+## Qué escuchar según tu nivel
+| Nivel | Qué escuchar |
+| A1–A2 | Audios por nivel de LearnEnglish (British Council) y Elllo, con transcripción |
+| B1 | 6 Minute English de BBC Learning English, vídeos cortos con subtítulos en inglés |
+| B2+ | Charlas TED, series, podcasts de tecnología y vídeos de conferencias de programación |`),
+    clave: ['No entender al oír es un problema de sonido, no de vocabulario.', 'Cuatro pasadas: idea, palabras clave, transcripción y otra vez sin texto.', 'El dictado te enseña a oír las palabras débiles y encadenadas.'],
+    practica: [],
+  },
+  {
+    id: 'l-en-hablar', grupo: 'en-sonido', min: 12, titulo: 'Hablar (speaking): perder el miedo y sonar natural',
+    resumen: 'Shadowing paso a paso, frases para ganar tiempo, ritmo y entonación, y una rutina de 10 minutos para hablar todos los días.',
+    cuerpo: md(`Hablar es una habilidad de **producción**: se aprende hablando, igual que nadar se aprende en el agua. Leer y escuchar ayudan, pero si nunca hablas, la frase no sale cuando la necesitas.
+
+## Shadowing paso a paso
+La técnica más eficaz para practicar sola o solo:
+- **1.** Elige un audio corto (una o dos frases) con transcripción.
+- **2.** Escúchalo dos o tres veces.
+- **3.** Léelo en voz alta **a la vez** que suena, copiando ritmo y entonación.
+- **4.** Sin mirar el texto, repítelo medio segundo detrás del audio, como una sombra.
+- **5.** Grábate y compáralo con el original. ¿Dónde suena distinto?
+
+En esta plataforma: en cada reto de inglés, tras tu primer intento, pulsa **Oír** y después **Decirlo**. El navegador te escucha y marca en rojo las palabras que no reconoció. Si una palabra sale en rojo, practícala sola (con **Lento**) y vuelve a decir la frase entera.
+
+## Ritmo: no todas las palabras pesan igual
+El inglés acentúa las palabras con significado (sustantivos, verbos, adjetivos) y pasa rápido por las demás:
+~~~
+I WANT to GO to the BEACH.
+WHAT are you DOING this WEEKEND?
+~~~
+Si das la misma fuerza a todas las sílabas, como en español, se te entiende peor.
+
+## Entonación
+- Preguntas de sí o no: la voz **sube** al final. «Are you ready?»
+- Preguntas con wh- (what, where, how): la voz **baja** al final. «Where do you live?»
+- Afirmaciones: bajan al final. «I work in a bank.»
+
+## Frases para ganar tiempo
+Cuando necesites pensar, usa estas en vez de un "eeeh" en español:
+~~~
+Let me think.
+That's a good question.
+How can I put it?
+What I mean is...
+Well, it depends.
+~~~
+
+## Cuando no entiendes o te falta una palabra
+~~~
+Sorry, could you say that again?
+Could you speak more slowly, please?
+What does that mean?
+It's a thing you use to open doors.
+It's like a small car.
+~~~
+Describir lo que no sabes nombrar es una habilidad: los nativos también lo hacen.
+
+## Habla en bloques (chunks)
+No construyas cada frase palabra a palabra. Aprende bloques completos y combínalos:
+~~~
+I'm not sure, but I think...
+In my opinion...
+The thing is...
+To be honest...
+~~~
+
+## Rutina de 10 minutos al día
+- **3 min de shadowing** con una frase de un audio o de un reto.
+- **3 min de autoconversación:** describe en voz alta lo que haces ("Now I'm making coffee...").
+- **4 min de monólogo grabado:** responde una pregunta (tu día, tu proyecto, un bug que arreglaste) y escúchate.
+
+## Trampas típicas
+- **Traducir del español en la cabeza:** sale lento y raro. Usa bloques que ya sabes.
+- **Esperar a la frase perfecta:** comunica primero, pule después.
+- **Hablar muy rápido para sonar nativo:** claro y tranquilo se entiende mejor.
+- **Pronunciar todas las letras:** «Wednesday» suena "wenzday" y «comfortable», "cumf-ta-bul".
+- **No hablar con personas:** practica sola o solo, pero busca cada semana una conversación real (tutor o intercambio de idiomas).`),
+    clave: ['Se aprende a hablar hablando: shadowing, grabarte y conversar.', 'Acentúa las palabras con significado y usa la entonación correcta.', 'Usa frases comodín y bloques en vez de traducir palabra a palabra.'],
+    practica: [],
+  },
   {
     id: 'l-en-pronun', grupo: 'en-sonido', min: 14, titulo: 'Pronunciación y ortografía para hispanohablantes',
     resumen: 'Los sonidos que más cuestan, el acento de palabra, las terminaciones -ed y -s, las reducciones y la ortografía engañosa.',

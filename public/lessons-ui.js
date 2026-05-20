@@ -47,12 +47,50 @@ function lessonBody(text) {
 const retoLink = (r) => `<a class="retolink ${r.status}" href="#/reto/${r.id}"><span>${esc(r.title)}</span><em>${r.best ? r.best + '/10' : r.status === 'done' ? 'Superado' : 'Hacer'}</em></a>`;
 
 // En las lecciones de inglés, los ejemplos (código en línea y líneas de bloques) se oyen al pulsarlos.
-function speak(text) {
+// rate: 0.9 es la velocidad normal de práctica; 0.6 es "lento" para dictados y frases largas.
+function speak(text, rate = 0.9) {
   if (!('speechSynthesis' in window)) { toast('Tu navegador no puede leer en voz alta'); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'en-US'; u.rate = 0.9;
+  u.lang = 'en-US'; u.rate = rate;
   speechSynthesis.speak(u);
+}
+
+// Hablar: el navegador escucha una frase y devuelve lo que entendió (Chrome y Edge; Firefox aún no).
+// El audio lo procesa el servicio de voz del navegador, no Forja.
+const Reconocedor = window.SpeechRecognition || window.webkitSpeechRecognition;
+function escucharFrase() {
+  return new Promise((resolve, reject) => {
+    if (!Reconocedor) { reject(new Error('Tu navegador no puede escucharte. Prueba con Chrome o Edge.')); return; }
+    const r = new Reconocedor();
+    r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 1;
+    let oido = '';
+    r.onresult = (e) => { oido = e.results[0][0].transcript; };
+    r.onerror = (e) => reject(new Error(e.error === 'not-allowed' ? 'Permite el micrófono para practicar en voz alta.' : e.error === 'no-speech' ? 'No te he oído. Pulsa y habla cerca del micrófono.' : 'No se pudo escuchar. Inténtalo otra vez.'));
+    r.onend = () => resolve(oido);
+    r.start();
+  });
+}
+
+// Compara lo dicho con la frase: qué palabras de la frase se reconocieron.
+const NUMEROS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+function palabrasEn(s) {
+  return String(s).toLowerCase().replace(/[’‘]/g, "'")
+    .replace(/n't\b/g, ' not').replace(/'re\b/g, ' are').replace(/'m\b/g, ' am').replace(/'ll\b/g, ' will')
+    .replace(/'ve\b/g, ' have').replace(/'d\b/g, ' would').replace(/'s\b/g, ' is')
+    .replace(/\bcannot\b/g, 'can not').replace(/\bwo not\b/g, 'will not').replace(/\bca not\b/g, 'can not')
+    .replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean)
+    .map((w) => (/^\d+$/.test(w) && NUMEROS[+w] ? NUMEROS[+w] : w));
+}
+function compararDicho(frase, dicho) {
+  const quedan = palabrasEn(dicho);
+  const palabras = String(frase).split(/\s+/).filter(Boolean).map((w) => {
+    const partes = palabrasEn(w);
+    const ok = partes.length > 0 && partes.every((p) => { const i = quedan.indexOf(p); if (i < 0) return false; quedan.splice(i, 1); return true; });
+    return { w, ok };
+  });
+  const bien = palabras.filter((p) => p.ok).length;
+  return { palabras, nota: palabras.length ? Math.round((bien / palabras.length) * 100) : 0 };
 }
 
 function makeSpeakable(root) {
@@ -74,6 +112,16 @@ function makeSpeakable(root) {
   });
 }
 
+// El ciclo de estudio que siguen todas las rutas, también la de inglés.
+const METODO = [
+  ['1. Lee la lección', 'Diez minutos, sin prisa. En inglés, pulsa los ejemplos para oírlos.'],
+  ['2. Abre el reto y lee "Cómo se hace"', 'Te da el plan paso a paso, trucos para ir más rápido y las trampas en las que cae casi todo el mundo.'],
+  ['3. Inténtalo tú', 'Escribe sin mirar la solución. Equivocarte aquí es lo que hace que lo recuerdes.'],
+  ['4. Pide una pista si te atascas', 'Una cada vez. Después de cada pista, vuelve a intentarlo antes de pedir otra.'],
+  ['5. Compara y repite', 'Tras el primer intento verás una solución: compárala con la tuya. Si sacaste menos de 9, repite el reto mañana desde cero.'],
+  ['6. En inglés: escucha y habla', 'Oye cada frase correcta, repítela con Decirlo y haz los dictados para entrenar el oído.'],
+];
+
 async function lessonsPage() {
   nav('aprender');
   document.title = 'Aprender · Forja de código';
@@ -82,6 +130,10 @@ async function lessonsPage() {
   main.innerHTML = `<div class="guide">
     <h1>Aprende lo que necesitas antes de cada reto</h1>
     <p class="lead">Lecciones cortas, en orden. Si nunca has programado, empieza por Fundamentos. Al terminar una, márcala como leída y haz los retos que te propone. Llevas ${leidas} de ${data.lecciones.length}.</p>
+    <section>
+      <h2>Cómo aprender aquí, paso a paso</h2>
+      <ol class="steps plan">${METODO.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ol>
+    </section>
     ${data.grupos.map((g) => `<section>
       <h2>${esc(g.nombre)}</h2>
       <p>${esc(g.texto)}</p>
