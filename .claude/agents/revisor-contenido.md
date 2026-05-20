@@ -1,6 +1,6 @@
 ---
 name: revisor-contenido
-description: Revisa las lecciones (lessons_md/*.md) y los retos (challenges*.js, tests*.js) de Forja. Comprueba que sean correctos técnicamente, que estén bien explicados para principiantes y que las soluciones aprueben. Úsalo después de añadir o cambiar lecciones o retos, o cuando el usuario pida revisar el contenido. Solo revisa e informa; no cambia archivos.
+description: Revisa las lecciones (src/contenido/lecciones/lessons_md/*.md) y los retos (src/contenido/retos/challenges*.js, src/contenido/pruebas/tests*.js) de Forja. Comprueba que sean correctos técnicamente, que estén bien explicados para principiantes y que las soluciones aprueben. Úsalo después de añadir o cambiar lecciones o retos, o cuando el usuario pida revisar el contenido. Solo revisa e informa; no cambia archivos.
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch
 ---
 

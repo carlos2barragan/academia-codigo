@@ -8,10 +8,10 @@ const { OLD_PROGRESS, ArchivoDanado, readDb, writeDb, hacerCopia } = require('./
 const cuentas = require('./cuentas');
 const { bloqueado, anotarFallo, olvidarFallos, limitador, crearCupos } = require('./limites');
 const { CHALLENGES } = require('./catalogo');
-const GUIDE = require('./guide');
+const GUIDE = require('../contenido/lecciones/guide');
 const progreso = require('./progreso');
 const { grade } = require('./calificar');
-const { limpiarTemporales } = require('./runner');
+const { limpiarTemporales } = require('../ejecutores/runner');
 const { PASS } = require('./rubrica');
 
 const MAX_CUERPO = 60_000;

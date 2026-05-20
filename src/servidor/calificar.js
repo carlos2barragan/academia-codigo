@@ -1,7 +1,7 @@
 // Calificación de un intento: pruebas reales, rúbrica local y, si hay clave, la opinión de Claude.
 const { API_KEY, MODEL } = require('./config');
 const { langOf } = require('./catalogo');
-const { runTests, hasTests } = require('./runner');
+const { runTests, hasTests } = require('../ejecutores/runner');
 const { PASS, aplicarRubrica, notaDe } = require('./rubrica');
 
 const norm = (s) => s.replace(/\s+/g, '');

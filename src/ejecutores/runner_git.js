@@ -253,7 +253,7 @@ if (require.main === module) {
   process.stdin.on('end', () => {
     let res;
     try {
-      const t = require('./tests')[id];
+      const t = require('../contenido/pruebas/tests')[id];
       res = t && t.lang === 'git' ? runGit(Buffer.concat(chunks).toString('utf8'), t, dir) : { error: 'Reto de git desconocido.' };
     } catch (e) { res = { error: 'No se pudo ejecutar: ' + e.message }; }
     process.stdout.write('\n' + JSON.stringify(res) + '\n');

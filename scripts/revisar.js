@@ -28,9 +28,9 @@ const ROOT = STAGED ? copiaDelIndice() : REPO;
 
 // ── 1. Sintaxis de todo el JavaScript ─────────────────────
 paso('Sintaxis de JavaScript');
-const archivosJs = (dir) => (fs.existsSync(path.join(ROOT, dir)) ? fs.readdirSync(path.join(ROOT, dir)) : []).filter((f) => f.endsWith('.js')).map((f) => path.join(dir, f));
+const archivosJs = (dir) => (fs.existsSync(path.join(ROOT, dir)) ? fs.readdirSync(path.join(ROOT, dir), { recursive: true }) : []).filter((f) => f.endsWith('.js')).map((f) => path.join(dir, f));
 const ignorado = (rel) => { try { git('check-ignore', '-q', rel); return true; } catch { return false; } };
-for (const rel of [...archivosJs('.'), ...archivosJs('public'), ...archivosJs('scripts'), ...archivosJs('pruebas')]) {
+for (const rel of [...archivosJs('src'), ...archivosJs('public'), ...archivosJs('scripts'), ...archivosJs('pruebas')]) {
   const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
   // Lo que el código carga (require o archivos junto a él) tiene que venir en el commit.
   const carpeta = path.dirname(rel);
@@ -50,9 +50,9 @@ for (const rel of [...archivosJs('.'), ...archivosJs('public'), ...archivosJs('s
 paso('Retos, lecciones y enlaces');
 let TRACKS = [], CHALLENGES = [], LESSONS = { lecciones: [] }, TESTS = {}, langOf = () => undefined, rubrica = {};
 try {
-  rubrica = require(path.join(ROOT, 'rubrica'));
-  ({ TRACKS, CHALLENGES, LESSONS, langOf } = require(path.join(ROOT, 'catalogo')));
-  TESTS = require(path.join(ROOT, 'tests'));
+  rubrica = require(path.join(ROOT, 'src/servidor/rubrica'));
+  ({ TRACKS, CHALLENGES, LESSONS, langOf } = require(path.join(ROOT, 'src/servidor/catalogo')));
+  TESTS = require(path.join(ROOT, 'src/contenido/pruebas/tests'));
 } catch (e) { errores.push(`No se pudieron cargar los retos o las lecciones: ${e.message}`); }
 
 const repetidos = (lista) => lista.filter((x, i) => lista.indexOf(x) !== i);
@@ -135,7 +135,7 @@ try {
 
 // ── 6. (Opcional) Pruebas reales de cada reto ─────────────
 async function pruebasReales() {
-  const { runTests } = require(path.join(REPO, 'runner'));
+  const { runTests } = require(path.join(REPO, 'src/ejecutores/runner'));
   const conPruebas = CHALLENGES.filter((c) => TESTS[c.id]);
   paso(`Pruebas reales de ${conPruebas.length} retos (paciencia)`);
   let sinEntorno = 0;

@@ -8,8 +8,8 @@ El servidor no tiene dependencias de npm: solo necesitas Node.js para arrancarlo
 
 | Programa | ¿Obligatorio? | Para qué |
 | --- | --- | --- |
-| [Node.js](https://nodejs.org) 18 o superior | Sí | Ejecuta el servidor y la web. |
-| [Python](https://www.python.org/downloads/) 3 | Recomendado | Corre las pruebas de los retos de Python, estructuras, agentes y SQL (usa `sqlite3`, que ya viene con Python). |
+| [Node.js](https://nodejs.org) 20 o superior | Sí | Ejecuta el servidor y la web. |
+| [Python](https://www.python.org/downloads/) 3 | Recomendado | Corre las pruebas de los retos de Python, estructuras, agentes y SQL (usa `sqlite3`, que ya viene con Python). Solo en Windows: ver [Seguridad](#seguridad). |
 | JDK 21 (por ejemplo [Temurin](https://adoptium.net)) | Para la ruta de Java | Compila y prueba los retos de Java. |
 | [Git](https://git-scm.com) | Para la ruta de Git | Ejecuta los retos de Git. |
 
@@ -18,7 +18,7 @@ Si falta Python, Java o Git, la app sigue funcionando: esos retos te avisarán d
 Comprueba lo que tienes instalado:
 
 ```bash
-node --version     # v18 o superior
+node --version     # v20 o superior
 python --version   # o:  py -3 --version  (en Windows)
 git --version
 ```
@@ -57,7 +57,7 @@ Si prefieres instalarla desde dentro, el botón **Instalar app** de la barra sup
 
 ```bash
 npm start
-# equivale a:  node server.js
+# equivale a:  node src/servidor/server.js
 ```
 
 Luego abre <http://localhost:3000>. Para detener el servidor, pulsa `Ctrl+C` en la terminal (o cierra la ventana de `iniciar.bat`).
@@ -155,7 +155,9 @@ Comprueba:
 
 - la sintaxis de todo el JavaScript;
 - que las lecciones y los retos se enlacen bien y no tengan ids repetidos;
-- que cada solución de referencia apruebe y que ningún código inicial apruebe;
+- que cada solución de referencia apruebe y cumpla toda la rúbrica, y que ningún código inicial apruebe;
+- que no se pueda aprobar con la solución entera comentada;
+- que lo que usa el código esté en el commit (con el pre-commit, un archivo sin añadir detiene el commit);
 - que no haya archivos prohibidos (`.env`, `data/`, `*.tfstate`) ni claves o tokens en el código.
 
 ### Pre-commit
@@ -170,35 +172,41 @@ El hook está en `.githooks/pre-commit`. En una urgencia se puede saltar con `gi
 
 ### Agentes revisores (Claude Code)
 
-En `.claude/agents/` hay tres subagentes de Claude Code que **revisan e informan sin cambiar archivos**:
+En `.claude/agents/` hay seis subagentes de Claude Code que **revisan e informan sin cambiar el proyecto**:
 
 | Agente | Qué revisa |
 | --- | --- |
 | `revisor-seguridad` | Quién puede llegar a la API, la ejecución del código de los retos, las cuentas y sesiones, los secretos y el escapado en el frontend |
 | `revisor-codigo` | Errores, claridad y buenas prácticas, siguiendo el estilo del proyecto (sin dependencias y en español) |
 | `revisor-contenido` | Que las lecciones y los retos sean correctos, claros para principiantes y que las soluciones aprueben |
+| `revisor-arquitectura` | Cómo están repartidos los archivos, las dependencias entre módulos, los nombres y la coherencia de los patrones |
+| `auditor-ataque` | Prueba caminos de ataque de verdad, contra una copia local en otro puerto, y ordena lo que hay que corregir por riesgo |
+| `cliente-novato` | Usa Forja como una persona novata y despistada, y encuentra dónde se atasca y qué no se entiende |
 
 Úsalos pidiéndoselo a Claude Code, por ejemplo: *"usa el agente revisor-seguridad para revisar mis cambios"*. Con `/agents` los ves y los editas.
 
 ## Estructura del proyecto
 
 ```
-server.js            Servidor HTTP y rutas de la API
-config.js            Configuración y .env (se carga la primera)
-datos.js             Lectura y escritura de datos, y copias de seguridad
-cuentas.js           Usuarios, contraseñas y sesiones
-limites.js           Límites contra el abuso (intentos, registros, correcciones a la vez)
-catalogo.js          Rutas, retos y lecciones ya enlazados
-progreso.js          Reglas del progreso, misiones, racha y lo que ve el navegador
-calificar.js         Corrección de un intento: pruebas, rúbrica y Claude
-rubrica.js           Reglas de la rúbrica (las comparten calificar.js y la revisión)
-jaula_python.py      Jaula que encierra el código Python del estudiante
-runner*.js           Ejecutan el código del estudiante (Python, Java, SQL, Git, inglés)
-challenges*.js       Retos de cada ruta
-tests*.js            Pruebas de los retos
-lessons*.js          Lecciones; lessons_md/ tiene los tutoriales en Markdown
-guide.js             Guía de experto y rangos
+src/servidor/        El servidor
+  server.js            HTTP y rutas de la API (el punto de entrada)
+  config.js            Configuración y .env (se carga la primera)
+  datos.js             Lectura y escritura de datos, y copias de seguridad
+  cuentas.js           Usuarios, contraseñas y sesiones
+  limites.js           Límites contra el abuso (intentos, registros, correcciones a la vez)
+  catalogo.js          Rutas, retos y lecciones ya enlazados
+  progreso.js          Reglas del progreso, misiones, racha y lo que ve el navegador
+  calificar.js         Corrección de un intento: pruebas, rúbrica y Claude
+  rubrica.js           Reglas de la rúbrica (las comparten calificar.js y la revisión)
+src/ejecutores/      Ejecutan el código del estudiante
+  runner*.js           Python, Java, SQL, Git e inglés
+  jaula_python.py      Jaula que encierra el código Python
+src/contenido/       Lo que se aprende
+  retos/               Retos de cada ruta (challenges*.js)
+  pruebas/             Pruebas de los retos (tests*.js)
+  lecciones/           Lecciones (lessons*.js), guía (guide.js) y tutoriales en lessons_md/
 public/              Frontend (HTML, CSS y JS)
+data/                Tus cuentas y tu progreso (se crea solo y no se sube a Git)
 iniciar.bat          Arranque con la consola visible en Windows
 Instalar Forja.bat   Crea los accesos directos de la app
 app/                 Lanzador sin ventana, instalador de accesos directos e icono

@@ -1,8 +1,8 @@
 // Reglas del progreso: qué reto está abierto, XP, rangos, misiones del día, racha y lo que ve el navegador.
-const GUIDE = require('./guide');
+const GUIDE = require('../contenido/lecciones/guide');
 const { API_KEY } = require('./config');
 const { TRACKS, CHALLENGES, LESSONS, langOf } = require('./catalogo');
-const { hasTests } = require('./runner');
+const { hasTests } = require('../ejecutores/runner');
 const { PASS } = require('./rubrica');
 
 const byTrack = (t) => CHALLENGES.filter((c) => c.track === t);

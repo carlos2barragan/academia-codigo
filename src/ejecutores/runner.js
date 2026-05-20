@@ -1,12 +1,12 @@
 // Ejecuta el código del estudiante contra pruebas reales (Python, SQL, Java, Git e inglés).
 // Python y Java corren dentro de una jaula (jaula_python.py y la política de Java): no pueden leer
 // ni escribir fuera de la carpeta temporal del ejercicio, lanzar programas ni usar la red.
-require('./config'); // carga .env antes de leer JDK_HOME
+require('../servidor/config'); // carga .env antes de leer JDK_HOME
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const TESTS = require('./tests');
+const TESTS = require('../contenido/pruebas/tests');
 const { runEnglish } = require('./runner_ingles');
 const { run, envSeguro, tidy, tidyFinal, sinRuta } = require('./runner_util');
 

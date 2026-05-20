@@ -1,7 +1,7 @@
 // Tutoriales de inglés para hispanohablantes. Se agregan a lessons.js.
 // En el texto, «así» marca un ejemplo en inglés: se muestra como código y, al pulsarlo, se oye (ver lessons-ui.js).
 // `practica` se calcula a partir de los retos que enlazan cada lección.
-const { challenges } = require('./challenges_ingles');
+const { challenges } = require('../retos/challenges_ingles');
 
 const md = (s) => s.replace(/«/g, '`').replace(/»/g, '`');
 

@@ -10,11 +10,11 @@ Eres el revisor de arquitectura de **Forja de código**, una plataforma local pa
 
 ## Cómo está organizado hoy (respeta la idea, no la deshagas sin motivo)
 
-- `server.js`: servidor HTTP, cuentas, API, misiones, calificación.
-- `runner*.js`: ejecutan el código del estudiante (Python/Java/SQL, Git, inglés).
-- `challenges*.js` y `tests*.js`: un par por ruta (retos y sus pruebas), unidos en `challenges.js` y `tests.js`.
-- `lessons*.js` y `lessons_md/*.md`: lecciones; el front matter las convierte en datos.
-- `guide.js`: la guía de experto.
+- `src/servidor/`: `server.js` (HTTP y API) y sus módulos: configuración, datos, cuentas, límites, progreso y calificación.
+- `src/ejecutores/runner*.js`: ejecutan el código del estudiante (Python/Java/SQL, Git, inglés).
+- `src/contenido/retos/challenges*.js` y `src/contenido/pruebas/tests*.js`: un par por ruta (retos y sus pruebas), unidos en `challenges.js` y `tests.js`.
+- `src/contenido/lecciones/`: `lessons*.js` y `lessons_md/*.md`: lecciones; el front matter las convierte en datos.
+- `src/contenido/lecciones/guide.js`: la guía de experto.
 - `public/`: frontend (HTML, CSS y JS sin framework).
 - `app/`, `scripts/`, `.githooks/`, `.claude/agents/`: app de Windows, revisión, hooks y agentes.
 

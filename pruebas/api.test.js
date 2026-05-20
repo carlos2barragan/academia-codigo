@@ -7,7 +7,7 @@ const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
 
-const SERVIDOR = path.join(__dirname, '..', 'server.js');
+const SERVIDOR = path.join(__dirname, '..', 'src', 'servidor', 'server.js');
 let puertoLibre = 3300 + (process.pid % 500);
 
 async function conServidor(env, fn) {
@@ -143,7 +143,7 @@ test('un archivo de cuentas dañado da un error claro y no se sobrescribe', asyn
 test('arrancar hace la copia del día sin sesiones', async () => {
   const { hacerCopia } = (() => {
     process.env.FORJA_DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'forja-prueba-'));
-    return require('../datos');
+    return require('../src/servidor/datos');
   })();
   const data = process.env.FORJA_DATA;
   try {

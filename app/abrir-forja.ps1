@@ -37,7 +37,7 @@ if (Encendida) {
   $node = Get-Command node -ErrorAction SilentlyContinue
   if (-not $node) { Aviso 'No encuentro Node.js. Instálalo desde nodejs.org (versión LTS) y vuelve a abrir Forja.'; exit 1 }
   $env:FORJA_AUTO_STOP = '20'
-  Start-Process -FilePath $node.Source -ArgumentList 'server.js' -WorkingDirectory $raiz -WindowStyle Hidden
+  Start-Process -FilePath $node.Source -ArgumentList 'src\servidor\server.js' -WorkingDirectory $raiz -WindowStyle Hidden
   $intentos = 0
   while (-not (Encendida) -and $intentos -lt 40) { Start-Sleep -Milliseconds 250; $intentos++ }
   if (-not (Encendida)) { Aviso 'Forja no ha arrancado. Abre iniciar.bat para ver qué error da.'; exit 1 }

@@ -7,5 +7,5 @@ if exist .env for /f "tokens=1,* delims== " %%a in ('findstr /r /b /c:"PORT *=" 
 set "PUERTO=%PUERTO: =%"
 rem La ventana se abre en segundo plano tras esperar a que el servidor responda (hasta unos 10 segundos).
 start "" /b powershell -NoProfile -Command "for($i=0;$i -lt 40;$i++){try{Invoke-WebRequest 'http://127.0.0.1:%PUERTO%/api/ping' -UseBasicParsing -TimeoutSec 1 | Out-Null; try{Start-Process msedge -ArgumentList '--app=http://localhost:%PUERTO%/','--window-size=1280,860' -ErrorAction Stop}catch{Start-Process 'http://localhost:%PUERTO%/'}; break}catch{Start-Sleep -Milliseconds 250}}"
-node server.js
+node src\servidor\server.js
 pause

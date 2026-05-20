@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT = __dirname;
+const ROOT = path.join(__dirname, '..', '..');
 
 function loadEnv(archivo = path.join(ROOT, '.env')) {
   try {

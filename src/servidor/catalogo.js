@@ -1,6 +1,6 @@
 // El catálogo completo: rutas, retos y lecciones, ya enlazados entre sí.
-const { TRACKS, CHALLENGES } = require('./challenges');
-const LESSONS = require('./lessons');
+const { TRACKS, CHALLENGES } = require('../contenido/retos/challenges');
+const LESSONS = require('../contenido/lecciones/lessons');
 
 // Una lección "practica" los retos que lista: así cada reto sabe a qué lección pertenece.
 // Si varias lecciones practican el mismo reto, se queda con la primera.

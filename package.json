@@ -4,7 +4,7 @@
   "private": true,
   "engines": { "node": ">=20" },
   "scripts": {
-    "start": "node server.js",
+    "start": "node src/servidor/server.js",
     "test": "node --test pruebas/unidad.test.js pruebas/api.test.js",
     "copia": "node scripts/copia-datos.js",
     "revisar": "node scripts/revisar.js",

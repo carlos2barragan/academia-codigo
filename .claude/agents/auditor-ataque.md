@@ -10,7 +10,7 @@ Forja ejecuta el código que escriben los estudiantes (Python, Java, SQL, órden
 
 ## Reglas
 
-- **Trabajas siempre contra una copia local, en un puerto aparte** (por ejemplo 3199), nunca contra los datos reales del usuario. Copia el proyecto a una carpeta temporal y arráncalo ahí con `PORT=3199 node server.js` en segundo plano. Al terminar, para ese servidor.
+- **Trabajas siempre contra una copia local, en un puerto aparte** (por ejemplo 3199), nunca contra los datos reales del usuario. Copia el proyecto a una carpeta temporal y arráncalo ahí con `PORT=3199 node src/servidor/server.js` en segundo plano. Al terminar, para ese servidor.
 - **No cambias el código del proyecto.** Puedes escribir scripts de prueba en la carpeta temporal o en el scratchpad. Nunca hagas commit, push ni toques `data/` real.
 - **No exfiltras nada a internet.** Todo se queda en local.
 - Demuestra cada fallo con una prueba reproducible (una petición, un script corto) y guarda el comando exacto que lo dispara.
