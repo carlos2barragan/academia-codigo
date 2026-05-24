@@ -9,7 +9,7 @@ const tracks = [
   { id: 'ing-gram', part: 3, name: 'Gramática B1–B2', lang: 'inglés', color: '#F472B6', levels: LV, blurb: 'Present perfect, futuro, condicionales, modales, pasiva y estilo indirecto.' },
   { id: 'ing-vocab', part: 3, name: 'Vocabulario y expresiones', lang: 'inglés', color: '#FBBF24', levels: LV, blurb: 'Falsos amigos, phrasal verbs, collocations, preposiciones e idioms.' },
   { id: 'ing-trabajo', part: 3, name: 'Inglés para trabajar', lang: 'inglés', color: '#34D399', levels: LV, blurb: 'Presentarte, emails, entrevistas, reuniones y el inglés de programar.' },
-  { id: 'ing-sonido', part: 3, name: 'Pronunciación y ortografía', lang: 'inglés', color: '#C084FC', levels: LV, blurb: 'Terminaciones -ed, rimas, acento de palabra, homófonos y reducciones.' },
+  { id: 'ing-sonido', part: 3, name: 'Pronunciación, escucha y ortografía', lang: 'inglés', color: '#C084FC', levels: LV, blurb: 'Terminaciones -ed, rimas, acento de palabra, homófonos, reducciones y dictados para entrenar el oído.' },
 ];
 
 const SEARCH = {
@@ -23,23 +23,55 @@ const SEARCH = {
 const challenges = [];
 const tests = {};
 
+// La frase correcta de cada línea, para oírla y repetirla en voz alta (ver `voz` abajo).
+// Con hueco (___), se rellena con la respuesta y se quitan las opciones entre paréntesis; si no, es la respuesta.
+function fraseCompleta(q, respuesta) {
+  if (!q.includes('___')) return respuesta;
+  let base = q.includes('→') ? q.split('→').pop() : q;
+  // "Es una persona muy sensata: he is a very ___ person." → solo la parte en inglés.
+  const dos = base.lastIndexOf(': ');
+  // También "Formal: ..." o "Cierre: ...": una sola palabra de etiqueta.
+  if (dos > 0 && /[áéíóúñ¿¡]|\b(es|una|muy|se|el|la|de|que)\b|^\S+$/i.test(base.slice(0, dos))) base = base.slice(dos + 2);
+  const t = base.replace(/_{3,}(\s*\([^)]*\))?/, respuesta)
+    .replace(/\s*\([^)]*\)/g, '') // pistas entre paréntesis: (work), (dentro de), (their / there)
+    .replace(/^[\s—-]+/, '').replace(/\s+—\s+/g, ' ')
+    .replace(/\s+([.?!,;])/g, '$1').replace(/\s+/g, ' ').trim();
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+// opts.voz: qué se oye en cada línea. 'frase' (por defecto): la frase correcta, tras el primer intento.
+// 'enunciado': la palabra del enunciado, desde el principio (retos de pronunciación).
+// opts.dictado: la línea es una frase que se oye y se escribe; el enunciado no se muestra.
 function D(id, track, level, title, lesson, intro, items, opts = {}) {
   const rows = items.map(([q, a, ex], i) => ({ n: i + 1, q, alts: a.split(' || '), ex }));
   const show = (r) => r.ex || r.alts.find((x) => !x.startsWith('~'));
   for (const r of rows) if (!show(r)) throw new Error(`${id} #${r.n}: falta un ejemplo para la solución`);
+  const enunciado = (r) => (opts.dictado ? `Frase ${r.n} (pulsa Oír ${r.n})` : r.q);
+  const comoResponder = opts.dictado
+    ? '**Cómo responder:** pulsa **Oír** en cada frase (o **Lento** si va rápido) y escribe lo que oyes después de "=>". Da igual mayúsculas, la puntuación y las contracciones (don\'t = do not).'
+    : '**Cómo responder:** escribe tu respuesta en cada línea, después de "=>". Responde solo lo que se pide: la palabra que falta o la frase completa, según el enunciado. Da igual mayúsculas, el punto final y las contracciones (don\'t = do not).';
   challenges.push({
     id, track, level, title, lesson, materia: 'ingles',
-    brief: `${intro}\n\n**Cómo responder:** escribe tu respuesta en cada línea, después de "=>". Responde solo lo que se pide: la palabra que falta o la frase completa, según el enunciado. Da igual mayúsculas, el punto final y las contracciones (don't = do not).\n- Para superar el reto deben salir bien todas las líneas.\n- Si una línea falla, la prueba te dice cuál.`,
-    starter: `# Escribe tu respuesta después de =>\n${rows.map((r) => `${r.n}) ${r.q}  =>`).join('\n')}\n`,
-    solution: `${rows.map((r) => `${r.n}) ${r.q}  => ${show(r)}`).join('\n')}\n`,
+    brief: `${intro}\n\n${comoResponder}\n- Para superar el reto deben salir bien todas las líneas.\n- Si una línea falla, la prueba te dice cuál.`,
+    starter: `# Escribe tu respuesta después de =>\n${rows.map((r) => `${r.n}) ${enunciado(r)}  =>`).join('\n')}\n`,
+    solution: `${rows.map((r) => `${r.n}) ${opts.dictado ? `Frase ${r.n}` : r.q}  => ${show(r)}`).join('\n')}\n`,
     checks: [[/=>\s*\S/, 'Escribes respuestas después de =>', 'Escribe tu respuesta después de "=>" en cada línea.']],
-    hints: [opts.tip || 'Lee primero la lección enlazada: sus ejemplos contienen el patrón que se pide.', 'Si una línea falla, revisa el tiempo verbal, el orden de las palabras y la forma exacta del verbo.'],
+    hints: [opts.tip || 'Lee primero la lección enlazada: sus ejemplos contienen el patrón que se pide.', opts.dictado ? 'Las palabras pequeñas (a, the, to, of, is) casi no se oyen: si falta una, deduce cuál pide la gramática.' : 'Si una línea falla, revisa el tiempo verbal, el orden de las palabras y la forma exacta del verbo.'],
     learn: opts.learn || ['Repasa la lección enlazada', 'Anota en un cuaderno los errores y vuelve a escribirlos bien', 'Di cada frase en voz alta'],
     search: SEARCH[track],
+    // Para la guía "Cómo se hace" y el panel de escuchar y hablar (ver guia_reto.js).
+    tip: opts.tip || null,
+    dictado: Boolean(opts.dictado),
+    ejemplo: opts.dictado ? null : { q: rows[0].q, a: show(rows[0]) },
+    voz: rows.map((r) => ({
+      n: r.n,
+      texto: opts.dictado || opts.voz === 'enunciado' ? r.q : fraseCompleta(r.q, show(r)),
+      libre: Boolean(opts.dictado || opts.voz === 'enunciado'),
+    })),
   });
   tests[id] = {
     lang: 'english',
-    items: rows.map((r) => ({ n: r.n, name: `${r.n}. ${r.q}`.slice(0, 80), ok: r.alts })),
+    items: rows.map((r) => ({ n: r.n, name: `${r.n}. ${enunciado(r)}`.slice(0, 80), ok: r.alts })),
   };
 }
 
@@ -425,7 +457,7 @@ D('ing-sonido-1', 'ing-sonido', 1, 'Terminaciones -ed', 'l-en-pronun',
   [
     ['worked', 't'], ['played', 'd'], ['wanted', 'id'], ['watched', 't'], ['cleaned', 'd'],
     ['needed', 'id'], ['stopped', 't'], ['decided', 'id'], ['lived', 'd'], ['washed', 't'],
-  ], { tip: 'Tras sonido sordo (p, k, s, sh, ch, f) → t; tras t o d → id; en el resto → d.', learn: ['Las tres pronunciaciones de -ed', 'Sonidos sordos y sonoros', 'Escuchar en YouGlish'] });
+  ], { voz: 'enunciado', tip: 'Tras sonido sordo (p, k, s, sh, ch, f) → t; tras t o d → id; en el resto → d.', learn: ['Las tres pronunciaciones de -ed', 'Sonidos sordos y sonoros', 'Escuchar en YouGlish'] });
 
 D('ing-sonido-2', 'ing-sonido', 1, 'Ortografía: corrige la palabra', 'l-en-pronun',
   'Estas palabras están mal escritas. Escríbelas correctamente (ortografía británica o americana, ambas valen).',
@@ -454,7 +486,7 @@ D('ing-sonido-4', 'ing-sonido', 2, 'Acento de palabra', 'l-en-pronun',
   [
     ['photograph', '1'], ['photographer', '2'], ['photography', '2'], ['banana', '2'], ['computer', '2'],
     ['comfortable', '1'], ['refuse (verbo, negarse)', '2'], ['record (sustantivo)', '1'], ['engineer', '3'], ['important', '2'],
-  ], { tip: 'En muchos pares sustantivo/verbo el sustantivo acentúa la primera sílaba (REcord) y el verbo la segunda (reCORD).', learn: ['Acento de palabra', 'Sustantivo vs verbo', 'Vocales débiles (schwa) en sílabas sin acento'] });
+  ], { voz: 'enunciado', tip: 'En muchos pares sustantivo/verbo el sustantivo acentúa la primera sílaba (REcord) y el verbo la segunda (reCORD).', learn: ['Acento de palabra', 'Sustantivo vs verbo', 'Vocales débiles (schwa) en sílabas sin acento'] });
 
 D('ing-sonido-5', 'ing-sonido', 3, 'Homófonos', 'l-en-pronun',
   'Palabras que suenan igual pero se escriben distinto. Escribe la opción correcta.',
@@ -476,6 +508,53 @@ D('ing-sonido-6', 'ing-sonido', 3, 'Reducciones del inglés hablado', 'l-en-pron
   [
     ['gonna', 'going to'], ['wanna', 'want to'], ['gotta', 'got to || have got to || have to'], ['dunno', 'do not know'],
     ['lemme', 'let me'], ['gimme', 'give me'], ['kinda', 'kind of'], ['shoulda', 'should have'], ['outta', 'out of'], ['c’mon', 'come on'],
-  ], { tip: 'Se usan al hablar y en chats informales; en textos formales escribe siempre la forma completa.', learn: ['Reducciones comunes', 'Por qué cuesta entender a los nativos', 'Escuchar series y podcasts con subtítulos en inglés'] });
+  ], { voz: 'enunciado', tip: 'Se usan al hablar y en chats informales; en textos formales escribe siempre la forma completa.', learn: ['Reducciones comunes', 'Por qué cuesta entender a los nativos', 'Escuchar series y podcasts con subtítulos en inglés'] });
+
+// ───────────── DICTADOS: ESCUCHAR PARA ENTENDER ─────────────
+// La frase se oye con la voz del navegador (botones Oír y Lento) y se escribe tal cual.
+D('ing-sonido-7', 'ing-sonido', 1, 'Dictado: frases cortas', 'l-en-escuchar',
+  'Escucha cada frase y **escríbela entera**. Son frases cortas del día a día. Primero óyela a velocidad normal; si no la captas, pulsa **Lento**.',
+  [
+    ['I live in a small house.', 'I live in a small house'],
+    ['She works at a hospital.', 'She works at a hospital || She works in a hospital'],
+    ["We aren't ready yet.", 'We are not ready yet'],
+    ['Where do you work?', 'Where do you work'],
+    ["It's very cold today.", 'It is very cold today'],
+    ['He has two brothers.', 'He has two brothers || He has 2 brothers'],
+    ['They went to the beach yesterday.', 'They went to the beach yesterday'],
+    ['Can you help me, please?', 'Can you help me please || Could you help me please'],
+    ["I don't like coffee.", 'I do not like coffee'],
+    ['What time is it?', 'What time is it'],
+  ], { dictado: true, tip: 'Escucha la frase entera una vez sin escribir. Después escribe primero lo que seguro oíste (sujeto y verbo) y rellena el resto con otra escucha.', learn: ['Escuchar la idea antes que cada palabra', 'Palabras débiles: a, the, to, is', 'Contracciones al oído: aren’t, don’t, it’s'] });
+
+D('ing-sonido-8', 'ing-sonido', 2, 'Dictado: el inglés encadenado', 'l-en-escuchar',
+  'En estas frases las palabras **se encadenan** (turn it off suena "tur-ni-toff"). Escúchalas y escríbelas enteras.',
+  [
+    ["I've been waiting for an hour.", 'I have been waiting for an hour'],
+    ['What are you going to do this weekend?', 'What are you going to do this weekend'],
+    ['She told me about it last night.', 'She told me about it last night'],
+    ['Could you turn it off, please?', 'Could you turn it off please'],
+    ['We need to get up early tomorrow.', 'We need to get up early tomorrow'],
+    ['Have you ever been to London?', 'Have you ever been to London'],
+    ["I'm looking forward to seeing you.", 'I am looking forward to seeing you'],
+    ['He should have called us first.', 'He should have called us first'],
+    ["It's not as easy as it looks.", 'It is not as easy as it looks || It is not as easy as it seems'],
+    ['Let me know if you need anything.', 'Let me know if you need anything'],
+  ], { dictado: true, tip: 'Cuando una palabra acaba en consonante y la siguiente empieza por vocal, se pegan: "turn it off", "an hour". Si oyes una palabra rara, prueba a separarla en dos.', learn: ['Linking: consonante + vocal', 'Formas débiles de have, to, for', 'Escuchar en bloques, no palabra a palabra'] });
+
+D('ing-sonido-9', 'ing-sonido', 3, 'Dictado: frases de trabajo', 'l-en-escuchar',
+  'Frases largas como las de una reunión de equipo. Escúchalas y escríbelas enteras. Si te pierdes, escucha **en lento** y escribe por trozos.',
+  [
+    ['The deployment failed because of a missing environment variable.', 'The deployment failed because of a missing environment variable'],
+    ['Could you walk me through the changes before we merge them?', 'Could you walk me through the changes before we merge them'],
+    ['If I had known about the bug, I would have fixed it earlier.', 'If I had known about the bug I would have fixed it earlier'],
+    ["We're running out of time, so let's focus on the main issue.", 'We are running out of time so let us focus on the main issue'],
+    ['The meeting has been moved to Thursday afternoon.', 'The meeting has been moved to Thursday afternoon'],
+    ["I'd rather work from home when I need to concentrate.", 'I would rather work from home when I need to concentrate'],
+    ["They haven't decided whether to hire another developer.", 'They have not decided whether to hire another developer'],
+    ['Make sure you back up the database before the update.', 'Make sure you back up the database before the update || Make sure you backup the database before the update'],
+    ['It turned out that the problem was in the cache.', 'It turned out that the problem was in the cache || It turned out the problem was in the cache'],
+    ['Nobody noticed the error until the client complained.', 'Nobody noticed the error until the client complained || No one noticed the error until the client complained'],
+  ], { dictado: true, tip: 'Divide la frase en trozos de 3 o 4 palabras (sujeto + verbo, luego el resto). Escribe cada trozo y vuelve a escuchar para comprobarlo.', learn: ['Vocabulario técnico al oído', 'Condicional 3 y modales con have', 'Escribir por bloques de sentido'] });
 
 module.exports = { tracks, challenges, tests };
