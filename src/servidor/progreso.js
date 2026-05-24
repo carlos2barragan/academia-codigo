@@ -4,6 +4,7 @@ const { API_KEY } = require('./config');
 const { TRACKS, CHALLENGES, LESSONS, langOf } = require('./catalogo');
 const { hasTests } = require('../ejecutores/runner');
 const { PASS } = require('./rubrica');
+const { guiaDe } = require('./guia_reto');
 
 const byTrack = (t) => CHALLENGES.filter((c) => c.track === t);
 const best = (db, id) => db.attempts[id]?.best || 0;
@@ -183,6 +184,11 @@ function challengeView(db, c) {
     status: statusOf(db, c), best: best(db, c.id), attempts: a?.count || 0, runnable: hasTests(c.id),
     code: a?.code || c.starter, last: a?.last || null,
     solution: unlocked ? c.solution : null, solutionUnlocked: unlocked,
+    guia: guiaDe(c),
+    // Inglés: las frases para oír y repetir. Las que son la respuesta se dan solo tras el primer intento, como la solución.
+    voz: c.voz ? c.voz.filter((v) => v.libre || unlocked).map(({ n, texto }) => ({ n, texto })) : null,
+    dictado: Boolean(c.dictado),
+    vozBloqueada: c.voz ? c.voz.some((v) => !v.libre) && !unlocked : false,
     next: byTrack(c.track)[byTrack(c.track).indexOf(c) + 1]?.id || null,
   };
 }

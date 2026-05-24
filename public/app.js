@@ -299,6 +299,59 @@ function confetti() {
   setTimeout(() => box.remove(), 2800);
 }
 
+// ── Guía "Cómo se hace" de cada reto ──────────────────────
+function guiaHtml(g) {
+  if (!g) return '';
+  const lista = (titulo, items, cls) => (items?.length ? `<div class="howto-box ${cls}"><h3>${titulo}</h3><ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '');
+  return `<details class="howto" open>
+    <summary><h2>Cómo se hace</h2><small>Léelo antes de empezar; ciérralo cuando ya no lo necesites</small></summary>
+    <ol class="howto-steps">${g.pasos.map((p) => `<li><b>${esc(p.t)}</b><span>${esc(p.d)}</span></li>`).join('')}</ol>
+    ${g.ejemplo ? `<div class="howto-box ejemplo"><h3>Ejemplo resuelto (línea 1)</h3><p><code>${esc(g.ejemplo.q)}</code> → <code class="say" tabindex="0" role="button" title="Pulsa para oírlo">${esc(g.ejemplo.a)}</code></p>${g.ejemplo.nota ? `<p>${esc(g.ejemplo.nota)}</p>` : ''}</div>` : ''}
+    <div class="howto-cols">${lista('Trucos', g.trucos, 'trucos')}${lista('Trampas típicas', g.trampas, 'trampas')}</div>
+  </details>`;
+}
+
+// ── Inglés: escuchar y hablar cada frase ──────────────────
+function renderVoz(c) {
+  const box = $('#voz');
+  if (!box || !c.voz) return;
+  const filas = c.voz.map((v) => `<li data-n="${v.n}">
+      <span class="voz-n">${v.n}</span>
+      <span class="voz-txt">${esDictado(c) && !c.solutionUnlocked ? `Frase ${v.n}` : esc(v.texto)}</span>
+      <span class="voz-btns">
+        <button class="btn mini" type="button" data-oir="1">Oír</button>
+        <button class="btn mini" type="button" data-oir="0.6">Lento</button>
+        ${esDictado(c) && !c.solutionUnlocked ? '' : '<button class="btn mini" type="button" data-decir>Decirlo</button>'}
+      </span>
+      <span class="voz-res" aria-live="polite"></span>
+    </li>`).join('');
+  box.innerHTML = `<div class="panel voz">
+    <h2>Escucha y habla</h2>
+    <p>${esDictado(c) ? 'Pulsa <b>Oír</b> y escribe la frase en el editor. Usa <b>Lento</b> si va rápido. Cuando envíes tu intento podrás repetirlas en voz alta.' : 'Oye cada frase correcta y repítela con <b>Decirlo</b>: el navegador te escucha y marca las palabras que no entendió.'}</p>
+    ${c.voz.length ? `<ol class="voz-list">${filas}</ol>` : ''}
+    ${c.vozBloqueada ? '<p class="voz-lock">Cuando envíes tu primer intento, aquí podrás oír y repetir cada frase correcta.</p>' : ''}
+    <small>Decirlo funciona en Chrome y Edge; el audio lo procesa el servicio de voz del navegador.</small>
+  </div>`;
+  box.onclick = async (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const li = b.closest('li');
+    const v = c.voz.find((x) => String(x.n) === li.dataset.n);
+    if (b.dataset.oir) { speak(v.texto, b.dataset.oir === '1' ? 0.9 : 0.6); return; }
+    if (b.hasAttribute('data-decir')) {
+      const res = $('.voz-res', li);
+      b.disabled = true; b.textContent = 'Te escucho…';
+      try {
+        const dicho = await escucharFrase();
+        const r = compararDicho(v.texto, dicho);
+        res.innerHTML = `<span class="voz-nota ${r.nota >= 80 ? 'ok' : 'mal'}">${r.nota}%</span> ${r.palabras.map((p) => `<span class="${p.ok ? 'w-ok' : 'w-mal'}">${esc(p.w)}</span>`).join(' ')}<small>Oí: «${esc(dicho || '…')}»${r.nota < 100 ? ' · Las palabras en rojo no se entendieron: óyelas en Lento y repítelas solas.' : ' · ¡Perfecto!'}</small>`;
+      } catch (err) { res.textContent = err.message; }
+      b.disabled = false; b.textContent = 'Decirlo';
+    }
+  };
+}
+const esDictado = (c) => Boolean(c.dictado);
+
 // ── Reto ──────────────────────────────────────────────────
 async function challengePage(id) {
   nav('home');
@@ -322,6 +375,8 @@ async function challengePage(id) {
           <span class="chip" id="best">${c.best ? `Mejor nota: ${c.best}/10` : 'Sin nota aún'}</span>
         </div>
         <div class="prose">${prose(c.brief)}</div>
+        <div id="voz"></div>
+        ${guiaHtml(c.guia)}
         <div class="hints">
           <h2>Pistas</h2>
           <div id="hints"></div>
@@ -394,6 +449,12 @@ async function challengePage(id) {
   }
   renderSolution(c, false);
   renderNext(c);
+  renderVoz(c);
+  const ejemplo = $('.howto .ejemplo .say'); // el ejemplo resuelto de inglés se oye al pulsarlo
+  if (ejemplo) {
+    ejemplo.addEventListener('click', () => speak(ejemplo.textContent));
+    ejemplo.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); speak(ejemplo.textContent); } });
+  }
   if (c.last) renderResult(c.last, false);
 
   function renderResult(r, animate) {
@@ -443,6 +504,7 @@ async function challengePage(id) {
       renderResult(result, true);
       renderSolution(challenge, !wasUnlocked && challenge.solutionUnlocked);
       renderNext(challenge);
+      if (!wasUnlocked && challenge.solutionUnlocked) renderVoz(c);
       refresh().catch(() => {}); // la nota ya está guardada y a la vista: si esto falla, no se pierde nada
       if (result.score >= st.pass) {
         confetti();

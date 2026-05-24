@@ -159,3 +159,43 @@ test('progreso: un reto ya intentado sigue abierto aunque se inserte otro antes'
   assert.equal(progreso.statusOf(db, lista[2]), 'open');
   assert.equal(progreso.statusOf({ attempts: {} }, lista[2]), 'locked');
 });
+
+test('guía: cada reto trae su "Cómo se hace" con pasos, trucos y trampas', () => {
+  const { guiaDe } = require('../src/servidor/guia_reto');
+  for (const c of CHALLENGES) {
+    const g = guiaDe(c);
+    assert.ok(g.pasos.length >= 3 && g.pasos.every((p) => p.t && p.d), `${c.id}: faltan pasos`);
+    assert.ok(g.trucos.length > 0, `${c.id}: faltan trucos`);
+    if (c.materia === 'ingles' && !c.dictado) assert.ok(g.ejemplo?.q && g.ejemplo?.a, `${c.id}: falta el ejemplo resuelto`);
+  }
+  // Los pasos de un reto de código salen de lo que comprueba, en su orden.
+  const py = CHALLENGES.find((c) => c.track === 'python');
+  assert.deepEqual(guiaDe(py).pasos.slice(1, -1).map((p) => p.d), py.checks.map((k) => k[2]));
+});
+
+test('inglés: las frases para oír no se ven antes del primer intento, salvo en dictados', () => {
+  const normal = CHALLENGES.find((c) => c.id === 'ing-base-1');
+  assert.deepEqual(progreso.challengeView({ attempts: {} }, normal).voz, []);
+  assert.equal(progreso.challengeView({ attempts: {} }, normal).vozBloqueada, true);
+  const tras = progreso.challengeView({ attempts: { [normal.id]: { unlocked: true, count: 1 } } }, normal);
+  assert.equal(tras.voz[0].texto, 'I am a student.');
+  assert.equal(tras.vozBloqueada, false);
+  const dictado = CHALLENGES.find((c) => c.id === 'ing-sonido-7');
+  const v = progreso.challengeView({ attempts: {} }, dictado);
+  assert.equal(v.dictado, true);
+  assert.equal(v.voz.length, 10);
+  assert.ok(!v.starter.includes(v.voz[0].texto), 'el editor no enseña la frase del dictado');
+});
+
+test('inglés: un dictado se aprueba escribiendo lo que se oye, con o sin contracciones', () => {
+  const { runEnglish } = require('../src/ejecutores/runner_ingles');
+  const T = require('../src/contenido/retos/challenges_ingles').tests;
+  for (const id of ['ing-sonido-7', 'ing-sonido-8', 'ing-sonido-9']) {
+    const c = CHALLENGES.find((x) => x.id === id);
+    const tal = c.voz.map((v) => `${v.n}) Frase ${v.n}  => ${v.texto}`).join('\n');
+    assert.ok(runEnglish(tal, T[id]).tests.every((t) => t.ok), `${id}: lo que se oye debe aprobar`);
+    assert.ok(runEnglish(c.solution, T[id]).tests.every((t) => t.ok), `${id}: la solución debe aprobar`);
+  }
+  const r = runEnglish('3) Frase 3  => we are not ready', T['ing-sonido-7']).tests;
+  assert.equal(r[2].ok, false);
+});

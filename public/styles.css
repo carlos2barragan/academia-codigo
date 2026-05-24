@@ -436,3 +436,46 @@ body.sin-sesion .top { justify-content: space-between; }
 @media (max-width: 760px) {
   .user { margin-left: auto; }
 }
+
+/* Guía "Cómo se hace" de cada reto */
+.howto { margin-top: 24px; padding: 18px 20px; border-radius: 24px; background: var(--papel-2); border: var(--borde); box-shadow: var(--sombra-baja); }
+.howto summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; list-style: none; }
+.howto summary::-webkit-details-marker { display: none; }
+.howto summary::before { content: "▸"; font-weight: 800; transition: transform 150ms var(--ease-out); }
+.howto[open] summary::before { transform: rotate(90deg); }
+.howto summary h2 { font-size: 1.3rem; margin: 0; }
+.howto summary small { color: var(--gris); font-size: 0.84rem; }
+.howto summary:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 4px; border-radius: 8px; }
+.howto-steps { margin: 14px 0 0; padding: 0; list-style: none; counter-reset: paso; display: grid; gap: 8px; }
+.howto-steps li { counter-increment: paso; display: grid; grid-template-columns: 30px 1fr; column-gap: 10px; font-size: 0.94rem; }
+.howto-steps li::before { content: counter(paso); grid-row: span 2; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--amarillo); color: var(--negro); font-weight: 800; font-size: 0.8rem; border: 2px solid var(--sombra-color); }
+.howto-steps b { font-weight: 700; }
+.howto-steps span { color: var(--gris); }
+.howto-box { margin-top: 14px; padding: 12px 16px; border-radius: 18px; background: var(--papel); border: 2px solid var(--sombra-color); font-size: 0.92rem; }
+.howto-box h3 { font: 800 1rem/1.2 var(--display); margin: 0 0 6px; }
+.howto-box ul { margin: 0; padding-left: 20px; }
+.howto-box li + li, .howto-box p + p { margin-top: 4px; }
+.howto-box.trampas { background: var(--rojo-claro); }
+.howto-box.ejemplo { background: var(--azul-claro); }
+.howto-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+@media (max-width: 640px) { .howto-cols { grid-template-columns: 1fr; } }
+
+/* Inglés: escucha y habla */
+.panel.voz p { font-size: 0.94rem; }
+.panel.voz > small { display: block; margin-top: 10px; color: var(--gris); font-size: 0.8rem; }
+.voz-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.voz-list li { display: grid; grid-template-columns: 28px 1fr auto; gap: 6px 10px; align-items: center; padding: 8px 10px; border-radius: 14px; background: var(--papel-2); border: 2px solid var(--sombra-color); }
+.voz-n { font-weight: 800; color: var(--gris); text-align: center; }
+.voz-txt { font-size: 0.94rem; overflow-wrap: anywhere; }
+.voz-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.btn.mini { min-height: 36px; padding: 0 12px; border-radius: 12px; font-size: 0.84rem; box-shadow: var(--sombra-baja); }
+.voz-res { grid-column: 2 / -1; font-size: 0.9rem; }
+.voz-res:empty { display: none; }
+.voz-res small { display: block; color: var(--gris); margin-top: 2px; }
+.voz-nota { font-weight: 800; padding: 1px 8px; border-radius: 99px; border: 2px solid var(--sombra-color); }
+.voz-nota.ok { background: var(--amarillo); color: var(--negro); }
+.voz-nota.mal, .w-mal { color: var(--rojo-texto); }
+.voz-nota.mal { background: var(--rojo-claro); }
+.w-mal { text-decoration: underline wavy; }
+.voz-lock { color: var(--gris); }
+@media (max-width: 520px) { .voz-list li { grid-template-columns: 28px 1fr; } .voz-btns { grid-column: 2; } }
