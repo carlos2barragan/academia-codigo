@@ -457,17 +457,17 @@ body.sin-sesion .top { justify-content: space-between; }
 .howto-box li + li, .howto-box p + p { margin-top: 4px; }
 .howto-box.trampas { background: var(--rojo-claro); }
 .howto-box.ejemplo { background: var(--azul-claro); }
-.howto-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
-@media (max-width: 640px) { .howto-cols { grid-template-columns: 1fr; } }
+/* Una sola columna: el enunciado es estrecho y dos columnas parten cada frase. */
+.howto-cols { display: grid; }
 
 /* Inglés: escucha y habla */
 .panel.voz p { font-size: 0.94rem; }
 .panel.voz > small { display: block; margin-top: 10px; color: var(--gris); font-size: 0.8rem; }
 .voz-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
-.voz-list li { display: grid; grid-template-columns: 28px 1fr auto; gap: 6px 10px; align-items: center; padding: 8px 10px; border-radius: 14px; background: var(--papel-2); border: 2px solid var(--sombra-color); }
+.voz-list li { display: grid; grid-template-columns: 28px 1fr; gap: 6px 10px; align-items: center; padding: 8px 10px; border-radius: 14px; background: var(--papel-2); border: 2px solid var(--sombra-color); }
 .voz-n { font-weight: 800; color: var(--gris); text-align: center; }
 .voz-txt { font-size: 0.94rem; overflow-wrap: anywhere; }
-.voz-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.voz-btns { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; }
 .btn.mini { min-height: 36px; padding: 0 12px; border-radius: 12px; font-size: 0.84rem; box-shadow: var(--sombra-baja); }
 .voz-res { grid-column: 2 / -1; font-size: 0.9rem; }
 .voz-res:empty { display: none; }
@@ -478,4 +478,3 @@ body.sin-sesion .top { justify-content: space-between; }
 .voz-nota.mal { background: var(--rojo-claro); }
 .w-mal { text-decoration: underline wavy; }
 .voz-lock { color: var(--gris); }
-@media (max-width: 520px) { .voz-list li { grid-template-columns: 28px 1fr; } .voz-btns { grid-column: 2; } }

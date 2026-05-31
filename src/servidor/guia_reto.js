@@ -178,7 +178,8 @@ function guiaDe(c) {
     return {
       pasos: c.dictado ? DICTADO : PASOS_INGLES,
       ejemplo: c.ejemplo ? { ...c.ejemplo, nota: c.tip } : null,
-      trucos: c.dictado || !c.tip ? INGLES.trucos : [c.tip, ...INGLES.trucos],
+      // El consejo del reto ya sale en el ejemplo resuelto; en los dictados, que no tienen ejemplo, va con los trucos.
+      trucos: c.dictado && c.tip ? [c.tip, ...INGLES.trucos] : INGLES.trucos,
       trampas: INGLES.trampas[c.track] || [],
     };
   }

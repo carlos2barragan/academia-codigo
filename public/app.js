@@ -327,7 +327,7 @@ function renderVoz(c) {
     </li>`).join('');
   box.innerHTML = `<div class="panel voz">
     <h2>Escucha y habla</h2>
-    <p>${esDictado(c) ? 'Pulsa <b>Oír</b> y escribe la frase en el editor. Usa <b>Lento</b> si va rápido. Cuando envíes tu intento podrás repetirlas en voz alta.' : 'Oye cada frase correcta y repítela con <b>Decirlo</b>: el navegador te escucha y marca las palabras que no entendió.'}</p>
+    <p>${esDictado(c) && !c.solutionUnlocked ? 'Pulsa <b>Oír</b> y escribe la frase en el editor. Usa <b>Lento</b> si va rápido. Cuando envíes tu intento podrás repetirlas en voz alta.' : esDictado(c) ? 'Ya ves cada frase. Compárala con lo que escribiste, óyela otra vez y repítela con <b>Decirlo</b>.' :'Oye cada frase correcta y repítela con <b>Decirlo</b>: el navegador te escucha y marca las palabras que no entendió.'}</p>
     ${c.voz.length ? `<ol class="voz-list">${filas}</ol>` : ''}
     ${c.vozBloqueada ? '<p class="voz-lock">Cuando envíes tu primer intento, aquí podrás oír y repetir cada frase correcta.</p>' : ''}
     <small>Decirlo funciona en Chrome y Edge; el audio lo procesa el servicio de voz del navegador.</small>
