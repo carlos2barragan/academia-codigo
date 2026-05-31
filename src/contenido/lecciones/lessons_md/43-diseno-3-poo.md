@@ -141,3 +141,90 @@ class Vaca(Animal):
 ~~~
 
 Para usar el constructor de la madre desde la hija: `super().__init__(nombre)`.
+
+### 4. Polimorfismo: el mismo mensaje, distinta respuesta
+Objetos distintos responden al **mismo método**, cada uno a su manera. El código que los usa **no necesita saber de qué tipo son**:
+
+~~~
+animales = [Gato("Michi"), Vaca("Lola")]
+for a in animales:
+    print(a.nombre, a.sonido())     # sin ningún if por tipo
+~~~
+
+Si mañana añades `Pato`, este bucle **no cambia**. Esa es la gracia: añadir tipos sin tocar el código que ya funciona.
+
+## Herencia o composición
+- **Herencia** = "**es un**": un `Gato` es un `Animal`.
+- **Composición** = "**tiene un**": un `Coche` tiene un `Motor`; un `Pedido` tiene `Lineas`.
+
+~~~
+class Motor:
+    def arrancar(self):
+        return "brrr"
+
+class Coche:
+    def __init__(self, motor):
+        self.motor = motor              # Coche TIENE UN Motor
+
+    def arrancar(self):
+        return self.motor.arrancar()    # delega en su pieza
+~~~
+
+~~~
+ ┌─────────┐ tiene un ┌─────────┐
+ │  Coche  │◆────────▶│  Motor  │      ◆ = composición
+ └─────────┘          └─────────┘
+~~~
+
+**Prefiere composición.** Con herencia, la hija queda atada a la madre para siempre; con composición puedes cambiar la pieza (`Coche(MotorElectrico())`) sin tocar `Coche`. Usa herencia solo cuando "es un" sea verdad de verdad y la jerarquía sea corta (1 o 2 niveles).
+
+## Leer un diagrama de clases (UML)
+~~~
+┌──────────────────────┐
+│ Cuenta               │  ← nombre de la clase
+├──────────────────────┤
+│ - saldo: float       │  ← atributos ( - privado, + público )
+├──────────────────────┤
+│ + depositar(c)       │  ← métodos
+│ + retirar(c)         │
+└──────────────────────┘
+~~~
+
+| Flecha | Significa | Ejemplo |
+| --- | --- | --- |
+| `──▷` (triángulo) | hereda de ("es un") | Gato ──▷ Animal |
+| `◆──` (rombo) | contiene, compuesto de ("tiene un") | Pedido ◆── Linea |
+| `──>` | usa | Servicio ──> Repositorio |
+
+## Los principios SOLID (versión corta)
+Cinco consejos para que tus clases sigan siendo fáciles de cambiar:
+
+| Letra | Principio | En una frase |
+| --- | --- | --- |
+| S | Responsabilidad única | Una clase, un trabajo. `Pedido` no envía correos. |
+| O | Abierto/cerrado | Añade tipos nuevos sin modificar el código que ya funciona (polimorfismo). |
+| L | Sustitución de Liskov | Una hija debe poder usarse donde se usa la madre sin romper nada. |
+| I | Segregación de interfaces | Mejor varias interfaces pequeñas que una enorme. |
+| D | Inversión de dependencias | Depende de abstracciones: pasa las piezas por el constructor (como el Motor). |
+
+## Cómo diseñar tus clases paso a paso
+1. Escribe en una frase qué hace el programa: "Un **cliente** hace un **pedido** con varios **productos**".
+2. Los **sustantivos** son candidatos a clase: Cliente, Pedido, Producto.
+3. Los **verbos** son candidatos a método: hacer pedido → `pedido.agregar(producto)`.
+4. Decide las relaciones: ¿"es un" (herencia) o "tiene un" (composición)?
+5. Dibuja el diagrama en papel antes de escribir código.
+6. Pon las reglas (validaciones) dentro de los métodos de la clase dueña de los datos.
+
+## Tips
+- **Nombres**: clases en singular y `PascalCase` (`Pedido`), métodos con verbo (`calcular_total`).
+- **`__str__`** hace que `print(objeto)` muestre algo legible; **`@dataclass`** crea clases de datos sin escribir el `__init__`.
+- **Valida en el constructor**: un objeto mal creado es un bug esperando a ocurrir.
+- **Lanza excepciones** (`ValueError`) cuando te piden algo imposible, en vez de devolver `None` o imprimir un error.
+
+## Así sí y así no
+- **Sí** una clase cuando hay datos que van juntos con reglas que protegerlos.
+- **Sí** composición para juntar piezas; herencia solo para "es un" claro.
+- **Sí** polimorfismo en vez de cadenas de `if tipo == ...`.
+- **No** atributos que se cambian desde fuera saltándose las reglas.
+- **No** clases "Dios" que lo hacen todo (`Gestor`, `Manager`, `Utilidades`).
+- **No** herencias de 4 niveles: nadie sabe de dónde sale cada método.
