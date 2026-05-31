@@ -2,7 +2,7 @@
 
 const inlineMd = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 
-// Markdown mínimo: ## títulos, listas con "- ", tablas con |, bloques ~~~ y **negrita**
+// Markdown mínimo: ## y ### títulos, listas con "- ", tablas con |, bloques ~~~ y **negrita**
 function lessonBody(text) {
   const out = [];
   let list = [], table = [], code = null, ordered = false, start = 1;
@@ -36,7 +36,8 @@ function lessonBody(text) {
     }
     else {
       flushList(); flushTable();
-      if (line.startsWith('## ')) out.push('<h2>' + inlineMd(line.slice(3)) + '</h2>');
+      if (line.startsWith('### ')) out.push('<h3>' + inlineMd(line.slice(4)) + '</h3>');
+      else if (line.startsWith('## ')) out.push('<h2>' + inlineMd(line.slice(3)) + '</h2>');
       else if (line.trim()) out.push('<p>' + inlineMd(line) + '</p>');
     }
   }

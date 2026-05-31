@@ -27,6 +27,7 @@ const grupos = [
   { id: 'java', nombre: 'Java', texto: 'Clases, colecciones, interfaces y concurrencia en el lenguaje más usado en backend empresarial.' },
   { id: 'python', nombre: 'Python', texto: 'Procesar texto y datos, y las herramientas que hacen a Python elegante: decoradores, generadores y asyncio.' },
   { id: 'estructuras', nombre: 'Estructuras de datos y diseño', texto: 'Las piezas con las que se construye todo: pilas, cachés, grafos, y cómo pasar de un problema a un diseño.' },
+  { id: 'diseno', nombre: 'Diseño de código: estructura, paradigmas y objetos', texto: 'Cómo ordenar un proyecto para no tener archivos regados, las formas de pensar el código (imperativo, funcional, objetos, eventos) y cómo crear y usar clases.' },
   { id: 'arqdoc', nombre: 'Arquitectura y documentación', texto: 'Leer diagramas y documentación técnica sin perderte, conocer los tipos de arquitectura con sus dibujos, y aprender a documentar: casos de uso, casos de fallo y decisiones.' },
   { id: 'docker', nombre: 'Docker desde cero', texto: 'Qué es un contenedor, los comandos del día a día, cómo escribir un Dockerfile y cómo levantar varios servicios con Compose.' },
   { id: 'cloud', nombre: 'La nube: AWS, Azure y Google Cloud', texto: 'Lo que piden muchísimas ofertas de trabajo: servicios, permisos, redes, desplegar tu contenedor y cómo prepararte para el empleo.' },
