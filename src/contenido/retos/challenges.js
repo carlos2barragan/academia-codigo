@@ -614,6 +614,11 @@ for (const extra of [require('./challenges_k8s'), require('./challenges_terrafor
   C.splice(C.findIndex((c) => c.track === 'infra'), 0, ...extra.challenges);
 }
 
+// Diseño de código (estructura limpia, paradigmas y objetos): justo después de Estructuras y arquitectura.
+const DISENO = require('./challenges_diseno');
+TRACKS.splice(TRACKS.findIndex((t) => t.id === 'estructuras') + 1, 0, DISENO.track);
+C.splice(C.findLastIndex((c) => c.track === 'estructuras') + 1, 0, ...DISENO.challenges);
+
 // IA y automatizaciones paso a paso: justo antes de Agentes de IA.
 const IA = require('./challenges_ia');
 TRACKS.splice(TRACKS.findIndex((t) => t.id === 'agentes'), 0, IA.track);
