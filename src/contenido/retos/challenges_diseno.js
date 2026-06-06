@@ -388,6 +388,181 @@ c.saldo = 1000   # AttributeError: no se puede asignar
     learn: ['Encapsulación', '@property', 'Lanzar excepciones para proteger reglas'],
     search: ['"python property decorator"', '"encapsulation python"'],
   },
+  {
+    id: 'dc-8', track: 'diseno', level: 3, lesson: 'l-diseno-poo', title: 'Herencia y polimorfismo: figuras',
+    brief: `Crea una pequeña jerarquía de figuras:
+
+- **Figura**: la clase madre, con el método **area()** que lanza **NotImplementedError** (cada hija debe dar el suyo) y **describir()** que devuelve **"<nombre> de área <area>"** con el área redondeada a 2 decimales. El nombre es el de la clase: **type(self).__name__**.
+- **Rectangulo(base, altura)** hereda de Figura: área = base × altura.
+- **Circulo(radio)** hereda de Figura: área = π × radio² (usa **math.pi**).
+- **area_total(figuras)**: función que suma las áreas de cualquier lista de figuras, **sin preguntar el tipo** (nada de isinstance ni if por tipo).
+
+~~~
+          Figura
+       area(), describir()
+          ▲         ▲
+   Rectangulo     Circulo
+     area()        area()
+~~~
+
+Ejemplos: Rectangulo(2, 3).describir() → "Rectangulo de área 6", Circulo(1).describir() → "Circulo de área 3.14"
+
+Pista sobre el formato: usa **round(area, 2)** y **f-string**; 6 se muestra "6" si el área es entera (int), y 3.14 si es decimal.`,
+    starter: `import math
+
+
+class Figura:
+    def area(self):
+        raise NotImplementedError
+
+    def describir(self):
+        # Usa type(self).__name__ y round(self.area(), 2)
+        pass
+
+
+# class Rectangulo(Figura): ...
+# class Circulo(Figura): ...
+
+
+def area_total(figuras):
+    pass
+`,
+    solution: `import math
+
+
+class Figura:
+    def area(self):
+        raise NotImplementedError
+
+    def describir(self):
+        return f"{type(self).__name__} de área {round(self.area(), 2)}"
+
+
+class Rectangulo(Figura):
+    def __init__(self, base, altura):
+        self.base = base
+        self.altura = altura
+
+    def area(self):
+        return self.base * self.altura
+
+
+class Circulo(Figura):
+    def __init__(self, radio):
+        self.radio = radio
+
+    def area(self):
+        return math.pi * self.radio ** 2
+
+
+def area_total(figuras):
+    return sum(f.area() for f in figuras)
+`,
+    checks: [
+      [/class\s+Rectangulo\s*\(\s*Figura\s*\)/, 'Rectangulo hereda de Figura', 'class Rectangulo(Figura):', 2],
+      [/class\s+Circulo\s*\(\s*Figura\s*\)/, 'Circulo hereda de Figura', 'class Circulo(Figura):', 2],
+      [/math\.pi/, 'Usas math.pi', 'El área del círculo es math.pi * radio ** 2.'],
+      [/__name__/, 'describir usa el nombre de la clase', 'type(self).__name__ da "Rectangulo" o "Circulo".'],
+      [/\.area\s*\(\s*\)\s*for\s/, 'area_total usa polimorfismo', 'sum(f.area() for f in figuras): cada figura sabe su área.'],
+      [/^(?![\s\S]*isinstance)/, 'Sin preguntar el tipo', 'No uses isinstance: deja que cada objeto responda a area().'],
+    ],
+    hints: [
+      'Cada hija necesita su __init__ para guardar sus medidas y su propio area().',
+      'describir() solo se escribe una vez, en Figura: las hijas lo heredan.',
+      'def area_total(figuras): return sum(f.area() for f in figuras)',
+    ],
+    learn: ['Herencia', 'Sobrescribir métodos', 'Polimorfismo sin if por tipo'],
+    search: ['"python inheritance override method"', '"polymorphism python"'],
+  },
+  {
+    id: 'dc-9', track: 'diseno', level: 3, lesson: 'l-diseno-poo', title: 'Composición: un pedido con líneas',
+    brief: `Modela un pedido con **composición** ("un Pedido **tiene** Lineas"):
+
+- **Linea(producto, precio, cantidad)**: guarda los tres datos y tiene **subtotal()** = precio × cantidad. Si la cantidad es ≤ 0 o el precio < 0, lanza **ValueError** al crearla.
+- **Pedido()**: empieza sin líneas.
+- **pedido.agregar(linea)**: añade una Linea y devuelve el propio pedido (para poder encadenar: pedido.agregar(a).agregar(b)).
+- **pedido.total()**: suma los subtotales de sus líneas, **delegando** en cada Linea.
+- **pedido.cuantos()**: el número total de unidades (suma de cantidades).
+
+~~~
+┌──────────────┐  tiene  ┌────────────────────┐
+│   Pedido     │◆───────▶│      Linea         │
+│ agregar()    │  0..*   │ producto, precio,  │
+│ total()      │         │ cantidad           │
+│ cuantos()    │         │ subtotal()         │
+└──────────────┘         └────────────────────┘
+~~~
+
+~~~
+p = Pedido().agregar(Linea("libro", 10, 2)).agregar(Linea("boli", 1.5, 4))
+p.total()     # 26.0
+p.cuantos()   # 6
+~~~
+
+**Pedido no hereda de Linea ni de list**: las contiene.`,
+    starter: `class Linea:
+    def __init__(self, producto, precio, cantidad):
+        # Valida y guarda los datos.
+        pass
+
+    def subtotal(self):
+        pass
+
+
+class Pedido:
+    def __init__(self):
+        pass
+
+    def agregar(self, linea):
+        pass
+
+    def total(self):
+        pass
+
+    def cuantos(self):
+        pass
+`,
+    solution: `class Linea:
+    def __init__(self, producto, precio, cantidad):
+        if cantidad <= 0 or precio < 0:
+            raise ValueError("Cantidad o precio no válidos")
+        self.producto = producto
+        self.precio = precio
+        self.cantidad = cantidad
+
+    def subtotal(self):
+        return self.precio * self.cantidad
+
+
+class Pedido:
+    def __init__(self):
+        self.lineas = []
+
+    def agregar(self, linea):
+        self.lineas.append(linea)
+        return self
+
+    def total(self):
+        return sum(l.subtotal() for l in self.lineas)
+
+    def cuantos(self):
+        return sum(l.cantidad for l in self.lineas)
+`,
+    checks: [
+      [/class\s+Pedido\s*:|class\s+Pedido\s*\(\s*(object)?\s*\)\s*:/, 'Pedido no hereda: compone', 'class Pedido: sin heredar de Linea ni de list.', 2],
+      [/self\.\w+\s*=\s*\[\s*\]/, 'Pedido guarda una lista de líneas', 'En __init__ de Pedido: self.lineas = []'],
+      [/return\s+self\b/, 'agregar devuelve el pedido', 'Termina agregar con return self para poder encadenar.'],
+      [/\.subtotal\s*\(\s*\)/, 'total delega en cada Linea', 'sum(l.subtotal() for l in self.lineas)', 2],
+      [/raise\s+ValueError/, 'Linea valida sus datos', 'raise ValueError si la cantidad es <= 0 o el precio < 0.'],
+    ],
+    hints: [
+      'Linea es una clase pequeña: tres atributos y un método.',
+      'Pedido tiene una lista self.lineas; agregar hace append y return self.',
+      'total: sum(l.subtotal() for l in self.lineas); cuantos: sum(l.cantidad for l in self.lineas).',
+    ],
+    learn: ['Composición ("tiene un")', 'Delegar en los objetos que contienes', 'Interfaces fluidas (return self)'],
+    search: ['"composition over inheritance"', '"python method chaining return self"'],
+  },
 ];
 
 module.exports = { track, challenges };

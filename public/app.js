@@ -18,15 +18,29 @@ const postJson = (url, body) => api(url, { method: 'POST', headers: { 'content-t
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Texto con **negrita**, listas con "- " y párrafos
+// Enunciados: párrafos, listas "- " y **negrita**; además bloques ~~~ (código y dibujos) y tablas con |.
 function prose(text) {
-  const out = []; let list = [];
+  const out = []; let list = [], table = [], code = null;
   const flush = () => { if (list.length) { out.push(`<ul>${list.map((l) => `<li>${l}</li>`).join('')}</ul>`); list = []; } };
   const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter((r) => !/^\|[\s|:-]+\|$/.test(r)).map((r) => r.replace(/^\||\|$/g, '').split('|').map((c) => inline(c.trim())));
+    out.push(`<div class="tablewrap"><table><thead><tr>${rows[0].map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>`
+      + rows.slice(1).map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('') + '</tbody></table></div>');
+    table = [];
+  };
   for (const line of text.split('\n')) {
-    if (line.startsWith('- ')) list.push(inline(line.slice(2)));
-    else { flush(); if (line.trim()) out.push(`<p>${inline(line)}</p>`); }
+    if (line.startsWith('~~~')) {
+      if (code) { out.push(`<pre class="dibujo"><code>${esc(code.join('\n'))}</code></pre>`); code = null; }
+      else { flush(); flushTable(); code = []; }
+    } else if (code) code.push(line);
+    else if (line.startsWith('|')) { flush(); table.push(line.trim()); }
+    else if (line.startsWith('- ')) { flushTable(); list.push(inline(line.slice(2))); }
+    else { flush(); flushTable(); if (line.trim()) out.push(`<p>${inline(line)}</p>`); }
   }
-  flush();
+  if (code) out.push(`<pre class="dibujo"><code>${esc(code.join('\n'))}</code></pre>`);
+  flush(); flushTable();
   return out.join('');
 }
 

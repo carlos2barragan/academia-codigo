@@ -339,18 +339,19 @@ code, pre, textarea, .gutter { font-family: var(--mono); font-variant-ligatures:
 @media (max-width: 520px) { .lbody { padding: 20px 16px; } }
 .lbody > :first-child { margin-top: 0; }
 .lbody h2 { font-size: 1.55rem; margin: 36px 0 12px; }
+.lbody h3 { font-size: 1.2rem; margin: 26px 0 10px; }
 .lbody p { margin: 0 0 14px; max-width: 66ch; }
 .lbody ul, .lbody ol { margin: 0 0 16px; padding-left: 24px; max-width: 66ch; }
 .lbody li + li { margin-top: 6px; }
 .lbody strong { font-weight: 700; color: var(--amarillo); }
 .lbody code { font-size: 0.88em; padding: 1px 6px; border-radius: 6px; background: var(--azul-claro); color: var(--azul-texto); }
-.lbody pre { margin: 0 0 18px; padding: 16px 18px; border-radius: 18px; background: var(--pizarra); color: #f5f5f5; border: 2px solid var(--sombra-color); overflow: auto; font: 400 0.9rem/1.65 var(--mono); }
-.lbody pre code { padding: 0; background: none; color: inherit; font-size: inherit; }
+.lbody pre, .prose pre { margin: 0 0 18px; padding: 16px 18px; border-radius: 18px; background: var(--pizarra); color: #f5f5f5; border: 2px solid var(--sombra-color); overflow: auto; font: 400 0.9rem/1.65 var(--mono); }
+.lbody pre code, .prose pre code { padding: 0; background: none; color: inherit; font-size: inherit; }
 .tablewrap { overflow-x: auto; margin: 0 0 18px; border: 2px solid var(--sombra-color); border-radius: 16px; }
-.lbody table { border-collapse: collapse; font-size: 0.93rem; min-width: 100%; }
-.lbody th, .lbody td { padding: 9px 14px; border-bottom: 2px solid var(--linea); text-align: left; vertical-align: top; }
-.lbody tr:last-child td { border-bottom: 0; }
-.lbody th { background: var(--amarillo); border-bottom: 2px solid var(--sombra-color); }
+.lbody table, .prose table { border-collapse: collapse; font-size: 0.93rem; min-width: 100%; }
+.lbody th, .lbody td, .prose th, .prose td { padding: 9px 14px; border-bottom: 2px solid var(--linea); text-align: left; vertical-align: top; }
+.lbody tr:last-child td, .prose tr:last-child td { border-bottom: 0; }
+.lbody th, .prose th { background: var(--amarillo); border-bottom: 2px solid var(--sombra-color); }
 .keybox, .practice { margin-top: 28px; padding: 22px; border-radius: 28px; border: var(--borde); box-shadow: var(--sombra); }
 .keybox { background: var(--amarillo-claro); }
 .practice { background: var(--azul-claro); }
