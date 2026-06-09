@@ -167,6 +167,10 @@ test('guía: cada reto trae su "Cómo se hace" con pasos, trucos y trampas', () 
     assert.ok(g.pasos.length >= 3 && g.pasos.every((p) => p.t && p.d), `${c.id}: faltan pasos`);
     assert.ok(g.trucos.length > 0, `${c.id}: faltan trucos`);
     if (c.materia === 'ingles' && !c.dictado) assert.ok(g.ejemplo?.q && g.ejemplo?.a, `${c.id}: falta el ejemplo resuelto`);
+    if (c.materia !== 'ingles') {
+      assert.ok(g.dibujo?.titulo && g.dibujo.arte.trim() && !g.dibujo.arte.startsWith('\n'), `${c.id}: falta el dibujo`);
+      assert.ok(g.modelo?.titulo && g.modelo.codigo.trim(), `${c.id}: falta el modelo`);
+    }
   }
   // Los pasos de un reto de código salen de lo que comprueba, en su orden.
   const py = CHALLENGES.find((c) => c.track === 'python');
@@ -198,4 +202,16 @@ test('inglés: un dictado se aprueba escribiendo lo que se oye, con o sin contra
   }
   const r = runEnglish('3) Frase 3  => we are not ready', T['ing-sonido-7']).tests;
   assert.equal(r[2].ok, false);
+});
+
+test('guía: un reto puede traer su propio dibujo, modelo y consejos', () => {
+  const { guiaDe } = require('../src/servidor/guia_reto');
+  const base = CHALLENGES.find((c) => c.track === 'python');
+  const propio = { ...base, guia: { dibujo: { titulo: 'D', arte: '\nA → B' }, modelo: { titulo: 'M', codigo: 'x = 1' }, tips: ['Consejo propio'] } };
+  const g = guiaDe(propio), general = guiaDe(base);
+  assert.deepEqual(g.dibujo, { titulo: 'D', arte: 'A → B' });
+  assert.deepEqual(g.modelo, { titulo: 'M', codigo: 'x = 1' });
+  assert.deepEqual(g.trucos, ['Consejo propio', ...general.trucos]);
+  // Sin guía propia, el dibujo es el de su ruta.
+  assert.equal(general.dibujo.titulo, require('../src/servidor/guia_dibujos').POR_RUTA.python.dibujo.titulo);
 });
