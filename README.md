@@ -45,7 +45,19 @@ Desde entonces, abre Forja con ese acceso directo:
 
 - se abre en **su propia ventana**, sin barra del navegador, como cualquier app;
 - arranca el servidor **sin ventana negra**, y si ya estaba encendido solo abre la ventana;
-- el servidor **se apaga solo** cuando llevas 20 minutos sin usar Forja.
+- el servidor **se apaga solo** cuando llevas 20 minutos sin usar Forja (salvo con el arranque automático).
+
+#### Siempre encendida: arranque automático al iniciar Windows
+
+Al final, `Instalar Forja.bat` pregunta si quieres que Forja **arranque sola al encender Windows**. Si respondes **S**:
+
+- pone un acceso directo en la carpeta Inicio de Windows (`shell:startup`), llamado `Forja (servidor)`, que enciende el servidor **oculto** cada vez que entras en tu sesión;
+- el servidor **no se apaga** por falta de uso: abres Forja con su acceso directo o en <http://localhost:3000> y ya está lista;
+- lo enciende en ese momento, sin tener que reiniciar.
+
+El servidor en reposo gasta muy poco (unos 50 MB de memoria). Para quitarlo, vuelve a ejecutar `Instalar Forja.bat` y responde **N**, o borra ese acceso directo de `shell:startup`.
+
+> **¿Y Docker?** No sirve para esto: Docker en Windows ejecuta Linux, y la jaula que aísla los retos de Python y SQL solo funciona en Windows (ver [Seguridad](#seguridad)). Además, Docker Desktop tendría que estar siempre abierto.
 
 Si prefieres instalarla desde dentro, el botón **Instalar app** de la barra superior la instala con el sistema de apps de Edge o Chrome. Esa versión necesita que el servidor esté encendido: ábrela antes con el acceso directo o con `iniciar.bat`.
 

@@ -1,5 +1,8 @@
 ﻿# Abre Forja como una aplicación: arranca el servidor sin ventana (si no está ya encendido) y abre su ventana propia.
 # Lo usa el acceso directo que crea "Instalar Forja.bat". El servidor se apaga solo cuando nadie usa Forja durante 20 minutos.
+# Con -SoloServidor (lo usa el arranque automático al iniciar Windows) solo enciende el servidor, sin abrir ventana
+# y sin apagado automático: así Forja está siempre lista.
+param([switch]$SoloServidor)
 $ErrorActionPreference = 'Stop'
 $raiz = Split-Path -Parent $PSScriptRoot
 
@@ -36,12 +39,18 @@ if (Encendida) {
 } else {
   $node = Get-Command node -ErrorAction SilentlyContinue
   if (-not $node) { Aviso 'No encuentro Node.js. Instálalo desde nodejs.org (versión LTS) y vuelve a abrir Forja.'; exit 1 }
-  $env:FORJA_AUTO_STOP = '20'
+  # 0 = no se apaga nunca; 20 = se apaga tras 20 minutos sin uso. Si el arranque automático está activado,
+  # tampoco se apaga cuando la enciende el acceso directo: el usuario la quiere siempre lista.
+  # Misma ruta que usa instalar.ps1 (desde el menú Inicio: GetFolderPath('Startup') puede venir vacío).
+  $siempre = $SoloServidor -or (Test-Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'Startup\Forja (servidor).lnk'))
+  $env:FORJA_AUTO_STOP = if ($siempre) { '0' } else { '20' }
   Start-Process -FilePath $node.Source -ArgumentList 'src\servidor\server.js' -WorkingDirectory $raiz -WindowStyle Hidden
   $intentos = 0
   while (-not (Encendida) -and $intentos -lt 40) { Start-Sleep -Milliseconds 250; $intentos++ }
   if (-not (Encendida)) { Aviso 'Forja no ha arrancado. Abre iniciar.bat para ver qué error da.'; exit 1 }
 }
+
+if ($SoloServidor) { exit 0 }
 
 # Ventana propia, sin barra del navegador. Edge viene con Windows; si no estuviera, se abre el navegador normal.
 $edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") |
