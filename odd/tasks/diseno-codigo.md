@@ -11,8 +11,8 @@ Branch: aprender-mejor · Delivery: ask-on-risk · Runner: `npm test` (node --te
 
 ## Tasks
 - T1 (S1,S2,S3,S5) three lessons + group + track "diseno" (dc-1..dc-9) with tests; brief renderer gains ~~~ and tables; lesson renderer gains ### · inline · done (revisar:todo 215 retos OK, npm test 29/29, existing briefs render identically)
-- T2 (S4a) per-topic diagram + model + related lesson in guia_reto.js and UI · inline · pending
-- T3 (S4b) per-challenge diagrams/tips for the hardest challenges, in batches · inline · pending
+- T2 (S4a) per-route diagram + code model (guia_dibujos.js, 22 routes + language fallback) + related-lesson link in the "Cómo se hace" panel; c.guia override {dibujo, modelo, tips} ready for T3 · inline · done (npm test 30/30, revisar OK)
+- T3 (S4b) per-challenge c.guia (diagram + tips) for the hardest challenges, in batches · inline · pending: waiting for the user to check the T2 format in the browser
 
 ## Log
 - L1 (2026-11-10): "en que aprte estan la parte de como deberia ser una estructura limpia par ano tenre miles de archivos reguieados? donde estan lo de los modelos o los agentes de ia para un proyecto productivos como se crean como usan como crearlos tambien quiero saber donde esta los modelos de programcion donde esta tambien lo orientado a los objetos como crealos usarlo y como todo tambien quiero que en cada ejercisio deberia de haber algo  de modelos todo lo nesesarios dibujos tips cosas asi en cada ejercisio"
@@ -20,3 +20,4 @@ Branch: aprender-mejor · Delivery: ask-on-risk · Runner: `npm test` (node --te
 - L3: Found: AI agents already covered (59-ia-*, 60/61-agentes, 75, proy-9). Missing: folder-structure lesson, paradigms lesson, Python OOP (only Java 20-java-clases).
 - L4: Route inline (no writer trigger: content units are small and sequential).
 - L5: Found and fixed while doing T1: lessons using "###" rendered the hashes as text (lessonBody had no h3); challenge briefs could not show ~~~ drawings or tables (needed for S4). Verified 0 existing briefs change output.
+- L6: T2 RED not observed first: the override test was written after the code (it passes); every non-English challenge is asserted to have a diagram and a model.

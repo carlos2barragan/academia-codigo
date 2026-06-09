@@ -1,6 +1,8 @@
-// La guía "Cómo se hace" de cada reto: un plan paso a paso, trucos y trampas típicas.
+// La guía "Cómo se hace" de cada reto: un plan paso a paso, un dibujo del concepto, un modelo de código, trucos y trampas típicas.
 // Se arma con lo que el reto ya sabe de sí mismo (qué comprueba y cómo arreglarlo), así cada reto nuevo la trae sola.
+// Un reto puede afinarla con c.guia = { dibujo: { titulo, arte }, modelo: { titulo, codigo }, tips: [...] }.
 const { langOf } = require('./catalogo');
+const { dibujoYModelo } = require('./guia_dibujos');
 
 // Trucos (atajos que ahorran tiempo) y trampas (errores típicos), por ruta o por lenguaje.
 const POR_TEMA = {
@@ -190,7 +192,9 @@ function guiaDe(c) {
     ...c.checks.map(([, t, d, peso]) => ({ t: peso === 0 ? `${t} (recomendado)` : t, d })),
     { t: 'Corrige y ajusta', d: 'Pulsa Corregir: el resultado te dice qué punto o qué prueba falla. Arregla uno cada vez y vuelve a corregir.' },
   ];
-  return { pasos, ejemplo: null, trucos: tema.trucos, trampas: tema.trampas };
+  // Los consejos propios del reto (c.guia.tips) van primero: son los más concretos.
+  const trucos = [...(c.guia?.tips || []), ...tema.trucos];
+  return { pasos, ejemplo: null, ...dibujoYModelo(c, langOf(c)), trucos, trampas: tema.trampas };
 }
 
 module.exports = { guiaDe };

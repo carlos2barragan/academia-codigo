@@ -314,14 +314,18 @@ function confetti() {
 }
 
 // ── Guía "Cómo se hace" de cada reto ──────────────────────
-function guiaHtml(g) {
+function guiaHtml(g, leccion) {
   if (!g) return '';
   const lista = (titulo, items, cls) => (items?.length ? `<div class="howto-box ${cls}"><h3>${titulo}</h3><ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '');
+  const bloque = (cls, etiqueta, x, texto) => (x ? `<div class="howto-box ${cls}"><h3>${etiqueta}: ${esc(x.titulo)}</h3><pre><code>${esc(texto)}</code></pre></div>` : '');
   return `<details class="howto" open>
     <summary><h2>Cómo se hace</h2><small>Léelo antes de empezar; ciérralo cuando ya no lo necesites</small></summary>
     <ol class="howto-steps">${g.pasos.map((p) => `<li><b>${esc(p.t)}</b><span>${esc(p.d)}</span></li>`).join('')}</ol>
     ${g.ejemplo ? `<div class="howto-box ejemplo"><h3>Ejemplo resuelto (línea 1)</h3><p><code>${esc(g.ejemplo.q)}</code> → <code class="say" tabindex="0" role="button" title="Pulsa para oírlo">${esc(g.ejemplo.a)}</code></p>${g.ejemplo.nota ? `<p>${esc(g.ejemplo.nota)}</p>` : ''}</div>` : ''}
+    ${bloque('dibujo', 'Así funciona', g.dibujo, g.dibujo?.arte)}
+    ${bloque('modelo', 'Modelo para empezar', g.modelo, g.modelo?.codigo)}
     <div class="howto-cols">${lista('Trucos', g.trucos, 'trucos')}${lista('Trampas típicas', g.trampas, 'trampas')}</div>
+    ${leccion ? `<p class="howto-leccion">¿Te falta base? Repasa la lección <a href="#/leccion/${leccion.id}">${esc(leccion.titulo)}</a>.</p>` : ''}
   </details>`;
 }
 
@@ -390,7 +394,7 @@ async function challengePage(id) {
         </div>
         <div class="prose">${prose(c.brief)}</div>
         <div id="voz"></div>
-        ${guiaHtml(c.guia)}
+        ${guiaHtml(c.guia, c.lesson)}
         <div class="hints">
           <h2>Pistas</h2>
           <div id="hints"></div>
