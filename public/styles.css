@@ -199,10 +199,26 @@ code, pre, textarea, .gutter { font-family: var(--mono); font-variant-ligatures:
 .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--gris); font-size: 0.92rem; margin-bottom: 14px; }
 .crumbs a { color: var(--azul-texto); font-weight: 700; }
 .challenge { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; align-items: start; }
-@media (max-width: 900px) { .challenge { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .challenge { grid-template-columns: minmax(0, 1fr); } }
 .brief { padding: 24px; border: var(--borde); border-radius: 28px; background: var(--papel); box-shadow: var(--sombra); }
-.brief h1 { font-size: clamp(1.8rem, 3.6vw, 2.5rem); font-weight: 900; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 20px; }
+.brief h1 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 900; line-height: 1.15; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 16px; }
+/* En pantalla ancha cada columna se queda fija y tiene su propio scroll: lees las instrucciones sin perder de vista el editor. */
+@media (min-width: 901px) {
+  main:has(> .challenge) { max-width: 1480px; padding-bottom: 24px; }
+  .challenge > .brief, .challenge > .work {
+    position: sticky; top: calc(var(--top-h, 84px) + 12px);
+    max-height: calc(100vh - var(--top-h, 84px) - 24px); overflow-y: auto; overscroll-behavior: contain;
+  }
+  .challenge > .work { padding: 4px 6px 10px; margin: -4px -6px 0; }
+}
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; padding: 4px; border-radius: 18px; background: var(--papel-2); border: 2px solid var(--sombra-color); }
+.tabs [role="tab"] { flex: 1 1 auto; min-height: 40px; padding: 6px 12px; border: 0; border-radius: 14px; background: none; color: var(--gris); font: 700 0.92rem/1.2 var(--font); cursor: pointer; transition: background 150ms var(--ease-out), color 150ms var(--ease-out); }
+.tabs [role="tab"][aria-selected="true"] { background: var(--amarillo); color: var(--negro); box-shadow: var(--sombra-baja); }
+.tabs [role="tab"]:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .tabs [role="tab"][aria-selected="false"]:hover { background: var(--papel); color: var(--texto); } }
+.tab-next { margin-top: 20px; }
+.tab-cierre { margin: 18px 0 0; font-size: 0.94rem; }
 .chip { font-size: 0.84rem; font-weight: 500; padding: 3px 12px; border-radius: 99px; background: var(--papel-2); border: 2px solid var(--sombra-color); }
 .chip.track { background: var(--c); }
 .chip.lesson-chip { background: var(--azul-claro); text-decoration: none; font-weight: 700; }
@@ -212,7 +228,7 @@ code, pre, textarea, .gutter { font-family: var(--mono); font-variant-ligatures:
 .prose ul { margin: 0; padding-left: 22px; }
 .prose li + li { margin-top: 4px; }
 .prose strong { font-weight: 700; color: var(--amarillo); }
-.hints { margin-top: 24px; padding-top: 20px; border-top: 3px dashed var(--linea); }
+.hints > p { margin: 0 0 14px; color: var(--gris); font-size: 0.94rem; }
 .hints h2, .panel h2 { font-size: 1.3rem; margin-bottom: 10px; }
 /* white-space: las pistas pueden traer una línea de código en varias líneas. */
 .hint { margin: 0 0 10px; padding: 12px 16px 12px 46px; border-radius: 18px; background: var(--amarillo-claro); border: 2px solid var(--sombra-color); font-size: 0.95rem; position: relative; white-space: pre-line; }
@@ -439,14 +455,20 @@ body.sin-sesion .top { justify-content: space-between; }
 }
 
 /* Guía "Cómo se hace" de cada reto */
-.howto { margin-top: 24px; padding: 18px 20px; border-radius: 24px; background: var(--papel-2); border: var(--borde); box-shadow: var(--sombra-baja); }
-.howto summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; list-style: none; }
-.howto summary::-webkit-details-marker { display: none; }
-.howto summary::before { content: "▸"; font-weight: 800; transition: transform 150ms var(--ease-out); }
-.howto[open] summary::before { transform: rotate(90deg); }
-.howto summary h2 { font-size: 1.3rem; margin: 0; }
-.howto summary small { color: var(--gris); font-size: 0.84rem; }
-.howto summary:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 4px; border-radius: 8px; }
+.howto > :first-child { margin-top: 0; }
+.howto-h { font: 800 1.05rem/1.2 var(--display); margin: 20px 0 0; }
+.howto-mas { margin-top: 12px; border-radius: 16px; background: var(--papel-2); border: 2px solid var(--sombra-color); }
+.howto-mas > summary { cursor: pointer; padding: 10px 14px; font-weight: 700; font-size: 0.92rem; list-style: none; display: flex; gap: 8px; }
+.howto-mas > summary::-webkit-details-marker { display: none; }
+.howto-mas > summary::before { content: "▸"; transition: transform 150ms var(--ease-out); }
+.howto-mas[open] > summary::before { transform: rotate(90deg); }
+.howto-mas > summary:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; border-radius: 14px; }
+.howto-mas > pre, .howto-mas > .howto-cols { margin: 0 12px 12px; }
+.howto-mas > pre { padding: 12px 14px; border-radius: 14px; background: var(--pizarra); color: #f5f5f5; overflow: auto; font: 400 0.82rem/1.5 var(--mono); }
+.howto-mas .howto-box:first-child { margin-top: 0; }
+.howto-box.idea { background: var(--amarillo-claro); font-size: 0.96rem; }
+.howto-box.parecido { background: var(--azul-claro); }
+.howto-box.parecido ol { margin: 10px 0 0; padding-left: 22px; }
 .howto-steps { margin: 14px 0 0; padding: 0; list-style: none; counter-reset: paso; display: grid; gap: 8px; }
 .howto-steps li { counter-increment: paso; display: grid; grid-template-columns: 30px 1fr; column-gap: 10px; font-size: 0.94rem; }
 .howto-steps li::before { content: counter(paso); grid-row: span 2; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--amarillo); color: var(--negro); font-weight: 800; font-size: 0.8rem; border: 2px solid var(--sombra-color); }

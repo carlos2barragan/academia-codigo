@@ -313,20 +313,26 @@ function confetti() {
   setTimeout(() => box.remove(), 2800);
 }
 
-// ── Guía "Cómo se hace" de cada reto ──────────────────────
+// ── Pestaña "Aprende cómo" de cada reto ───────────────────
+// Orden de aprendizaje: la idea → un ejemplo parecido resuelto → tu plan paso a paso. Lo de consulta va plegado.
 function guiaHtml(g, leccion) {
   if (!g) return '';
   const lista = (titulo, items, cls) => (items?.length ? `<div class="howto-box ${cls}"><h3>${titulo}</h3><ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '');
-  const bloque = (cls, etiqueta, x, texto) => (x ? `<div class="howto-box ${cls}"><h3>${etiqueta}: ${esc(x.titulo)}</h3><pre><code>${esc(texto)}</code></pre></div>` : '');
-  return `<details class="howto" open>
-    <summary><h2>Cómo se hace</h2><small>Léelo antes de empezar; ciérralo cuando ya no lo necesites</small></summary>
-    <ol class="howto-steps">${g.pasos.map((p) => `<li><b>${esc(p.t)}</b><span>${esc(p.d)}</span></li>`).join('')}</ol>
+  const plegado = (titulo, cuerpo) => `<details class="howto-mas"><summary>${titulo}</summary>${cuerpo}</details>`;
+  const codigo = (texto) => `<pre><code>${esc(texto)}</code></pre>`;
+  const a = g.aprende;
+  return `<div class="howto">
+    ${a ? `<div class="howto-box idea"><h3>La idea</h3>${prose(a.idea)}</div>
+    <div class="howto-box parecido"><h3>Ejemplo parecido, resuelto: ${esc(a.ejemplo.titulo)}</h3>${codigo(a.ejemplo.codigo)}
+      <ol>${a.ejemplo.pasos.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></div>` : ''}
     ${g.ejemplo ? `<div class="howto-box ejemplo"><h3>Ejemplo resuelto (línea 1)</h3><p><code>${esc(g.ejemplo.q)}</code> → <code class="say" tabindex="0" role="button" title="Pulsa para oírlo">${esc(g.ejemplo.a)}</code></p>${g.ejemplo.nota ? `<p>${esc(g.ejemplo.nota)}</p>` : ''}</div>` : ''}
-    ${bloque('dibujo', 'Así funciona', g.dibujo, g.dibujo?.arte)}
-    ${bloque('modelo', 'Modelo para empezar', g.modelo, g.modelo?.codigo)}
-    <div class="howto-cols">${lista('Trucos', g.trucos, 'trucos')}${lista('Trampas típicas', g.trampas, 'trampas')}</div>
+    <h3 class="howto-h">${a ? 'Ahora tú, paso a paso' : 'Cómo se hace, paso a paso'}</h3>
+    <ol class="howto-steps">${g.pasos.map((p) => `<li><b>${esc(p.t)}</b><span>${esc(p.d)}</span></li>`).join('')}</ol>
+    ${g.dibujo ? plegado(`Ver el dibujo: ${esc(g.dibujo.titulo)}`, codigo(g.dibujo.arte)) : ''}
+    ${g.modelo ? plegado(`Plantilla para empezar: ${esc(g.modelo.titulo)}`, codigo(g.modelo.codigo)) : ''}
+    ${g.trucos?.length || g.trampas?.length ? plegado('Trucos y trampas típicas', `<div class="howto-cols">${lista('Trucos', g.trucos, 'trucos')}${lista('Trampas típicas', g.trampas, 'trampas')}</div>`) : ''}
     ${leccion ? `<p class="howto-leccion">¿Te falta base? Repasa la lección <a href="#/leccion/${leccion.id}">${esc(leccion.titulo)}</a>.</p>` : ''}
-  </details>`;
+  </div>`;
 }
 
 // ── Inglés: escuchar y hablar cada frase ──────────────────
@@ -392,16 +398,28 @@ async function challengePage(id) {
           ${c.lesson ? `<a class="chip lesson-chip" href="#/leccion/${c.lesson.id}">Lección: ${esc(c.lesson.titulo)}${c.lesson.leida ? ' ✓' : ''}</a>` : ''}
           <span class="chip" id="best">${c.best ? `Mejor nota: ${c.best}/10` : 'Sin nota aún'}</span>
         </div>
-        <div class="prose">${prose(c.brief)}</div>
-        <div id="voz"></div>
-        ${guiaHtml(c.guia, c.lesson)}
-        <div class="hints">
-          <h2>Pistas</h2>
+        <div class="tabs" role="tablist" aria-label="Instrucciones del reto">
+          <button type="button" role="tab" id="tab-reto" aria-controls="pan-reto" aria-selected="true">1 · El reto</button>
+          <button type="button" role="tab" id="tab-aprende" aria-controls="pan-aprende" aria-selected="false" tabindex="-1">2 · Aprende cómo</button>
+          <button type="button" role="tab" id="tab-pistas" aria-controls="pan-pistas" aria-selected="false" tabindex="-1">3 · Pistas</button>
+        </div>
+        <div class="tabpanel" role="tabpanel" id="pan-reto" aria-labelledby="tab-reto">
+          <div class="prose">${prose(c.brief)}</div>
+          <div id="voz"></div>
+          ${c.guia ? '<button class="btn primary tab-next" type="button" data-ir="aprende">Siguiente: aprende cómo se hace →</button>' : ''}
+        </div>
+        <div class="tabpanel" role="tabpanel" id="pan-aprende" aria-labelledby="tab-aprende" hidden>
+          ${guiaHtml(c.guia, c.lesson)}
+          <p class="tab-cierre">¿Lo tienes? Escríbelo en el editor y pulsa <b>Corregir</b>. Si te atascas, mira las pistas.</p>
+          <button class="btn tab-next" type="button" data-ir="pistas">Me atasqué: ver pistas →</button>
+        </div>
+        <div class="tabpanel hints" role="tabpanel" id="pan-pistas" aria-labelledby="tab-pistas" hidden>
+          <p>Cada pista te da un poco más. Pide una, inténtalo y, solo si sigues atascado, pide la siguiente.</p>
           <div id="hints"></div>
           <button class="btn" id="hintBtn" type="button">Ver una pista</button>
         </div>
       </div>
-      <div>
+      <div class="work">
         <div class="editor">
           <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><span>${esc(c.lang)}</span></span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> para corregir</span></div>
           <div class="code">
@@ -445,6 +463,30 @@ async function challengePage(id) {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); }
   });
   ta.addEventListener('blur', () => { escaped = false; });
+
+  // Pestañas de las instrucciones: cada una es corta y el editor sigue a la vista mientras lees.
+  const tabs = [...document.querySelectorAll('.tabs [role="tab"]')];
+  const verPestana = (nombre, foco) => {
+    for (const t of tabs) {
+      const activa = t.id === `tab-${nombre}`;
+      t.setAttribute('aria-selected', String(activa));
+      t.tabIndex = activa ? 0 : -1;
+      $(`#${t.getAttribute('aria-controls')}`).hidden = !activa;
+      if (activa && foco) t.focus();
+    }
+    const brief = $('.brief');
+    if (brief.scrollHeight > brief.clientHeight) brief.scrollTop = 0;
+    else if (brief.getBoundingClientRect().top < 0) brief.scrollIntoView({ block: 'start' });
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => verPestana(t.id.slice(4)));
+    t.addEventListener('keydown', (e) => {
+      const paso = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (paso) { e.preventDefault(); verPestana(tabs[(i + paso + tabs.length) % tabs.length].id.slice(4), true); }
+    });
+  });
+  for (const b of document.querySelectorAll('[data-ir]')) b.addEventListener('click', () => verPestana(b.dataset.ir, true));
+  document.documentElement.style.setProperty('--top-h', `${$('.top')?.offsetHeight || 84}px`);
 
   $('#hintBtn').addEventListener('click', () => {
     if (shownHints < c.hints.length) {

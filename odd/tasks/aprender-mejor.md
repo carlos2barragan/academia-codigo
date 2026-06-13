@@ -9,6 +9,9 @@ Branch: aprender-mejor · Delivery: ask-on-risk · Runner: `npm test` (node --te
 - S4. "en la parte de ingles tambien": English challenges get a worked example and English-specific steps, tricks and traps.
 - S5. "revisa speaking tambien": add a speaking lesson and in-challenge practice: say the sentence aloud and compare with what the browser heard.
 - S6. "como lo escuchamos apra entedner mejor als cosas": add a listening lesson, a listen button per line (normal and slow), and dictation challenges.
+- S8. "tengoq eu ahcer demasiadoscrol para leer todo pierdo la continuidad arregla eso": on wide screens the instructions and the editor stay on screen, each column scrolls on its own; instructions split into tabs (El reto / Aprende cómo / Pistas).
+- S9. "quiero que si entro a un ejercisio pues yo entienda y aprenda a hacerlo con las misma instruciones dentro del ejercicio": the "Aprende cómo" tab teaches in order: the idea, a similar solved example (not the challenge solution), then the step-by-step plan; reference material (drawing, template, tricks and traps) folded. Per-challenge idea and example written for the 20 pybase challenges.
+- S10. "tambien agrega otra seccion de front para aprender sobre frameworks mas iusados reac node todo lo nesesario apra avanzar en mi bvida profesional": new frontend/JS section with lessons and challenges (JavaScript, React, Node).
 - S7. "agregarlo loq ue sea nesesario para aprencer todo muy bien": keep it within the above; no unrequested features. (Assumption.)
 
 ## Tasks
@@ -16,7 +19,13 @@ Branch: aprender-mejor · Delivery: ask-on-risk · Runner: `npm test` (node --te
 - T2 (S5,S6) English listen/speak panel in challenge UI + dictation challenges · inline · done (tests de dictado y voz bloqueada)
 - T3 (S1,S5,S6) lessons l-en-escuchar, l-en-hablar; update l-en-metodo · inline · done (revisar OK); plus 6-step method on Aprender page
 
+- T4 (S8,S9) challenge page tabs + sticky columns + aprende_pybase.js · inline · done (npm test 31/31, revisar OK, checked in headless Chrome 1920x960 and 400px)
+- T5 (S10) front section: lessons + challenges · inline · pending
+
 ## Log
 - L1 (2026-11-08): "revisa la parte de como aprender quiero que en cada ejercisio me eneseñe me muestren como deberia de hacer mini trampas no se en la parte de ingles tambien revisa speaking tambien como lo escuchamos apra entedner mejor als cosas agregarlo loq ue sea nesesario para aprencer todo muy bien"
 - L2: Route inline (no writer trigger: one coherent feature, units depend on each other).
 - L3: Done. Browser UI (Oír/Lento/Decirlo, panels) not checked in a real browser in-session.
+- L4 (2026-11-13): "mira que estaba pues usando forja quiero que la experiencia de usario sea mejor lo qie es esto mira [captura] tengoq eu ahcer demasiadoscrol para leer todo pierdo la continuidad arregla eso tambien siento que no aprendo osea esta como todo miuy revuelto revisa eso quiero que si entro a un ejercisio pues yo entienda y aprenda a hacerlo con las misma instruciones dentro del ejercicio"
+- L5 (2026-11-13): "tambien agrega otra  seccion de front para aprender sobre frameworks mas iusados reac node    todo lo nesesario apra avanzar en mi bvida profesional"
+- L6: T4 also fixed a horizontal overflow on phones (grid column grew with wide code blocks).

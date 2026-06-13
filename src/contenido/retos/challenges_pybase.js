@@ -593,4 +593,8 @@ Con notas.items() recorres nombre y nota a la vez.`,
   },
 ];
 
+// La pestaña "Aprende cómo" de cada reto: la idea y un ejemplo parecido resuelto.
+const APRENDE = require('./aprende_pybase');
+for (const c of challenges) c.aprende = APRENDE[c.id];
+
 module.exports = { track, challenges };

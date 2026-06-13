@@ -204,6 +204,21 @@ test('inglés: un dictado se aprueba escribiendo lo que se oye, con o sin contra
   assert.equal(r[2].ok, false);
 });
 
+test('aprende: cada reto de Python paso a paso explica la idea con un ejemplo parecido que no es su solución', () => {
+  const { guiaDe } = require('../src/servidor/guia_reto');
+  const pybase = CHALLENGES.filter((c) => c.track === 'pybase');
+  assert.equal(pybase.length, 20);
+  for (const c of pybase) {
+    const a = guiaDe(c).aprende;
+    assert.ok(a?.idea?.trim(), `${c.id}: falta la idea`);
+    assert.ok(a.ejemplo.titulo && a.ejemplo.codigo.trim() && a.ejemplo.pasos.length >= 2, `${c.id}: falta el ejemplo parecido`);
+    const funcionReto = c.starter.match(/def\s+(\w+)/)[1];
+    assert.ok(!new RegExp(`def\\s+${funcionReto}\\b`).test(a.ejemplo.codigo), `${c.id}: el ejemplo resuelve el propio reto`);
+  }
+  // Un reto sin explicación propia sigue teniendo su guía, sin bloque "Aprende".
+  assert.equal(guiaDe(CHALLENGES.find((c) => c.track === 'docker')).aprende, null);
+});
+
 test('guía: un reto puede traer su propio dibujo, modelo y consejos', () => {
   const { guiaDe } = require('../src/servidor/guia_reto');
   const base = CHALLENGES.find((c) => c.track === 'python');

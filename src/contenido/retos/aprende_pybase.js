@@ -238,4 +238,172 @@ contar_aprobados([7, 3, 5, 9])   # 7 sí, 3 no, 5 sí, 9 sí → 3`,
       ],
     },
   },
+  'pb-13': {
+    idea: `Para construir una **lista nueva**: empieza con una lista vacía **[]**, recorre la original y añade con **.append(valor)** solo lo que te interese.
+
+El orden se conserva porque append siempre añade al final.`,
+    ejemplo: {
+      titulo: 'solo_largas(palabras)',
+      codigo: `def solo_largas(palabras):
+    resultado = []
+    for p in palabras:
+        if len(p) > 3:
+            resultado.append(p)
+    return resultado
+
+solo_largas(["sol", "luna", "mar", "estrella"])   # → ["luna", "estrella"]`,
+      pasos: [
+        'resultado empieza como lista vacía.',
+        'Cada palabra con más de 3 letras se añade al final con append.',
+        'Al acabar el for, se devuelve la lista nueva. La original no cambia.',
+      ],
+    },
+  },
+  'pb-14': {
+    idea: `Puedes usar el número de la vuelta para **calcular** cada elemento. range(1, 11) da del 1 al 10.
+
+Combina lo que ya sabes: lista vacía + for + append.`,
+    ejemplo: {
+      titulo: 'potencias_de_2(): [1, 2, 4, 8, 16]',
+      codigo: `def potencias_de_2():
+    resultado = []
+    for i in range(0, 5):
+        resultado.append(2 ** i)
+    return resultado
+
+potencias_de_2()   # → [1, 2, 4, 8, 16]`,
+      pasos: [
+        'range(0, 5) da 0, 1, 2, 3, 4: cinco vueltas.',
+        'En cada vuelta calcula 2 ** i (2 elevado a i) y lo añade.',
+        'En tu reto, cuenta cuántas vueltas necesitas y qué calculas en cada una.',
+      ],
+    },
+  },
+  'pb-15': {
+    idea: `Un texto se recorre con for igual que una lista: en cada vuelta tienes **un carácter**.
+
+Compara con **==**. Las mayúsculas cuentan como distintas: "A" no es "a".`,
+    ejemplo: {
+      titulo: 'contar_vocales(texto)',
+      codigo: `def contar_vocales(texto):
+    vocales = 0
+    for c in texto:
+        if c in "aeiou":
+            vocales += 1
+    return vocales
+
+contar_vocales("casa")   # c no, a sí, s no, a sí → 2`,
+      pasos: [
+        'c toma "c", "a", "s", "a", una letra por vuelta.',
+        'c in "aeiou" pregunta si esa letra está dentro de "aeiou".',
+        'En tu reto la letra que buscas te llega como parámetro: compárala con ==.',
+      ],
+    },
+  },
+  'pb-16': {
+    idea: `Al unir textos con + el orden importa: "a" + "b" es "ab", pero "b" + "a" es "ba".
+
+Si en cada vuelta pegas la letra **delante** de lo que llevas, el texto sale al revés. También puedes **cortar** textos: texto[inicio:fin:paso]; con paso -1 se lee de atrás hacia delante.`,
+    ejemplo: {
+      titulo: 'duplicar_letras(texto)',
+      codigo: `def duplicar_letras(texto):
+    resultado = ""
+    for c in texto:
+        resultado = resultado + c + c
+    return resultado
+
+duplicar_letras("ab")   # "" → "aa" → "aabb"`,
+      pasos: [
+        'resultado empieza como texto vacío "".',
+        'Cada vuelta pega la letra dos veces DETRÁS de lo que ya lleva.',
+        'Para tu reto, piensa qué pasa si pegas la letra DELANTE: c + resultado.',
+      ],
+    },
+  },
+  'pb-17': {
+    idea: `Los textos traen **métodos** que se llaman con un punto: c.lower() da la letra en minúscula y c.isalnum() da True si c es letra o número.
+
+Para **filtrar** un texto usa el patrón de siempre: texto vacío, for, if, y vas pegando lo que sirve.`,
+    ejemplo: {
+      titulo: 'solo_digitos(texto)',
+      codigo: `def solo_digitos(texto):
+    resultado = ""
+    for c in texto:
+        if c.isdigit():
+            resultado += c
+    return resultado
+
+solo_digitos("Tel: 600-12")   # → "60012"`,
+      pasos: [
+        'c.isdigit() es True solo para los caracteres del 0 al 9.',
+        'Si lo es, se pega al resultado; si no, se ignora.',
+        'En tu reto, además de filtrar, pasa cada letra a minúscula antes de pegarla.',
+      ],
+    },
+  },
+  'pb-18': {
+    idea: `**texto.split()** parte un texto por los espacios y te da una lista de palabras.
+
+Con **palabra[0]** sacas la primera letra (las posiciones empiezan en 0) y con **.upper()** la pasas a mayúscula. Un texto vacío da una lista vacía, así que el for no da vueltas.`,
+    ejemplo: {
+      titulo: 'ultimas_letras(frase)',
+      codigo: `def ultimas_letras(frase):
+    resultado = ""
+    for palabra in frase.split():
+        resultado += palabra[-1]
+    return resultado
+
+ultimas_letras("sol de mar")   # ["sol", "de", "mar"] → "ler"`,
+      pasos: [
+        '"sol de mar".split() da ["sol", "de", "mar"].',
+        'palabra[-1] es la última letra: con -1 se cuenta desde el final.',
+        'En tu reto usas la primera letra y la pasas a mayúscula.',
+      ],
+    },
+  },
+  'pb-19': {
+    idea: `Un **diccionario** guarda parejas clave → valor, por ejemplo {"el": 2}. Se lee con d[clave] y se escribe con d[clave] = valor.
+
+**d.get(clave, 0)** devuelve el valor guardado, o 0 si esa clave todavía no existe: perfecto para contar sin errores.`,
+    ejemplo: {
+      titulo: 'contar_votos(votos)',
+      codigo: `def contar_votos(votos):
+    conteo = {}
+    for voto in votos:
+        conteo[voto] = conteo.get(voto, 0) + 1
+    return conteo
+
+contar_votos(["rojo", "azul", "rojo"])
+# {} → {"rojo": 1} → {"rojo": 1, "azul": 1} → {"rojo": 2, "azul": 1}`,
+      pasos: [
+        'La primera vez que sale "rojo", get da 0 y se guarda 0 + 1.',
+        'La segunda vez, get da 1 y se guarda 2.',
+        'En tu reto recibes un texto: pásalo a minúsculas y pártelo en palabras antes del for.',
+      ],
+    },
+  },
+  'pb-20': {
+    idea: `**d.items()** recorre un diccionario dando clave y valor a la vez: for nombre, nota in notas.items().
+
+Para buscar el máximo **a mano**, guarda "el mejor hasta ahora" en variables y cámbialo cuando el actual sea mejor. **None** significa "todavía ninguno": úsalo como valor inicial y compruébalo con is None.`,
+    ejemplo: {
+      titulo: 'mas_barato(precios)',
+      codigo: `def mas_barato(precios):
+    mejor = None
+    mejor_precio = None
+    for producto, precio in precios.items():
+        if mejor_precio is None or precio < mejor_precio:
+            mejor = producto
+            mejor_precio = precio
+    return mejor
+
+mas_barato({"pan": 2, "leche": 1, "café": 5})   # → "leche"`,
+      pasos: [
+        'Al principio no hay mejor: las dos variables valen None.',
+        'Primera vuelta: mejor_precio es None, así que pan (2) pasa a ser el mejor.',
+        'leche cuesta 1, que es menor que 2: ahora es la mejor. café (5) no mejora nada.',
+        'Si el diccionario está vacío, el for no da vueltas y se devuelve None.',
+      ],
+    },
+  },
 };
