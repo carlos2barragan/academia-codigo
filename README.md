@@ -194,6 +194,7 @@ En `.claude/agents/` hay seis subagentes de Claude Code que **revisan e informan
 | `revisor-arquitectura` | Cómo están repartidos los archivos, las dependencias entre módulos, los nombres y la coherencia de los patrones |
 | `auditor-ataque` | Prueba caminos de ataque de verdad, contra una copia local en otro puerto, y ordena lo que hay que corregir por riesgo |
 | `cliente-novato` | Usa Forja como una persona novata y despistada, y encuentra dónde se atasca y qué no se entiende |
+| `alumno-prueba` | Hace de alumno: lee la lección, resuelve los retos con solo lo que Forja enseña, corrige con la nota y las pistas, y comprueba si aprendió. Entrega el diario del aprendizaje y los huecos del material |
 
 Úsalos pidiéndoselo a Claude Code, por ejemplo: *"usa el agente revisor-seguridad para revisar mis cambios"*. Con `/agents` los ves y los editas.
 
