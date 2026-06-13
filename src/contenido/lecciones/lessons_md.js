@@ -24,6 +24,7 @@ const grupos = [
   { id: 'proyectos', nombre: 'Proyectos para tu GitHub', texto: 'Un proyecto pequeño al final de cada etapa, para subir a GitHub y enseñar en una entrevista. Empieza por cómo subirlos.' },
   { id: 'fundamentos', nombre: 'Fundamentos: escribir tu primer código', texto: 'Variables, bloques, bucles, funciones, errores y peticiones HTTP. Lo que necesitas saber escribir antes de hacer el primer reto.' },
   { id: 'sql', nombre: 'Bases de datos y SQL', texto: 'Preguntarle datos a una base de datos: filtrar, unir tablas y agrupar. Prepara los retos de la ruta SQL.' },
+  { id: 'front', nombre: 'Frontend y Node: JavaScript, React y Express', texto: 'Lo que más piden las ofertas de desarrollo web: cómo funciona una web, JavaScript moderno, React, APIs con Node y Express, y qué más aprender para tu primer trabajo.' },
   { id: 'java', nombre: 'Java', texto: 'Clases, colecciones, interfaces y concurrencia en el lenguaje más usado en backend empresarial.' },
   { id: 'python', nombre: 'Python', texto: 'Procesar texto y datos, y las herramientas que hacen a Python elegante: decoradores, generadores y asyncio.' },
   { id: 'estructuras', nombre: 'Estructuras de datos y diseño', texto: 'Las piezas con las que se construye todo: pilas, cachés, grafos, y cómo pasar de un problema a un diseño.' },
