@@ -215,6 +215,16 @@ test('aprende: cada reto de Python paso a paso explica la idea con un ejemplo pa
     const funcionReto = c.starter.match(/def\s+(\w+)/)[1];
     assert.ok(!new RegExp(`def\\s+${funcionReto}\\b`).test(a.ejemplo.codigo), `${c.id}: el ejemplo resuelve el propio reto`);
   }
+  // La ruta de Frontend y Node también enseña con un ejemplo parecido, sin dar la función o el componente del reto.
+  const front = CHALLENGES.filter((c) => c.track === 'front');
+  assert.ok(front.length >= 12, 'faltan retos de Frontend y Node');
+  for (const c of front) {
+    const a = guiaDe(c).aprende;
+    assert.ok(a?.idea && a.ejemplo.codigo && a.ejemplo.pasos.length >= 2, `${c.id}: falta "Aprende cómo"`);
+    const m = c.solution.match(/function\s+([A-Za-z]\w*)|const\s+([A-Za-z]\w*)\s*=\s*(?:async\s*)?\(/);
+    const pieza = m?.[1] || m?.[2]; // la función o el componente que pide el reto
+    if (pieza) assert.ok(!new RegExp(`(?:function|const)\\s+${pieza}\\b`).test(a.ejemplo.codigo), `${c.id}: el ejemplo resuelve el propio reto`);
+  }
   // Un reto sin explicación propia sigue teniendo su guía, sin bloque "Aprende".
   assert.equal(guiaDe(CHALLENGES.find((c) => c.track === 'docker')).aprende, null);
 });

@@ -413,6 +413,26 @@ Propuesta: devolver 0 cuando no hay elementos y añadir una prueba.
 
 [sugerencia] El nombre "datos2" no dice qué guarda; ¿"pedidos_pagados"?` },
   },
+  front: {
+    dibujo: { titulo: 'Cómo encaja una app web completa', arte: `
+   NAVEGADOR (React)                 SERVIDOR (Node + Express)          BASE DE DATOS
+ ┌────────────────────┐  fetch   ┌──────────────────────────┐  SQL  ┌──────────────┐
+ │ componentes + estado│ ──────▶ │ app.get("/api/productos") │ ────▶ │ tablas       │
+ │ pinta la pantalla   │ ◀────── │ res.json(datos)           │ ◀──── │              │
+ └────────────────────┘   JSON   └──────────────────────────┘       └──────────────┘
+ El estado cambia → React vuelve a pintar. El servidor nunca pinta: solo responde JSON.` },
+    modelo: { titulo: 'Plantilla de un componente de React', codigo: `import { useState } from "react";
+
+export default function MiComponente({ titulo }) {   // 1. props: lo que te pasan
+  const [valor, setValor] = useState(0);               // 2. estado: lo que cambia
+  return (                                             // 3. JSX: lo que se pinta
+    <section>
+      <h2>{titulo}</h2>
+      <button onClick={() => setValor(valor + 1)}>Pulsado {valor} veces</button>
+    </section>
+  );
+}` },
+  },
 };
 
 // Si la ruta no tiene, se usa el del lenguaje.
@@ -420,6 +440,7 @@ const POR_LENGUAJE = {
   python: POR_RUTA.python,
   java: POR_RUTA.java,
   sql: POR_RUTA.sql,
+  javascript: POR_RUTA.front,
   bash: {
     dibujo: { titulo: 'Tuberías: unir comandos', arte: `
  cat ventas.txt ──│──▶ grep "2026" ──│──▶ sort ──│──▶ head -5

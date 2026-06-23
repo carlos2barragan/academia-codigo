@@ -659,6 +659,308 @@ export default function NuevaNota({ onGuardar }) {
       },
     },
   },
+
+  // ───── Node y Express ─────
+  {
+    id: 'fe-11', track: 'front', level: 4, title: 'Tu primer servidor con Express',
+    brief: `Crea un servidor con **Express** que:
+- responda a **GET /api/saludo** con el JSON **{ "mensaje": "Hola" }**,
+- escuche en el puerto **3000**.
+
+Usa require("express") para importarlo.`,
+    starter: `// importa express, crea la app, añade la ruta y arranca el servidor
+`,
+    solution: `const express = require("express");
+
+const app = express();
+
+app.get("/api/saludo", (req, res) => {
+  res.json({ mensaje: "Hola" });
+});
+
+app.listen(3000, () => {
+  console.log("Servidor en http://localhost:3000");
+});
+`,
+    checks: [
+      [/(require\s*\(\s*["']express["']\s*\)|import\s+express\s+from\s+["']express["'])/, 'Importas express', 'const express = require("express");'],
+      [/=\s*express\s*\(\s*\)/, 'Creas la app', 'const app = express();'],
+      [/\.get\s*\(\s*["'`]\/api\/saludo["'`]\s*,\s*(async\s*)?\(\s*req\s*,\s*res\s*\)\s*=>/, 'Ruta GET /api/saludo', 'app.get("/api/saludo", (req, res) => { ... });', 3],
+      [/res\.json\s*\(\s*\{\s*["']?mensaje["']?\s*:\s*["'`]Hola["'`]\s*\}\s*\)/, 'Respondes con el JSON', 'res.json({ mensaje: "Hola" });', 2],
+      [/\.listen\s*\(\s*3000/, 'Escuchas en el 3000', 'app.listen(3000);'],
+    ],
+    hints: [
+      'Primero: npm install express. En el código: const express = require("express"); const app = express();',
+      'Una ruta es app.get(camino, función). La función recibe la petición (req) y la respuesta (res).',
+      'res.json(objeto) envía el objeto como JSON. Al final: app.listen(3000);',
+    ],
+    learn: ['Qué es Node.js', 'npm', 'Express: rutas y respuestas'],
+    search: ['expressjs.com/es/starter/hello-world.html', 'nodejs.org/es/learn'],
+    aprende: {
+      idea: `**Node.js** ejecuta JavaScript fuera del navegador, en el servidor. **Express** es la librería más usada para crear APIs con Node.
+
+El molde siempre es el mismo:
+- **const app = express()** crea la aplicación,
+- **app.get(camino, (req, res) => { ... })** dice qué responder a cada petición,
+- **res.json(objeto)** responde con JSON,
+- **app.listen(puerto)** arranca el servidor.`,
+      ejemplo: {
+        titulo: 'una API con la hora',
+        codigo: `const express = require("express");
+
+const app = express();
+
+app.get("/api/hora", (req, res) => {
+  res.json({ hora: new Date().toISOString() });
+});
+
+app.listen(4000, () => console.log("Escuchando en el 4000"));
+
+// En el terminal: npm install express  y luego  node servidor.js
+// Abre http://localhost:4000/api/hora`,
+        pasos: [
+          'require("express") carga la librería que instalaste con npm.',
+          'app.get("/api/hora", ...) dice: cuando alguien pida esta dirección, ejecuta esta función.',
+          'res.json(...) convierte el objeto en JSON y lo envía.',
+          'app.listen(4000) deja el servidor esperando peticiones en ese puerto.',
+        ],
+      },
+    },
+  },
+  {
+    id: 'fe-12', track: 'front', level: 4, title: 'Rutas con parámetros y 404',
+    brief: `Ya tienes una app de Express y este array:
+
+~~~
+const productos = [
+  { id: 1, nombre: "Café" },
+  { id: 2, nombre: "Té" },
+];
+~~~
+
+Añade la ruta **GET /api/productos/:id** que:
+- lea el id de **req.params.id** (llega como texto: conviértelo con **Number**),
+- busque el producto con **find**,
+- si no existe, responda **404** con { error: "No encontrado" },
+- si existe, lo devuelva con res.json.`,
+    starter: `const express = require("express");
+const app = express();
+
+const productos = [
+  { id: 1, nombre: "Café" },
+  { id: 2, nombre: "Té" },
+];
+
+// tu ruta aquí
+
+app.listen(3000);
+`,
+    solution: `const express = require("express");
+const app = express();
+
+const productos = [
+  { id: 1, nombre: "Café" },
+  { id: 2, nombre: "Té" },
+];
+
+app.get("/api/productos/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const producto = productos.find((p) => p.id === id);
+  if (!producto) {
+    return res.status(404).json({ error: "No encontrado" });
+  }
+  res.json(producto);
+});
+
+app.listen(3000);
+`,
+    checks: [
+      [/\.get\s*\(\s*["'`]\/api\/productos\/:id["'`]/, 'Ruta con parámetro :id', 'app.get("/api/productos/:id", (req, res) => { ... })', 2],
+      [/req\.params\.id|\{\s*id\s*\}\s*=\s*req\.params/, 'Lees req.params.id', 'const id = Number(req.params.id);', 2],
+      [/Number\s*\(|parseInt\s*\(|\+\s*req\.params/, 'Conviertes el id a número', 'Number(req.params.id): los parámetros siempre llegan como texto.'],
+      [/productos\.find\s*\(/, 'Buscas con find', 'productos.find((p) => p.id === id)', 2],
+      [/status\s*\(\s*404\s*\)/, 'Respondes 404 si no existe', 'return res.status(404).json({ error: "No encontrado" });', 2],
+      [/res\.json\s*\(\s*\w+\s*\)/, 'Devuelves el producto', 'res.json(producto);'],
+    ],
+    hints: [
+      'Los dos puntos en la ruta (:id) marcan un hueco: en /api/productos/2, req.params.id vale "2" (texto).',
+      'find devuelve el primer elemento que cumple la condición, o undefined si no hay ninguno.',
+      'if (!producto) return res.status(404).json({ error: "No encontrado" });  y después  res.json(producto);',
+    ],
+    learn: ['Parámetros de ruta', 'Códigos de estado HTTP', 'find'],
+    search: ['expressjs.com/es/guide/routing.html'],
+    aprende: {
+      idea: `En una ruta, **:nombre** marca un hueco variable: con "/api/usuarios/:id", la petición /api/usuarios/7 da **req.params.id = "7"**. Siempre llega como **texto**: si lo comparas con números, conviértelo.
+
+Una buena API responde con el **código de estado** correcto: **200** si fue bien, **404** si no existe, **400** si los datos son malos. Se escribe **res.status(404).json(...)**. El return evita seguir ejecutando y responder dos veces.`,
+      ejemplo: {
+        titulo: 'GET /api/usuarios/:nombre',
+        codigo: `const usuarios = [{ nombre: "ana", edad: 30 }];
+
+app.get("/api/usuarios/:nombre", (req, res) => {
+  const usuario = usuarios.find((u) => u.nombre === req.params.nombre);
+  if (!usuario) {
+    return res.status(404).json({ error: "No existe ese usuario" });
+  }
+  res.json(usuario);
+});
+
+// GET /api/usuarios/ana  → 200 { "nombre": "ana", "edad": 30 }
+// GET /api/usuarios/zoe  → 404 { "error": "No existe ese usuario" }`,
+        pasos: [
+          'req.params.nombre trae lo que va en el hueco :nombre (aquí es texto, así que no hace falta convertir).',
+          'find busca el usuario; si no lo encuentra devuelve undefined.',
+          'Si no existe: 404 y return para terminar. Si existe: res.json lo envía con 200.',
+        ],
+      },
+    },
+  },
+  {
+    id: 'fe-13', track: 'front', level: 4, title: 'POST con JSON y validación',
+    brief: `Añade a la app la ruta **POST /api/tareas** que crea una tarea:
+- activa la lectura de JSON con **app.use(express.json())**,
+- lee **texto** de **req.body**,
+- si falta o está vacío, responde **400** con { error: "Falta el texto" },
+- si está bien, crea { id, texto }, guárdala en el array **tareas** y responde **201** con la tarea nueva.`,
+    starter: `const express = require("express");
+const app = express();
+
+const tareas = [];
+
+// activa JSON y crea la ruta POST
+
+app.listen(3000);
+`,
+    solution: `const express = require("express");
+const app = express();
+app.use(express.json());
+
+const tareas = [];
+
+app.post("/api/tareas", (req, res) => {
+  const { texto } = req.body;
+  if (!texto || texto.trim() === "") {
+    return res.status(400).json({ error: "Falta el texto" });
+  }
+  const nueva = { id: tareas.length + 1, texto: texto.trim() };
+  tareas.push(nueva);
+  res.status(201).json(nueva);
+});
+
+app.listen(3000);
+`,
+    checks: [
+      [/app\.use\s*\(\s*express\.json\s*\(\s*\)\s*\)/, 'Lees JSON', 'app.use(express.json());', 2],
+      [/\.post\s*\(\s*["'`]\/api\/tareas["'`]/, 'Ruta POST /api/tareas', 'app.post("/api/tareas", (req, res) => { ... })', 2],
+      [/req\.body/, 'Usas req.body', 'const { texto } = req.body;'],
+      [/status\s*\(\s*400\s*\)/, 'Respondes 400 si falta el texto', 'return res.status(400).json({ error: "Falta el texto" });', 2],
+      [/tareas\.push\s*\(/, 'Guardas la tarea', 'tareas.push(nueva);'],
+      [/status\s*\(\s*201\s*\)/, 'Respondes 201 Created', 'res.status(201).json(nueva);', 2],
+    ],
+    hints: [
+      'Sin app.use(express.json()), req.body llega vacío (undefined).',
+      'Valida primero y responde el error con return; lo de después solo se ejecuta si los datos son buenos.',
+      '201 significa "creado". Es lo correcto al crear algo con POST.',
+    ],
+    learn: ['POST y req.body', 'Validar la entrada', '201 y 400'],
+    search: ['expressjs.com/es/api.html#express.json'],
+    aprende: {
+      idea: `Con **POST** el cliente envía datos en el **cuerpo** de la petición, casi siempre en JSON. Express no lo lee solo: necesitas **app.use(express.json())** una vez, al principio. Después, los datos están en **req.body**.
+
+Regla de oro del backend: **nunca te fíes de lo que llega**. Valida primero y, si algo falta, responde **400** (error de quien llama). Si creas algo, responde **201**.`,
+      ejemplo: {
+        titulo: 'POST /api/contactos',
+        codigo: `app.use(express.json());
+const contactos = [];
+
+app.post("/api/contactos", (req, res) => {
+  const { email } = req.body;
+  if (!email || !email.includes("@")) {
+    return res.status(400).json({ error: "Email no válido" });
+  }
+  const nuevo = { id: contactos.length + 1, email };
+  contactos.push(nuevo);
+  res.status(201).json(nuevo);
+});
+
+// Probar: curl -X POST localhost:3000/api/contactos
+//   -H "Content-Type: application/json" -d '{"email":"a@b.com"}'`,
+        pasos: [
+          'express.json() convierte el cuerpo JSON en el objeto req.body.',
+          'Se valida: si no hay email o no tiene @, 400 y return.',
+          'Si es válido, se crea el contacto, se guarda y se responde 201 con lo creado.',
+        ],
+      },
+    },
+  },
+  {
+    id: 'fe-14', track: 'front', level: 4, title: 'package.json: el carné de tu proyecto',
+    lang: 'json',
+    brief: `Escribe el **package.json** de un proyecto llamado **mi-api** que:
+- tenga **"version": "1.0.0"**,
+- tenga los scripts **"start"** (node servidor.js) y **"dev"** (node --watch servidor.js),
+- dependa de **express** (versión "^5.1.0").`,
+    starter: `{
+}
+`,
+    solution: `{
+  "name": "mi-api",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node servidor.js",
+    "dev": "node --watch servidor.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
+`,
+    checks: [
+      [/"name"\s*:\s*"mi-api"/, 'Nombre del proyecto', '"name": "mi-api"'],
+      [/"version"\s*:\s*"1\.0\.0"/, 'Versión', '"version": "1.0.0"'],
+      [/"scripts"\s*:\s*\{/, 'Bloque de scripts', '"scripts": { ... }', 2],
+      [/"start"\s*:\s*"node servidor\.js"/, 'Script start', '"start": "node servidor.js"', 2],
+      [/"dev"\s*:\s*"node --watch servidor\.js"/, 'Script dev', '"dev": "node --watch servidor.js"'],
+      [/"dependencies"\s*:\s*\{[^}]*"express"\s*:\s*"\^5\.1\.0"/, 'Dependencia express', '"dependencies": { "express": "^5.1.0" }', 2],
+    ],
+    hints: [
+      'Es JSON: claves y textos con comillas dobles, y sin coma después del último elemento.',
+      'Los scripts se ejecutan con npm run nombre (npm start y npm test no necesitan run).',
+      'Normalmente no lo escribes a mano: npm init -y lo crea y npm install express añade la dependencia.',
+    ],
+    learn: ['npm y package.json', 'Scripts', 'Versiones con ^ y ~'],
+    search: ['docs.npmjs.com/cli/configuring-npm/package-json'],
+    aprende: {
+      idea: `**package.json** describe tu proyecto de Node: cómo se llama, qué **scripts** tiene (comandos con nombre corto) y de qué **dependencias** depende.
+
+Con **npm install** se descargan todas las dependencias en node_modules (que nunca se sube a git). **npm run dev** ejecuta el script "dev". El **^** en "^5.1.0" permite actualizar a 5.x más nuevas, pero no a la 6.`,
+      ejemplo: {
+        titulo: 'package.json de una web con React y Vite',
+        codigo: `{
+  "name": "mi-web",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0",
+    "vitest": "^2.1.0"
+  }
+}`,
+        pasos: [
+          'name y version identifican el proyecto.',
+          'scripts: npm run dev arranca Vite, npm run build prepara la versión final, npm test lanza las pruebas.',
+          'dependencies son lo que la app necesita para funcionar; devDependencies, solo para desarrollar.',
+        ],
+      },
+    },
+  },
 ];
 
 module.exports = { track, challenges };

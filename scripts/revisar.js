@@ -75,7 +75,7 @@ for (const id of Object.keys(TESTS)) if (!idsReto.has(id)) avisos.push(`Hay prue
 paso('Rúbricas de los retos');
 const { PASS, aplicarRubrica, notaDe } = rubrica;
 const notaRubrica = (c, code) => notaDe(aplicarRubrica(c.checks, langOf(c), code).fraccion);
-const MARCA_COMENTARIO = { python: '# ', bash: '# ', yaml: '# ', dockerfile: '# ', hcl: '# ', sql: '-- ', java: '// ' };
+const MARCA_COMENTARIO = { python: '# ', bash: '# ', yaml: '# ', dockerfile: '# ', hcl: '# ', sql: '-- ', java: '// ', javascript: '// ' };
 for (const c of CHALLENGES) {
   if (!c.checks?.length) continue;
   const sol = notaRubrica(c, c.solution);

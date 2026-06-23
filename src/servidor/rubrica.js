@@ -9,6 +9,8 @@ const COMENTARIO = {
   python: /("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|#.*$/gm,
   sql: /('(?:[^']|'')*')|--.*$|\/\*[\s\S]*?\*\//gm,
   java: /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\/\/.*$|\/\*[\s\S]*?\*\//gm,
+  // JavaScript y JSX: también las plantillas `...`; los comentarios de JSX {/* ... */} caen en el bloque /* */.
+  javascript: /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|\/\/.*$|\/\*[\s\S]*?\*\//gm,
   // En estos lenguajes, # dentro de una línea puede ser parte del valor: solo se quitan las líneas enteras.
   bash: LINEA_ALMOHADILLA,
   yaml: LINEA_ALMOHADILLA,

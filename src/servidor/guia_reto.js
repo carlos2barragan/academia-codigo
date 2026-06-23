@@ -42,6 +42,18 @@ const POR_TEMA = {
       'La división entre dos int descarta los decimales: 7 / 2 da 3.',
     ],
   },
+  javascript: {
+    trucos: [
+      'Abre la consola del navegador (F12) y prueba cada línea suelta antes de meterla en tu código.',
+      'console.log(variable) es tu mejor amigo: mira qué valor tiene cada cosa en cada momento.',
+      'Usa const por defecto y let solo si el valor tiene que cambiar.',
+    ],
+    trampas: [
+      'Compara con === (no con ==): == convierte tipos y "5" == 5 da true.',
+      'Una función async devuelve una promesa: para usar su resultado necesitas await.',
+      'En React no cambies el estado a mano (lista.push): crea uno nuevo y pásalo a su setter.',
+    ],
+  },
   sql: {
     trucos: [
       'Piensa en este orden: FROM (de qué tabla), WHERE (qué filas), GROUP BY y al final SELECT (qué columnas).',
