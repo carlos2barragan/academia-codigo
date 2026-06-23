@@ -363,6 +363,302 @@ En JSX, **{ }** mete un valor de JavaScript, y se escribe **className** en lugar
       },
     },
   },
+  {
+    id: 'fe-7', track: 'front', level: 3, title: 'Estado con useState: un contador',
+    brief: `Crea el componente **Contador** que:
+- guarde la cuenta en un estado con **useState**, empezando en **0**,
+- muestre el número en un **<p>**,
+- tenga un **<button>** que, al pulsarlo (**onClick**), sume 1.
+
+No olvides importar useState de "react".`,
+    starter: `export default function Contador() {
+  // crea el estado y pinta el número y el botón
+}
+`,
+    solution: `import { useState } from "react";
+
+export default function Contador() {
+  const [cuenta, setCuenta] = useState(0);
+  return (
+    <div>
+      <p>{cuenta}</p>
+      <button onClick={() => setCuenta(cuenta + 1)}>Sumar</button>
+    </div>
+  );
+}
+`,
+    checks: [
+      [/import\s*\{[^}]*useState[^}]*\}\s*from\s*["']react["']/, 'Importas useState', 'import { useState } from "react";'],
+      [/const\s*\[\s*\w+\s*,\s*set\w+\s*\]\s*=\s*(React\.)?useState\s*\(\s*0\s*\)/, 'Creas el estado', 'const [cuenta, setCuenta] = useState(0);', 3],
+      [/<p>\s*\{\s*\w+\s*\}\s*<\/p>/, 'Muestras la cuenta', '<p>{cuenta}</p>'],
+      [/onClick\s*=\s*\{/, 'Escuchas el clic', '<button onClick={() => ...}>', 2],
+      [/set\w+\s*\(\s*(\w+\s*\+\s*1|\w+\s*=>\s*\w+\s*\+\s*1)\s*\)/, 'Cambias el estado con su setter', 'setCuenta(cuenta + 1)', 2],
+    ],
+    hints: [
+      'useState(0) devuelve dos cosas: el valor actual y la función para cambiarlo.',
+      'Nunca escribas cuenta = cuenta + 1: React no se entera. Usa setCuenta(cuenta + 1).',
+      'const [cuenta, setCuenta] = useState(0);  y  <button onClick={() => setCuenta(cuenta + 1)}>Sumar</button>',
+    ],
+    learn: ['useState', 'Eventos en React', 'Por qué React vuelve a pintar'],
+    search: ['es.react.dev/learn/state-a-components-memory'],
+    aprende: {
+      idea: `El **estado** es la memoria de un componente: lo que cambia mientras lo usas.
+
+**const [valor, setValor] = useState(inicial)** te da el valor actual y una función para cambiarlo. Cuando llamas a setValor, React **vuelve a pintar** el componente con el valor nuevo.
+
+Por eso nunca se cambia a mano (valor = 5 no hace nada visible). Los eventos se escriben en camelCase y reciben una función: onClick={() => ...}.`,
+      ejemplo: {
+        titulo: 'Interruptor: encender y apagar',
+        codigo: `import { useState } from "react";
+
+export default function Interruptor() {
+  const [encendido, setEncendido] = useState(false);
+  return (
+    <div>
+      <p>{encendido ? "Encendido" : "Apagado"}</p>
+      <button onClick={() => setEncendido(!encendido)}>Cambiar</button>
+    </div>
+  );
+}`,
+        pasos: [
+          'useState(false): al principio está apagado.',
+          'El <p> elige el texto según el estado con condición ? sí : no.',
+          'Al pulsar, setEncendido(!encendido) guarda lo contrario y React vuelve a pintar el texto.',
+        ],
+      },
+    },
+  },
+  {
+    id: 'fe-8', track: 'front', level: 3, title: 'Pintar listas con map y key',
+    brief: `Crea el componente **ListaTareas** que recibe la prop **tareas**, un array como [{ id: 1, texto: "Estudiar" }, { id: 2, texto: "Correr" }], y pinta:
+
+~~~
+<ul>
+  <li>Estudiar</li>
+  <li>Correr</li>
+</ul>
+~~~
+
+Usa **map** para crear un **<li>** por tarea, y dale a cada uno su **key** con el id.`,
+    starter: `export default function ListaTareas({ tareas }) {
+  // pinta un <li> por tarea
+}
+`,
+    solution: `export default function ListaTareas({ tareas }) {
+  return (
+    <ul>
+      {tareas.map((t) => (
+        <li key={t.id}>{t.texto}</li>
+      ))}
+    </ul>
+  );
+}
+`,
+    checks: [
+      [/<ul>/, 'Pintas una lista <ul>', 'Envuelve los elementos en <ul> ... </ul>.'],
+      [/tareas\.map\s*\(/, 'Recorres con map', '{tareas.map((t) => ( ... ))}', 3],
+      [/<li\s+key\s*=\s*\{\s*\w+\.id\s*\}/, 'Cada <li> tiene su key', '<li key={t.id}>', 2],
+      [/\{\s*\w+\.texto\s*\}/, 'Pintas el texto', '{t.texto}'],
+      [/return\b/, 'Devuelves el JSX', 'return ( <ul> ... </ul> );'],
+    ],
+    hints: [
+      'En JSX, un array de elementos se pinta tal cual: map devuelve un <li> por tarea.',
+      'key ayuda a React a saber qué elemento es cuál cuando la lista cambia. Usa algo único y estable: el id.',
+      '<ul>{tareas.map((t) => <li key={t.id}>{t.texto}</li>)}</ul>',
+    ],
+    learn: ['Renderizar listas', 'La prop key', 'Renderizado condicional'],
+    search: ['es.react.dev/learn/rendering-lists'],
+    aprende: {
+      idea: `Para pintar una lista en React, transformas el array de datos en un array de elementos con **map**: cada dato se convierte en un <li>, una tarjeta, una fila...
+
+Cada elemento necesita una **key** única y estable (normalmente el id). Con ella React sabe qué elemento añadir, mover o borrar cuando la lista cambia. No uses la posición (index) si la lista puede reordenarse.`,
+      ejemplo: {
+        titulo: 'Menu({ platos })',
+        codigo: `export default function Menu({ platos }) {
+  return (
+    <ol>
+      {platos.map((p) => (
+        <li key={p.id}>
+          {p.nombre}: {p.precio} €
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+// <Menu platos={[{ id: "a1", nombre: "Sopa", precio: 5 }]} />`,
+        pasos: [
+          'Las llaves { } dentro de <ol> abren JavaScript para escribir el map.',
+          'Cada plato se convierte en un <li> con su key={p.id}.',
+          'Dentro del <li>, otra vez { } para pintar los valores.',
+        ],
+      },
+    },
+  },
+  {
+    id: 'fe-9', track: 'front', level: 3, title: 'useEffect: cargar datos al empezar',
+    brief: `Crea el componente **Productos** que, al aparecer en pantalla, pide **/api/productos** y pinta sus nombres.
+
+- Guarda los productos en un estado que empieza como array vacío.
+- Pide los datos dentro de **useEffect**, con el array de dependencias vacío (**[]**) para que se pida **una sola vez**.
+- Mientras no haya productos, pinta **"Cargando..."**.
+- Después, pinta un <li> por producto (con su key).`,
+    starter: `import { useState, useEffect } from "react";
+
+export default function Productos() {
+  // estado, efecto que pide los datos y lo que se pinta
+}
+`,
+    solution: `import { useState, useEffect } from "react";
+
+export default function Productos() {
+  const [productos, setProductos] = useState([]);
+
+  useEffect(() => {
+    fetch("/api/productos")
+      .then((res) => res.json())
+      .then((datos) => setProductos(datos));
+  }, []);
+
+  if (productos.length === 0) {
+    return <p>Cargando...</p>;
+  }
+  return (
+    <ul>
+      {productos.map((p) => (
+        <li key={p.id}>{p.nombre}</li>
+      ))}
+    </ul>
+  );
+}
+`,
+    checks: [
+      [/useState\s*\(\s*\[\s*\]\s*\)/, 'El estado empieza vacío', 'const [productos, setProductos] = useState([]);'],
+      [/useEffect\s*\(\s*(async\s*)?\(\s*\)\s*=>/, 'Usas useEffect', 'useEffect(() => { ... }, []);', 2],
+      [/fetch\s*\(\s*["'`]\/api\/productos["'`]\s*\)/, 'Pides /api/productos', 'fetch("/api/productos")', 2],
+      [/set\w+\s*\(\s*\w+\s*\)/, 'Guardas los datos en el estado', 'setProductos(datos)'],
+      [/\}\s*,\s*\[\s*\]\s*\)/, 'Se ejecuta una sola vez', 'El segundo argumento de useEffect es [] (array vacío).', 2],
+      [/Cargando/, 'Muestras "Cargando..."', 'if (productos.length === 0) return <p>Cargando...</p>;'],
+      [/\.map\s*\([\s\S]*key\s*=\s*\{/, 'Pintas la lista con key', '{productos.map((p) => <li key={p.id}>{p.nombre}</li>)}'],
+    ],
+    hints: [
+      'useEffect ejecuta código DESPUÉS de pintar. El [] del final significa "solo la primera vez".',
+      'No puedes poner async directamente en la función de useEffect; usa fetch(...).then(...) o crea una función async dentro.',
+      'useEffect(() => { fetch("/api/productos").then((r) => r.json()).then((d) => setProductos(d)); }, []);',
+    ],
+    learn: ['useEffect y sus dependencias', 'Estados de carga y error', 'React Query / SWR (para más adelante)'],
+    search: ['es.react.dev/learn/synchronizing-with-effects'],
+    aprende: {
+      idea: `**useEffect(funcion, dependencias)** ejecuta código **después** de pintar el componente: es el sitio para pedir datos, poner temporizadores o hablar con algo de fuera.
+
+Las **dependencias** dicen cuándo repetirlo: [] significa "solo al aparecer"; [id] significa "cada vez que cambie id". Sin el array, se repite tras cada pintado (y puedes acabar en un bucle infinito).
+
+Mientras llegan los datos, pinta un estado de carga.`,
+      ejemplo: {
+        titulo: 'Clima: pedir datos al aparecer',
+        codigo: `import { useState, useEffect } from "react";
+
+export default function Clima() {
+  const [clima, setClima] = useState(null);
+
+  useEffect(() => {
+    fetch("/api/clima")
+      .then((res) => res.json())
+      .then((datos) => setClima(datos));
+  }, []);
+
+  if (clima === null) return <p>Cargando...</p>;
+  return <p>Hoy hace {clima.grados} grados</p>;
+}`,
+        pasos: [
+          'Primer pintado: clima es null, así que se ve "Cargando...".',
+          'Después de pintar, useEffect pide /api/clima. El [] hace que solo pase una vez.',
+          'Cuando llegan los datos, setClima los guarda y React vuelve a pintar, ahora con los grados.',
+        ],
+      },
+    },
+  },
+  {
+    id: 'fe-10', track: 'front', level: 3, title: 'Formulario controlado',
+    brief: `Crea el componente **Buscador** con un formulario que tiene un **<input>** y un botón **Buscar**.
+
+- El texto del input vive en un estado (**value** y **onChange**).
+- Al enviar el formulario (**onSubmit**), evita que la página se recargue con **e.preventDefault()** y llama a la prop **onBuscar(texto)**.
+
+Ejemplo de uso: <Buscador onBuscar={(t) => console.log(t)} />`,
+    starter: `import { useState } from "react";
+
+export default function Buscador({ onBuscar }) {
+  // estado del texto, input controlado y envío
+}
+`,
+    solution: `import { useState } from "react";
+
+export default function Buscador({ onBuscar }) {
+  const [texto, setTexto] = useState("");
+
+  function enviar(e) {
+    e.preventDefault();
+    onBuscar(texto);
+  }
+
+  return (
+    <form onSubmit={enviar}>
+      <input value={texto} onChange={(e) => setTexto(e.target.value)} />
+      <button type="submit">Buscar</button>
+    </form>
+  );
+}
+`,
+    checks: [
+      [/useState\s*\(\s*["'`]{2}\s*\)/, 'El texto empieza vacío', 'const [texto, setTexto] = useState("");'],
+      [/value\s*=\s*\{\s*\w+\s*\}/, 'El input usa value', '<input value={texto} ... />', 2],
+      [/onChange\s*=\s*\{[\s\S]*?e(vent)?\.target\.value/, 'Actualizas con onChange', 'onChange={(e) => setTexto(e.target.value)}', 2],
+      [/onSubmit\s*=\s*\{/, 'Escuchas el envío', '<form onSubmit={enviar}>', 2],
+      [/preventDefault\s*\(\s*\)/, 'Evitas que la página se recargue', 'e.preventDefault();', 2],
+      [/onBuscar\s*\(\s*\w+\s*\)/, 'Avisas al padre', 'onBuscar(texto);'],
+    ],
+    hints: [
+      'Controlado = el input muestra lo que hay en el estado (value) y cada tecla actualiza el estado (onChange).',
+      'e.target.value es lo que hay escrito en el input en ese momento.',
+      'function enviar(e) { e.preventDefault(); onBuscar(texto); }  y  <form onSubmit={enviar}>',
+    ],
+    learn: ['Inputs controlados', 'Eventos de formulario', 'Pasar funciones como props'],
+    search: ['es.react.dev/reference/react-dom/components/input'],
+    aprende: {
+      idea: `Un **input controlado** es un input cuyo valor vive en el estado de React:
+- **value={texto}**: el input muestra lo que hay en el estado.
+- **onChange={(e) => setTexto(e.target.value)}**: cada tecla guarda lo escrito.
+
+Al enviar un formulario, el navegador recarga la página por defecto; **e.preventDefault()** lo evita. Y para avisar al componente padre, recibes una **función como prop** y la llamas.`,
+      ejemplo: {
+        titulo: 'NuevaNota({ onGuardar })',
+        codigo: `import { useState } from "react";
+
+export default function NuevaNota({ onGuardar }) {
+  const [nota, setNota] = useState("");
+
+  function guardar(e) {
+    e.preventDefault();
+    onGuardar(nota);
+    setNota("");                  // vacía el input
+  }
+
+  return (
+    <form onSubmit={guardar}>
+      <textarea value={nota} onChange={(e) => setNota(e.target.value)} />
+      <button type="submit">Guardar</button>
+    </form>
+  );
+}`,
+        pasos: [
+          'nota empieza vacía y el textarea la muestra con value.',
+          'Cada tecla dispara onChange, que guarda el texto nuevo en el estado.',
+          'Al enviar: preventDefault evita la recarga, onGuardar avisa al padre y setNota("") limpia el campo.',
+        ],
+      },
+    },
+  },
 ];
 
 module.exports = { track, challenges };
