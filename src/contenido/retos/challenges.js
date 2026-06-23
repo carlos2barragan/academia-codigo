@@ -587,6 +587,11 @@ const BACKEND = require('./challenges_backend');
 TRACKS.splice(TRACKS.findIndex((t) => t.id === 'agentes'), 0, BACKEND.track);
 C.splice(C.findIndex((c) => c.track === 'agentes'), 0, ...BACKEND.challenges);
 
+// Frontend y Node (JavaScript, React, Express): justo antes de Backend y APIs.
+const FRONT = require('./challenges_front');
+TRACKS.splice(TRACKS.findIndex((t) => t.id === 'backend'), 0, FRONT.track);
+C.splice(C.findIndex((c) => c.track === 'backend'), 0, ...FRONT.challenges);
+
 // Pensamiento lógico: es la primera ruta, para quien empieza de cero.
 const LOGICA = require('./challenges_logica');
 TRACKS.unshift(LOGICA.track);
