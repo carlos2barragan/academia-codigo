@@ -9,6 +9,7 @@
     "copia": "node scripts/copia-datos.js",
     "revisar": "node scripts/revisar.js",
     "revisar:todo": "node scripts/revisar.js --todo",
+    "preparar-jaula": "node scripts/preparar-jaula.js",
     "hooks": "git config core.hooksPath .githooks"
   }
 }
