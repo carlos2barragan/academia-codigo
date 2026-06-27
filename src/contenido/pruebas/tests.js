@@ -204,7 +204,7 @@ check("historial corto queda igual", lambda: recortar_historial(_corto, 1000) ==
 check("historial largo se reduce", lambda: len(recortar_historial(_largo, 500)) < len(_largo))
 check("conserva el último mensaje intacto", lambda: recortar_historial(_largo, 500)[-1] == _largo[-1])
 check("el resultado cabe mejor en el presupuesto", lambda: sum(len(str(m["content"])) for m in recortar_historial(_largo, 500)) < sum(len(str(m["content"])) for m in _largo))
-_ruta = os.path.join(tempfile.mkdtemp(), "mem.json")
+_ruta = os.path.abspath("mem_prueba.json")  # en la carpeta del ejercicio: mkdtemp() crea una carpeta que el contenedor no puede usar
 check("cargar archivo inexistente no falla", lambda: not cargar_memoria(_ruta))
 guardar_memoria({"nombre": "Ana", "temas": ["java", "python"]}, _ruta)
 check("guardar y cargar conserva los datos", lambda: cargar_memoria(_ruta) == {"nombre": "Ana", "temas": ["java", "python"]})

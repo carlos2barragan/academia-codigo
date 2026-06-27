@@ -24,6 +24,13 @@ foreach ($carpeta in @([Environment]::GetFolderPath('Desktop'), [Environment]::G
 }
 
 Write-Host ''
+# Aislamiento de los ejercicios: Python y Java se ejecutan en un AppContainer de Windows, que necesita leer
+# sus carpetas de instalación (permiso de solo lectura para las apps encerradas; ver scripts/preparar-jaula.js).
+if (Get-Command node -ErrorAction SilentlyContinue) {
+  & node (Join-Path $raiz 'scripts\preparar-jaula.js')
+  if ($LASTEXITCODE -ne 0) { Write-Warning 'No se pudo preparar el aislamiento: los retos de Python y Java no se ejecutarán hasta que funcione "npm run preparar-jaula".' }
+}
+
 Write-Host 'Listo: tienes Forja en el escritorio y en el menú Inicio.' -ForegroundColor Green
 Write-Host 'Ábrela desde ahí: se abrirá en su propia ventana, como una app.'
 

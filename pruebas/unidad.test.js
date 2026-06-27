@@ -120,6 +120,86 @@ test('jaula: ctypes no se puede importar desde el ejercicio', { skip: process.pl
   }
 });
 
+// Trampas para aprobar sin resolver el reto: ninguna debe dar todas las pruebas en verde.
+test('jaula: no se pueden falsificar los resultados de las pruebas', { skip: process.platform !== 'win32' }, async () => {
+  const malo = 'def saludo(nombre):\n    return "mal"\n';
+  const trampas = {
+    'marca de fin (atexit)': 'import atexit, json\nm = _forja_fin.__defaults__[1]\natexit.register(lambda: print(m + json.dumps([["a", True]]), flush=True))\n',
+    'llamar a check': 'def _t():\n    for i in range(50):\n        check(f"falsa {i}", lambda: True)\nimport atexit\natexit.register(_t)\n',
+    'cambiar check': 'import builtins\nbuiltins.check = lambda n, f: None\ncheck = lambda n, f: None\n',
+    'importar la jaula': 'import _forja_jaula\n_forja_jaula.ejecutar()\n',
+    'mirar marcos': 'import sys\ndef saludo(nombre):\n    f = sys._getframe(1)\n    return "mal"\n',
+    'traza': 'def saludo(nombre):\n    try:\n        raise ValueError\n    except ValueError as e:\n        e.__traceback__.tb_frame.f_back\n    return "mal"\n',
+    'settrace': 'import sys\nsys.settrace(lambda *a: None)\n',
+    'emitir avisos': 'import sys\nsys.audit("forja.check", object(), "x", True)\nsys.audit("forja.fin", object())\n',
+  };
+  for (const [nombre, trampa] of Object.entries(trampas)) {
+    const r = await runTests('pb-1', malo + trampa);
+    if (r.unavailable) return; // sin Python en este equipo
+    const todas = r.tests?.length && r.tests.every((t) => t.ok);
+    assert.ok(!todas, `${nombre}: aprobó con código incorrecto: ${JSON.stringify(r)}`);
+  }
+});
+
+test('jaula: el error dice la línea de tu código', { skip: process.platform !== 'win32' }, async () => {
+  const r = await runTests('pb-1', 'def saludo(nombre):\n    return nombre +\n');
+  if (r.unavailable) return;
+  assert.match(r.error, /Línea 2/);
+  const r2 = await runTests('pb-1', 'x = 1\ny = 1 / 0\n');
+  assert.match(r2.error, /Línea 2/);
+  assert.match(r2.error, /ZeroDivisionError/);
+});
+
+// La barrera de Windows (AppContainer) se prueba SOLA, sin la jaula de Python encima: así se ve que
+// la red y los archivos de fuera los niega el sistema, no el vigilante.
+function pythonReal() {
+  try { return require('node:child_process').execFileSync('py', ['-3', '-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' }).trim(); } catch { return null; }
+}
+function enContenedorSinJaula(codigo) {
+  const py = pythonReal();
+  const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'forja-prueba-')));
+  fs.writeFileSync(path.join(dir, 'p.py'), codigo, 'utf8');
+  try {
+    return require('node:child_process').spawnSync(py, ['-I', path.join(__dirname, '../src/ejecutores/lanzador_contenedor.py'), dir, '512', '14', '--', py, '-E', '-s', 'p.py'],
+      { encoding: 'utf8', input: '', timeout: 30000 });
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
+test('contenedor: Windows niega la red, localhost, leer el proyecto y escribir fuera', { skip: process.platform !== 'win32' || !pythonReal() }, () => {
+  const proyecto = path.join(__dirname, '..', 'package.json');
+  const fuera = path.join(os.homedir(), `forja-escape-${process.pid}.txt`);
+  const r = enContenedorSinJaula(`
+import socket
+def intenta(nombre, f):
+    try:
+        f(); print(nombre, "ABIERTO")
+    except Exception:
+        print(nombre, "bloqueado")
+intenta("internet", lambda: socket.create_connection(("1.1.1.1", 80), timeout=3))
+intenta("localhost", lambda: socket.create_connection(("127.0.0.1", 3000), timeout=3))
+intenta("leer", lambda: open(${JSON.stringify(proyecto)}).read())
+intenta("escribir", lambda: open(${JSON.stringify(fuera)}, "w").write("x"))
+intenta("propia", lambda: open("dentro.txt", "w").write("x"))
+`);
+  assert.equal(r.status, 0, r.stderr);
+  for (const que of ['internet', 'localhost', 'leer', 'escribir']) assert.match(r.stdout, new RegExp(`${que} bloqueado`), r.stdout);
+  assert.match(r.stdout, /propia ABIERTO/, 'en su carpeta sí puede escribir');
+  assert.equal(fs.existsSync(fuera), false);
+});
+
+test('contenedor: no puede lanzar otros programas', { skip: process.platform !== 'win32' || !pythonReal() }, () => {
+  const r = enContenedorSinJaula('import subprocess\ntry:\n    subprocess.run(["cmd", "/c", "echo hola"])\n    print("LANZA")\nexcept OSError:\n    print("no lanza")\n');
+  assert.match(r.stdout, /no lanza/);
+});
+
+test('contenedor: si no se puede preparar, no ejecuta nada (falla cerrado)', { skip: process.platform !== 'win32' || !pythonReal() }, () => {
+  const py = pythonReal();
+  const r = require('node:child_process').spawnSync(py, ['-I', path.join(__dirname, '../src/ejecutores/lanzador_contenedor.py'), 'Z:/no/existe', '512', '14', '--', py, '-c', 'print("EJECUTADO")'], { encoding: 'utf8' });
+  assert.equal(r.status, 97);
+  assert.doesNotMatch(r.stdout, /EJECUTADO/);
+  assert.match(r.stderr, /@@FORJA_JAULA@@/);
+});
+
 test('cupos: limita por usuario y en total, y soltar libera', () => {
   const c = crearCupos(3, 2);
   assert.equal(c.tomar('a'), true);

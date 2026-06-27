@@ -530,7 +530,7 @@ async function challengePage(id) {
             <svg width="120" height="120" viewBox="0 0 112 112" aria-hidden="true"><circle class="edge" cx="56" cy="56" r="51"/><circle class="bg" cx="56" cy="56" r="44"/><circle class="fg" cx="56" cy="56" r="44" style="stroke-dashoffset:${animate ? 276.46 : 276.46 * (1 - r.score / 10)}"/></svg>
             <b>${r.score}<small>de 10</small></b>
           </div>
-          <div class="verdict"><h2>${verdict}</h2><p>${sub}</p><p>${(r.source === 'claude' ? 'Te corrigió Claude' : 'Corrección local') + (r.executed ? ', ejecutando tu código.' : ' por rúbrica.')}</p></div>
+          <div class="verdict"><h2>${verdict}</h2><p>${sub}</p><p>${(r.source === 'claude' ? 'Te corrigió Claude (tu código se envió a Anthropic para corregirlo)' : 'Corrección local') + (r.executed ? ', ejecutando tu código.' : ' por rúbrica.')}</p></div>
         </div>
         ${testsBlock(r)}
         <div class="feedback">

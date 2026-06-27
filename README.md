@@ -135,7 +135,16 @@ Los retos **ejecutan el código que escribes**, así que el servidor solo escuch
 
 Si de verdad necesitas abrirlo a la red, define `HOST` (por ejemplo `HOST=0.0.0.0`) y un código `FORJA_INVITACION`, que se pedirá para crear cualquier cuenta, también la primera. Sin código, solo se puede crear la primera cuenta. Con `FORJA_HOSTS` añades los nombres por los que se entra. El servidor avisará al arrancar: cualquiera con una cuenta podrá ejecutar código en tu equipo. Los retos de Git, además, no corren dentro de la jaula de Python.
 
-Los retos de Python y SQL solo se pueden ejecutar en **Windows**, porque la jaula usa funciones de ese sistema. En macOS y Linux, Forja lo avisa y esos retos no se pueden superar: el resto funciona.
+El código de los retos de Python, SQL y Java se ejecuta en dos capas de aislamiento:
+
+1. **Un AppContainer de Windows** (`src/ejecutores/lanzador_contenedor.py`), la misma "caja" que usan las apps de la Microsoft Store, sin ningún permiso: Windows le niega la red (internet y también `localhost`) y todos tus archivos, salvo la carpeta temporal del ejercicio. Un Job Object limita la memoria, prohíbe lanzar otros programas y lo mata todo si el tiempo se agota.
+2. **Por encima**, la jaula de Python (`jaula_python.py`) y la política de seguridad de Java, que dan mensajes claros cuando un ejercicio intenta algo prohibido.
+
+Para que Python y Java puedan arrancar dentro de la caja, sus carpetas de instalación necesitan permiso de **solo lectura** para las apps encerradas (como ya tiene `C:Program Files`). El instalador lo hace solo; a mano: `npm run preparar-jaula`. Para deshacerlo: `icacls "<carpeta>" /remove *S-1-15-2-1`. Si falta el permiso o la caja no se puede crear, Forja no ejecuta el código y lo dice.
+
+Si pones una clave de la API de Anthropic, **tu código se envía a Anthropic** para que Claude lo corrija; el resultado lo indica.
+
+Los retos de Python, SQL y Java solo se pueden ejecutar en **Windows**, porque el aislamiento usa funciones de ese sistema. En macOS y Linux, Forja lo avisa y esos retos no se pueden superar: el resto funciona.
 
 ### Copias de seguridad
 
@@ -213,7 +222,8 @@ src/servidor/        El servidor
   rubrica.js           Reglas de la rúbrica (las comparten calificar.js y la revisión)
 src/ejecutores/      Ejecutan el código del estudiante
   runner*.js           Python, Java, SQL, Git e inglés
-  jaula_python.py      Jaula que encierra el código Python
+  lanzador_contenedor.py  Encierra Python y Java en un AppContainer de Windows
+  jaula_python.py      Segunda capa dentro de Python (mensajes claros)
 src/contenido/       Lo que se aprende
   retos/               Retos de cada ruta (challenges*.js)
   pruebas/             Pruebas de los retos (tests*.js)

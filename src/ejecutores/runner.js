@@ -1,6 +1,7 @@
 // Ejecuta el código del estudiante contra pruebas reales (Python, SQL, Java, Git e inglés).
-// Python y Java corren dentro de una jaula (jaula_python.py y la política de Java): no pueden leer
-// ni escribir fuera de la carpeta temporal del ejercicio, lanzar programas ni usar la red.
+// Python, SQL y Java corren dentro de un AppContainer de Windows (lanzador_contenedor.py): es el sistema
+// operativo quien les niega la red y los archivos de fuera de la carpeta del ejercicio, y un Job Object
+// limita memoria y procesos. Por encima, una segunda capa: jaula_python.py y la política de Java.
 require('../servidor/config'); // carga .env antes de leer JDK_HOME
 const fs = require('node:fs');
 const os = require('node:os');
@@ -17,10 +18,10 @@ const hasTests = (id) => Boolean(TESTS[id]);
 // Marca aleatoria en cada ejecución: el código del estudiante no puede imprimir resultados falsos.
 const nuevaMarca = () => `@@${crypto.randomBytes(12).toString('hex')}@@`;
 
-// Los resultados de verdad son los de la última línea con la marca.
+// Los resultados van en la ÚNICA línea con la marca. Si aparece dos veces, alguien la copió: no vale nada.
 function leerResultados(stdout, marca) {
-  const i = stdout.lastIndexOf(marca);
-  if (i === -1) return null;
+  const i = stdout.indexOf(marca);
+  if (i === -1 || stdout.lastIndexOf(marca) !== i) return null;
   try { return JSON.parse(stdout.slice(i + marca.length).split(/\r?\n/)[0]).map(([name, ok]) => ({ name: String(name), ok: ok === true })); } catch { return null; }
 }
 
@@ -36,45 +37,70 @@ const pythonExe = () => (pythonPromesa ??= (async () => {
   return null;
 })());
 
-const PY_CABECERA = 'from _forja_jaula import check, fin as _forja_fin\n';
+const LANZADOR = path.join(__dirname, 'lanzador_contenedor.py');
+const FALLO_JAULA = 97, TIEMPO_AGOTADO = 124; // códigos de salida del lanzador
+const SIN_JAULA = 'No se pudo preparar el aislamiento de Windows para ejecutar tu código, así que no se ejecutó. '
+  + 'Cierra Forja, ejecuta "npm run preparar-jaula" en la carpeta de Forja y vuelve a abrirla.';
 
-// Quita de la traza la jaula y las rutas temporales, y corrige el número de línea (la cabecera ocupa una).
-function limpiarTraza(stderr, dir, archivo) {
+// Ejecuta un programa del estudiante dentro del AppContainer. El lanzador corre con el Python de confianza
+// (-I: sin rutas ni variables del usuario) y corta por tiempo un poco antes que run().
+async function enContenedor(programa, args, { dir, megas, input = '', env }) {
+  const py = await pythonExe();
+  if (!py) return { unavailable: 'No encuentro Python 3, que Forja necesita para aislar los ejercicios. Instálalo y reinicia el servidor.' };
+  const r = await run(py, ['-I', LANZADOR, dir, String(megas), '14', '--', programa, ...args], { cwd: dir, input, env });
+  if (r.err?.code === FALLO_JAULA || r.stderr.includes('@@FORJA_JAULA@@')) return { unavailable: SIN_JAULA };
+  if (r.err?.code === TIEMPO_AGOTADO) r.timedOut = true;
+  // Un error de Windows al arrancar (0xC0000…) sin ninguna salida: el contenedor no pudo leer la instalación
+  // de Python o del JDK. Falta el permiso de solo lectura que da preparar-jaula.
+  const cod = r.err?.code;
+  if (typeof cod === 'number' && (cod >>> 0) >= 0xC0000000 && !r.stdout.trim() && !r.stderr.trim()) return { unavailable: SIN_JAULA };
+  return { r };
+}
+
+// solucion.py solo arranca la jaula; ella ejecuta alumno.py (el código del estudiante) y luego pruebas.py.
+const PY_ARRANQUE = 'from _forja_jaula import ejecutar\nejecutar()\n';
+
+// Quita de la traza la jaula y las rutas temporales, y dice en qué línea de tu código (o de las pruebas) falló.
+function limpiarTraza(stderr, dir) {
   const fuera = [];
   let saltando = false;
   for (const linea of stderr.split(/\r?\n/)) {
-    if (/^\s*File ".*_forja_jaula\.py"/.test(linea)) { saltando = true; continue; }
+    if (/^\s*File ".*(_forja_jaula|solucion)\.py"/.test(linea)) { saltando = true; continue; }
     if (saltando && /^\s{4,}/.test(linea)) continue;
     saltando = false;
-    fuera.push(linea.replace(new RegExp(`File ".*?${archivo.replace('.', '\\.')}", line (\\d+)`), (_, n) => `Línea ${Math.max(1, n - 1)}`));
+    fuera.push(linea.replace(/File ".*?alumno\.py", line (\d+)/, 'Línea $1').replace(/File ".*?pruebas\.py", line (\d+)/, 'Línea $1 de las pruebas'));
   }
   return sinRuta(fuera.join('\n'), dir);
 }
 
-function errorPython(r, dir, archivo) {
+function errorPython(r, dir) {
   if (r.timedOut) return 'Tu código tardó más de 15 segundos. ¿Hay un bucle infinito o una espera sin fin?';
   if (r.demasiado) return 'Tu código escribe demasiado en pantalla (más de 2 MB). ¿Hay un print dentro de un bucle muy largo?';
   if (/EOFError/.test(r.stderr)) return 'Aquí no se puede usar input(): el código se ejecuta sin teclado. Recibe los datos como parámetros de la función.';
   if (/MemoryError/.test(r.stderr)) return 'Tu código usó demasiada memoria (el límite es 512 MB).';
-  return tidyFinal(limpiarTraza(r.stderr, dir, archivo)) || 'Tu código no terminó correctamente.';
+  return tidyFinal(limpiarTraza(r.stderr, dir)) || 'Tu código no terminó correctamente.';
 }
 
-async function correrPython(dir, archivo, fuente) {
+async function correrPython(dir, alumno, pruebas) {
   // La jaula usa funciones de Windows. Sin jaula no se ejecuta nada: mejor decirlo claro.
   if (process.platform !== 'win32') return { unavailable: 'Los retos de Python y SQL solo se pueden ejecutar en Windows por ahora.' };
   const py = await pythonExe();
   if (!py) return { unavailable: 'No encuentro Python 3. Instálalo y reinicia el servidor.' };
   fs.writeFileSync(path.join(dir, '_forja_jaula.py'), JAULA_PY, 'utf8');
-  fs.writeFileSync(path.join(dir, archivo), fuente, 'utf8');
+  fs.writeFileSync(path.join(dir, 'solucion.py'), PY_ARRANQUE, 'utf8');
+  fs.writeFileSync(path.join(dir, 'alumno.py'), alumno, 'utf8');
+  fs.writeFileSync(path.join(dir, 'pruebas.py'), pruebas, 'utf8');
   const marca = nuevaMarca();
-  const r = await run(py, ['-E', '-s', '-X', 'utf8', archivo], { cwd: dir, input: marca + '\n', env: envSeguro({ PYTHONIOENCODING: 'utf-8', TEMP: dir, TMP: dir }) });
-  return { r, tests: leerResultados(r.stdout, marca) };
+  const x = await enContenedor(py, ['-E', '-s', '-X', 'utf8', 'solucion.py'],
+    { dir, megas: 512, input: marca + '\n', env: envSeguro({ PYTHONIOENCODING: 'utf-8', TEMP: dir, TMP: dir }) });
+  if (x.unavailable) return x;
+  return { r: x.r, tests: leerResultados(x.r.stdout, marca) };
 }
 
 async function runPython(code, test, dir) {
-  const x = await correrPython(dir, 'solucion.py', `${PY_CABECERA}${code}\n\n${test}\n_forja_fin()\n`);
+  const x = await correrPython(dir, code, test);
   if (x.unavailable) return x;
-  if (x.r.timedOut || x.r.demasiado || !x.tests) return { error: errorPython(x.r, dir, 'solucion.py') };
+  if (x.r.timedOut || x.r.demasiado || !x.tests) return { error: errorPython(x.r, dir) };
   return { tests: x.tests };
 }
 
@@ -110,12 +136,12 @@ def script():
 
 async function runSql(code, test, dir) {
   fs.writeFileSync(path.join(dir, 'consulta.sql'), code, 'utf8');
-  const x = await correrPython(dir, 'prueba.py', `${PY_CABECERA}${SQL_SETUP}\n${test}\n_forja_fin()\n`);
+  const x = await correrPython(dir, '', `${SQL_SETUP}\n${test}\n`);
   if (x.unavailable) return x;
   if (x.r.timedOut) return { error: 'Tu consulta tardó demasiado.' };
   const e = x.r.stdout.match(/@@SQLERR@@(.*)/);
   if (e) return { error: 'Error de SQL: ' + e[1].trim() };
-  if (!x.tests) return { error: errorPython(x.r, dir, 'prueba.py') };
+  if (!x.tests) return { error: errorPython(x.r, dir) };
   return { tests: x.tests };
 }
 
@@ -172,12 +198,19 @@ async function runJava(code, test, dir) {
   fs.writeFileSync(path.join(dir, 'ForjaGuardia.java'), JAVA_GUARDIA, 'utf8');
   fs.writeFileSync(path.join(dir, 'forja.policy'), JAVA_POLITICA(dir), 'utf8');
   const out = path.join(dir, 'out');
-  const c = await run(javac, ['-encoding', 'UTF-8', '-Xlint:none', '-nowarn', '-d', out, 'Solucion.java', 'Test.java', 'ForjaGuardia.java'], { cwd: dir, env: envSeguro() });
+  const envJava = envSeguro({ TEMP: dir, TMP: dir });
+  // Compilar también va encerrado: un procesador de anotaciones ejecuta código al compilar (y -proc:none los apaga).
+  const xc = await enContenedor(javac, ['-J-XX:-UsePerfData', '-encoding', 'UTF-8', '-Xlint:none', '-nowarn', '-proc:none', '-d', out, 'Solucion.java', 'Test.java', 'ForjaGuardia.java'],
+    { dir, megas: 1024, env: envJava });
+  if (xc.unavailable) return xc;
+  const c = xc.r;
   if (c.timedOut) return { error: 'Java tardó demasiado en compilar. Vuelve a probar: la primera vez puede ir lento.' };
   if (c.err) return { error: 'No compila:\n' + tidy(sinRuta(c.stderr.replace(/^Note: .*$/gm, ''), dir)) };
   const marca = nuevaMarca();
-  const r = await run(java, ['-Xmx256m', '-Djava.security.manager=ForjaGuardia', '-Djava.security.policy==forja.policy', '-Dfile.encoding=UTF-8', '-cp', out, 'Test'],
-    { cwd: dir, input: marca + '\n', env: envSeguro() });
+  const xr = await enContenedor(java, ['-Xmx256m', '-XX:-UsePerfData', '-Djava.security.manager=ForjaGuardia', '-Djava.security.policy==forja.policy', '-Dfile.encoding=UTF-8', '-cp', out, 'Test'],
+    { dir, megas: 1024, input: marca + '\n', env: envJava });
+  if (xr.unavailable) return xr;
+  const r = xr.r;
   if (/Security Manager is not supported|SecurityManager.*not allowed/i.test(r.stderr)) {
     return { unavailable: 'Tu JDK es demasiado nuevo para ejecutar Java de forma segura en Forja. Usa un JDK del 17 al 23 (por ejemplo el 21) y defínelo en JDK_HOME.' };
   }

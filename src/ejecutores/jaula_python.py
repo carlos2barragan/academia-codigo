@@ -136,17 +136,82 @@ def _preparar():
 
     sys.addaudithook(vigilante)
 
-    resultados = []
-    def check(nombre, fn, _R=resultados, _ok=bool, _tn=type, _s=str):
-        try:
-            ok = _ok(fn())
-        except BaseException as e:
-            ok = False
-            nombre = f'{nombre} ({_tn(e).__name__}: {_s(e)[:80]})'
-        _R.append([nombre, ok])
-    def fin(_R=resultados, _m=marca, _d=json.dumps, _p=print):
-        _p('\n' + _m + _d(_R, ensure_ascii=False), flush=True)
-    return check, fin
+    # ── Resultados que el código del estudiante no puede falsificar ──
+    # La marca y la lista de resultados viven SOLO en un segundo vigilante (el "escribano"): Python no deja
+    # recuperar un audit hook una vez puesto. Solo acepta avisos que traen la llave (un objeto único que
+    # existe únicamente dentro de ejecutar) y solo la primera llave que se registra.
+    # Mientras corre el código del estudiante se bloquea mirar marcos de ejecución (sys._getframe, tb_frame,
+    # settrace...), que es la única forma de llegar a esa llave. Al acabar, escribe los resultados de un golpe
+    # en la salida y termina con os._exit: ni atexit ni hilos del estudiante pueden escribir después.
+    estado = [None, False, False]  # llave registrada, bloquear marcos, cerrado
+    MARCOS = ('tb_frame', 'gi_frame', 'cr_frame', 'ag_frame')
+    VER_MARCOS = ('sys._getframe', 'sys._current_frames', 'sys.settrace', 'sys.setprofile', 'sys.monitoring.register_callback')
+    def escribano(ev, args, _m=marca, _st=estado, _R=[], _d=json.dumps, _w=os.write, _x=os._exit, _sw=str.startswith,
+                  _len=len, _PE=PermissionError, _marcos=MARCOS, _ver=VER_MARCOS, _inst=isinstance, _str=str, _nl=chr(10)):
+        if _st[1] and (ev in _ver or (ev == 'object.__getattr__' and _len(args) > 1 and args[1] in _marcos)):
+            raise _PE('En los ejercicios no se pueden inspeccionar los marcos de ejecución.')
+        if not _sw(ev, 'forja.'):
+            return
+        if ev == 'forja.inicio':
+            if _st[0] is None and _len(args) == 1:
+                _st[0] = args[0]
+                _st[1] = True
+            return
+        if _st[0] is None or _st[2] or not args or args[0] is not _st[0]:
+            return
+        if ev == 'forja.check' and _len(args) == 3 and _inst(args[1], _str):
+            _R.append([args[1], args[2] is True])
+        elif ev == 'forja.fin':
+            _st[2] = True
+            _w(1, (_nl + _m + _d(_R, ensure_ascii=False) + _nl).encode('utf-8'))
+            _x(0)
+        elif ev == 'forja.error':
+            _st[2] = True   # ya no se aceptan resultados: solo queda contar el error
+            _st[1] = False  # y para contarlo hace falta mirar la traza
+    sys.addaudithook(escribano)
 
-check, fin = _preparar()
+    # Ejecuta el código del estudiante y después las pruebas. Las pruebas se leen ANTES de ejecutar nada:
+    # cada línea check("nombre", lambda: ...) la evalúa este código, no una función check que el
+    # estudiante pudiera cambiar. El resto de líneas de las pruebas se ejecutan tal cual, con los mismos
+    # nombres globales que el código del estudiante (algunas pruebas cambian funciones o variables suyas).
+    def ejecutar(alumno='alumno.py', pruebas='pruebas.py', _audit=sys.audit, _exec=exec, _eval=eval, _compile=compile,
+                 _ok=bool, _tn=type, _s=str, _inst=isinstance, _len=len, _obj=object, _w=os.write, _x=os._exit):
+        import ast, builtins, traceback
+        llave = _obj()
+        _audit('forja.inicio', llave)
+        with open(pruebas, encoding='utf-8') as f:
+            arbol = ast.parse(f.read(), pruebas)
+        pasos = []
+        for st in arbol.body:
+            v = st.value if _inst(st, ast.Expr) else None
+            if (_inst(v, ast.Call) and _inst(v.func, ast.Name) and v.func.id == 'check' and _len(v.args) == 2 and not v.keywords
+                    and _inst(v.args[0], ast.Constant) and _inst(v.args[0].value, str)):
+                pasos.append((v.args[0].value, _compile(ast.Expression(v.args[1]), pruebas, 'eval')))
+            else:
+                pasos.append((None, _compile(ast.Module([st], []), pruebas, 'exec')))
+        with open(alumno, encoding='utf-8') as f:
+            fuente = f.read()
+        ns = {'__name__': '__main__', '__builtins__': builtins}
+        try:
+            _exec(_compile(fuente, alumno, 'exec'), ns)
+            for nombre, codigo in pasos:
+                if nombre is None:
+                    _exec(codigo, ns)
+                    continue
+                try:
+                    ok = _ok(_eval(codigo, ns)())
+                except BaseException as e:
+                    ok = False
+                    nombre = f'{nombre} ({_tn(e).__name__}: {_s(e)[:80]})'
+                _audit('forja.check', llave, nombre, ok)
+            _audit('forja.fin', llave)
+        except BaseException as e:
+            _audit('forja.error', llave)
+            del llave
+            texto = ''.join(traceback.format_exception(e))
+            _w(2, texto.encode('utf-8', 'replace'))
+            _x(1)
+    return ejecutar
+
+ejecutar = _preparar()
 del _preparar
