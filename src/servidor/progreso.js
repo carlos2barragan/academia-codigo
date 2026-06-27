@@ -178,8 +178,8 @@ function challengeView(db, c) {
   const unlocked = !!a?.unlocked;
   const lesson = c.lesson && lessonById(c.lesson);
   return {
-    lesson: lesson ? { id: lesson.id, titulo: lesson.titulo, leida: lessonRead(db, lesson.id) } : null,
-    id: c.id, track: c.track, level: c.level, title: c.title, brief: c.brief, starter: c.starter, hints: c.hints,
+    lesson: lesson ? { id: lesson.id, titulo: lesson.titulo, min: lesson.min, clave: lesson.clave, leida: lessonRead(db, lesson.id) } : null,
+    id: c.id, track: c.track, level: c.level, title: c.title, brief: c.brief, starter: c.starter, hints: c.hints, learn: c.learn || [],
     lang: langOf(c),
     status: statusOf(db, c), best: best(db, c.id), attempts: a?.count || 0, runnable: hasTests(c.id),
     code: a?.code || c.starter, last: a?.last || null,

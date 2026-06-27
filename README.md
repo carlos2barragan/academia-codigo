@@ -32,7 +32,7 @@ npm run hooks
 ```
 
 - `npm run hooks` activa el **pre-commit**, que revisa el código antes de cada commit. Hay que ejecutarlo **una vez en cada copia** del repositorio, porque Git no guarda esta configuración en GitHub. Más detalles en [Pre-commit](#pre-commit).
-- No hace falta `npm install`: el proyecto no usa paquetes externos.
+- No hace falta `npm install`: el proyecto no usa paquetes externos. Lo único de terceros es [highlight.js](https://highlightjs.org) (colores del código), copiado en `public/vendor/` con su licencia.
 - En Windows, después haz doble clic en `Instalar Forja.bat` para tener Forja como app (ver [Arrancar](#arrancar)).
 
 ## Arrancar

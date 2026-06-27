@@ -44,6 +44,26 @@ function prose(text) {
   return out.join('');
 }
 
+// Colores del código: highlight.js (carpeta /vendor). Si no cargara, el código se ve en un solo color y todo sigue funcionando.
+const HL_LANG = { python: 'python', java: 'java', javascript: 'javascript', sql: 'sql', bash: 'bash', yaml: 'yaml', dockerfile: 'dockerfile', hcl: 'ini', json: 'json', markdown: 'markdown' };
+const hlLang = (lang) => (typeof hljs !== 'undefined' && HL_LANG[lang] && hljs.getLanguage(HL_LANG[lang]) ? HL_LANG[lang] : null);
+function pintaCodigo(texto, lang) {
+  const l = hlLang(lang);
+  if (!l) return esc(texto);
+  try { return hljs.highlight(texto, { language: l, ignoreIllegals: true }).value; } catch { return esc(texto); }
+}
+
+// La misión en una frase: el primer párrafo del enunciado, sin negritas y sin pasarse de largo.
+function misionCorta(brief) {
+  const p = brief.split('\n').find((l) => l.trim() && !/^(~~~|\||- )/.test(l)) || '';
+  let t = p.replace(/\*\*/g, '').trim();
+  if (t.length > 230) {
+    const corte = t.slice(0, 230), punto = corte.lastIndexOf('. ');
+    t = punto > 90 ? corte.slice(0, punto + 1) : `${corte.slice(0, corte.lastIndexOf(' '))}…`;
+  }
+  return t.replace(/:$/, '…');
+}
+
 function toast(msg) {
   const t = $('#toast');
   t.textContent = msg; t.classList.add('show');
@@ -63,7 +83,7 @@ const icons = {
 
 // Chispa, la llama de la forja. Encendida si llevas racha; apagada (gris y dormida) si no.
 function chispa(lit) {
-  const fuera = lit ? '#EF3B3B' : '#D3DAEB', dentro = lit ? '#FFD23F' : '#EEF1F8';
+  const fuera = lit ? '#12b5d0' : '#3b5560', dentro = lit ? '#c4fbff' : '#8aa7b0';
   const cara = lit
     ? '<circle cx="26" cy="57" r="3.2" fill="#141414"/><circle cx="38" cy="57" r="3.2" fill="#141414"/><path d="M27 64q5 4.5 10 0" stroke="#141414" stroke-width="3" fill="none" stroke-linecap="round"/>'
     : '<path d="M23 57h6M35 57h6" stroke="#141414" stroke-width="3" stroke-linecap="round"/><path d="M29 65h6" stroke="#141414" stroke-width="3" stroke-linecap="round"/>';
@@ -97,7 +117,7 @@ function renderRank() {
 }
 
 // Las rutas alternan los colores de la paleta (amarillo, azul, rojo y azul claro) en lugar de los suyos propios.
-const PALETA = ['#FFD23F', '#6E9BFF', '#FF6B6B', '#BFD3FF'];
+const PALETA = ['#22E5FF', '#7DF3FF', '#12B5CC', '#B9F8FF'];
 
 async function refresh() {
   const rangoAntes = state?.rank.index;
@@ -207,6 +227,11 @@ function todayHtml() {
     : hoyHecho ? 'Hoy ya practicaste. Vuelve mañana para que siga creciendo.'
       : '¡Que no se apague! Haz una misión hoy y sumas otro día.';
   const hechas = misiones.filter((m) => m.done).length;
+  // Un solo botón grande para empezar ya: la primera misión que te falta.
+  const pendiente = misiones.find((m) => !m.done);
+  const botonYa = pendiente
+    ? `<a class="btn primary ya" href="${pendiente.tipo === 'leccion' ? '#/leccion/' : '#/reto/'}${pendiente.id}">${hechas ? 'Seguir con la siguiente misión' : racha ? 'Empezar la misión de hoy' : 'Empezar mi primera misión'} <span aria-hidden="true">→</span></a><small class="ya-nota">${pendiente.tipo === 'leccion' ? `Lección de ${pendiente.min} min.` : 'Te enseño cómo se hace antes de que escribas nada.'}</small>`
+    : '';
   const mision = (m) => {
     const href = m.tipo === 'leccion' ? `#/leccion/${m.id}` : `#/reto/${m.id}`;
     const tipo = m.tipo === 'leccion' ? 'Lee la lección' : m.repaso ? `Repaso de ${m.ruta}` : `Reto de ${m.ruta}`;
@@ -223,7 +248,7 @@ function todayHtml() {
   return `<section class="today" aria-label="Hoy">
     <div class="hearth">
       <div class="fire ${racha ? 'on' : ''}" style="--grow:${Math.min(racha, 10) / 10}">${chispa(racha > 0)}<div class="logs"></div></div>
-      <div><h1>${titulo}</h1><p class="msg">${msg}</p></div>
+      <div><h1>${titulo}</h1><p class="msg">${msg}</p>${botonYa}</div>
       <div class="week" aria-label="Últimos 7 días">${semana.map((d) => `<span class="${d.on ? 'on' : ''} ${d.hoy ? 'hoy' : ''}" title="${d.hoy ? 'Hoy' : ''}">${d.dia}<span class="sr">${d.on ? ', practicaste' : ', sin practicar'}</span></span>`).join('')}</div>
     </div>
     <div class="missions">
@@ -254,6 +279,7 @@ function trailHtml(t) {
   }).join('');
   return `<section class="trail" style="--c:${t.color}" aria-labelledby="t-${t.id}">
     <header>
+      ${t.id === 'pybase' && !solved ? '<span class="aqui">Empieza aquí</span>' : ''}
       <h2 id="t-${t.id}">${esc(t.name)}</h2>
       <p class="blurb">${esc(t.blurb)}</p>
       <span class="count">${solved} de ${t.challenges.length} superados</span>
@@ -302,7 +328,7 @@ function home() {
 // Confeti: solo al superar un reto, y nunca con movimiento reducido.
 function confetti() {
   if (reduceMotion()) return;
-  const colores = ['#EF3B3B', '#FFD23F', '#2F6BFF', '#141414', '#FFFFFF'];
+  const colores = ['#22E5FF', '#7DF3FF', '#12B5CC', '#B9F8FF', '#FFFFFF'];
   const box = document.createElement('div');
   box.className = 'confetti'; box.setAttribute('aria-hidden', 'true');
   box.innerHTML = Array.from({ length: 40 }, () => {
@@ -315,23 +341,25 @@ function confetti() {
 
 // ── Pestaña "Aprende cómo" de cada reto ───────────────────
 // Orden de aprendizaje: la idea → un ejemplo parecido resuelto → tu plan paso a paso. Lo de consulta va plegado.
-function guiaHtml(g, leccion) {
+function guiaHtml(g, leccion, lang) {
   if (!g) return '';
   const lista = (titulo, items, cls) => (items?.length ? `<div class="howto-box ${cls}"><h3>${titulo}</h3><ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '');
   const plegado = (titulo, cuerpo) => `<details class="howto-mas"><summary>${titulo}</summary>${cuerpo}</details>`;
-  const codigo = (texto) => `<pre><code>${esc(texto)}</code></pre>`;
+  const codigo = (texto, color) => `<pre><code>${color ? pintaCodigo(texto, lang) : esc(texto)}</code></pre>`;
   const a = g.aprende;
   return `<div class="howto">
     ${a ? `<div class="howto-box idea"><h3>La idea</h3>${prose(a.idea)}</div>
-    <div class="howto-box parecido"><h3>Ejemplo parecido, resuelto: ${esc(a.ejemplo.titulo)}</h3>${codigo(a.ejemplo.codigo)}
+    <div class="howto-box parecido"><h3>Ejemplo parecido, resuelto: ${esc(a.ejemplo.titulo)}</h3>${codigo(a.ejemplo.codigo, true)}
       <ol>${a.ejemplo.pasos.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></div>` : ''}
+    ${!a && leccion?.clave?.length ? `<div class="howto-box idea"><h3>Lo esencial, antes de empezar</h3><ul>${leccion.clave.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="howto-mas-lec">¿Quieres verlo con calma y con ejemplos? Lee la lección <a href="#/leccion/${leccion.id}">${esc(leccion.titulo)}</a> (${leccion.min} min).</p></div>` : ''}
     ${g.ejemplo ? `<div class="howto-box ejemplo"><h3>Ejemplo resuelto (línea 1)</h3><p><code>${esc(g.ejemplo.q)}</code> → <code class="say" tabindex="0" role="button" title="Pulsa para oírlo">${esc(g.ejemplo.a)}</code></p>${g.ejemplo.nota ? `<p>${esc(g.ejemplo.nota)}</p>` : ''}</div>` : ''}
     <h3 class="howto-h">${a ? 'Ahora tú, paso a paso' : 'Cómo se hace, paso a paso'}</h3>
-    <ol class="howto-steps">${g.pasos.map((p) => `<li><b>${esc(p.t)}</b><span>${esc(p.d)}</span></li>`).join('')}</ol>
-    ${g.dibujo ? plegado(`Ver el dibujo: ${esc(g.dibujo.titulo)}`, codigo(g.dibujo.arte)) : ''}
-    ${g.modelo ? plegado(`Plantilla para empezar: ${esc(g.modelo.titulo)}`, codigo(g.modelo.codigo)) : ''}
+    <p class="howto-marca">Marca cada paso cuando lo termines: así ves cuánto te falta.</p>
+    <ol class="howto-steps">${g.pasos.map((p, i) => `<li><label><input type="checkbox" data-paso="${i}"><span class="chk" aria-hidden="true"></span><span class="paso-txt"><b>${esc(p.t)}</b><span>${esc(p.d)}</span></span></label></li>`).join('')}</ol>
+    ${g.dibujo ? plegado(`Ver el dibujo: ${esc(g.dibujo.titulo)}`, codigo(g.dibujo.arte, false)) : ''}
+    ${g.modelo ? plegado(`Plantilla para empezar: ${esc(g.modelo.titulo)}`, codigo(g.modelo.codigo, true)) : ''}
     ${g.trucos?.length || g.trampas?.length ? plegado('Trucos y trampas típicas', `<div class="howto-cols">${lista('Trucos', g.trucos, 'trucos')}${lista('Trampas típicas', g.trampas, 'trampas')}</div>`) : ''}
-    ${leccion ? `<p class="howto-leccion">¿Te falta base? Repasa la lección <a href="#/leccion/${leccion.id}">${esc(leccion.titulo)}</a>.</p>` : ''}
+    ${leccion && (a || !leccion.clave?.length) ? `<p class="howto-leccion">¿Te falta base? Repasa la lección <a href="#/leccion/${leccion.id}">${esc(leccion.titulo)}</a>.</p>` : ''}
   </div>`;
 }
 
@@ -385,6 +413,11 @@ async function challengePage(id) {
   document.title = `${c.title} · Forja de código`;
   let shownHints = 0;
   const esMision = state.hoy.misiones.some((m) => m.id === c.id && !m.done);
+  // La primera vez se entra por "Aprende cómo": antes de escribir hay que saber qué se hace y cómo.
+  const inicial = c.guia && !c.attempts && !c.last ? 'aprende' : 'reto';
+  const oculto = (n) => (n === inicial ? '' : 'hidden');
+  const sel = (n) => (n === inicial ? 'true' : 'false');
+  const tabi = (n) => (n === inicial ? '' : 'tabindex="-1"');
 
   main.innerHTML = `
     <nav class="crumbs" aria-label="Ruta"><a href="#/">Inicio</a><span aria-hidden="true">/</span><span>${esc(t.name)}</span><span aria-hidden="true">/</span><span>${lvl(t, c.level)}</span></nav>
@@ -392,27 +425,35 @@ async function challengePage(id) {
       <div class="brief">
         <h1>${esc(c.title)}</h1>
         <div class="chips">
-          <span class="chip track">${esc(t.name)}</span><span class="chip">${lvl(t, c.level)}</span>
+          <span class="chip track">${lvl(t, c.level)}</span>
           ${esMision ? '<span class="chip">Misión de hoy</span>' : ''}
-          <span class="chip">${c.runnable ? 'Se prueba de verdad' : 'Se corrige por rúbrica'}</span>
+          <span class="chip" title="${c.runnable ? 'Tu código se ejecuta con pruebas reales' : 'Se corrige con una rúbrica de lo que debe tener'}">${c.runnable ? 'Se prueba de verdad' : 'Por rúbrica'}</span>
           ${c.lesson ? `<a class="chip lesson-chip" href="#/leccion/${c.lesson.id}">Lección: ${esc(c.lesson.titulo)}${c.lesson.leida ? ' ✓' : ''}</a>` : ''}
           <span class="chip" id="best">${c.best ? `Mejor nota: ${c.best}/10` : 'Sin nota aún'}</span>
         </div>
-        <div class="tabs" role="tablist" aria-label="Instrucciones del reto">
-          <button type="button" role="tab" id="tab-reto" aria-controls="pan-reto" aria-selected="true">1 · El reto</button>
-          <button type="button" role="tab" id="tab-aprende" aria-controls="pan-aprende" aria-selected="false" tabindex="-1">2 · Aprende cómo</button>
-          <button type="button" role="tab" id="tab-pistas" aria-controls="pan-pistas" aria-selected="false" tabindex="-1">3 · Pistas</button>
+        <div class="coach">
+          <div class="coach-chispa">${chispa(true)}</div>
+          <div class="coach-txt">
+            <p class="coach-mision"><b>Tu misión:</b> ${esc(misionCorta(c.brief))}</p>
+            ${c.learn?.length ? `<p class="coach-aprendes"><b>Con esto aprendes:</b> ${c.learn.map(esc).join(' · ')}</p>` : ''}
+            ${c.guia ? '<div class="coach-plan"><div class="coach-bar" aria-hidden="true"><i></i></div><span id="planTxt"></span></div>' : ''}
+          </div>
         </div>
-        <div class="tabpanel" role="tabpanel" id="pan-reto" aria-labelledby="tab-reto">
+        <div class="tabs" role="tablist" aria-label="Instrucciones del reto">
+          ${c.guia ? `<button type="button" role="tab" id="tab-aprende" aria-controls="pan-aprende" aria-selected="${sel('aprende')}" ${tabi('aprende')}>Aprende cómo</button>` : ''}
+          <button type="button" role="tab" id="tab-reto" aria-controls="pan-reto" aria-selected="${sel('reto')}" ${tabi('reto')}>Enunciado</button>
+          <button type="button" role="tab" id="tab-pistas" aria-controls="pan-pistas" aria-selected="false" tabindex="-1">Pistas</button>
+        </div>
+        <div class="tabpanel" role="tabpanel" id="pan-reto" aria-labelledby="tab-reto" ${oculto('reto')}>
           <div class="prose">${prose(c.brief)}</div>
           <div id="voz"></div>
-          ${c.guia ? '<button class="btn primary tab-next" type="button" data-ir="aprende">Siguiente: aprende cómo se hace →</button>' : ''}
+          ${c.guia ? '<button class="btn primary tab-next" type="button" data-ir="aprende">¿No sabes cómo? Mira cómo se hace →</button>' : ''}
         </div>
-        <div class="tabpanel" role="tabpanel" id="pan-aprende" aria-labelledby="tab-aprende" hidden>
-          ${guiaHtml(c.guia, c.lesson)}
+        ${c.guia ? `<div class="tabpanel" role="tabpanel" id="pan-aprende" aria-labelledby="tab-aprende" ${oculto('aprende')}>
+          ${guiaHtml(c.guia, c.lesson, c.lang)}
           <p class="tab-cierre">¿Lo tienes? Escríbelo en el editor y pulsa <b>Corregir</b>. Si te atascas, mira las pistas.</p>
           <button class="btn tab-next" type="button" data-ir="pistas">Me atasqué: ver pistas →</button>
-        </div>
+        </div>` : ''}
         <div class="tabpanel hints" role="tabpanel" id="pan-pistas" aria-labelledby="tab-pistas" hidden>
           <p>Cada pista te da un poco más. Pide una, inténtalo y, solo si sigues atascado, pide la siguiente.</p>
           <div id="hints"></div>
@@ -420,11 +461,12 @@ async function challengePage(id) {
         </div>
       </div>
       <div class="work">
+        <div class="siguiente" id="siguiente" data-tipo="inicio"><span class="sig-chispa">${chispa(true)}</span><p class="sig-txt"></p></div>
         <div class="editor">
           <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><span>${esc(c.lang)}</span></span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> para corregir</span></div>
           <div class="code">
             <div class="gutter" id="gutter" aria-hidden="true"></div>
-            <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Tu solución" aria-describedby="tabhelp"></textarea>
+            <div class="area"><pre class="hl" aria-hidden="true"><code id="hl"></code></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Tu solución" aria-describedby="tabhelp"></textarea></div>
           </div>
         </div>
         <p id="tabhelp" class="actions"><small>Tab mete sangría. Para salir del editor con el teclado, pulsa Esc y luego Tab.</small></p>
@@ -448,10 +490,19 @@ async function challengePage(id) {
   };
   ta.value = borrador.leer() ?? c.code;
   ta.addEventListener('input', () => borrador.guardar(ta.value));
-  const lines = () => { gutter.textContent = Array.from({ length: ta.value.split('\n').length }, (_, i) => i + 1).join('\n'); };
+  // El código se pinta en una capa que va debajo del cuadro de texto transparente; los dos se desplazan juntos.
+  const capa = $('#hl'), conColor = Boolean(hlLang(c.lang));
+  if (conColor) $('.area').classList.add('con-color');
+  const lines = () => {
+    gutter.textContent = Array.from({ length: ta.value.split('\n').length }, (_, i) => i + 1).join('\n');
+    if (conColor) capa.innerHTML = pintaCodigo(ta.value, c.lang) + '\n';
+  };
   lines();
   ta.addEventListener('input', lines);
-  ta.addEventListener('scroll', () => { gutter.scrollTop = ta.scrollTop; });
+  ta.addEventListener('scroll', () => {
+    gutter.scrollTop = ta.scrollTop;
+    if (conColor) { capa.parentElement.scrollTop = ta.scrollTop; capa.parentElement.scrollLeft = ta.scrollLeft; }
+  });
   let escaped = false;
   ta.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { escaped = true; return; }
@@ -466,6 +517,7 @@ async function challengePage(id) {
 
   // Pestañas de las instrucciones: cada una es corta y el editor sigue a la vista mientras lees.
   const tabs = [...document.querySelectorAll('.tabs [role="tab"]')];
+  let enviado = c.last ? c.code : null; // lo último que se corrigió; sirve para saber si has cambiado algo desde entonces
   const verPestana = (nombre, foco) => {
     for (const t of tabs) {
       const activa = t.id === `tab-${nombre}`;
@@ -486,6 +538,41 @@ async function challengePage(id) {
     });
   });
   for (const b of document.querySelectorAll('[data-ir]')) b.addEventListener('click', () => verPestana(b.dataset.ir, true));
+  // Plan paso a paso: las casillas se guardan en este navegador y alimentan la barra de Chispa.
+  const clavePlan = `forja:${state.usuario}:${c.id}:pasos`;
+  const casillas = [...document.querySelectorAll('input[data-paso]')];
+  let hechos = [];
+  try { hechos = JSON.parse(localStorage.getItem(clavePlan) || '[]'); } catch { /* sin almacenamiento */ }
+  casillas.forEach((cb) => { cb.checked = hechos.includes(Number(cb.dataset.paso)); });
+  const planCompleto = () => casillas.length > 0 && casillas.every((cb) => cb.checked);
+  const pintaPlan = () => {
+    if (!casillas.length) return;
+    const n = casillas.filter((cb) => cb.checked).length;
+    $('.coach-bar i').style.transform = `scaleX(${n / casillas.length})`;
+    $('#planTxt').textContent = n === casillas.length ? '¡Plan completo! Ahora pruébalo en el editor.' : `Tu plan: ${n} de ${casillas.length} pasos`;
+  };
+  casillas.forEach((cb) => cb.addEventListener('change', () => {
+    hechos = casillas.filter((x) => x.checked).map((x) => Number(x.dataset.paso));
+    try { localStorage.setItem(clavePlan, JSON.stringify(hechos)); } catch { /* sin almacenamiento */ }
+    pintaPlan(); sugerir();
+  }));
+  // Chispa dice siempre qué toca ahora, según en qué punto estés.
+  function dime(tipo, texto) { const el = $('#siguiente'); el.dataset.tipo = tipo; $('.sig-txt', el).textContent = texto; }
+  function sugerir() {
+    const r = c.last;
+    if (!r) {
+      if (ta.value !== c.starter) return dime('vas', planCompleto() ? '¡Plan completo y código escrito! Pulsa Corregir (o Ctrl + Enter) para ver qué tal.' : 'Vas bien. Cuando creas que está, pulsa Corregir. No hace falta que salga perfecto: te digo qué arreglar.');
+      if (planCompleto()) return dime('vas', 'Ya conoces el plan. Escríbelo aquí en el editor y pulsa Corregir.');
+      return dime('inicio', c.guia ? 'Empieza por «Aprende cómo» (a la izquierda). Cuando entiendas la idea, escribe aquí tu primer intento. Si falla, no pasa nada: Corregir te dice qué arreglar.' : 'Lee el enunciado y escribe aquí tu primer intento. Si falla, no pasa nada: Corregir te dice qué arreglar.');
+    }
+    if (ta.value !== enviado) return dime('vas', 'Cambiaste algo. Pulsa Corregir para ver si ya mejora.');
+    if (r.score >= aprobado()) return dime('ok', '¡Lo lograste! Compara con la solución de abajo y pasa al siguiente reto.');
+    if (r.runError) return dime('error', 'Tu código ni llegó a ejecutarse. Lee el error de abajo: casi siempre es un paréntesis, una comilla o la sangría.');
+    const fallan = r.tests ? r.tests.filter((t) => !t.ok).length : 0;
+    return dime('casi', fallan ? `Pasan ${r.tests.length - fallan} de ${r.tests.length} pruebas. Mira la primera ✗ y arregla solo esa; después vuelve a corregir.` : 'Mira «Qué mejorar» abajo, arregla una cosa y vuelve a corregir.');
+  }
+  ta.addEventListener('input', sugerir);
+  pintaPlan(); sugerir();
   document.documentElement.style.setProperty('--top-h', `${$('.top')?.offsetHeight || 84}px`);
 
   $('#hintBtn').addEventListener('click', () => {
@@ -494,7 +581,7 @@ async function challengePage(id) {
     }
     if (shownHints >= c.hints.length) $('#hintBtn').hidden = true;
   });
-  $('#reset').addEventListener('click', () => { ta.value = c.starter; borrador.borrar(); lines(); ta.focus(); });
+  $('#reset').addEventListener('click', () => { ta.value = c.starter; borrador.borrar(); lines(); sugerir(); ta.focus(); });
 
   function renderSolution(ch, fresh) {
     $('#sol').innerHTML = ch.solutionUnlocked
@@ -562,6 +649,8 @@ async function challengePage(id) {
       const wasUnlocked = c.solutionUnlocked;
       c = { ...c, ...challenge };
       renderResult(result, true);
+      enviado = ta.value;
+      sugerir();
       renderSolution(challenge, !wasUnlocked && challenge.solutionUnlocked);
       renderNext(challenge);
       if (!wasUnlocked && challenge.solutionUnlocked) renderVoz(c);
