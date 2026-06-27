@@ -320,3 +320,12 @@ test('guía: un reto puede traer su propio dibujo, modelo y consejos', () => {
   // Sin guía propia, el dibujo es el de su ruta.
   assert.equal(general.dibujo.titulo, require('../src/servidor/guia_dibujos').POR_RUTA.python.dibujo.titulo);
 });
+
+test('guía de cada reto: trae lo que se aprende y lo esencial de su lección, y no la solución', () => {
+  for (const c of CHALLENGES) {
+    const v = progreso.challengeView({ attempts: {} }, c);
+    assert.ok(v.learn.length > 0, `${c.id}: falta "con esto aprendes"`);
+    assert.ok(v.lesson?.clave?.length > 0 && v.lesson.min > 0, `${c.id}: su lección no trae lo esencial`);
+    assert.equal(v.solution, null, `${c.id}: la solución no debe verse antes del primer intento`);
+  }
+});
