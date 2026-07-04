@@ -243,8 +243,8 @@ code, pre, textarea, .gutter { font-family: var(--mono); font-variant-ligatures:
 .editor .bar .dots i:nth-child(3) { background: var(--azul); }
 .editor .bar .dots span { margin-left: 8px; font-weight: 700; color: #fff; }
 .editor .bar kbd { font-family: var(--mono); font-size: 0.78rem; padding: 1px 7px; border: 1px solid #707070; border-radius: 6px; color: #fff; }
-.code { display: grid; grid-template-columns: auto 1fr; min-height: 360px; max-height: 62vh; }
-.gutter { padding: 16px 10px 16px 16px; text-align: right; color: #707070; font: 400 0.95rem/1.65 var(--mono); user-select: none; overflow: hidden; white-space: pre; }
+.code { display: grid; grid-template-columns: auto 1fr; grid-template-rows: minmax(0, 1fr); min-height: 360px; max-height: 62vh; }
+.gutter { padding: 16px 10px 48px 16px; text-align: right; color: #707070; font: 400 0.95rem/1.65 var(--mono); user-select: none; overflow: hidden; white-space: pre; }
 .code textarea {
   width: 100%; resize: none; border: 0; outline: 0; background: transparent; color: #f5f5f5; caret-color: var(--amarillo);
   padding: 16px 16px 16px 6px; font: 400 0.95rem/1.65 var(--mono); white-space: pre; overflow: auto; tab-size: 4;
