@@ -493,16 +493,22 @@ async function challengePage(id) {
   // El código se pinta en una capa que va debajo del cuadro de texto transparente; los dos se desplazan juntos.
   const capa = $('#hl'), conColor = Boolean(hlLang(c.lang));
   if (conColor) $('.area').classList.add('con-color');
+  // La capa mide lo mismo que la parte visible del cuadro (sin sus barras): así el color no se separa del texto.
+  const alinea = () => {
+    if (!conColor) return;
+    const pre = capa.parentElement;
+    pre.style.width = `${ta.clientWidth}px`; pre.style.height = `${ta.clientHeight}px`;
+    pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft;
+  };
   const lines = () => {
     gutter.textContent = Array.from({ length: ta.value.split('\n').length }, (_, i) => i + 1).join('\n');
     if (conColor) capa.innerHTML = pintaCodigo(ta.value, c.lang) + '\n';
+    alinea();
   };
   lines();
   ta.addEventListener('input', lines);
-  ta.addEventListener('scroll', () => {
-    gutter.scrollTop = ta.scrollTop;
-    if (conColor) { capa.parentElement.scrollTop = ta.scrollTop; capa.parentElement.scrollLeft = ta.scrollLeft; }
-  });
+  ta.addEventListener('scroll', () => { gutter.scrollTop = ta.scrollTop; alinea(); });
+  new ResizeObserver(alinea).observe(ta);
   let escaped = false;
   ta.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { escaped = true; return; }
@@ -543,6 +549,7 @@ async function challengePage(id) {
   const casillas = [...document.querySelectorAll('input[data-paso]')];
   let hechos = [];
   try { hechos = JSON.parse(localStorage.getItem(clavePlan) || '[]'); } catch { /* sin almacenamiento */ }
+  if (!Array.isArray(hechos)) hechos = []; // un valor guardado a medias o ajeno no debe romper la página
   casillas.forEach((cb) => { cb.checked = hechos.includes(Number(cb.dataset.paso)); });
   const planCompleto = () => casillas.length > 0 && casillas.every((cb) => cb.checked);
   const pintaPlan = () => {
