@@ -185,6 +185,8 @@ function challengeView(db, c) {
     code: a?.code || c.starter, last: a?.last || null,
     solution: unlocked ? c.solution : null, solutionUnlocked: unlocked,
     guia: guiaDe(c),
+    // Las comprobaciones que dan nota, para que la lista de la pantalla se marque mientras escribes.
+    checks: c.checks.filter((k) => (k[3] ?? 1) > 0).map(([re, label]) => ({ src: re.source, flags: re.flags, label })),
     // Inglés: las frases para oír y repetir. Las que son la respuesta se dan solo tras el primer intento, como la solución.
     voz: c.voz ? c.voz.filter((v) => v.libre || unlocked).map(({ n, texto }) => ({ n, texto })) : null,
     dictado: Boolean(c.dictado),
