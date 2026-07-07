@@ -158,3 +158,19 @@ test('arrancar hace la copia del día sin sesiones', async () => {
     fs.rmSync(data, { recursive: true, force: true });
   }
 });
+
+test('ejecutar: corre el código, muestra lo impreso y no cuenta como intento', async () => {
+  await conServidor({}, async ({ base }) => {
+    const sinSesion = await post(base, '/api/run', { id: 'pb-1', code: 'print(1)' });
+    assert.equal(sinSesion.status, 401);
+    const cookie = cookieDe(await registrar(base, 'ejecuta'));
+    const r = await (await post(base, '/api/run', { id: 'pb-1', code: 'def saludo(n):\n    return "Hola, " + n\nprint("probando")' }, cookie)).json();
+    if (process.platform === 'win32') assert.match(r.salida, /probando/, r.error);
+    const reto = await (await fetch(`${base}/api/challenge/pb-1`, { headers: { cookie } })).json();
+    assert.equal(reto.attempts, 0);
+    assert.equal(reto.solution, null);
+    assert.equal((await post(base, '/api/run', { id: 'pb-2', code: 'print(1)' }, cookie)).status, 403);
+    assert.equal((await post(base, '/api/run', { id: 'pb-1', code: 'x'.repeat(20_001) }, cookie)).status, 413);
+    assert.equal((await post(base, '/api/run', { id: 'pb-1' }, cookie)).status, 400);
+  });
+});

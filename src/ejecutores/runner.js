@@ -81,7 +81,7 @@ function errorPython(r, dir) {
   return tidyFinal(limpiarTraza(r.stderr, dir)) || 'Tu código no terminó correctamente.';
 }
 
-async function correrPython(dir, alumno, pruebas) {
+async function correrPython(dir, alumno, pruebas, flags = []) {
   // La jaula usa funciones de Windows. Sin jaula no se ejecuta nada: mejor decirlo claro.
   if (process.platform !== 'win32') return { unavailable: 'Los retos de Python y SQL solo se pueden ejecutar en Windows por ahora.' };
   const py = await pythonExe();
@@ -91,7 +91,7 @@ async function correrPython(dir, alumno, pruebas) {
   fs.writeFileSync(path.join(dir, 'alumno.py'), alumno, 'utf8');
   fs.writeFileSync(path.join(dir, 'pruebas.py'), pruebas, 'utf8');
   const marca = nuevaMarca();
-  const x = await enContenedor(py, ['-E', '-s', '-X', 'utf8', 'solucion.py'],
+  const x = await enContenedor(py, ['-E', '-s', '-X', 'utf8', ...flags, 'solucion.py'],
     { dir, megas: 512, input: marca + '\n', env: envSeguro({ PYTHONIOENCODING: 'utf-8', TEMP: dir, TMP: dir }) });
   if (x.unavailable) return x;
   return { r: x.r, tests: leerResultados(x.r.stdout, marca) };
@@ -102,6 +102,51 @@ async function runPython(code, test, dir) {
   if (x.unavailable) return x;
   if (x.r.timedOut || x.r.demasiado || !x.tests) return { error: errorPython(x.r, dir) };
   return { tests: x.tests };
+}
+
+// ── Ejecutar (experimentar sin corregir) ───────────────────
+// Corre el código del estudiante en la misma jaula y enseña lo que imprime y lo que devuelven las llamadas de
+// ejemplo del reto. Estas líneas no puntúan nada: si el estudiante las altera, solo cambia su propia consola.
+const CORTE = '@@forja-ejemplo@@';
+const PY_EJEMPLOS = (ejemplos) => `
+import builtins as _b
+_b.print()
+for _t in ${JSON.stringify(ejemplos)}:
+    _b.print("${CORTE}")
+    try:
+        _b.print("${CORTE}=" + _b.repr(_b.eval(_t))[:300])
+    except BaseException as _e:
+        _b.print("${CORTE}!" + (_b.type(_e).__name__ + ": " + _b.str(_e))[:300].replace("\\n", " "))
+`;
+
+function leerEjecucion(stdout, ejemplos) {
+  // La última línea con marca aleatoria es la de resultados de la jaula: no es salida del estudiante.
+  const limpio = stdout.replace(/\r\n/g, '\n').replace(/\n@@[0-9a-f]{24}@@.*\n?$/, '');
+  const [salida, ...partes] = limpio.split(CORTE + '\n');
+  const llamadas = partes.map((parte, i) => {
+    const lineas = parte.split('\n');
+    const k = lineas.findIndex((l) => l.startsWith(CORTE));
+    const res = k === -1 ? '' : lineas[k].slice(CORTE.length);
+    const impreso = lineas.slice(0, k === -1 ? lineas.length : k).join('\n').trim();
+    return { expr: ejemplos[i], salida: impreso, ...(res.startsWith('!') ? { error: res.slice(1) } : { valor: res.slice(1) }) };
+  });
+  return { salida: salida.trim().slice(0, 4000), llamadas: llamadas.slice(0, ejemplos.length) };
+}
+
+async function ejecutar(code, ejemplos = []) {
+  const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'forja-')));
+  try {
+    // -u: sin búfer, para que lo impreso no se pierda al terminar el proceso.
+    const x = await correrPython(dir, code, ejemplos.length ? PY_EJEMPLOS(ejemplos) : '', ['-u']);
+    if (x.unavailable) return { error: x.unavailable };
+    const r = leerEjecucion(x.r.stdout, ejemplos);
+    if (x.r.timedOut || x.r.demasiado || !x.tests) return { ...r, error: errorPython(x.r, dir) };
+    return r;
+  } catch (e) {
+    return { error: 'No se pudo ejecutar: ' + e.message };
+  } finally {
+    fs.rm(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 }, () => {});
+  }
 }
 
 // ── SQL (con SQLite desde Python) ─────────────────────────
@@ -260,4 +305,4 @@ function limpiarTemporales() {
   }
 }
 
-module.exports = { runTests, hasTests, limpiarTemporales };
+module.exports = { runTests, hasTests, ejecutar, limpiarTemporales };

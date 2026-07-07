@@ -7,11 +7,11 @@ const { PORT, HOST, EN_RED, INVITACION, AUTO_STOP_MIN, API_KEY, MODEL, PUBLIC } 
 const { OLD_PROGRESS, ArchivoDanado, readDb, writeDb, hacerCopia } = require('./datos');
 const cuentas = require('./cuentas');
 const { bloqueado, anotarFallo, olvidarFallos, limitador, crearCupos } = require('./limites');
-const { CHALLENGES } = require('./catalogo');
+const { CHALLENGES, langOf } = require('./catalogo');
 const GUIDE = require('../contenido/lecciones/guide');
 const progreso = require('./progreso');
 const { grade } = require('./calificar');
-const { limpiarTemporales } = require('../ejecutores/runner');
+const { ejecutar, limpiarTemporales } = require('../ejecutores/runner');
 const { PASS } = require('./rubrica');
 
 const MAX_CUERPO = 60_000;
@@ -112,6 +112,16 @@ async function entrar(res, usuario, clave) {
   return send(res, 200, { usuario, migrado: false }, undefined, { 'set-cookie': cuentas.cookieSesion(cuentas.nuevaSesion(usuario)) });
 }
 
+// "Ejecutar": probar el código sin corregirlo. No guarda nada y comparte los cupos de las correcciones.
+async function probar(res, usuario, { id, code }) {
+  const c = CHALLENGES.find((x) => x.id === id);
+  if (!c || typeof code !== 'string' || langOf(c) !== 'python') return send(res, 400, { error: 'Datos inválidos' });
+  if (code.length > MAX_CODIGO) return send(res, 413, { error: `Tu código es demasiado largo (el máximo son ${MAX_CODIGO} caracteres).` });
+  if (progreso.statusOf(readDb(usuario), c) === 'locked') return send(res, 403, { error: 'Reto bloqueado' });
+  if (!correcciones.tomar(usuario)) return send(res, 429, { error: 'Ya hay varias ejecuciones en marcha. Espera a que terminen y vuelve a probar.' });
+  try { return send(res, 200, await ejecutar(code, c.ejemplos || [])); } finally { correcciones.soltar(usuario); }
+}
+
 async function corregir(res, usuario, { id, code }) {
   const c = CHALLENGES.find((x) => x.id === id);
   if (!c || typeof code !== 'string') return send(res, 400, { error: 'Datos inválidos' });
@@ -208,6 +218,8 @@ async function manejar(req, res) {
       if (progreso.statusOf(db, c) === 'locked') return send(res, 403, { error: progreso.lockReason(db, c) === 'part' ? 'La Parte 2 (Senior) se abre al superar todos los retos de la Parte 1.' : 'Completa el reto anterior para abrir este.' });
       return send(res, 200, progreso.challengeView(db, c));
     }
+
+    if (url.pathname === '/api/run' && req.method === 'POST') return await probar(res, usuario, await readBody(req, res));
 
     if (url.pathname === '/api/submit' && req.method === 'POST') return await corregir(res, usuario, await readBody(req, res));
 
