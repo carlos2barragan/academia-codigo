@@ -5,7 +5,8 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "start": "node src/servidor/server.js",
-    "test": "node --test pruebas/unidad.test.js pruebas/api.test.js",
+    "test": "node --test pruebas/unidad.test.js pruebas/api.test.js pruebas/recorrido.test.js",
+    "trazas": "node scripts/genera-trazas.js",
     "copia": "node scripts/copia-datos.js",
     "revisar": "node scripts/revisar.js",
     "revisar:todo": "node scripts/revisar.js --todo",
