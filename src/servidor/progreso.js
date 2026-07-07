@@ -2,6 +2,7 @@
 const GUIDE = require('../contenido/lecciones/guide');
 const { API_KEY } = require('./config');
 const { TRACKS, CHALLENGES, LESSONS, langOf } = require('./catalogo');
+const { RECORRIDO, TRAZAS, METAS } = require('../contenido/retos/recorrido');
 const { hasTests } = require('../ejecutores/runner');
 const { PASS } = require('./rubrica');
 const { guiaDe } = require('./guia_reto');
@@ -173,6 +174,21 @@ function lessonView(db, l) {
   };
 }
 
+// "Mira → Entiende → Practica guiado" de un reto, con "Tu camino": las lecciones de su módulo y la meta.
+function recorridoView(db, c) {
+  const r = RECORRIDO[c.id];
+  const t = TRACKS.find((x) => x.id === c.track);
+  const meta = METAS[c.level];
+  const delModulo = byTrack(c.track).filter((x) => x.level === c.level && RECORRIDO[x.id]);
+  const retoMeta = byTrack(c.track).find((x) => x.id === meta.reto);
+  return {
+    id: c.id, titulo: c.title, corto: r.corto, ruta: t.name, nivel: t.levels[c.level], modulo: c.level,
+    video: r.video, traza: { codigo: r.traza.codigo, notas: r.traza.notas, pasos: TRAZAS[c.id] || [] }, quiz: r.quiz, guiado: r.guiado,
+    lecciones: delModulo.map((x) => ({ id: x.id, corto: RECORRIDO[x.id].corto, min: RECORRIDO[x.id].min, hecho: statusOf(db, x) === 'done', abierto: statusOf(db, x) !== 'locked' })),
+    meta: { texto: meta.texto, reto: retoMeta ? { id: retoMeta.id, hecho: statusOf(db, retoMeta) === 'done', abierto: statusOf(db, retoMeta) !== 'locked' } : null },
+  };
+}
+
 function challengeView(db, c) {
   const a = db.attempts[c.id];
   const unlocked = !!a?.unlocked;
@@ -186,6 +202,8 @@ function challengeView(db, c) {
     solution: unlocked ? c.solution : null, solutionUnlocked: unlocked,
     guia: guiaDe(c),
     ejecutable: langOf(c) === 'python',
+    recorrido: Boolean(RECORRIDO[c.id]),
+    recorridoSiguiente: Boolean(RECORRIDO[byTrack(c.track)[byTrack(c.track).indexOf(c) + 1]?.id]),
     // Las comprobaciones que dan nota, para que la lista de la pantalla se marque mientras escribes.
     checks: c.checks.filter((k) => (k[3] ?? 1) > 0).map(([re, label]) => ({ src: re.source, flags: re.flags, label })),
     // Inglés: las frases para oír y repetir. Las que son la respuesta se dan solo tras el primer intento, como la solución.
@@ -198,5 +216,5 @@ function challengeView(db, c) {
 
 module.exports = {
   part2State, statusOf, lockReason, totalXp, rankOf, lessonById, lessonRead, seeded, pickDaily, ensureDaily,
-  markActivity, dailyView, stateView, lessonsView, lessonView, challengeView,
+  markActivity, dailyView, stateView, lessonsView, lessonView, challengeView, recorridoView,
 };

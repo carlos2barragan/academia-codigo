@@ -219,6 +219,15 @@ async function manejar(req, res) {
       return send(res, 200, progreso.challengeView(db, c));
     }
 
+    const rec = url.pathname.match(/^\/api\/recorrido\/([\w-]+)$/);
+    if (rec) {
+      const c = CHALLENGES.find((x) => x.id === rec[1]);
+      if (!c?.ejemplos) return send(res, 404, { error: 'Este reto aún no tiene recorrido' });
+      const db = readDb(usuario);
+      if (progreso.statusOf(db, c) === 'locked') return send(res, 403, { error: 'Completa el reto anterior para abrir este.' });
+      return send(res, 200, progreso.recorridoView(db, c));
+    }
+
     if (url.pathname === '/api/run' && req.method === 'POST') return await probar(res, usuario, await readBody(req, res));
 
     if (url.pathname === '/api/submit' && req.method === 'POST') return await corregir(res, usuario, await readBody(req, res));

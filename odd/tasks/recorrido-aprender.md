@@ -21,11 +21,11 @@ Design reference: `Pantalla de ejercicio rediseñada - Paso 1 Aprende (antes del
 - S15. No "Vas bien" banner before anything is done; at the start "Escribe tu código y pulsa Corregir"; feedback only after correcting.
 
 ## Tasks
-- T1 palette, fonts, flatter cards (S8) · inline · pending
-- T2 exercise screen: header line, accordions, checklist, reset, banner (S9,S10,S13,S14,S15) · inline · pending
-- T3 `POST /api/run` + console (S11,S12) · inline · pending · high risk item 2 → independent verifier
-- T4 learn page: path sidebar, animation, step-through, quiz, trace generator, pb-1 content (S1-S4,S6) · inline · pending
-- T5 guided practice page with blanks (S5) · inline · pending
+- T1 palette, fonts, flatter cards (S8) · inline · done 3e4c421
+- T2 exercise screen: header line, accordions, checklist, reset, banner (S9,S10,S13,S14,S15) · inline · done 3e4c421
+- T3 `POST /api/run` + console (S11,S12) · inline · pending · done b27e258 (verifier running)
+- T4 learn page: path sidebar, animation, step-through, quiz, trace generator, pb-1 content (S1-S4,S6) · inline · done (npm test 43/43, checked in headless Chrome)
+- T5 guided practice page with blanks (S5) · inline · done (same commit as T4)
 - T6 content pb-2..pb-10 (S2-S5) · delegated (parallel writers) · pending
 - T7 content pb-11..pb-20 (S2-S5) · delegated (parallel writers) · pending
 - T8 four module goal challenges (S6) · inline · pending

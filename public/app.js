@@ -428,6 +428,8 @@ async function challengePage(id) {
   nav('home');
   let c;
   try { c = await api(`/api/challenge/${id}`); } catch (e) { toast(e.message); location.hash = '#/'; return; }
+  // La primera vez se entra por el recorrido: antes de escribir hay que haberlo visto funcionar.
+  if (c.recorrido && !c.attempts && !yaVisto(c.id)) { location.replace(`#/aprende/${c.id}`); return; }
   const t = track(c.track);
   document.title = `${c.title} · Forja de código`;
   let shownHints = 0;
@@ -737,6 +739,8 @@ async function route() {
     await refresh();
     const h = location.hash.replace(/^#\/?/, '');
     if (h.startsWith('reto/')) await challengePage(h.slice(5));
+    else if (h.startsWith('aprende/')) await aprendePage(h.slice(8));
+    else if (h.startsWith('practica/')) await practicaPage(h.slice(9));
     else if (h === 'guia') await guidePage();
     else if (h === 'aprender') await lessonsPage();
     else if (h.startsWith('leccion/')) await lessonPage(h.slice(8));
