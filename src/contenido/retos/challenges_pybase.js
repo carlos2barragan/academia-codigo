@@ -4,7 +4,7 @@
 
 const track = {
   id: 'pybase', name: 'Python paso a paso', lang: 'python', color: '#FFD23F',
-  blurb: 'Veinte retos diminutos: de tu primer return a listas, texto y diccionarios.',
+  blurb: 'Veinte retos diminutos y cuatro proyectos: de tu primer return a listas, texto y diccionarios.',
   levels: { 1: 'Primeros pasos', 2: 'Decisiones', 3: 'Bucles y listas', 4: 'Texto y diccionarios' },
 };
 
@@ -138,6 +138,36 @@ Truco: n % 2 es lo que sobra al dividir entre 2. En los pares sobra 0.`,
     search: ['"python operador módulo"'],
   },
 
+  {
+    id: 'pb-m1', track: 'pybase', level: 1, lesson: 'l-fund-funciones', title: 'Proyecto: calculadora de propinas',
+    brief: `Tu primer programa de verdad. Completa **pago_por_persona(cuenta, porcentaje, personas)**: suma la propina a la cuenta y reparte el total entre las personas.
+
+Ejemplos:
+- pago_por_persona(100, 10, 2) → 55.0
+- pago_por_persona(60, 0, 3) → 20.0
+
+El porcentaje llega como número entero: 10 significa 10 %.`,
+    starter: `def pago_por_persona(cuenta, porcentaje, personas):
+    # 1) calcula la propina
+    # 2) súmala a la cuenta
+    # 3) reparte el total y devuélvelo
+    pass
+`,
+    solution: `def pago_por_persona(cuenta, porcentaje, personas):
+    propina = cuenta * porcentaje / 100
+    total = cuenta + propina
+    return total / personas
+`,
+    checks: [
+      [/def\s+pago_por_persona\s*\(/, 'Función pago_por_persona', 'No cambies la primera línea.'],
+      [/\/\s*100|\*\s*0?\.01/, 'Calculas el porcentaje', 'La propina es cuenta * porcentaje / 100.', 2],
+      [/\/\s*personas/, 'Repartes entre las personas', 'Divide el total entre personas.', 2],
+      [/return\s+/, 'Usas return', 'Devuelve el resultado con return.'],
+    ],
+    hints: ['Hazlo en tres líneas, cada una con su variable: propina, total y el reparto.', 'La propina es cuenta * porcentaje / 100.', 'Al final: return total / personas'],
+    learn: ['Encadenar cálculos con variables', 'Porcentajes'],
+    search: ['docs.python.org/es/3/tutorial'],
+  },
   // ───── Decisiones: if, elif, else ─────
   {
     id: 'pb-6', track: 'pybase', level: 2, lesson: 'l-fund-bloques', title: 'Tres caminos: el signo de un número',
@@ -252,6 +282,43 @@ Ejemplos: mayor_de_dos(3, 8) → 8, mayor_de_dos(10, 2) → 10, mayor_de_dos(5, 
     search: ['"python if return"'],
   },
 
+  {
+    id: 'pb-m2', track: 'pybase', level: 2, lesson: 'l-fund-bloques', title: 'Proyecto: la taquilla del cine',
+    brief: `Completa **precio_entrada(edad, es_miercoles)**:
+
+- menores de 12 años pagan 5
+- de 65 años o más pagan 6
+- el resto paga 9
+- los miércoles se descuentan 2 a cualquiera
+
+Ejemplos: precio_entrada(30, False) → 9, precio_entrada(8, True) → 3`,
+    starter: `def precio_entrada(edad, es_miercoles):
+    # 1) elige el precio según la edad
+    # 2) si es miércoles, réstale 2
+    pass
+`,
+    solution: `def precio_entrada(edad, es_miercoles):
+    if edad < 12:
+        precio = 5
+    elif edad >= 65:
+        precio = 6
+    else:
+        precio = 9
+    if es_miercoles:
+        precio = precio - 2
+    return precio
+`,
+    checks: [
+      [/def\s+precio_entrada\s*\(/, 'Función precio_entrada', 'No cambies la primera línea.'],
+      [/\bif\b/, 'Decides con if', 'Usa if, elif y else para el precio.', 2],
+      [/<\s*12|<=\s*11/, 'Reconoces a los menores', 'if edad < 12:'],
+      [/>=\s*65|>\s*64/, 'Reconoces a los mayores', 'elif edad >= 65:'],
+      [/return\s+/, 'Usas return', 'Devuelve el precio con return.'],
+    ],
+    hints: ['Primero guarda el precio en una variable; todavía no hagas return.', 'if edad < 12: precio = 5, elif edad >= 65: precio = 6, else: precio = 9.', 'Después, en otro if: if es_miercoles: precio = precio - 2. Y al final return precio.'],
+    learn: ['Combinar dos decisiones', 'Cuidar los bordes: 12 y 65'],
+    search: ['docs.python.org/es/3/tutorial'],
+  },
   // ───── Bucles y listas ─────
   {
     id: 'pb-10', track: 'pybase', level: 3, lesson: 'l-fund-bucles', title: 'Tu primer bucle: sumar del 1 al n',
@@ -397,6 +464,43 @@ Ejemplos:
     search: ['"python range inicio fin"'],
   },
 
+  {
+    id: 'pb-m3', track: 'pybase', level: 3, lesson: 'l-fund-bucles', title: 'Proyecto: resumen de notas',
+    brief: `Completa **resumen(notas)**: recibe una lista de notas y devuelve una lista con tres datos: **[media, cuántos aprobaron, nota más alta]**. Se aprueba con 5 o más.
+
+Ejemplos:
+- resumen([4, 6, 8]) → [6.0, 2, 8]
+- resumen([]) → [0, 0, 0]`,
+    starter: `def resumen(notas):
+    # Si no hay notas, devuelve [0, 0, 0]
+    # Recorre la lista una vez, sumando, contando aprobados y guardando la mayor
+    pass
+`,
+    solution: `def resumen(notas):
+    if not notas:
+        return [0, 0, 0]
+    suma = 0
+    aprobados = 0
+    mayor = notas[0]
+    for n in notas:
+        suma += n
+        if n >= 5:
+            aprobados += 1
+        if n > mayor:
+            mayor = n
+    return [suma / len(notas), aprobados, mayor]
+`,
+    checks: [
+      [/def\s+resumen\s*\(/, 'Función resumen', 'No cambies la primera línea.'],
+      [/\bfor\b|sum\s*\(/, 'Recorres las notas', 'for n in notas:', 2],
+      [/>=\s*5|>\s*4/, 'Cuentas los aprobados', 'if n >= 5:'],
+      [/not\s+notas|len\s*\(\s*notas\s*\)\s*==\s*0|notas\s*==\s*\[\s*\]/, 'Tienes en cuenta la lista vacía', 'Empieza con: if not notas: return [0, 0, 0]'],
+      [/return\s*\[/, 'Devuelves los tres datos', 'return [media, aprobados, mayor]'],
+    ],
+    hints: ['Empieza por el caso vacío: si no hay notas, no puedes dividir.', 'Necesitas tres variables antes del bucle: suma, aprobados y mayor.', 'La media es suma / len(notas).'],
+    learn: ['Varios acumuladores en un mismo bucle', 'El caso de la lista vacía'],
+    search: ['docs.python.org/es/3/tutorial'],
+  },
   // ───── Texto y diccionarios ─────
   {
     id: 'pb-15', track: 'pybase', level: 4, lesson: 'l-fund-recetas', title: 'Recorrer un texto: contar una letra',
@@ -590,6 +694,41 @@ Con notas.items() recorres nombre y nota a la vez.`,
     hints: ['Es el mismo patrón que "el mayor de una lista", pero guardando también el nombre.', 'if mejor_nota is None or nota > mejor_nota:', 'Dentro del if, actualiza las dos variables: mejor_nombre = nombre y mejor_nota = nota.'],
     learn: ['items() de un diccionario', 'None como "todavía no hay ninguno"'],
     search: ['"python dict items"'],
+  },
+  {
+    id: 'pb-m4', track: 'pybase', level: 4, lesson: 'l-fund-datos-errores', title: 'Proyecto: la palabra más repetida',
+    brief: `Completa **mas_repetida(texto)**: devuelve la palabra que más aparece, en minúsculas. Si empatan, la que aparece primero. Si el texto está vacío, devuelve None.
+
+Ejemplos:
+- mas_repetida("sol mar sol") → "sol"
+- mas_repetida("Pan pan vino") → "pan"
+- mas_repetida("") → None`,
+    starter: `def mas_repetida(texto):
+    # 1) pasa a minúsculas y parte en palabras
+    # 2) cuenta cada palabra en un diccionario
+    # 3) busca la de mayor cuenta
+    pass
+`,
+    solution: `def mas_repetida(texto):
+    veces = {}
+    for palabra in texto.lower().split():
+        veces[palabra] = veces.get(palabra, 0) + 1
+    mejor = None
+    for palabra, n in veces.items():
+        if mejor is None or n > veces[mejor]:
+            mejor = palabra
+    return mejor
+`,
+    checks: [
+      [/def\s+mas_repetida\s*\(/, 'Función mas_repetida', 'No cambies la primera línea.'],
+      [/\.lower\s*\(|casefold/, 'Ignoras mayúsculas', 'texto.lower()'],
+      [/\.split\s*\(/, 'Partes el texto en palabras', 'texto.lower().split()'],
+      [/\{\s*\}|dict\s*\(|Counter/, 'Cuentas con un diccionario', 'veces = {} y veces.get(palabra, 0) + 1', 2],
+      [/return\s+/, 'Usas return', 'Devuelve la palabra con return.'],
+    ],
+    hints: ['Son dos recorridos: uno para contar y otro para elegir.', 'veces[palabra] = veces.get(palabra, 0) + 1', 'Empieza con mejor = None y cámbiala solo si n es mayor (no mayor o igual): así gana la primera.'],
+    learn: ['Contar con un diccionario', 'Desempatar quedándose con el primero'],
+    search: ['docs.python.org/es/3/tutorial'],
   },
 ];
 

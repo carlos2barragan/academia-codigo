@@ -162,6 +162,12 @@ data/progreso/<usuario>.json   El progreso de cada cuenta
 
 Para que una cuenta empiece de cero, detén el servidor y borra su archivo de `data/progreso/`. Haz copia de seguridad de `data/` si no quieres perder tu racha.
 
+## Cómo se aprende en Python paso a paso
+
+Cada reto tiene cuatro pasos: **Mira** (una animación por capítulos), **Entiende** (el código paso a paso con la memoria a la vista y una pregunta), **Practica guiado** (un problema parecido con huecos) y **Misión** (el reto). En la misión, **Ejecutar** prueba tu código sin gastar un intento y **Corregir** le pone nota. Cada módulo termina con un proyecto.
+
+El contenido de los pasos está en `src/contenido/retos/recorrido_pybase_*.js`. Si cambias un ejemplo de "Míralo funcionar", ejecuta `npm run trazas` (necesita Python): los pasos y la memoria salen de ejecutarlo de verdad, y las pruebas fallan si quedan desfasados.
+
 ## Revisar el proyecto
 
 ### Revisión automática

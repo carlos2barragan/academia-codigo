@@ -126,7 +126,7 @@ function leerEjecucion(stdout, ejemplos) {
   const llamadas = partes.map((parte, i) => {
     const lineas = parte.split('\n');
     const k = lineas.findIndex((l) => l.startsWith(CORTE));
-    const res = k === -1 ? '' : lineas[k].slice(CORTE.length);
+    const res = k === -1 ? '!No terminó: ¿hay un bucle infinito o se paró el programa?' : lineas[k].slice(CORTE.length);
     const impreso = lineas.slice(0, k === -1 ? lineas.length : k).join('\n').trim();
     return { expr: ejemplos[i], salida: impreso, ...(res.startsWith('!') ? { error: res.slice(1) } : { valor: res.slice(1) }) };
   });
@@ -141,7 +141,9 @@ async function ejecutar(code, ejemplos = []) {
     if (x.unavailable) return { error: x.unavailable };
     const r = leerEjecucion(x.r.stdout, ejemplos);
     if (x.r.timedOut || x.r.demasiado || !x.tests) return { ...r, error: errorPython(x.r, dir) };
-    return r;
+    // Lo escrito en la salida de errores (avisos, print(file=sys.stderr)) también se enseña.
+    const avisos = sinRuta(x.r.stderr, dir).trim();
+    return { ...r, salida: [r.salida, avisos].filter(Boolean).join('\n').slice(0, 4000) };
   } catch (e) {
     return { error: 'No se pudo ejecutar: ' + e.message };
   } finally {

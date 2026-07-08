@@ -9,6 +9,7 @@ const cuentas = require('./cuentas');
 const { bloqueado, anotarFallo, olvidarFallos, limitador, crearCupos } = require('./limites');
 const { CHALLENGES, langOf } = require('./catalogo');
 const GUIDE = require('../contenido/lecciones/guide');
+const { RECORRIDO } = require('../contenido/retos/recorrido');
 const progreso = require('./progreso');
 const { grade } = require('./calificar');
 const { ejecutar, limpiarTemporales } = require('../ejecutores/runner');
@@ -19,6 +20,7 @@ const MAX_CODIGO = 20_000;
 const puedeRegistrar = limitador(10, 10 * 60_000); // 10 cuentas nuevas cada 10 minutos
 const puedeFallar = limitador(30, 60_000); // 30 contraseñas mal por minuto, entre todos los usuarios
 const correcciones = crearCupos(4, 2); // 4 correcciones a la vez en total y 2 por usuario
+const ejecuciones = crearCupos(2, 1); // "Ejecutar" va aparte: experimentar nunca deja sin sitio a una corrección
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -112,14 +114,14 @@ async function entrar(res, usuario, clave) {
   return send(res, 200, { usuario, migrado: false }, undefined, { 'set-cookie': cuentas.cookieSesion(cuentas.nuevaSesion(usuario)) });
 }
 
-// "Ejecutar": probar el código sin corregirlo. No guarda nada y comparte los cupos de las correcciones.
+// "Ejecutar": probar el código sin corregirlo. No guarda nada.
 async function probar(res, usuario, { id, code }) {
   const c = CHALLENGES.find((x) => x.id === id);
   if (!c || typeof code !== 'string' || langOf(c) !== 'python') return send(res, 400, { error: 'Datos inválidos' });
   if (code.length > MAX_CODIGO) return send(res, 413, { error: `Tu código es demasiado largo (el máximo son ${MAX_CODIGO} caracteres).` });
   if (progreso.statusOf(readDb(usuario), c) === 'locked') return send(res, 403, { error: 'Reto bloqueado' });
-  if (!correcciones.tomar(usuario)) return send(res, 429, { error: 'Ya hay varias ejecuciones en marcha. Espera a que terminen y vuelve a probar.' });
-  try { return send(res, 200, await ejecutar(code, c.ejemplos || [])); } finally { correcciones.soltar(usuario); }
+  if (!ejecuciones.tomar(usuario)) return send(res, 429, { error: 'Todavía se está ejecutando lo anterior. Espera a que termine y vuelve a probar.' });
+  try { return send(res, 200, await ejecutar(code, c.ejemplos || [])); } finally { ejecuciones.soltar(usuario); }
 }
 
 async function corregir(res, usuario, { id, code }) {
@@ -222,7 +224,7 @@ async function manejar(req, res) {
     const rec = url.pathname.match(/^\/api\/recorrido\/([\w-]+)$/);
     if (rec) {
       const c = CHALLENGES.find((x) => x.id === rec[1]);
-      if (!c?.ejemplos) return send(res, 404, { error: 'Este reto aún no tiene recorrido' });
+      if (!c || !RECORRIDO[c.id]) return send(res, 404, { error: 'Este reto aún no tiene recorrido' });
       const db = readDb(usuario);
       if (progreso.statusOf(db, c) === 'locked') return send(res, 403, { error: 'Completa el reto anterior para abrir este.' });
       return send(res, 200, progreso.recorridoView(db, c));

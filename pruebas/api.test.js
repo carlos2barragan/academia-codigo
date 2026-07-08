@@ -165,7 +165,10 @@ test('ejecutar: corre el código, muestra lo impreso y no cuenta como intento', 
     assert.equal(sinSesion.status, 401);
     const cookie = cookieDe(await registrar(base, 'ejecuta'));
     const r = await (await post(base, '/api/run', { id: 'pb-1', code: 'def saludo(n):\n    return "Hola, " + n\nprint("probando")' }, cookie)).json();
-    if (process.platform === 'win32') assert.match(r.salida, /probando/, r.error);
+    if (process.platform === 'win32') {
+      assert.match(r.salida, /probando/, r.error);
+      assert.deepEqual(r.llamadas.map((l) => l.valor), ["'Hola, Ana'", "'Hola, Luis'"]);
+    }
     const reto = await (await fetch(`${base}/api/challenge/pb-1`, { headers: { cookie } })).json();
     assert.equal(reto.attempts, 0);
     assert.equal(reto.solution, null);

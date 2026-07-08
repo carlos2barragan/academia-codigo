@@ -123,4 +123,28 @@ check("diccionario vacío da None", lambda: mejor_alumno({}) is None)
 check("el mejor puede ir al principio", lambda: mejor_alumno({"Eva": 10, "Leo": 3}) == "Eva")
 check("funciona con notas bajas", lambda: mejor_alumno({"A": 1, "B": 2}) == "B")
 `),
+  'pb-m1': py(`
+check("100 con 10 % entre 2 es 55", lambda: abs(pago_por_persona(100, 10, 2) - 55) < 1e-9)
+check("sin propina: 60 entre 3 es 20", lambda: abs(pago_por_persona(60, 0, 3) - 20) < 1e-9)
+check("una sola persona paga todo: 80 con 25 % es 100", lambda: abs(pago_por_persona(80, 25, 1) - 100) < 1e-9)
+`),
+  'pb-m2': py(`
+check("adulto un martes paga 9", lambda: precio_entrada(30, False) == 9)
+check("niño un miércoles paga 3", lambda: precio_entrada(8, True) == 3)
+check("con 12 ya no es precio de niño", lambda: precio_entrada(12, False) == 9)
+check("con 65 paga 6", lambda: precio_entrada(65, False) == 6)
+check("mayor un miércoles paga 4", lambda: precio_entrada(70, True) == 4)
+`),
+  'pb-m3': py(`
+check("resumen([4, 6, 8]) es [6, 2, 8]", lambda: resumen([4, 6, 8]) == [6, 2, 8])
+check("lista vacía: [0, 0, 0]", lambda: resumen([]) == [0, 0, 0])
+check("el 5 aprueba", lambda: resumen([5]) == [5, 1, 5])
+check("todos suspensos", lambda: resumen([1, 2]) == [1.5, 0, 2])
+`),
+  'pb-m4': py(`
+check('mas_repetida("sol mar sol") es "sol"', lambda: mas_repetida("sol mar sol") == "sol")
+check("no distingue mayúsculas", lambda: mas_repetida("Pan pan vino") == "pan")
+check("en empate gana la primera", lambda: mas_repetida("b a b a") == "b")
+check("texto vacío: None", lambda: mas_repetida("") is None)
+`),
 };

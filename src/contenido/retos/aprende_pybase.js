@@ -406,4 +406,57 @@ mas_barato({"pan": 2, "leche": 1, "café": 5})   # → "leche"`,
       ],
     },
   },
+  'pb-m1': {
+    idea: `Un programa es una lista de cálculos pequeños. Guarda cada resultado en una **variable** con un nombre claro y usa esa variable en la línea siguiente.`,
+    ejemplo: {
+      titulo: 'total_compra(precio, cantidad, envio)',
+      codigo: `def total_compra(precio, cantidad, envio):
+    subtotal = precio * cantidad
+    total = subtotal + envio
+    return total`,
+      pasos: ['subtotal guarda el precio de todas las unidades.', 'total le suma el envío, usando la variable de la línea anterior.', 'return entrega el resultado final.'],
+    },
+  },
+  'pb-m2': {
+    idea: `Cuando hay dos decisiones independientes, resuélvelas **una detrás de otra**: primero calcula un valor y guárdalo, después ajústalo con otro \`if\`.`,
+    ejemplo: {
+      titulo: 'envio(peso, es_urgente)',
+      codigo: `def envio(peso, es_urgente):
+    if peso < 1:
+        coste = 3
+    else:
+        coste = 7
+    if es_urgente:
+        coste = coste + 4
+    return coste`,
+      pasos: ['El primer if elige el coste según el peso.', 'El segundo if, aparte, suma el recargo.', 'return va al final, cuando ya está todo decidido.'],
+    },
+  },
+  'pb-m3': {
+    idea: `En un solo recorrido puedes llevar **varias cuentas a la vez**: cada una es una variable que empieza antes del \`for\` y se actualiza dentro.`,
+    ejemplo: {
+      titulo: 'gastos(compras)',
+      codigo: `def gastos(compras):
+    total = 0
+    caras = 0
+    for c in compras:
+        total += c
+        if c > 50:
+            caras += 1
+    return [total, caras]`,
+      pasos: ['total y caras empiezan en 0 antes del bucle.', 'En cada vuelta se suma la compra y, si es cara, se cuenta.', 'Al terminar el bucle se devuelven las dos cuentas.'],
+    },
+  },
+  'pb-m4': {
+    idea: `Para saber qué es lo que más se repite hacen falta **dos pasos**: primero contar todo en un diccionario y después recorrerlo buscando la cuenta mayor.`,
+    ejemplo: {
+      titulo: 'letra_frecuente(texto)',
+      codigo: `def letra_frecuente(texto):
+    veces = {}
+    for letra in texto:
+        veces[letra] = veces.get(letra, 0) + 1
+    return max(veces, key=veces.get, default=None)`,
+      pasos: ['El diccionario guarda cuántas veces sale cada letra.', 'get(letra, 0) da 0 la primera vez que aparece.', 'max busca la clave con la cuenta mayor.'],
+    },
+  },
 };

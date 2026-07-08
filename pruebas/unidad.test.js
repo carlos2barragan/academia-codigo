@@ -287,7 +287,8 @@ test('inglés: un dictado se aprueba escribiendo lo que se oye, con o sin contra
 test('aprende: cada reto de Python paso a paso explica la idea con un ejemplo parecido que no es su solución', () => {
   const { guiaDe } = require('../src/servidor/guia_reto');
   const pybase = CHALLENGES.filter((c) => c.track === 'pybase');
-  assert.equal(pybase.length, 20);
+  assert.equal(pybase.length, 24); // 20 retos y el proyecto meta de cada módulo
+  assert.deepEqual([1, 2, 3, 4].map((n) => pybase.filter((c) => c.level === n).at(-1).id), ['pb-m1', 'pb-m2', 'pb-m3', 'pb-m4']);
   for (const c of pybase) {
     const a = guiaDe(c).aprende;
     assert.ok(a?.idea?.trim(), `${c.id}: falta la idea`);
