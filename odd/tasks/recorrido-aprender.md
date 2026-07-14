@@ -23,14 +23,15 @@ Design reference: `Pantalla de ejercicio rediseñada - Paso 1 Aprende (antes del
 ## Tasks
 - T1 palette, fonts, flatter cards (S8) · inline · done 3e4c421
 - T2 exercise screen: header line, accordions, checklist, reset, banner (S9,S10,S13,S14,S15) · inline · done 3e4c421
-- T3 `POST /api/run` + console (S11,S12) · inline · pending · done b27e258 (verifier running)
-- T4 learn page: path sidebar, animation, step-through, quiz, trace generator, pb-1 content (S1-S4,S6) · inline · done (npm test 43/43, checked in headless Chrome)
+- T3 `POST /api/run` + console (S11,S12) · inline · done b27e258, 399baf5 · verifier: no blockers, advisories fixed
+- T4 learn page: path sidebar, animation, step-through, quiz, trace generator, pb-1 content (S1-S4,S6) · inline · done cb967aa (npm test 43/43, checked in headless Chrome)
 - T5 guided practice page with blanks (S5) · inline · done (same commit as T4)
-- T6 content pb-2..pb-10 (S2-S5) · delegated (parallel writers) · pending
-- T7 content pb-11..pb-20 (S2-S5) · delegated (parallel writers) · pending
-- T8 four module goal challenges (S6) · inline · pending
+- T6 content pb-2..pb-10 (S2-S5) · delegated (parallel writers) · done (npm test 43/43, all 20 routes walked in headless Chrome)
+- T7 content pb-11..pb-20 (S2-S5) · delegated (parallel writers) · done (same commit as T6)
+- T8 four module goal challenges (S6) · inline · done 399baf5
 
 ## Log
 - L1 (2026-12-10): "creque que una persona aprende asi ? quiero que mejores la forma de aprender quiero que uno aprenda no que lea por que tyodo esta muy regado" + "asi quiero esto" (mockup path) + two pasted blocks: 9 screen changes, suggested palette, curriculum ideas ("Idea clave: Alternar misiones de "escríbelo tú" con misiones de "arregla lo que escribió la IA"") and the description of the mockup (quoted in S1-S15).
 - L2 (2026-12-10): decisions: animation in the app; all 20 Python challenges; new topics later.
 - L3: supersedes the tabs of `aprender-mejor` T4 (S10 asks for accordions).
+- L4 (2026-12-10): T1-T8 done on aprender-mejor, not pushed. Seen once: api test 'un envío vacío no borra…' failed in one run and passed in the following ones (not investigated). The pb-7 and pb-20 trace examples are 10 lines (guide said 5-9).
