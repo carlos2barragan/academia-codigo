@@ -39,7 +39,7 @@ function lockReason(db, c) {
 }
 
 // El inglés (parte 3) no suma al rango de programación.
-const CODE_CHALLENGES = CHALLENGES.filter((c) => partOf(c.track) < 3);
+const CODE_CHALLENGES = CHALLENGES.filter((c) => partOf(c.track) !== 3);
 
 function totalXp(db) {
   return CODE_CHALLENGES.reduce((sum, c) => sum + best(db, c.id), 0);
@@ -178,14 +178,16 @@ function lessonView(db, l) {
 function recorridoView(db, c) {
   const r = RECORRIDO[c.id];
   const t = TRACKS.find((x) => x.id === c.track);
-  const meta = METAS[c.level];
+  const meta = METAS[c.track]?.[c.level];
   const delModulo = byTrack(c.track).filter((x) => x.level === c.level && RECORRIDO[x.id]);
-  const retoMeta = byTrack(c.track).find((x) => x.id === meta.reto);
+  const retoMeta = meta && byTrack(c.track).find((x) => x.id === meta.reto);
   return {
     id: c.id, titulo: c.title, corto: r.corto, ruta: t.name, nivel: t.levels[c.level], modulo: c.level,
-    video: r.video, traza: { codigo: r.traza.codigo, notas: r.traza.notas, pasos: TRAZAS[c.id] || [] }, quiz: r.quiz, guiado: r.guiado,
+    lang: r.lang || langOf(c), video: r.video, quiz: r.quiz, guiado: r.guiado,
+    // En Python los pasos salen de ejecutar el ejemplo; en lo demás vienen escritos en el recorrido.
+    traza: r.traza.pasos ? r.traza : { codigo: r.traza.codigo, notas: r.traza.notas, pasos: TRAZAS[c.id] || [] },
     lecciones: delModulo.map((x) => ({ id: x.id, corto: RECORRIDO[x.id].corto, min: RECORRIDO[x.id].min, hecho: statusOf(db, x) === 'done', abierto: statusOf(db, x) !== 'locked' })),
-    meta: { texto: meta.texto, reto: retoMeta ? { id: retoMeta.id, hecho: statusOf(db, retoMeta) === 'done', abierto: statusOf(db, retoMeta) !== 'locked' } : null },
+    meta: meta ? { texto: meta.texto, reto: retoMeta ? { id: retoMeta.id, hecho: statusOf(db, retoMeta) === 'done', abierto: statusOf(db, retoMeta) !== 'locked' } : null } : null,
   };
 }
 

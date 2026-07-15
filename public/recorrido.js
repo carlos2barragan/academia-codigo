@@ -25,18 +25,21 @@ function caminoHtml(r) {
     const cls = `${l.hecho ? 'hecho' : ''} ${actual ? 'actual' : ''} ${l.abierto ? '' : 'cerrado'}`;
     return `<li class="${cls}">${l.abierto ? `<a href="#/aprende/${l.id}" ${actual ? 'aria-current="page"' : ''}>${cuerpo}</a>` : `<span>${cuerpo}</span>`}</li>`;
   };
-  const meta = r.meta.reto;
+  const meta = r.meta?.reto;
   return `<aside class="camino" aria-label="Tu camino">
     <p class="rotulo">Tu camino</p>
     <h2>Módulo ${r.modulo} · ${esc(r.nivel)}</h2>
     <div class="avance" role="img" aria-label="${hechas} de ${r.lecciones.length} lecciones"><i style="width:${(100 * hechas) / r.lecciones.length}%"></i></div>
     <p class="cuanto">${hechas} de ${r.lecciones.length} lecciones${min ? ` · unos ${min} min más` : ' · módulo completo'}</p>
     <ol>${r.lecciones.map(item).join('')}</ol>
-    <div class="meta"><b>Meta del módulo${meta?.hecho ? ' ✓' : ''}</b><p>${esc(r.meta.texto)}</p>${meta?.abierto ? `<a href="#/reto/${meta.id}">Ir a la meta</a>` : ''}</div>
+    ${r.meta ? `<div class="meta"><b>Meta del módulo${meta?.hecho ? ' ✓' : ''}</b><p>${esc(r.meta.texto)}</p>${meta?.abierto ? `<a href="#/reto/${meta.id}">Ir a la meta</a>` : ''}</div>` : ''}
   </aside>`;
 }
 
-const codigoLineas = (codigo, activa) => codigo.split('\n').map((l, i) => `<li class="${i + 1 === activa ? 'activa' : ''}"><code>${pintaCodigo(l, 'python') || ' '}</code></li>`).join('');
+const codigoLineas = (codigo, activa, lang) => codigo.split('\n').map((l, i) => `<li class="${i + 1 === activa ? 'activa' : ''}"><code>${pintaCodigo(l, lang) || ' '}</code></li>`).join('');
+
+// En inglés las líneas son frases: se oye lo que va antes de "#" (después viene la explicación).
+const frasesDe = (codigo) => codigo.split('\n').map((l) => l.split('#')[0].trim()).filter(Boolean).join('. ').replace(/([.?!])\./g, '$1');
 
 async function cargaRecorrido(id) {
   nav('home');
@@ -60,7 +63,8 @@ const lectura = (texto) => Math.max(2.4, texto.length * 0.06);
 const duracion = (cap) => Math.max(cap.codigo.length * LETRA, cap.subtitulos.reduce((s, x) => s + lectura(x), 0)) + 1;
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-function reproductor(caja, video) {
+function reproductor(caja, video, lang) {
+  const ingles = lang === 'inglés';
   const largos = video.map(duracion);
   const inicios = largos.map((_, i) => largos.slice(0, i).reduce((s, x) => s + x, 0));
   const total = largos.reduce((s, x) => s + x, 0);
@@ -80,6 +84,7 @@ function reproductor(caja, video) {
       <button type="button" data-m="cc" aria-pressed="true" title="Subtítulos">CC</button>
       ${'speechSynthesis' in window ? '<button type="button" data-m="voz" aria-pressed="false" title="Leer en voz alta">Voz</button>' : ''}
       <button type="button" data-m="vel" title="Velocidad">1x</button>
+      ${ingles && 'speechSynthesis' in window ? '<button type="button" data-m="oir" title="Oír las frases en inglés">🔊 Oír en inglés</button>' : ''}
     </div>
     <div class="capitulos">${video.map((c, i) => `<button type="button" data-cap="${i}"><small>${mmss(inicios[i])}</small>${esc(c.titulo)}</button>`).join('')}</div>`;
   const q = (s) => caja.querySelector(s);
@@ -89,7 +94,7 @@ function reproductor(caja, video) {
     const i = Math.max(0, inicios.findLastIndex((x) => t >= x));
     const cap = video[i], local = t - inicios[i];
     const letras = reduceMotion() ? cap.codigo.length : Math.round(local / LETRA);
-    codigo.innerHTML = pintaCodigo(cap.codigo.slice(0, letras), 'python');
+    codigo.innerHTML = pintaCodigo(cap.codigo.slice(0, letras), lang);
     let acumulado = 0, frase = cap.subtitulos[cap.subtitulos.length - 1];
     for (const s of cap.subtitulos) { acumulado += lectura(s); if (local < acumulado) { frase = s; break; } }
     if (sub.textContent !== frase) sub.textContent = frase;
@@ -121,6 +126,10 @@ function reproductor(caja, video) {
   q('[data-m="cc"]').addEventListener('click', (e) => { cc = !cc; e.currentTarget.setAttribute('aria-pressed', String(cc)); pinta(); });
   q('[data-m="voz"]')?.addEventListener('click', (e) => { voz = !voz; dicho = ''; e.currentTarget.setAttribute('aria-pressed', String(voz)); if (!voz) speechSynthesis.cancel(); pinta(); });
   q('[data-m="vel"]').addEventListener('click', (e) => { vel = (vel + 1) % VELOCIDADES.length; e.currentTarget.textContent = `${VELOCIDADES[vel]}x`; });
+  q('[data-m="oir"]')?.addEventListener('click', () => {
+    para();
+    speak(frasesDe(video[Math.max(0, inicios.findLastIndex((x) => t >= x))].codigo), VELOCIDADES[vel] < 1 ? 0.6 : 0.9);
+  });
   barra.addEventListener('input', () => { t = Number(barra.value); pinta(); });
   caja.querySelectorAll('[data-cap]').forEach((b) => b.addEventListener('click', () => { t = inicios[Number(b.dataset.cap)]; dicho = ''; pinta(); if (!andando) sigue(); }));
   addEventListener('hashchange', para, { once: true });
@@ -133,6 +142,10 @@ async function aprendePage(id) {
   const r = await cargaRecorrido(id);
   if (!r) return;
   document.title = `${r.corto} · Forja de código`;
+  const tz = r.traza, esPython = r.lang === 'python' && !tz.pasos[0]?.nota, esIngles = r.lang === 'inglés';
+  const titulo = tz.titulo || (esIngles ? 'Desmonta la frase, paso a paso' : 'Míralo funcionar, paso a paso');
+  const ayuda = tz.ayuda || (esPython ? 'Avanza y mira qué hace Python en cada línea.' : 'Avanza y mira qué pasa en cada línea.');
+  const rotulo = tz.rotulo || (esPython ? 'Memoria' : esIngles ? 'Piezas' : 'Qué va pasando');
   main.innerHTML = `${cabecera(r, 'mira')}
     <div class="leccion">
       ${caminoHtml(r)}
@@ -140,12 +153,12 @@ async function aprendePage(id) {
         <section class="tarjeta video" id="video" aria-label="Mira"></section>
         <section class="tarjeta" id="pasos" aria-labelledby="h-pasos">
           <div class="pasos-cab">
-            <div><h2 id="h-pasos">Míralo funcionar, paso a paso</h2><p>Avanza y mira qué hace Python en cada línea.</p></div>
+            <div><h2 id="h-pasos">${esc(titulo)}</h2><p>${esc(ayuda)}</p></div>
             <div class="flechas"><button type="button" class="btn" data-d="-1" aria-label="Paso anterior">‹</button><span id="pasoN"></span><button type="button" class="btn primary" data-d="1" aria-label="Paso siguiente">›</button></div>
           </div>
           <div class="pasos-cuerpo">
             <ol class="lineas" id="lineas"></ol>
-            <div><p class="nota" id="nota" aria-live="polite"></p><h3 class="rotulo">Memoria</h3><div id="memoria"></div></div>
+            <div><p class="nota" id="nota" aria-live="polite"></p><h3 class="rotulo">${esc(rotulo)}</h3><div id="memoria"></div></div>
           </div>
         </section>
         <section class="tarjeta" aria-labelledby="h-quiz">
@@ -162,7 +175,7 @@ async function aprendePage(id) {
       </div>
     </div>`;
 
-  const video = reproductor($('#video'), r.video);
+  const video = reproductor($('#video'), r.video, r.lang);
   $('#otra').addEventListener('click', () => { $('#video').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' }); video.desdeElPrincipio(); });
   $('#saltar').addEventListener('click', () => marcaLocal(`${r.id}:visto`, '1'));
   $('.lec-pie .btn').addEventListener('click', () => marcaLocal(`${r.id}:visto`, '1'));
@@ -172,9 +185,9 @@ async function aprendePage(id) {
   const pintaPaso = () => {
     const p = pasos[n];
     $('#pasoN').textContent = `Paso ${n + 1} de ${pasos.length}`;
-    $('#lineas').innerHTML = codigoLineas(r.traza.codigo, p.l);
-    $('#nota').textContent = r.traza.notas[p.l ?? 'fin'] || '';
-    $('#memoria').innerHTML = (p.m.length ? `<ul class="memoria">${p.m.map(([k, v]) => `<li><code>${esc(k)}</code><code>${esc(v)}</code></li>`).join('')}</ul>` : '<p class="vacia">Todavía vacía.</p>')
+    $('#lineas').innerHTML = codigoLineas(r.traza.codigo, p.l, r.lang);
+    $('#nota').textContent = p.nota || r.traza.notas?.[p.l ?? 'fin'] || '';
+    $('#memoria').innerHTML = (p.m.length ? `<ul class="memoria">${p.m.map(([k, v]) => `<li><code>${esc(k)}</code><code>${esc(v)}</code></li>`).join('')}</ul>` : `<p class="vacia">${esPython ? 'Todavía vacía.' : 'Todavía nada.'}</p>`)
       + (p.s ? `<h3 class="rotulo">En pantalla</h3><pre class="pantalla">${esc(p.s)}</pre>` : '');
     $('[data-d="-1"]').disabled = n === 0;
     $('[data-d="1"]').disabled = n === pasos.length - 1;
@@ -200,7 +213,10 @@ async function aprendePage(id) {
 }
 
 // ── Practica guiado: un problema parecido, con huecos ─────
-const sinAdornos = (s) => s.replace(/\s+/g, '').replace(/'/g, '"');
+// En código los espacios no cuentan; en inglés sí separan palabras, pero no cuentan mayúsculas ni el punto final.
+const sinAdornos = (s, lang) => (lang === 'inglés'
+  ? s.toLowerCase().replace(/[’‘]/g, "'").replace(/[.!?]+\s*$/, '').replace(/\s+/g, ' ').trim()
+  : s.replace(/\s+/g, '').replace(/'/g, '"'));
 
 async function practicaPage(id) {
   const r = await cargaRecorrido(id);
@@ -239,7 +255,7 @@ async function practicaPage(id) {
     e.preventDefault();
     const ayudas = [];
     campos.forEach((c, k) => {
-      const bien = g.huecos[k].ok.some((x) => sinAdornos(x) === sinAdornos(c.value));
+      const bien = g.huecos[k].ok.some((x) => sinAdornos(x, r.lang) === sinAdornos(c.value, r.lang));
       c.classList.toggle('bien', bien); c.classList.toggle('mal', !bien);
       if (!bien) ayudas.push(`Hueco ${k + 1}: ${g.huecos[k].pista}`);
     });

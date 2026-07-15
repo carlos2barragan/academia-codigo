@@ -639,6 +639,12 @@ const SENIOR = require('./challenges_senior');
 TRACKS.push(...SENIOR.tracks);
 C.push(...SENIOR.challenges);
 
+// Parte 4: arquitectura y el gran proyecto. Abierta desde el principio, y suma al rango.
+for (const extra of [require('./challenges_arquitectura'), require('./challenges_antojo')]) {
+  TRACKS.push(extra.track);
+  C.push(...extra.challenges);
+}
+
 // Parte 3: Inglés. Va aparte: no bloquea ni cuenta para los rangos de programación.
 const INGLES = require('./challenges_ingles');
 TRACKS.push(...INGLES.tracks);

@@ -243,7 +243,7 @@ function todayHtml() {
       <span><b>${esc(m.titulo)}</b><small>${esc(tipo)}</small></span>
       <span class="go">${go}</span></a>`;
   };
-  const all = state.tracks.filter((t) => (t.part || 1) < 3).flatMap((t) => t.challenges.map((c) => ({ ...c, track: t })));
+  const all = state.tracks.filter((t) => t.part !== 3).flatMap((t) => t.challenges.map((c) => ({ ...c, track: t })));
   const next = all.find((c) => c.status === 'open' && !misiones.some((m) => m.id === c.id));
   return `<section class="today" aria-label="Hoy">
     <div class="hearth">
@@ -294,6 +294,7 @@ function home() {
   const p1 = state.tracks.filter((t) => (t.part || 1) === 1);
   const p2 = state.tracks.filter((t) => t.part === 2);
   const p3 = state.tracks.filter((t) => t.part === 3);
+  const p4 = state.tracks.filter((t) => t.part === 4);
   const p2s = state.part2;
   const p2all = p2.flatMap((t) => t.challenges);
   const p2done = p2all.filter((c) => c.status === 'done').length;
@@ -318,6 +319,11 @@ function home() {
       ${gate}
     </header>
     <div class="map">${p2.map(trailHtml).join('')}</div>
+    <header class="part-head">
+      <h2>Parte 4: Arquitectura y el gran proyecto</h2>
+      <p>Abierta desde ya. Empieza por <strong>Arquitectura y APIs</strong> para saber qué hay y cuándo usarlo, y constrúyelo en <strong>Antojo</strong>, una app de pedidos que crece contigo. Si aún no escribes funciones y clases en Python, haz antes Python paso a paso.</p>
+    </header>
+    <div class="map">${p4.map(trailHtml).join('')}</div>
     <header class="part-head">
       <h2>Parte 3: Inglés</h2>
       <p>Va aparte: no cierra nada ni suma a tu rango. Llevas ${p3done} de ${p3all.length}. Empieza por <a href="#/leccion/l-en-metodo">el método</a> y pulsa los ejemplos de cada lección para oírlos.</p>

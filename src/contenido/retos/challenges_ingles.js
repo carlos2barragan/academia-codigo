@@ -10,6 +10,12 @@ const tracks = [
   { id: 'ing-vocab', part: 3, name: 'Vocabulario y expresiones', lang: 'inglés', color: '#FBBF24', levels: LV, blurb: 'Falsos amigos, phrasal verbs, collocations, preposiciones e idioms.' },
   { id: 'ing-trabajo', part: 3, name: 'Inglés para trabajar', lang: 'inglés', color: '#34D399', levels: LV, blurb: 'Presentarte, emails, entrevistas, reuniones y el inglés de programar.' },
   { id: 'ing-sonido', part: 3, name: 'Pronunciación, escucha y ortografía', lang: 'inglés', color: '#C084FC', levels: LV, blurb: 'Terminaciones -ed, rimas, acento de palabra, homófonos, reducciones y dictados para entrenar el oído.' },
+  { id: 'ing-tiempos', part: 3, name: 'Todos los tiempos verbales', lang: 'inglés', color: '#38BDF8', levels: LV, blurb: 'Presente, pasado, perfectos y futuros juntos: saber cuál toca y por qué.' },
+  { id: 'ing-conversa', part: 3, name: 'Conversación de cada día', lang: 'inglés', color: '#FB923C', levels: LV, blurb: 'Saludar, pedir, opinar, quedar y salir de un apuro hablando.' },
+  { id: 'ing-lectura', part: 3, name: 'Lectura y comprensión', lang: 'inglés', color: '#A78BFA', levels: LV, blurb: 'Entender textos, documentación, errores y correos sin traducir palabra por palabra.' },
+  { id: 'ing-escritura', part: 3, name: 'Escritura: mensajes, emails y PRs', lang: 'inglés', color: '#4ADE80', levels: LV, blurb: 'Escribir claro en el chat, el correo, los commits y las pull requests.' },
+  { id: 'ing-palabras', part: 3, name: 'Las palabras más usadas', lang: 'inglés', color: '#F87171', levels: LV, blurb: 'El vocabulario que aparece en todas partes, por temas y en frases.' },
+  { id: 'ing-entrevista', part: 3, name: 'Entrevista y trabajo remoto', lang: 'inglés', color: '#2DD4BF', levels: LV, blurb: 'Contar tu experiencia, responder entrevistas técnicas y trabajar en un equipo en inglés.' },
 ];
 
 const SEARCH = {
@@ -18,6 +24,12 @@ const SEARCH = {
   'ing-vocab': ['dictionary.cambridge.org (ejemplos de uso)', 'ludwig.guru (frases reales)', 'English Vocabulary in Use (Cambridge)'],
   'ing-trabajo': ['learnenglish.britishcouncil.org: Business English', 'bbc.co.uk/learningenglish', 'grammarly.com/blog (escritura)'],
   'ing-sonido': ['youglish.com (oír la palabra en vídeos reales)', 'forvo.com', 'dictionary.cambridge.org (botón de audio UK/US)'],
+  'ing-tiempos': ['learnenglish.britishcouncil.org: Grammar', 'English Grammar in Use (Raymond Murphy)', 'englishpage.com: Verb Tense Tutorial'],
+  'ing-conversa': ['bbc.co.uk/learningenglish: 6 Minute English', 'youglish.com', 'dictionary.cambridge.org'],
+  'ing-lectura': ['developer.mozilla.org (en inglés)', 'breakingnewsenglish.com', 'dictionary.cambridge.org'],
+  'ing-escritura': ['cbea.ms/git-commit (mensajes de commit)', 'learnenglish.britishcouncil.org: Writing', 'grammarly.com/blog'],
+  'ing-palabras': ['dictionary.cambridge.org', 'newgeneralservicelist.org', 'ludwig.guru'],
+  'ing-entrevista': ['techinterviewhandbook.org', 'bbc.co.uk/learningenglish: Business', 'youglish.com'],
 };
 
 const challenges = [];
@@ -556,5 +568,9 @@ D('ing-sonido-9', 'ing-sonido', 3, 'Dictado: frases de trabajo', 'l-en-escuchar'
     ['It turned out that the problem was in the cache.', 'It turned out that the problem was in the cache || It turned out the problem was in the cache'],
     ['Nobody noticed the error until the client complained.', 'Nobody noticed the error until the client complained || No one noticed the error until the client complained'],
   ], { dictado: true, tip: 'Divide la frase en trozos de 3 o 4 palabras (sujeto + verbo, luego el resto). Escribe cada trozo y vuelve a escuchar para comprobarlo.', learn: ['Vocabulario técnico al oído', 'Condicional 3 y modales con have', 'Escribir por bloques de sentido'] });
+
+// Módulos añadidos después: cada archivo recibe D y declara sus retos.
+require('./ingles_mas_a')(D);
+require('./ingles_mas_b')(D);
 
 module.exports = { tracks, challenges, tests };
