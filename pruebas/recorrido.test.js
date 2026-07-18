@@ -30,3 +30,11 @@ test('recorrido: cada meta de módulo apunta a un reto de su ruta', () => {
     for (const meta of Object.values(niveles)) assert.ok(catalogo.CHALLENGES.some((c) => c.id === meta.reto && c.track === track), meta.reto);
   }
 });
+
+test('recorrido: la página de cada reto se puede armar y dice su nivel', () => {
+  const { recorridoView } = require('../src/servidor/progreso');
+  for (const c of catalogo.CHALLENGES) {
+    const v = recorridoView({ attempts: {} }, c);
+    assert.ok(v.nivel && v.traza.pasos.length >= 3, `${c.id}: nivel "${v.nivel}", ${v.traza.pasos.length} pasos`);
+  }
+});
