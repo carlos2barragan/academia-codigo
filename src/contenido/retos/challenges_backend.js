@@ -11,7 +11,7 @@ const challenges = [
     solution: `def clasificar_respuesta(codigo):\n    if not isinstance(codigo, int) or isinstance(codigo, bool):\n        raise ValueError("el código debe ser un entero")\n    if 100 <= codigo < 200:\n        return "informativa"\n    if 200 <= codigo < 300:\n        return "exitosa"\n    if 300 <= codigo < 400:\n        return "redireccion"\n    if 400 <= codigo < 500:\n        return "error_cliente"\n    if 500 <= codigo < 600:\n        return "error_servidor"\n    raise ValueError(f"código HTTP inválido: {codigo}")\n`,
     checks: [
       [/def\s+clasificar_respuesta\s*\(\s*\w+\s*\)/, 'Función clasificar_respuesta', 'Define def clasificar_respuesta(codigo):'],
-      [/"informativa"[\s\S]*"exitosa"[\s\S]*"redireccion"[\s\S]*"error_cliente"[\s\S]*"error_servidor"/, 'Las cinco familias', 'Devuelve exactamente: informativa, exitosa, redireccion, error_cliente, error_servidor.', 2],
+      [/^(?=[\s\S]*["']informativa["'])(?=[\s\S]*["']exitosa["'])(?=[\s\S]*["']redireccion["'])(?=[\s\S]*["']error_cliente["'])(?=[\s\S]*["']error_servidor["'])/, 'Las cinco familias', 'Devuelve exactamente: informativa, exitosa, redireccion, error_cliente, error_servidor.', 2],
       [/raise\s+ValueError/, 'Lanzas ValueError con códigos inválidos', 'Fuera de 100-599 (o si no es entero) lanza ValueError.', 2],
       [/<=?\s*\w+\s*<|\w+\s*\/\/\s*100|range\s*\(/, 'Usas rangos', 'Usa rangos (400 <= codigo < 500) o codigo // 100.'],
     ],
