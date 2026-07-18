@@ -386,4 +386,431 @@ print(dicho)`,
       comprueba: `(globals().update(CATALOGO=[], usar=lambda nombre, datos: nombre + ":" + datos["producto"], client=${CAJA}(messages=${CAJA}(create=lambda **k: ${CAJA}(stop_reason="tool_use", content=[${CAJA}(type="tool_use", id="t1", name="stock", input={"producto": "pan"})]) if len(k["messages"]) == 1 else ${CAJA}(stop_reason="end_turn", content=[${CAJA}(type="text", text=k["messages"][1]["role"] + k["messages"][2]["role"] + k["messages"][2]["content"][0]["tool_use_id"] + k["messages"][2]["content"][0]["type"] + k["messages"][2]["content"][0]["content"])])))) or True) and agente_tienda("¿Queda pan?") == "assistantusert1tool_resultstock:pan"`,
     },
   },
+
+  'ag-4': {
+    corto: 'Un arnés que no se cae',
+    min: 15,
+    ejemplos: [
+      'REGISTRO.update({"doble": lambda x: x * 2})',
+      'ejecutar_herramienta("doble", {"x": 4})',
+      'ejecutar_herramienta("nada", {})',
+    ],
+    video: [
+      {
+        titulo: 'La idea: un cuadro de botones',
+        codigo: `def regar(planta, litros):
+    return f"{planta}: {litros} l"
+
+BOTONES = {"regar": regar}
+datos = {"planta": "cactus", "litros": 1}
+BOTONES["regar"](**datos)      # 'cactus: 1 l'`,
+        subtitulos: [
+          'El arnés es el código que rodea al modelo y ejecuta lo que pide.',
+          'Un registro es un diccionario: nombre de la herramienta y su función.',
+          'El modelo manda un nombre y un diccionario con los datos.',
+          '**datos reparte ese diccionario en los argumentos de la función.',
+        ],
+      },
+      {
+        titulo: 'Que nada reviente',
+        codigo: `funcion = BOTONES.get("volar")      # None
+if funcion is None:
+    return "Ese botón no existe. Disponibles: " + ", ".join(BOTONES)
+
+try:
+    resultado = funcion(**datos)
+except Exception as fallo:
+    return f"Error en el botón: {fallo}"`,
+        subtitulos: [
+          'get devuelve None si el nombre no está, en vez de fallar.',
+          'Un buen mensaje dice qué pasó y qué opciones hay.',
+          'try y except atrapan los fallos, también los datos mal puestos.',
+          'Se devuelve texto: así el modelo lo lee y lo intenta de otra forma.',
+        ],
+      },
+      {
+        titulo: 'Poner topes',
+        codigo: `texto = str(resultado)
+if len(texto) > 200:
+    texto = texto[:200] + " (recortado)"
+
+MAX_TURNOS = 5
+for turno in range(MAX_TURNOS):
+    if el_agente_termino():
+        break`,
+        subtitulos: [
+          'Todo lo que devuelves lo lee el modelo: un resultado enorme llena su memoria y cuesta dinero.',
+          'texto[:200] se queda con las primeras 200 letras.',
+          'Un máximo de vueltas evita que el agente gire para siempre.',
+          'for con range hace como mucho ese número de vueltas.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `return BOTONES[nombre](**datos)    # mal: cualquier fallo lo para todo
+funcion(datos)                     # mal: pasa el diccionario entero
+funcion(**datos)                   # bien, y dentro de un try`,
+        subtitulos: [
+          'El error más común: dejar que la excepción suba y mate al agente.',
+          'Otro: olvidar los dos asteriscos y pasar el diccionario como un solo dato.',
+          'En producción, además, cada llamada tiene un tiempo máximo y queda apuntada.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `def regar(planta):
+    return planta + " regada"
+
+BOTONES = {"regar": regar}
+
+def pulsar(boton, datos):
+    funcion = BOTONES.get(boton)
+    if funcion is None:
+        return "no existe: " + boton
+    try:
+        texto = str(funcion(**datos))
+    except Exception as fallo:
+        return f"Error: {fallo}"
+    return texto[:9]
+
+print(pulsar("regar", {"planta": "cactus"}))
+print(pulsar("volar", {}))`,
+      notas: {
+        4: 'Crea el registro: el nombre "regar" lleva a la función regar.',
+        16: 'Llega una petición correcta.',
+        7: 'Busca la función por su nombre.',
+        8: '¿No existe ese botón?',
+        10: 'Protege lo que viene, por si falla.',
+        11: 'Llama a la función repartiendo los datos.',
+        2: 'La herramienta hace su trabajo.',
+        14: 'Devuelve el texto, recortado a 9 letras.',
+        17: 'Ahora piden un botón que no está.',
+        9: 'No hay función: devuelve un aviso en texto, sin romper nada.',
+        fin: 'Fin. Ninguna de las dos peticiones paró el programa.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Por dónde empieza la respuesta de pulsar("regar", {}), sin la planta?',
+      expr: 'pulsar("regar", {})[:6]',
+      opciones: ['"cactus"', '"Error:"', 'None'],
+      correcta: 1,
+      porque: [
+        'No hay planta: no se recuerda la de la llamada anterior.',
+        'Eso es. Falta un argumento, salta TypeError y except lo convierte en texto.',
+        'except devuelve un texto, no None.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa **lanzar(orden, datos)**, que nunca lanza excepciones y recorta a 20 letras, y **repetir(paso)**, que no da más de **MAX_TURNOS** vueltas.',
+      codigo: `MAX_TURNOS = 3
+ORDENES = {}
+ORDENES["eco"] = lambda texto: texto * 2
+
+def lanzar(orden, datos):
+    funcion = ORDENES.___(orden)
+    if funcion is None:
+        return "Esa orden no existe. Disponibles: " + ", ".join(ORDENES)
+    ___:
+        salida = str(funcion(___datos))
+    except Exception as fallo:
+        return f"___: {fallo}"
+    return salida[___20]
+
+def repetir(paso):
+    for turno in ___(MAX_TURNOS):
+        if paso():
+            return "terminado"
+    return "límite de pasos"`,
+      huecos: [
+        { ok: ['get'], pista: 'Busca en el diccionario sin fallar.' },
+        { ok: ['try'], pista: 'La palabra que va con except.' },
+        { ok: ['**'], pista: 'Reparte un diccionario en argumentos.' },
+        { ok: ['Error'], pista: 'La palabra que avisa de que algo falló.' },
+        { ok: [':'], pista: 'El signo del recorte: "desde el principio hasta".' },
+        { ok: ['range'], pista: 'La función que da los números de las vueltas.' },
+      ],
+      comprueba: 'lanzar("eco", {"texto": "ab"}) == "abab" and "no existe" in lanzar("x", {}) and lanzar("eco", {}).startswith("Error") and len(lanzar("eco", {"texto": "z" * 50})) == 20 and repetir(lambda: False) == "límite de pasos"',
+    },
+  },
+
+  'ag-5': {
+    corto: 'Memoria del agente',
+    min: 18,
+    ejemplos: [
+      'recortar_historial([{"role": "user", "content": "hola"}], 1000)',
+      'guardar_memoria({"nombre": "Ana"}, "memoria.json")',
+      'cargar_memoria("memoria.json")',
+      'cargar_memoria("no_existe.json")',
+    ],
+    video: [
+      {
+        titulo: 'La idea: una mochila pequeña',
+        codigo: `texto = "Hola, ¿qué tal estás hoy?"
+len(texto)         # 25 letras
+len(texto) // 4    # unos 6 tokens`,
+        subtitulos: [
+          'El modelo lee en tokens, y en cada llamada solo le caben unos cuantos.',
+          'Además, cada token se paga.',
+          'Una cuenta rápida: un token son unas 4 letras.',
+          'El tamaño de una charla es la suma de las letras de todos los mensajes, entre 4.',
+        ],
+      },
+      {
+        titulo: 'Partir en dos y resumir',
+        codigo: `dias = ["lun", "mar", "mié", "jue", "vie"]
+dias[:-2]      # ['lun', 'mar', 'mié']   los viejos
+dias[-2:]      # ['jue', 'vie']          los recientes
+
+nota = {"role": "user", "content": "Antes: " + resumir(viejos)}
+nueva = [nota] + recientes`,
+        subtitulos: [
+          'Si la charla cabe, se deja como está.',
+          'Si no cabe, los últimos mensajes se conservan enteros.',
+          'Los antiguos se convierten en un solo mensaje con su resumen.',
+          'resumir puede ser otra llamada al modelo.',
+        ],
+      },
+      {
+        titulo: 'Guardar entre sesiones',
+        codigo: `import json
+
+with open("agenda.json", "w", encoding="utf-8") as f:
+    json.dump({"cumple": "3 de mayo"}, f)
+
+with open("agenda.json", encoding="utf-8") as f:
+    agenda = json.load(f)`,
+        subtitulos: [
+          'Lo que está en variables se pierde al cerrar el programa.',
+          'open con "w" abre un archivo para escribir; sin ella, para leer.',
+          'json.dump escribe el diccionario en el archivo.',
+          'json.load lo lee y te lo devuelve tal como era.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `open("agenda.json")        # la primera vez: FileNotFoundError
+
+try:
+    with open("agenda.json", encoding="utf-8") as f:
+        agenda = json.load(f)
+except FileNotFoundError:
+    agenda = {}            # empezamos en blanco`,
+        subtitulos: [
+          'El error más común: olvidar que la primera vez no hay archivo.',
+          'Se atrapa ese error y se empieza con la memoria vacía.',
+          'Otro error: resumir también lo reciente. El agente pierde el hilo.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `paginas = ["a" * 40, "b" * 40, "c" * 40, "d" * 8]
+tope = 20
+total = len("".join(paginas)) // 4
+if total > tope:
+    viejas = paginas[:-2]
+    recientes = paginas[-2:]
+    nota = "resumen de " + str(len(viejas))
+    paginas = [nota] + recientes
+print(len(paginas), total)`,
+      titulo: 'Encoger un diario',
+      notas: {
+        1: 'Cuatro páginas de un diario.',
+        2: 'El presupuesto: caben 20 tokens.',
+        3: 'Pega todo, cuenta las letras y divide entre 4. Sale 32.',
+        4: '¿Se pasa del presupuesto? Sí.',
+        5: 'Aparta todas menos las dos últimas.',
+        6: 'Las dos últimas se quedan enteras.',
+        7: 'En un agente de verdad, aquí el modelo escribiría el resumen.',
+        8: 'La nueva lista: el resumen delante y lo reciente detrás.',
+        9: 'Quedan 3 páginas en vez de 4.',
+        fin: 'Fin. Se encogió lo viejo sin tocar lo último.',
+      },
+    },
+    quiz: {
+      pregunta: 'Con la lista [1, 2, 3, 4, 5], ¿cuáles son los viejos si conservas 2?',
+      expr: '[1, 2, 3, 4, 5][:-2]',
+      opciones: ['[1, 2, 3]', '[4, 5]', '[3, 4, 5]'],
+      correcta: 0,
+      porque: [
+        'Eso es. [:-2] es todo menos los dos últimos.',
+        'Esos son los recientes: [-2:].',
+        'Ahí se cuelan los recientes: solo salen de la lista los dos primeros.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa: **acortar** encoge unas notas si se pasan, **guardar** las escribe en un archivo y **abrir** las lee (si no hay archivo, devuelve {}). La función **resumir** ya existe.',
+      codigo: `import json
+
+def acortar(notas, tope, quedan=2):
+    if len("".join(notas)) // ___ <= tope:
+        return ___
+    viejas = notas[:___quedan]
+    recientes = notas[-quedan___]
+    return [resumir(viejas)] + recientes
+
+def guardar(agenda, ruta):
+    with open(ruta, "___", encoding="utf-8") as f:
+        json.___(agenda, f)
+
+def abrir(ruta):
+    try:
+        with open(ruta, encoding="utf-8") as f:
+            return json.___(f)
+    except ___:
+        return {}`,
+      huecos: [
+        { ok: ['4'], pista: 'Cuántas letras hay, más o menos, en un token.' },
+        { ok: ['notas'], pista: 'Si caben, se devuelven tal cual llegaron.' },
+        { ok: ['-'], pista: 'El signo para contar desde el final.' },
+        { ok: [':'], pista: 'El signo que dice "desde ahí hasta el final".' },
+        { ok: ['w'], pista: 'La letra de "escribir" (write).' },
+        { ok: ['dump'], pista: 'La función de json que escribe en un archivo.' },
+        { ok: ['load'], pista: 'La función de json que lee de un archivo.' },
+        { ok: ['FileNotFoundError'], pista: 'El error de "archivo no encontrado", en inglés y junto.' },
+      ],
+      comprueba: '(globals().update(resumir=lambda v: "R" + str(len(v))) or True) and acortar(["a" * 40] * 4, 10) == ["R2", "a" * 40, "a" * 40] and acortar(["hola"], 10) == ["hola"] and guardar({"a": 1}, __import__("os").devnull) is None and abrir("no-hay-tal-archivo.json") == {}',
+    },
+  },
+
+  'ag-6': {
+    corto: 'Exámenes y permisos',
+    min: 20,
+    ejemplos: [
+      'evaluar(lambda texto: "son 5", [{"entrada": "2+3", "esperado": "5"}])',
+      'evaluar(lambda texto: "no sé", [{"entrada": "2+3", "esperado": "5"}])',
+    ],
+    video: [
+      {
+        titulo: 'La idea: un examen para tu agente',
+        codigo: `preguntas = [
+    {"entrada": "capital de Francia", "esperado": "París"},
+    {"entrada": "capital de Italia", "esperado": "Roma"},
+]`,
+        subtitulos: [
+          'Un agente no responde siempre igual: mirar una respuesta a ojo no basta.',
+          'Se prepara una lista de casos: qué se le pide y qué esperas ver.',
+          'Esos exámenes se llaman evals y se pasan después de cada cambio.',
+          'Un criterio sencillo: que lo esperado aparezca dentro de la respuesta.',
+        ],
+      },
+      {
+        titulo: 'Poner la nota',
+        codigo: `puntos = 0
+for pregunta in preguntas:
+    respuesta = robot(pregunta["entrada"])
+    if pregunta["esperado"] in respuesta:
+        puntos += 1
+
+nota = puntos / len(preguntas) * 100`,
+        subtitulos: [
+          'La función que examina recibe al propio agente como argumento y lo llama.',
+          'in pregunta si un texto aparece dentro de otro.',
+          'Aciertos entre el total, por 100: el porcentaje.',
+          'En el reto, la lista se llama casos.',
+        ],
+      },
+      {
+        titulo: 'Quién puede hacer qué',
+        codigo: `permitidas = {"mirar_hora", "leer_nota", "tirar_papeles"}
+delicadas = {"tirar_papeles"}
+
+# no está en permitidas   ->  NO
+# está en delicadas       ->  preguntar a una persona: aprobar(...)
+# lo demás                ->  adelante
+
+registrar("negada: formatear")     # apuntar cada decisión`,
+        subtitulos: [
+          'Una lista de permitidas (allowlist): lo que no está en ella no se ejecuta.',
+          'Lo que no se puede deshacer, como borrar, enviar o pagar, lo aprueba una persona.',
+          'La aprobación puede ser una función que recibes y que responde True o False.',
+          'Cada decisión se apunta en un registro: así luego sabes qué pasó y por qué.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `# mal: prohíbes lo que conoces y dejas pasar el resto
+if nombre == "borrar_todo":
+    return False
+return True
+
+# bien: solo pasa lo que está en la lista
+if nombre not in permitidas:
+    return False`,
+        subtitulos: [
+          'El error más común: hacer una lista de prohibidas.',
+          'Mañana habrá una herramienta nueva y pasará sin que nadie la mire.',
+          'Un texto malicioso puede convencer al modelo: el permiso lo decide tu código, no él.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `def robot(texto):
+    return "La respuesta es 4"
+
+preguntas = [("2+2", "4"), ("3+3", "6")]
+puntos = 0
+for entrada, esperado in preguntas:
+    if esperado in robot(entrada):
+        puntos += 1
+print(puntos / len(preguntas) * 100)`,
+      titulo: 'Examinar a un robot terco',
+      notas: {
+        4: 'Dos casos: lo que se pregunta y lo que se espera.',
+        5: 'Todavía no hay aciertos.',
+        6: 'Toma el siguiente caso. Si no quedan, sale.',
+        7: '¿Aparece lo esperado en la respuesta del robot?',
+        2: 'El robot contesta siempre lo mismo.',
+        8: 'Apareció: suma un acierto.',
+        9: 'Aciertos entre casos, por 100.',
+        fin: 'Fin. Salió 50.0: acertó uno de dos, y el examen lo destapó.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Qué nota sacó el robot?',
+      expr: 'puntos / len(preguntas) * 100',
+      opciones: ['100.0', '50.0', '1'],
+      correcta: 1,
+      porque: [
+        'Contestó "4" a las dos, pero en 3+3 se esperaba "6".',
+        'Eso es. Un acierto de dos casos.',
+        '1 es el número de aciertos; la nota es el porcentaje.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa los permisos de un álbum de fotos (**tirar_fotos** necesita aprobación) y su examen.',
+      codigo: `permitidas = {"ver_fotos", "contar", "tirar_fotos"}
+delicadas = {"tirar_fotos"}
+diario = []
+
+def registrar(hecho):
+    diario.___(hecho)
+
+def dejar(nombre, aprobar):
+    if nombre ___ permitidas:
+        registrar("negada: " + nombre)
+        return ___
+    if nombre in delicadas:
+        si = ___(nombre)
+        registrar("preguntada: " + nombre)
+        return si
+    registrar("permitida: " + nombre)
+    return True
+
+def puntuar(robot, preguntas):
+    puntos = 0
+    for p in preguntas:
+        if p["esperado"] ___ robot(p["entrada"]):
+            puntos += 1
+    return puntos / ___(preguntas) * 100`,
+      huecos: [
+        { ok: ['append'], pista: 'El método que añade al final de una lista.' },
+        { ok: ['not in'], pista: 'Dos palabras: "no está en".' },
+        { ok: ['False'], pista: 'La respuesta es "no".' },
+        { ok: ['aprobar'], pista: 'La función que recibes para preguntar a una persona.' },
+        { ok: ['in'], pista: 'La palabra que pregunta si algo aparece dentro.' },
+        { ok: ['len'], pista: 'La función que cuenta los casos.' },
+      ],
+      comprueba: 'dejar("formatear", lambda n: True) is False and dejar("contar", lambda n: False) is True and dejar("tirar_fotos", lambda n: False) is False and len(diario) == 3 and puntuar(lambda t: t, [{"entrada": "ab", "esperado": "a"}, {"entrada": "c", "esperado": "z"}]) == 50',
+    },
+  },
 };
