@@ -686,4 +686,275 @@ aws s3 ___ s3://musica-teo ___`,
       ],
     },
   },
+
+  'cl-8': {
+    corto: 'Terminal de Azure',
+    min: 7,
+    video: [
+      {
+        titulo: 'La idea: todo en una carpeta',
+        codigo: `grupo de recursos
+  ├─ la app
+  ├─ la base de datos
+  └─ los archivos`,
+        subtitulos: [
+          'En Azure todo vive dentro de un grupo de recursos.',
+          'Es como una carpeta del proyecto: lo que creas va dentro.',
+          'Si borras la carpeta, se borra todo lo que tiene.',
+        ],
+      },
+      {
+        titulo: 'Entrar y crear el grupo',
+        codigo: `az login
+az group create --name rg-recetas --location northeurope
+az group list --output table`,
+        subtitulos: [
+          'Los comandos siguen el patrón: az, cosa, acción y opciones.',
+          'login abre el navegador para que entres con tu cuenta.',
+          '--location es la región: dónde están los ordenadores.',
+          'list enseña tus grupos; --output table los pone en forma de tabla.',
+        ],
+      },
+      {
+        titulo: 'Subir tu app',
+        codigo: `az containerapp up --name recetas --resource-group rg-recetas --source .`,
+        subtitulos: [
+          'containerapp up construye tu app y la publica con una URL.',
+          '--name es el nombre de la app y --resource-group, en qué carpeta va.',
+          '--source . significa "usa el código y el Dockerfile de la carpeta donde estoy".',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `az containerapp delete --name recetas ...   # queda lo demás creado
+az group delete --name rg-recetas           # se va todo`,
+        subtitulos: [
+          'El error más común: borrar solo la app y dejar lo demás encendido.',
+          'Al desplegar se crean más cosas de apoyo, que pueden costar dinero.',
+          'Si el grupo era solo para practicar, borra el grupo entero.',
+          'Y comprueba antes con az account show en qué cuenta estás.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `az account show
+az group create -n rg-blog -l spaincentral
+az containerapp up -n blog -g rg-blog --source .
+az group delete -n rg-blog`,
+      titulo: 'Una práctica de principio a fin',
+      ayuda: 'Usa las formas cortas: -n es --name, -l es --location y -g es --resource-group.',
+      rotulo: 'Qué hay en Azure',
+      pasos: [
+        { l: 1, m: [['sesión', 'comprobada']], nota: 'Mira con qué cuenta vas a crear cosas.' },
+        { l: 2, m: [['grupo', 'rg-blog (vacío)']], nota: 'Se crea la carpeta del proyecto en una región.' },
+        { l: 3, m: [['grupo', 'rg-blog'], ['dentro', 'app blog y su apoyo']], s: 'URL pública de la app', nota: 'Construye desde la carpeta actual y publica.' },
+        { l: 4, m: [['grupo', 'borrado']], nota: 'Azure pide confirmación y borra el grupo con todo lo de dentro.' },
+        { l: null, m: [['recursos encendidos', 'ninguno de este grupo']], nota: 'Una sola orden y no queda nada olvidado.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Qué pasa al borrar un grupo de recursos?',
+      opciones: ['Solo se borra el nombre de la carpeta', 'Se borra todo lo que había dentro', 'Se apaga, pero se puede volver a encender'],
+      correcta: 1,
+      porque: [
+        'El grupo no es una etiqueta: contiene los recursos.',
+        'Eso es. Por eso es cómodo para practicar y peligroso en producción.',
+        'Borrar no es apagar.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa: entra, crea el grupo **rg-juego** en **francecentral**, despliega la app **juego** desde la carpeta actual y bórralo todo.',
+      codigo: `az ___
+az group ___ --name rg-juego --___ francecentral
+az containerapp ___ --name juego --resource-group rg-juego --source ___
+az group ___ --name rg-juego`,
+      huecos: [
+        { ok: ['login'], pista: 'Iniciar sesión, en una palabra.' },
+        { ok: ['create'], pista: '"Crear" en inglés.' },
+        { ok: ['location'], pista: 'La opción de la región.' },
+        { ok: ['up'], pista: 'La acción que construye y publica: dos letras.' },
+        { ok: ['.', './'], pista: 'La carpeta donde estás.' },
+        { ok: ['delete'], pista: '"Borrar" en inglés.' },
+      ],
+    },
+  },
+
+  'cl-9': {
+    corto: 'Desplegar en Cloud Run',
+    min: 8,
+    video: [
+      {
+        titulo: 'La idea: entregas el código',
+        codigo: `tu carpeta con Dockerfile  ->  Cloud Run  ->  https://...`,
+        subtitulos: [
+          'Cloud Run es el servicio de Google que ejecuta contenedores.',
+          'Le entregas tu carpeta, construye la imagen y te da una dirección web.',
+          'No tienes que cuidar ningún servidor.',
+        ],
+      },
+      {
+        titulo: 'Entrar y elegir proyecto',
+        codigo: `gcloud auth login
+gcloud config set project demo-clase
+gcloud config list`,
+        subtitulos: [
+          'Los comandos de Google empiezan por gcloud.',
+          'En Google todo vive dentro de un proyecto.',
+          'config set project elige dónde vas a trabajar y config list lo confirma.',
+        ],
+      },
+      {
+        titulo: 'Desplegar, mirar y borrar',
+        codigo: `gcloud run deploy blog --source . --region us-central1 --allow-unauthenticated
+gcloud run services list
+gcloud run services delete blog --region us-central1`,
+        subtitulos: [
+          'deploy publica el servicio con el nombre que digas.',
+          '--source . usa la carpeta actual y --region elige dónde corre.',
+          '--allow-unauthenticated deja entrar a cualquiera. Sin eso, la URL pide permisos.',
+          'services list enseña lo desplegado y services delete lo borra.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `port = 5000                                   # mal: puerto fijo
+port = int(os.environ.get("PORT", 8080))      # bien
+app.run(host="0.0.0.0", port=port)            # y abierto a fuera`,
+        subtitulos: [
+          'El error más común: escribir un puerto fijo en la app.',
+          'Cloud Run dice en la variable PORT en qué puerto hay que escuchar.',
+          'La app debe leerla y escuchar en 0.0.0.0; si no, el despliegue falla.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `gcloud auth login
+gcloud config set project demo-clase
+gcloud run deploy foro --source . --region europe-southwest1
+gcloud run services list`,
+      titulo: 'Un despliegue privado',
+      rotulo: 'Qué hay en Google Cloud',
+      pasos: [
+        { l: 1, m: [['sesión', 'iniciada']], nota: 'Se abre el navegador para entrar.' },
+        { l: 2, m: [['proyecto', 'demo-clase']], nota: 'Todo lo siguiente irá a este proyecto.' },
+        { l: 3, m: [['servicio', 'foro'], ['región', 'Madrid'], ['acceso', 'solo con permiso']], nota: 'Construye desde la carpeta actual. Al no pedir acceso libre, queda privado (si pregunta, se contesta que no).' },
+        { l: 4, m: [['servicios', 'foro']], nota: 'La lista confirma que está desplegado.' },
+        { l: null, m: [['para borrarlo', 'run services delete, con su región']], nota: 'Cuando acabes de practicar, bórralo.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Para qué sirve --allow-unauthenticated?',
+      opciones: ['Para que cualquiera pueda abrir la URL', 'Para entrar en gcloud sin contraseña', 'Para borrar sin que pregunte'],
+      correcta: 0,
+      porque: [
+        'Eso es. Es lo normal en una web pública.',
+        'La sesión se inicia con gcloud auth login.',
+        'No tiene que ver con borrar.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el despliegue público del servicio **menu** y el puerto que debe leer la app.',
+      codigo: `gcloud ___ login
+gcloud config set ___ bar-pepe
+gcloud run ___ menu --source . --region us-east1 --___
+# La app escucha en el puerto de la variable ___`,
+      huecos: [
+        { ok: ['auth'], pista: 'La parte de gcloud que se ocupa de identificarte.' },
+        { ok: ['project'], pista: '"Proyecto" en inglés.' },
+        { ok: ['deploy'], pista: '"Desplegar" en inglés.' },
+        { ok: ['allow-unauthenticated'], pista: '"Permitir sin identificarse": allow-...' },
+        { ok: ['PORT'], pista: '"Puerto" en inglés, en mayúsculas.' },
+      ],
+    },
+  },
+
+  'cl-10': {
+    corto: 'Gasto y seguridad',
+    min: 7,
+    video: [
+      {
+        titulo: 'La idea: la luz encendida',
+        codigo: `encendido y olvidado  ->  sigue cobrando
+clave filtrada        ->  otro gasta a tu nombre`,
+        subtitulos: [
+          'En la nube pagas por uso, como la luz de casa.',
+          'Los dos sustos típicos son olvidar algo encendido y que entren en tu cuenta.',
+          'Antes de crear nada, se preparan las defensas.',
+        ],
+      },
+      {
+        titulo: 'Gasto: aviso y orden',
+        codigo: `Alerta de presupuesto -> correo al pasar de una cifra
+Etiqueta curso=web    -> sabes de qué proyecto es cada cosa`,
+        subtitulos: [
+          'Una alerta de presupuesto te escribe cuando el gasto llega a la cifra que pongas.',
+          'Ojo: avisa, pero no apaga nada.',
+          'Una etiqueta es una pegatina en cada recurso. Así la factura se entiende.',
+        ],
+      },
+      {
+        titulo: 'La cuenta y las claves',
+        codigo: `cuenta principal (root) -> con MFA y guardada
+día a día               -> un usuario con lo justo
+claves                  -> fuera del código`,
+        subtitulos: [
+          'MFA pide una segunda prueba al entrar, por ejemplo un código del móvil.',
+          'La cuenta principal lo puede todo: se usa lo menos posible.',
+          'Las claves en el código acaban en Git, y hay robots buscándolas.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `# mal
+"Cierro el navegador y ya está."
+
+# bien
+Borrar lo creado y revisar la factura.`,
+        subtitulos: [
+          'El error más común: creer que al cerrar la web se apaga todo.',
+          'Los recursos siguen encendidos y cobrando hasta que los borras.',
+          'Otro: borrar el commit con una clave y pensar que basta. Hay que desactivar la clave.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Marta crea una máquina para una clase.
+No tiene alerta de presupuesto.
+La deja encendida y sin etiquetas.
+Un mes después llega el cargo.`,
+      titulo: 'Qué le faltó a Marta',
+      ayuda: 'Avanza y mira qué habría evitado cada susto.',
+      rotulo: 'Lección aprendida',
+      pasos: [
+        { l: 1, m: [['creado', '1 máquina']], nota: 'Crear es fácil y rápido: por eso hay que apuntar lo que creas.' },
+        { l: 2, m: [['faltó', 'una alerta']], nota: 'Con un aviso se habría enterado a los pocos días, no al mes.' },
+        { l: 3, m: [['faltó', 'borrar al terminar'], ['faltó', 'etiquetar']], nota: 'Sin etiqueta cuesta saber qué era esa máquina y para qué.' },
+        { l: 4, m: [['resultado', 'dinero gastado sin usar nada']], nota: 'La máquina cobra mientras exista y esté encendida, la uses o no.' },
+        { l: null, m: [['regla', 'avisar, proteger, etiquetar y borrar']], nota: 'Esa rutina se hace siempre, antes y después de practicar.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Se te ha subido una clave de acceso a GitHub. ¿Qué haces primero?',
+      opciones: ['Borrar el commit y listo', 'Desactivar esa clave en ese momento', 'Esperar a ver si llega algún cargo'],
+      correcta: 1,
+      porque: [
+        'La clave ya pudo ser copiada y sigue funcionando.',
+        'Eso es. Una clave desactivada ya no le sirve a nadie.',
+        'Cuando llegue el cargo ya será tarde.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa las reglas que **un equipo de la oficina** pega en la pared.',
+      codigo: `Una alerta de ___ para enterarnos del gasto.
+___ en todas las cuentas: contraseña y código del móvil.
+La cuenta ___ no se usa a diario.
+Las claves nunca se suben a ___.`,
+      huecos: [
+        { ok: ['presupuesto'], pista: 'El límite de dinero que te propones gastar.' },
+        { ok: ['MFA', 'mfa', '2FA'], pista: 'Tres letras: doble factor.' },
+        { ok: ['root', 'raíz', 'raiz', 'principal'], pista: 'La que lo puede todo; en inglés, "raíz".' },
+        { ok: ['Git', 'git', 'GitHub'], pista: 'Donde se guarda el historial del código.' },
+      ],
+    },
+  },
 };
