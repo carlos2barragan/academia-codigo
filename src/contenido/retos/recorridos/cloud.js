@@ -276,4 +276,414 @@ La web, con su Dockerfile -> Cloud ___`,
       ],
     },
   },
+
+  'cl-4': {
+    corto: 'Tu primera Lambda',
+    min: 8,
+    ejemplos: ['lambda_handler({"queryStringParameters": {"nombre": "Ana"}}, None)', 'lambda_handler({"queryStringParameters": None}, None)'],
+    video: [
+      {
+        titulo: 'La idea: un timbre',
+        codigo: `llega una petición -> AWS llama a tu función -> tu función responde`,
+        subtitulos: [
+          'Lambda es una función tuya que AWS ejecuta cuando alguien llama al timbre.',
+          'event trae lo que ha llegado. Es un diccionario normal de Python.',
+          'context trae datos de la ejecución. Al empezar casi no se usa, pero hay que recibirlo.',
+          'La función se suele llamar lambda_handler.',
+        ],
+      },
+      {
+        titulo: 'Leer lo que llega en la URL',
+        codigo: `# la URL es  .../clima?ciudad=Quito
+params = event.get("queryStringParameters") or {}
+ciudad = params.get("ciudad", "Lima")`,
+        subtitulos: [
+          'Lo que va detrás de ? en la URL llega en queryStringParameters.',
+          'Si no hay nada detrás de ?, puede venir como None.',
+          'or {} lo cambia por un diccionario vacío, y así .get no falla.',
+          'El segundo dato de .get es lo que se usa si no llegó el parámetro.',
+        ],
+      },
+      {
+        titulo: 'Responder como una web',
+        codigo: `return {
+    "statusCode": 200,
+    "body": json.dumps({"ciudad": ciudad}),
+}`,
+        subtitulos: [
+          'La respuesta es un diccionario.',
+          'statusCode es el código HTTP: 200 significa que todo fue bien.',
+          'body es lo que recibe quien llamó, y tiene que ser texto.',
+          'json.dumps convierte un diccionario en texto. Hace falta import json arriba.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `params = event["queryStringParameters"]
+params.get("ciudad")      # mal: si es None, la función se rompe
+
+"body": {"ciudad": "Quito"}              # mal: es un diccionario
+"body": json.dumps({"ciudad": "Quito"})  # bien: es texto`,
+        subtitulos: [
+          'El error más común: no contar con que no llegue ningún parámetro.',
+          'El otro: devolver el body como diccionario.',
+          'En los dos casos quien llama recibe un error en vez de tu respuesta.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `import json
+
+def manejador(event, context):
+    params = event.get("queryStringParameters") or {}
+    ciudad = params.get("ciudad", "Lima")
+    texto = json.dumps({"destino": ciudad})
+    return {"statusCode": 200, "body": texto}
+
+respuesta = manejador({"queryStringParameters": None}, None)
+print(respuesta["body"])`,
+      notas: {
+        1: 'Trae la herramienta para convertir datos en texto JSON.',
+        9: 'Hacemos de AWS: llamamos a la función con una petición sin parámetros.',
+        4: 'Llegó None, así que or {} deja params como un diccionario vacío.',
+        5: 'No hay "ciudad" en params, así que usa "Lima".',
+        6: 'Convierte el diccionario en un texto.',
+        7: 'Devuelve el código 200 y el texto como cuerpo.',
+        10: 'Enseña el cuerpo de la respuesta.',
+        fin: 'Fin. Aunque no llegó nada, la función respondió bien.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Qué vale el body si llega ?ciudad=Quito?',
+      expr: 'manejador({"queryStringParameters": {"ciudad": "Quito"}}, None)["body"]',
+      opciones: ['{"destino": "Quito"}', '\'{"destino": "Quito"}\'', '"Quito"'],
+      correcta: 1,
+      porque: [
+        'Eso sería un diccionario. json.dumps lo convirtió en texto.',
+        'Eso es. Es un texto con forma de JSON.',
+        'El body lleva todo el JSON, no solo el nombre de la ciudad.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa una función que lee **producto** de la URL (si no llega, **"pan"**) y responde con ese dato en JSON.',
+      codigo: `import json
+
+def consulta(event, context):
+    params = event.get("___") or {}
+    producto = params.___("producto", "pan")
+    return {
+        "___": 200,
+        "body": json.___({"producto": producto}),
+    }`,
+      huecos: [
+        { ok: ['queryStringParameters'], pista: 'La clave del evento donde llegan los parámetros de la URL, con mayúsculas en String y Parameters.' },
+        { ok: ['get'], pista: 'El método que permite dar un valor por defecto.' },
+        { ok: ['statusCode'], pista: 'La clave del código HTTP, con C mayúscula en Code.' },
+        { ok: ['dumps'], pista: 'La función de json que convierte en texto.' },
+      ],
+      comprueba: 'json.loads(consulta({"queryStringParameters": None}, None)["body"]) == {"producto": "pan"} and json.loads(consulta({"queryStringParameters": {"producto": "te"}}, None)["body"]) == {"producto": "te"} and consulta({}, None)["statusCode"] == 200',
+    },
+  },
+
+  'cl-5': {
+    corto: 'Permisos IAM',
+    min: 8,
+    video: [
+      {
+        titulo: 'La idea: las llaves justas',
+        codigo: `¿Quién?    la app
+¿Qué puede hacer?   solo lo que necesita
+¿Sobre qué?   solo ese recurso`,
+        subtitulos: [
+          'IAM es el sistema de permisos de AWS.',
+          'Es como dar llaves: al repartidor le abres el portal, no toda la casa.',
+          'A esto se le llama mínimo privilegio: si roban la llave, el daño es pequeño.',
+        ],
+      },
+      {
+        titulo: 'La forma de una política',
+        codigo: `{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::subidas-club/*"
+    }
+  ]
+}`,
+        subtitulos: [
+          'Version es siempre 2012-10-17: es la versión del lenguaje.',
+          'Statement es una lista de permisos. Effect Allow significa "permitir".',
+          'Action es lo que se puede hacer. Aquí, subir archivos.',
+          'Resource es sobre qué. Su nombre completo se llama ARN.',
+        ],
+      },
+      {
+        titulo: 'El bucket o lo de dentro',
+        codigo: `arn:aws:s3:::subidas-club      # el bucket (la carpeta grande)
+arn:aws:s3:::subidas-club/*    # los archivos de dentro
+
+# listar  -> sobre el bucket
+# leer, subir, borrar archivos -> sobre /*`,
+        subtitulos: [
+          'Un bucket es un cajón de S3 donde se guardan archivos.',
+          'Ver la lista de lo que hay es una acción sobre el cajón.',
+          'Tocar un archivo es una acción sobre lo de dentro, con /*.',
+          'Si necesitas dos permisos distintos, pones dos bloques en Statement, separados por una coma.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `"Action": "*",     "Resource": "*"      // mal: puede hacer de todo
+"Action": "s3:*"                       // mal: también puede borrar`,
+        subtitulos: [
+          'El error más común: poner un asterisco para que funcione rápido.',
+          'Con eso, un fallo en tu app puede borrar o leer toda la cuenta.',
+          'Escribe cada acción por su nombre.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Effect": "Allow", "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::copias-club" },
+    { "Effect": "Allow", "Action": "s3:DeleteObject",
+      "Resource": "arn:aws:s3:::copias-club/*" }
+  ]
+}`,
+      titulo: 'Un limpiador de copias viejas',
+      ayuda: 'Avanza y mira qué se le permite a este programa.',
+      rotulo: 'Permisos concedidos',
+      pasos: [
+        { l: 2, m: [['permisos', 'ninguno']], nota: 'En AWS todo empieza prohibido. Solo vale lo que se permite.' },
+        { l: 4, m: [['listar', 'sí']], nota: 'Primer bloque: puede ver qué archivos hay.' },
+        { l: 5, m: [['listar', 'sí, en copias-club']], nota: 'Listar va sobre el bucket, sin /*.' },
+        { l: 6, m: [['listar', 'sí, en copias-club'], ['borrar', 'sí']], nota: 'Segundo bloque, separado del primero por una coma.' },
+        { l: 7, m: [['listar', 'sí, en copias-club'], ['borrar', 'sus archivos']], nota: 'Borrar archivos va sobre lo de dentro, con /*.' },
+        { l: null, m: [['leer archivos', 'no'], ['subir', 'no']], nota: 'Lo que no se escribe sigue prohibido.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Sobre qué recurso se da el permiso de listar un bucket llamado actas?',
+      opciones: ['arn:aws:s3:::actas', 'arn:aws:s3:::actas/*', '*'],
+      correcta: 0,
+      porque: [
+        'Eso es. Listar es una acción sobre el bucket.',
+        'Con /* hablas de los archivos de dentro, no de la lista.',
+        'Un asterisco daría el permiso sobre cualquier bucket.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Un programa solo debe **subir** archivos al bucket **tickets-bar**. Completa la política.',
+      codigo: `{
+  "Version": "___",
+  "Statement": [
+    {
+      "Effect": "___",
+      "Action": "s3:___",
+      "Resource": "arn:aws:s3:::tickets-bar___"
+    }
+  ]
+}`,
+      huecos: [
+        { ok: ['2012-10-17'], pista: 'La versión del lenguaje de políticas: año, mes y día.' },
+        { ok: ['Allow'], pista: '"Permitir" en inglés, con mayúscula.' },
+        { ok: ['PutObject'], pista: 'La acción de subir un archivo: "poner objeto".' },
+        { ok: ['/*'], pista: 'Hay que señalar los archivos de dentro del bucket.' },
+      ],
+    },
+  },
+
+  'cl-6': {
+    corto: 'La red de tu app',
+    min: 9,
+    video: [
+      {
+        titulo: 'La idea: un edificio',
+        codigo: `Internet
+   |
+[ recepción ]     <- subred pública: se ve desde la calle
+   |
+[ oficinas ]      <- subred privada: solo se entra por recepción`,
+        subtitulos: [
+          'Tu red privada en la nube se llama VPC en AWS y Google, y VNet en Azure.',
+          'Dentro la divides en subredes.',
+          'En la pública va solo lo que debe verse desde internet.',
+        ],
+      },
+      {
+        titulo: 'Quién va en cada sitio',
+        codigo: `Subred pública:   balanceador de carga
+Subred privada:   la app
+Subred privada:   la base de datos`,
+        subtitulos: [
+          'El balanceador recibe las visitas y las reparte entre las copias de la app.',
+          'La app y la base de datos no tienen entrada desde internet.',
+          'Así nadie de fuera puede llamar a la puerta de tu base de datos.',
+        ],
+      },
+      {
+        titulo: 'Puertas, zonas y copias',
+        codigo: `Grupo de seguridad = lista de quién puede entrar y por qué puerto
+Zonas de disponibilidad = centros de datos separados
+Copia de seguridad = solo cuenta si sabes restaurarla`,
+        subtitulos: [
+          'Un grupo de seguridad empieza con todo cerrado; abres lo justo.',
+          'A internet se abre solo el 443, que es HTTPS. Cada pieza interior admite solo a la anterior.',
+          'Con la app en dos zonas, si un centro de datos cae, la otra sigue.',
+          'Las copias deben ser automáticas y hay que probar a restaurarlas.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `puerto de la base de datos  <- 0.0.0.0/0     # mal: todo internet
+puerto 22 (SSH)             <- 0.0.0.0/0     # mal
+puerto 443 del balanceador  <- 0.0.0.0/0     # bien`,
+        subtitulos: [
+          'El error más común: abrir un puerto a todo internet para probar y dejarlo así.',
+          '0.0.0.0/0 quiere decir "cualquiera".',
+          'Solo la puerta de entrada de la web debe estar abierta a cualquiera.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Internet -> Application Gateway (443)
+Application Gateway -> web (puerto 3000)
+web -> MySQL (puerto 3306)
+web y MySQL en la subred privada
+Dos zonas y copia cada noche`,
+      titulo: 'Sigue a una visita',
+      ayuda: 'Es una app de reservas en Azure. Avanza y mira qué se va protegiendo.',
+      rotulo: 'Reglas decididas',
+      pasos: [
+        { l: 1, m: [['balanceador', 'admite 443 de cualquiera']], nota: 'Application Gateway es el balanceador de Azure. Es lo único que da a la calle.' },
+        { l: 2, m: [['balanceador', 'admite 443 de cualquiera'], ['web', 'admite 3000 solo del balanceador']], nota: 'La app no acepta visitas directas.' },
+        { l: 3, m: [['web', 'solo del balanceador'], ['MySQL', 'admite 3306 solo de la web']], nota: 'La base de datos solo habla con la app.' },
+        { l: 4, m: [['desde internet', 'no se llega a web ni a MySQL']], nota: 'Estar en la subred privada es una segunda protección.' },
+        { l: 5, m: [['si cae un centro', 'sigue la otra zona'], ['si se pierden datos', 'se restaura la copia']], nota: 'Zonas para que no se pare; copias para no perder los datos.' },
+        { l: null, m: [['puerta abierta', 'solo el 443']], nota: 'Este es el diseño de tres capas que esperan oír en una entrevista.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Qué debe poder entrar a la base de datos?',
+      opciones: ['Cualquiera que sepa la contraseña', 'Solo la app', 'Solo el balanceador'],
+      correcta: 1,
+      porque: [
+        'La contraseña no basta: se puede adivinar o filtrar.',
+        'Eso es. Cada pieza admite solo a la que va justo antes.',
+        'El balanceador habla con la app, no con la base de datos.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el diseño de una **intranet de un colegio** con base de datos MySQL.',
+      codigo: `Red privada en Azure:        ___
+En la subred pública va solo el ___ de carga
+Puerto abierto a internet:   ___ (HTTPS)
+MySQL (3306) admite solo a:  la ___
+Para aguantar una caída:     dos ___ de disponibilidad`,
+      huecos: [
+        { ok: ['VNet', 'vnet'], pista: 'En Azure la red privada no se llama VPC.' },
+        { ok: ['balanceador'], pista: 'La pieza que reparte las visitas.' },
+        { ok: ['443'], pista: 'El número del puerto de HTTPS.' },
+        { ok: ['app', 'aplicación', 'aplicacion', 'web'], pista: 'La pieza que va justo antes de la base de datos.' },
+        { ok: ['zonas'], pista: 'Centros de datos separados.' },
+      ],
+    },
+  },
+
+  'cl-7': {
+    corto: 'Terminal de AWS',
+    min: 7,
+    video: [
+      {
+        titulo: 'La idea: aws, servicio, orden',
+        codigo: `aws <servicio> <orden> <datos>
+aws s3 ls`,
+        subtitulos: [
+          'Casi todo lo que haces en la web de AWS se puede escribir como comando.',
+          'Todos empiezan por aws, luego el servicio y luego la orden.',
+          'En el trabajo se usa porque se puede repetir y revisar.',
+        ],
+      },
+      {
+        titulo: 'Antes de nada: ¿quién soy?',
+        codigo: `aws configure sso              # iniciar sesión
+aws sts get-caller-identity    # con qué cuenta estoy`,
+        subtitulos: [
+          'STS es el servicio que sabe quién eres.',
+          'get-caller-identity significa "dime la identidad del que llama".',
+          'Míralo siempre antes de crear o borrar: así no tocas la cuenta que no es.',
+        ],
+      },
+      {
+        titulo: 'Archivos en S3',
+        codigo: `aws s3 mb s3://apuntes-ana                  # crear bucket
+aws s3 cp tema1.pdf s3://apuntes-ana/       # subir
+aws s3 ls s3://apuntes-ana                  # listar
+aws s3 rm s3://apuntes-ana/tema1.pdf        # borrar un archivo
+aws s3 rb s3://apuntes-ana --force          # borrar el bucket entero`,
+        subtitulos: [
+          'mb es "make bucket" y rb, "remove bucket". cp, ls y rm son como en Linux.',
+          'Las rutas de S3 empiezan siempre por s3://.',
+          'En cp va primero de dónde y después a dónde.',
+          '--force borra antes lo que haya dentro y luego el bucket.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `aws s3 mb apuntes-ana          # mal: falta s3://
+aws s3 mb s3://apuntes-ana     # bien
+aws s3 rb s3://apuntes-ana     # falla si el bucket no está vacío`,
+        subtitulos: [
+          'El error más común: olvidar el s3:// delante del nombre.',
+          'Otro: borrar un bucket con cosas dentro sin --force.',
+          'Los nombres de bucket son únicos en el mundo: si está cogido, añade algo tuyo.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `aws s3 mb s3://recetas-leo
+aws s3 cp tarta.txt s3://recetas-leo/
+aws s3 ls s3://recetas-leo
+aws s3 rm s3://recetas-leo/tarta.txt
+aws s3 rb s3://recetas-leo`,
+      titulo: 'La vida de un bucket',
+      rotulo: 'Qué hay en AWS',
+      pasos: [
+        { l: 1, m: [['bucket', 'recetas-leo (vacío)']], s: 'make_bucket: recetas-leo', nota: 'Se crea el bucket.' },
+        { l: 2, m: [['bucket', 'recetas-leo'], ['dentro', 'tarta.txt']], nota: 'Se sube el archivo desde tu carpeta.' },
+        { l: 3, m: [['dentro', 'tarta.txt']], nota: 'ls enseña lo que hay.' },
+        { l: 4, m: [['dentro', 'nada']], nota: 'rm borra ese archivo.' },
+        { l: 5, m: [['bucket', 'borrado']], nota: 'Como ya está vacío, rb funciona sin --force.' },
+        { l: null, m: [['gasto pendiente', 'ninguno por este bucket']], nota: 'Borrar al terminar evita cargos olvidados.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Qué hace aws s3 cp foto.png s3://album-eva/ ?',
+      opciones: ['Descarga foto.png a tu ordenador', 'Crea el bucket album-eva', 'Sube foto.png al bucket'],
+      correcta: 2,
+      porque: [
+        'Para descargar, la ruta s3:// iría primero.',
+        'Crear un bucket se hace con mb.',
+        'Eso es. Primero va el origen y después el destino.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa: comprueba quién eres, crea el bucket **musica-teo**, sube **tema.mp3** y al final borra el bucket con todo.',
+      codigo: `aws sts get-___-identity
+aws s3 ___ s3://musica-teo
+aws s3 ___ tema.mp3 s3://musica-teo/
+aws s3 ___ s3://musica-teo ___`,
+      huecos: [
+        { ok: ['caller'], pista: '"El que llama", en inglés.' },
+        { ok: ['mb'], pista: 'Make bucket.' },
+        { ok: ['cp'], pista: 'El comando de copiar, como en Linux.' },
+        { ok: ['rb'], pista: 'Remove bucket.' },
+        { ok: ['--force'], pista: 'La opción que borra también lo de dentro.' },
+      ],
+    },
+  },
 };
