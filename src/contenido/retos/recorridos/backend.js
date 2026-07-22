@@ -822,4 +822,150 @@ print(atender("PATCH", "/libros/2"))`,
       comprueba: '(e := Estante()).pedir("POST", "/libros", {"nombre": "Momo"})[0] == 201 and e.pedir("PATCH", "/libros")[0] == 405 and e.pedir("GET", "/peliculas")[0] == 404 and e.pedir("DELETE", "/libros/1") == (204, None) and e.pedir("GET", "/libros/1")[0] == 404',
     },
   },
+
+  'bk-7': {
+    corto: 'SQL sin inyección',
+    min: 18,
+    ejemplos: [
+      '(repo := RepositorioUsuarios(sqlite3.connect(":memory:"))).crear("Ana", "ana@x.com")',
+      'repo.buscar_por_email("ana@x.com")',
+      'repo.listar()',
+    ],
+    video: [
+      {
+        titulo: 'La idea: un archivador con reglas',
+        codigo: `CREATE TABLE IF NOT EXISTS libros (
+    id INTEGER PRIMARY KEY,
+    titulo TEXT NOT NULL,
+    isbn TEXT NOT NULL UNIQUE
+);`,
+        subtitulos: [
+          'Una tabla es un archivador: cada fila es una ficha y cada columna un dato.',
+          'PRIMARY KEY numera sola cada fila. NOT NULL prohíbe dejar el dato vacío.',
+          'UNIQUE prohíbe repetir: la propia base vigila la regla.',
+          'IF NOT EXISTS la crea solo si no está. Un repositorio es una clase que guarda todo este SQL.',
+        ],
+      },
+      {
+        titulo: 'Preguntar con ?',
+        codigo: `con.execute("INSERT INTO libros (titulo, isbn) VALUES (?, ?)", (titulo, isbn))
+con.commit()
+
+cur = con.execute("SELECT id, titulo FROM libros WHERE isbn = ?", (isbn,))
+fila = cur.fetchone()     # (1, 'Momo')  o  None`,
+        subtitulos: [
+          'Cada ? es un hueco. Los datos viajan aparte, en una tupla.',
+          'Con un solo dato la tupla lleva coma: (isbn,).',
+          'fetchone da una fila, o None si no hay ninguna.',
+          'commit deja los cambios guardados.',
+        ],
+      },
+      {
+        titulo: 'Lista, número nuevo y repetidos',
+        codigo: `cur.lastrowid       # el número de la fila recién creada
+
+filas = con.execute("SELECT titulo FROM libros ORDER BY titulo").fetchall()
+[{"titulo": f[0]} for f in filas]    # [] si no hay nada
+
+try:
+    guardar_libro()
+except sqlite3.IntegrityError:
+    raise ValueError("ese libro ya está")`,
+        subtitulos: [
+          'lastrowid te dice qué número le tocó a lo que acabas de insertar.',
+          'fetchall da todas las filas y ORDER BY las ordena.',
+          'Cada fila es una tupla: puedes convertirla en un diccionario.',
+          'Si se rompe un UNIQUE, salta IntegrityError. Tradúcelo a un error que tu programa entienda.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `# mal: el texto del usuario se vuelve parte de la orden
+con.execute(f"SELECT * FROM libros WHERE isbn = '{isbn}'")
+# si isbn es  ' OR '1'='1   salen TODOS los libros
+
+# bien: el dato viaja aparte
+con.execute("SELECT * FROM libros WHERE isbn = ?", (isbn,))`,
+        subtitulos: [
+          'El error más común: construir la consulta pegando texto.',
+          'Eso se llama inyección SQL: con ella te leen o borran la base de datos.',
+          'Con ? el texto es solo un dato, escriba lo que escriba la persona.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `import sqlite3
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE libros (id INTEGER PRIMARY KEY, isbn TEXT UNIQUE)")
+cur = con.execute("INSERT INTO libros (isbn) VALUES (?)", ("A1",))
+nuevo = cur.lastrowid
+try:
+    con.execute("INSERT INTO libros (isbn) VALUES (?)", ("A1",))
+except sqlite3.IntegrityError:
+    print("repetido")
+fila = con.execute("SELECT id, isbn FROM libros WHERE isbn = ?", ("A1",)).fetchone()
+print(nuevo, fila)`,
+      notas: {
+        1: 'Trae la base de datos que viene con Python.',
+        2: 'Abre una base en memoria, perfecta para probar.',
+        3: 'Crea la tabla. El isbn no se puede repetir.',
+        4: 'Inserta un libro. El dato va aparte del SQL.',
+        5: 'Guarda el número que le tocó a la fila.',
+        6: 'Prueba algo que puede fallar.',
+        7: 'Intenta insertar el mismo isbn otra vez: la base se niega.',
+        8: 'Atrapa el error de "regla rota".',
+        9: 'Avisa de que estaba repetido.',
+        10: 'Busca el libro por su isbn y toma una fila.',
+        11: 'Enseña el número y la fila encontrada.',
+        fin: 'Fin. Solo hay un libro: la base rechazó la copia.',
+      },
+    },
+    quiz: {
+      pregunta: 'Si alguien busca con ? el texto  \' OR \'1\'=\'1  como isbn, ¿qué sale con fetchone?',
+      expr: 'con.execute("SELECT id, isbn FROM libros WHERE isbn = ?", ("\' OR \'1\'=\'1",)).fetchone()',
+      opciones: ['None', '(1, "A1")', '[]'],
+      correcta: 0,
+      porque: [
+        'Eso es. Se busca un isbn que sea justo ese texto raro, y no existe.',
+        'Eso pasaría pegando el texto dentro del SQL. Con ? no es una orden.',
+        'fetchone da una fila o None; las listas las da fetchall.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa un repositorio de **libros**: crea la tabla, agrega (si el isbn se repite, **ValueError**), busca por isbn y lista todos en orden.',
+      codigo: `import sqlite3
+
+class RepositorioLibros:
+    def __init__(self, con):
+        self.con = con
+        self.con.execute("CREATE TABLE ___ NOT EXISTS libros (id INTEGER PRIMARY KEY, titulo TEXT NOT NULL, isbn TEXT NOT NULL ___)")
+
+    def agregar(self, titulo, isbn):
+        try:
+            cur = self.con.execute("INSERT INTO libros (titulo, isbn) VALUES (___, ___)", (titulo, isbn))
+            self.con.commit()
+        except sqlite3.___:
+            raise ValueError("isbn repetido")
+        return cur.___
+
+    def titulo_de(self, isbn):
+        fila = self.con.execute("SELECT titulo FROM libros WHERE isbn = ?", (isbn___)).fetchone()
+        return None if fila is None else fila[0]
+
+    def todos(self):
+        filas = self.con.execute("SELECT id, titulo FROM libros ___ BY id").fetchall()
+        return [{"id": f[0], "titulo": f[1]} for f in filas]`,
+      huecos: [
+        { ok: ['IF', 'if'], pista: 'La palabra "si" en inglés.' },
+        { ok: ['UNIQUE', 'unique'], pista: 'La regla de "sin repetidos".' },
+        { ok: ['?'], pista: 'El hueco de SQL para un dato.' },
+        { ok: ['?'], pista: 'Otro dato, otro hueco igual.' },
+        { ok: ['IntegrityError'], pista: 'El error de "regla de la tabla rota".' },
+        { ok: ['lastrowid'], pista: 'El número de la última fila insertada.' },
+        { ok: [','], pista: 'Lo que convierte un solo dato entre paréntesis en una tupla.' },
+        { ok: ['ORDER', 'order'], pista: '"Ordenar" en SQL.' },
+      ],
+      comprueba: '(r := RepositorioLibros(sqlite3.connect(":memory:"))).agregar("Momo", "A1") == 1 and r.titulo_de("A1") == "Momo" and r.titulo_de("zz") is None and r.todos() == [{"id": 1, "titulo": "Momo"}]',
+    },
+  },
 };
