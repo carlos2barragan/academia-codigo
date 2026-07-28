@@ -560,4 +560,404 @@ print(a, c)`,
       comprueba: '(lambda o: calentar(o) == [11.5, 21.5] and o == [10.04, 20])([10.04, 20])',
     },
   },
+
+  'dc-6': {
+    corto: 'Programar por eventos',
+    min: 10,
+    ejemplos: ['Eventos().emitir("otro", 1)'],
+    video: [
+      {
+        titulo: 'La idea: el timbre',
+        codigo: `# 1. alguien se apunta   -> "avísame cuando llamen"
+# 2. pasa algo           -> suena el timbre
+# 3. se avisa a todos    -> el perro ladra, tú abres`,
+        subtitulos: [
+          'No miras la puerta todo el rato: te avisa el timbre.',
+          'Programar por eventos es apuntar funciones para cuando pase algo.',
+          'En el trabajo: al hacer un pedido se avisa al correo, al almacén y a la factura.',
+        ],
+      },
+      {
+        titulo: 'Guardar funciones',
+        codigo: `def saludar(nombre):
+    print("Hola", nombre)
+
+avisos = [saludar]      # sin paréntesis: guardas la función
+for aviso in avisos:
+    aviso("Marta")      # ahora sí se llama: Hola Marta`,
+        subtitulos: [
+          'Una función es un valor: se puede meter en una lista.',
+          'saludar es la función. saludar() es usarla ahora mismo.',
+          'Más tarde la recorres y llamas a cada una con el dato.',
+        ],
+      },
+      {
+        titulo: 'Un diccionario de listas',
+        codigo: `agenda = {}
+agenda.setdefault("lunes", []).append("gimnasio")
+agenda.setdefault("lunes", []).append("cine")
+
+agenda["lunes"]            # ["gimnasio", "cine"]
+agenda.get("martes", [])   # []   no existe: lista vacía`,
+        subtitulos: [
+          'Cada clave guarda su propia lista, en el orden en que añades.',
+          'setdefault crea la lista si la clave no existía y te la da.',
+          'get con [] pregunta sin dar error cuando la clave no está.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `class Mal:
+    cajas = {}              # una sola para TODOS los objetos
+
+class Bien:
+    def __init__(self):
+        self.cajas = {}     # cada objeto, la suya`,
+        subtitulos: [
+          'El error más común: crear el diccionario fuera de __init__.',
+          'Así todos los objetos lo comparten y se mezclan los avisos.',
+          'Otro clásico: apuntar saludar() en vez de saludar. Guardas None.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `class Timbre:
+    def __init__(self):
+        self.oyentes = []
+
+    def apuntar(self, funcion):
+        self.oyentes.append(funcion)
+
+    def tocar(self, quien):
+        for oyente in self.oyentes:
+            oyente(quien)
+
+def ladrar(quien):
+    print("¡Guau,", quien)
+
+casa = Timbre()
+casa.apuntar(ladrar)
+casa.tocar("cartero")`,
+      notas: {
+        15: 'Crea un timbre. Python entra en __init__.',
+        3: 'Este timbre estrena su propia lista, vacía.',
+        16: 'Apunta la función ladrar, sin paréntesis: todavía no ladra.',
+        6: 'La mete al final de la lista.',
+        17: 'Suena el timbre con el dato "cartero".',
+        9: 'Recorre las funciones apuntadas, en orden. Cuando no quedan, sale.',
+        10: 'Ahora sí llama a la función y le pasa el dato.',
+        13: 'Dentro de ladrar, quien vale "cartero".',
+        fin: 'El timbre no sabe qué hace cada oyente: solo avisa.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Qué pasa si escribes casa.apuntar(ladrar("gato"))?',
+      opciones: ['Guarda ladrar para cuando suene', 'Ladra en ese momento y guarda None', 'Guarda el texto "gato"'],
+      correcta: 1,
+      porque: [
+        'No: para eso se pasa ladrar sin paréntesis.',
+        'Eso es: los paréntesis la ejecutan ya, y como no hay return, se guarda None.',
+        'No: se guarda lo que devuelve la función, y ladrar no devuelve nada.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa **Alarma**: **programar(hora, accion)** apunta funciones sin argumentos a una hora; **sonar(hora)** las llama en orden y devuelve la lista de sus resultados.',
+      codigo: `class Alarma:
+    def __init__(self):
+        self.tareas = ___
+
+    def programar(self, hora, accion):
+        self.tareas.setdefault(hora, ___).___(accion)
+
+    def sonar(self, hora):
+        hechas = []
+        for accion in self.tareas.___(hora, []):
+            hechas.append(accion___)
+        return hechas`,
+      huecos: [
+        { ok: ['{}', 'dict()'], pista: 'Un diccionario vacío.' },
+        { ok: ['[]', 'list()'], pista: 'Lo que debe nacer si esa hora aún no existe: una lista vacía.' },
+        { ok: ['append'], pista: 'El método que añade al final de una lista.' },
+        { ok: ['get'], pista: 'El método que consulta una clave sin fallar si no está.' },
+        { ok: ['()'], pista: 'Para llamar a una función guardada hace falta algo detrás de su nombre.' },
+      ],
+      comprueba: '(lambda a: (a.programar(7, lambda: "café"), a.programar(7, lambda: "ducha"), a.sonar(7), a.sonar(9))[2:] == (["café", "ducha"], []))(Alarma())',
+    },
+  },
+
+  'dc-7': {
+    corto: 'Proteger los datos',
+    min: 10,
+    ejemplos: ['CuentaBancaria("Ana").titular', 'CuentaBancaria("Ana").saldo'],
+    video: [
+      {
+        titulo: 'La idea: la taquilla del cine',
+        codigo: `sala.ocupadas          # mirar: sí
+sala.reservar(2)       # cambiar: por la taquilla, con reglas
+sala.ocupadas = 999    # a mano: prohibido`,
+        subtitulos: [
+          'Puedes mirar cuántas butacas hay ocupadas, pero no inventarte el número.',
+          'Encapsular es guardar el dato dentro y cambiarlo solo por métodos con reglas.',
+          'En el trabajo así nadie deja un dato imposible desde otra parte del programa.',
+        ],
+      },
+      {
+        titulo: 'Solo lectura con @property',
+        codigo: `class Termometro:
+    def __init__(self):
+        self._grados = 20      # el _ avisa: es interno
+
+    @property
+    def grados(self):
+        return self._grados
+
+t = Termometro()
+t.grados          # 20, sin paréntesis
+t.grados = 50     # AttributeError`,
+        subtitulos: [
+          'Un guion bajo delante significa: no lo toques desde fuera.',
+          '@property hace que el método se lea como si fuera un dato.',
+          'Como no definimos cómo asignarlo, Python lo prohíbe.',
+        ],
+      },
+      {
+        titulo: 'Comprobar antes de cambiar',
+        codigo: `def reservar(self, butacas):
+    if butacas <= 0:
+        raise ValueError("pide al menos una")
+    if self._ocupadas + butacas > 50:
+        raise ValueError("no caben")
+    self._ocupadas += butacas`,
+        subtitulos: [
+          'raise detiene el método y avisa de que algo está mal.',
+          'Primero van todas las comprobaciones; el cambio, al final.',
+          'Si salta un error, el dato se queda como estaba.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `def reservar(self, butacas):
+    self._ocupadas += butacas        # mal: cambia primero
+    if self._ocupadas > 50:
+        raise ValueError("no caben")  # tarde: ya cambió`,
+        subtitulos: [
+          'El error más común: modificar y después comprobar.',
+          'El error salta, pero el dato ya quedó estropeado.',
+          'Otro clásico: olvidar @property y recibir el método en vez del número.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `class Sala:
+    def __init__(self):
+        self._ocupadas = 0
+
+    @property
+    def ocupadas(self):
+        return self._ocupadas
+
+    def reservar(self, butacas):
+        if butacas > 5:
+            raise ValueError("no caben")
+        self._ocupadas += butacas
+
+sala = Sala()
+sala.reservar(2)
+try:
+    sala.reservar(9)
+except ValueError as error:
+    print(error)
+print(sala.ocupadas)`,
+      notas: {
+        5: 'Al crear la clase, marca ocupadas como propiedad.',
+        14: 'Crea la sala. Python entra en __init__.',
+        3: 'El dato interno empieza en 0.',
+        15: 'Pide 2 butacas.',
+        10: '¿Piden más de 5? Es la regla de esta sala.',
+        12: 'No: la regla se cumple, así que suma.',
+        16: 'try: intenta algo que puede fallar.',
+        17: 'Pide 9 butacas.',
+        11: 'Más de 5: lanza el error y no se suma nada.',
+        18: 'except atrapa el ValueError.',
+        19: 'Enseña el mensaje del error.',
+        20: 'Lee la propiedad, sin paréntesis.',
+        7: 'La propiedad devuelve el dato interno.',
+        fin: 'La reserva imposible no cambió nada: siguen 2.',
+      },
+    },
+    quiz: {
+      pregunta: 'Al terminar, ¿cuánto vale sala.ocupadas?',
+      expr: 'sala.ocupadas',
+      opciones: ['2', '11', '0'],
+      correcta: 0,
+      porque: [
+        'Eso es: solo entró la reserva válida.',
+        'No: la de 9 lanzó el error antes de sumar.',
+        'No: la primera reserva, de 2, sí se hizo.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa **Bateria**: guarda la marca, empieza con carga 0, **carga** se lee pero no se asigna, y **cargar(puntos)** rechaza valores de 0 o menos.',
+      codigo: `class Bateria:
+    def __init__(self, marca):
+        self.marca = marca
+        self.___ = 0
+
+    ___
+    def carga(self):
+        return self._carga
+
+    def cargar(self, puntos):
+        if puntos <= 0:
+            ___ ValueError("los puntos deben ser positivos")
+        self._carga ___ puntos`,
+      huecos: [
+        { ok: ['_carga'], pista: 'El dato interno lleva un guion bajo delante del nombre.' },
+        { ok: ['@property'], pista: 'Lo que se pone encima para leer un método como un dato. Empieza por @.' },
+        { ok: ['raise'], pista: 'La palabra que lanza un error.' },
+        { ok: ['+='], pista: 'El signo que suma al valor que ya había.' },
+      ],
+      comprueba: '(lambda b: (b.cargar(30), b.cargar(20), b.carga)[2] == 50 and b.marca == "Volt")(Bateria("Volt"))',
+    },
+  },
+
+  'dc-8': {
+    corto: 'Herencia y polimorfismo',
+    min: 10,
+    ejemplos: ['Rectangulo(2, 3).describir()', 'Circulo(1).describir()', 'area_total([Rectangulo(2, 3), Circulo(1)])'],
+    video: [
+      {
+        titulo: 'La idea: una familia',
+        codigo: `Animal          # lo que todos comparten
+  Perro         # hace "guau"
+  Gato          # hace "miau"`,
+        subtitulos: [
+          'La clase madre guarda lo común a todos.',
+          'Cada hija hereda eso y cambia solo lo suyo.',
+          'Así no escribes lo mismo dos veces.',
+        ],
+      },
+      {
+        titulo: 'Madre e hija',
+        codigo: `class Animal:
+    def sonido(self):
+        raise NotImplementedError   # cada hija pone el suyo
+
+    def presentarse(self):
+        return f"{type(self).__name__} dice {self.sonido()}"
+
+class Perro(Animal):
+    def sonido(self):
+        return "guau"
+
+Perro().presentarse()    # "Perro dice guau"`,
+        subtitulos: [
+          'class Perro(Animal) significa: Perro hereda de Animal.',
+          'type(self).__name__ es el nombre de la clase del objeto.',
+          'NotImplementedError avisa: esto lo tiene que escribir la hija.',
+          'presentarse se escribe una vez y sirve para todas las hijas.',
+        ],
+      },
+      {
+        titulo: 'Polimorfismo y un poco de mates',
+        codigo: `for animal in [Perro(), Gato()]:
+    animal.sonido()     # cada uno responde a su manera
+
+import math
+2 * math.pi * 3         # la vuelta de una rueda de radio 3
+5 ** 2                  # 25, cinco al cuadrado`,
+        subtitulos: [
+          'Polimorfismo: la misma orden, y cada objeto la cumple a su modo.',
+          'math.pi es el número π.',
+          '** eleva un número a una potencia.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `if isinstance(animal, Perro):    # mal: crece con cada tipo
+    ruido = "guau"
+elif isinstance(animal, Gato):
+    ruido = "miau"
+
+ruido = animal.sonido()          # bien`,
+        subtitulos: [
+          'El error más común: preguntar de qué tipo es cada objeto.',
+          'Si mañana llega un Pato, con if hay que cambiar código en muchos sitios.',
+          'Con polimorfismo basta crear la clase Pato con su sonido.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `class Empleado:
+    def ficha(self):
+        return f"{type(self).__name__}: {self.sueldo()}"
+
+class PorHoras(Empleado):
+    def __init__(self, horas):
+        self.horas = horas
+
+    def sueldo(self):
+        return self.horas * 10
+
+class Fijo(Empleado):
+    def sueldo(self):
+        return 900
+
+equipo = [PorHoras(20), Fijo()]
+for persona in equipo:
+    print(persona.ficha())`,
+      notas: {
+        16: 'Crea dos empleados de clases distintas.',
+        7: 'PorHoras guarda sus horas.',
+        17: 'Recorre el equipo, uno cada vez.',
+        18: 'Pide la ficha. Ninguna hija la escribió: la heredan de Empleado.',
+        3: 'Pone el nombre de la clase y llama al sueldo propio de ese objeto.',
+        10: 'El sueldo por horas: horas por 10.',
+        14: 'El sueldo fijo.',
+        fin: 'Una sola ficha en la madre, un sueldo distinto en cada hija.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Qué devuelve PorHoras(5).ficha()?',
+      expr: 'PorHoras(5).ficha()',
+      opciones: ['"Empleado: 50"', '"PorHoras: 50"', '"PorHoras: 5"'],
+      correcta: 1,
+      porque: [
+        'No: type(self) mira el objeto real, que es de PorHoras.',
+        'Eso es: nombre de la clase hija y su propio cálculo.',
+        'No: el sueldo multiplica las horas por 10.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa la familia: **Moto** y **Camion** son vehículos. **total_ruedas** suma las ruedas de cualquier lista sin preguntar el tipo.',
+      codigo: `class Vehiculo:
+    def ruedas(self):
+        raise ___
+
+    def ficha(self):
+        return f"{type(self).___} con {self.ruedas()} ruedas"
+
+class Moto(___):
+    def ruedas(self):
+        return 2
+
+class Camion(Vehiculo):
+    def __init__(self, ejes):
+        self.ejes = ejes
+
+    def ___(self):
+        return self.ejes * 2
+
+def total_ruedas(vehiculos):
+    return ___(v.ruedas() for v in vehiculos)`,
+      huecos: [
+        { ok: ['NotImplementedError', 'NotImplementedError()'], pista: 'El error que dice "esto lo tiene que implementar la hija".' },
+        { ok: ['__name__'], pista: 'El nombre de una clase, con dos guiones bajos a cada lado.' },
+        { ok: ['Vehiculo'], pista: 'Entre paréntesis va la clase madre.' },
+        { ok: ['ruedas'], pista: 'La hija tiene que escribir el método que la madre dejó pendiente.' },
+        { ok: ['sum'], pista: 'La función que suma.' },
+      ],
+      comprueba: 'Moto().ficha() == "Moto con 2 ruedas" and total_ruedas([Moto(), Camion(3)]) == 8',
+    },
+  },
 };
