@@ -960,4 +960,146 @@ def total_ruedas(vehiculos):
       comprueba: 'Moto().ficha() == "Moto con 2 ruedas" and total_ruedas([Moto(), Camion(3)]) == 8',
     },
   },
+
+  'dc-9': {
+    corto: 'Composición',
+    min: 10,
+    ejemplos: ['Linea("boli", 1.5, 4).subtotal()', 'Pedido().agregar(Linea("libro", 10, 2)).agregar(Linea("boli", 1.5, 4)).total()', 'Pedido().agregar(Linea("libro", 10, 2)).agregar(Linea("boli", 1.5, 4)).cuantos()', 'Pedido().total()'],
+    video: [
+      {
+        titulo: 'La idea: tiene un, no es un',
+        codigo: `Playlist  tiene  Cancion, Cancion, Cancion
+Coche     tiene  Motor
+Perro     es un  Animal      # esto sí sería herencia`,
+        subtitulos: [
+          'Una lista de canciones no es una canción: tiene canciones.',
+          'Componer es construir un objeto grande con objetos pequeños.',
+          'En el trabajo se prefiere componer antes que heredar: es más fácil de cambiar.',
+        ],
+      },
+      {
+        titulo: 'La pieza pequeña',
+        codigo: `class Cancion:
+    def __init__(self, titulo, segundos):
+        if segundos <= 0:
+            raise ValueError("duración no válida")
+        self.titulo = titulo
+        self.segundos = segundos
+
+    def minutos(self):
+        return self.segundos / 60`,
+        subtitulos: [
+          'Cada pieza guarda sus datos y hace sus propias cuentas.',
+          'Comprueba al nacer: así no puede existir una canción imposible.',
+        ],
+      },
+      {
+        titulo: 'El objeto que las contiene',
+        codigo: `class Playlist:
+    def __init__(self):
+        self.canciones = []
+
+    def agregar(self, cancion):
+        self.canciones.append(cancion)
+        return self
+
+    def minutos(self):
+        return sum(c.minutos() for c in self.canciones)
+
+p = Playlist().agregar(Cancion("Sol", 120)).agregar(Cancion("Mar", 60))
+p.minutos()    # 3.0`,
+        subtitulos: [
+          'La playlist guarda sus canciones en una lista propia.',
+          'Delegar: no hace la cuenta de cada canción, se la pide a ella.',
+          'return self devuelve la misma playlist, y así se puede encadenar.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `def agregar(self, cancion):
+    self.canciones.append(cancion)     # mal: devuelve None
+
+Playlist().agregar(a).agregar(b)
+# AttributeError: 'NoneType' object has no attribute 'agregar'`,
+        subtitulos: [
+          'El error más común: olvidar return self.',
+          'Sin él, el segundo agregar se pide a la nada.',
+          'Otro clásico: repetir fuera las cuentas que la pieza ya sabe hacer.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `class Foto:
+    def __init__(self, mb):
+        self.mb = mb
+
+class Album:
+    def __init__(self):
+        self.fotos = []
+
+    def meter(self, foto):
+        self.fotos.append(foto)
+        return self
+
+    def peso(self):
+        total = 0
+        for foto in self.fotos:
+            total += foto.mb
+        return total
+
+album = Album().meter(Foto(3)).meter(Foto(5))
+print(album.peso())`,
+      notas: {
+        19: 'Crea el álbum y dos fotos, y encadena los dos meter.',
+        7: 'El álbum empieza con su lista vacía.',
+        3: 'Cada foto guarda su tamaño.',
+        10: 'Mete la foto en la lista del álbum.',
+        11: 'Devuelve el mismo álbum: por eso se puede seguir con otro punto.',
+        20: 'Pide el peso total.',
+        14: 'El total empieza en 0.',
+        15: 'Recorre las fotos que contiene.',
+        16: 'Pregunta a cada foto su tamaño y lo suma.',
+        17: 'Devuelve el total.',
+        fin: 'El álbum tiene fotos; cada foto sabe sus datos.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Qué devuelve Album().meter(Foto(2)).meter(Foto(2)).peso()?',
+      expr: 'Album().meter(Foto(2)).meter(Foto(2)).peso()',
+      opciones: ['2', '4', 'None'],
+      correcta: 1,
+      porque: [
+        'No: hay dos fotos en la lista, no una.',
+        'Eso es: los dos meter van al mismo álbum gracias a return self.',
+        'No: peso termina con return total.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el **Tren**: tiene vagones. **enganchar** permite encadenar y **total** suma los pasajeros. Un vagón no admite pasajeros negativos.',
+      codigo: `class Vagon:
+    def __init__(self, pasajeros):
+        if pasajeros < 0:
+            raise ___("no puede ser negativo")
+        self.pasajeros = pasajeros
+
+class Tren:
+    def __init__(self):
+        self.vagones = ___
+
+    def enganchar(self, vagon):
+        self.vagones.___(vagon)
+        return ___
+
+    def total(self):
+        return ___(v.pasajeros for v in self.vagones)`,
+      huecos: [
+        { ok: ['ValueError'], pista: 'El error que se usa cuando un valor no es válido.' },
+        { ok: ['[]', 'list()'], pista: 'Una lista vacía.' },
+        { ok: ['append'], pista: 'El método que añade al final.' },
+        { ok: ['self'], pista: 'Para encadenar hay que devolver el propio tren.' },
+        { ok: ['sum'], pista: 'La función que suma.' },
+      ],
+      comprueba: 'Tren().enganchar(Vagon(10)).enganchar(Vagon(5)).total() == 15 and Tren().total() == 0',
+    },
+  },
 };
