@@ -742,4 +742,124 @@ docker compose up`,
       ],
     },
   },
+
+  'dk-9': {
+    corto: 'Compose con base de datos',
+    min: 8,
+    video: [
+      {
+        titulo: 'La idea: dos vecinos',
+        codigo: `services:
+  tienda:      # tu app
+    build: .
+  almacen:     # la base de datos
+    image: mysql:8.4`,
+        subtitulos: [
+          'Una app real suele ser dos contenedores: el programa y la base de datos.',
+          'En Compose son dos servicios del mismo archivo.',
+          'Comparten una red propia, y cada uno se llama por su nombre.',
+        ],
+      },
+      {
+        titulo: 'Cómo se encuentran',
+        codigo: `  tienda:
+    environment:
+      - DB_URL=mysql://tienda:\${CLAVE_DB}@almacen:3306/ventas
+    depends_on:
+      - almacen`,
+        subtitulos: [
+          'La dirección de la base de datos es el nombre de su servicio: almacen.',
+          'La URL se lee: usuario, contraseña, @ servidor, puerto y nombre de la base.',
+          '\${CLAVE_DB} se rellena con lo que ponga en el archivo .env, que no se sube a Git.',
+          'depends_on hace que almacen arranque antes que tienda.',
+        ],
+      },
+      {
+        titulo: 'El volumen: la caja fuerte',
+        codigo: `  almacen:
+    image: mysql:8.4
+    environment:
+      - MYSQL_ROOT_PASSWORD=\${CLAVE_DB}
+    volumes:
+      - guardado:/var/lib/mysql
+
+volumes:
+  guardado:`,
+        subtitulos: [
+          'Si borras un contenedor, lo que escribió se pierde.',
+          'Un volumen guarda esos datos fuera del contenedor.',
+          'Se escribe nombre:carpeta, y la carpeta depende de cada base de datos.',
+          'El nombre del volumen se declara al final, en volumes, sin sangría.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `DB_URL=mysql://tienda:\${CLAVE_DB}@localhost:3306/ventas   # mal
+DB_URL=mysql://tienda:\${CLAVE_DB}@almacen:3306/ventas     # bien`,
+        subtitulos: [
+          'El error más común: usar localhost para llegar a la base de datos.',
+          'Dentro de un contenedor, localhost es ese mismo contenedor.',
+          'Y ojo: depends_on ordena el arranque, pero no espera a que la base ya acepte conexiones.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `services:
+  api:
+    build: .
+    environment:
+      - MONGO_URL=mongodb://datosbd:27017/blog
+    depends_on:
+      - datosbd
+  datosbd:
+    image: mongo:7
+    volumes:
+      - archivo:/data/db
+volumes:
+  archivo:`,
+      titulo: 'Cómo se conectan las piezas',
+      rotulo: 'Lo que ya está montado',
+      pasos: [
+        { l: 2, m: [['servicios', 'api']], nota: 'Primer servicio: tu programa.' },
+        { l: 5, m: [['api busca en', 'datosbd, puerto 27017']], nota: 'La dirección de la base de datos es el nombre de su servicio.' },
+        { l: 7, m: [['orden', 'primero datosbd, luego api']], nota: 'depends_on marca quién arranca antes.' },
+        { l: 8, m: [['servicios', 'api, datosbd']], nota: 'Segundo servicio. Se llama justo como pone la URL.' },
+        { l: 11, m: [['datos guardados en', 'volumen archivo']], nota: 'Lo que la base escriba en /data/db queda en el volumen.' },
+        { l: 13, m: [['volumen declarado', 'archivo']], nota: 'La sección final avisa a Compose de que ese volumen existe.' },
+        { l: null, m: [['si borras los contenedores', 'los datos siguen']], nota: 'docker compose down conserva los volúmenes. Con -v los borra.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'El servicio de la base de datos se llama almacen. ¿Qué dirección usa la app para encontrarlo?',
+      opciones: ['localhost', 'almacen', 'La IP de tu ordenador'],
+      correcta: 1,
+      porque: [
+        'localhost, dentro del contenedor de la app, es la propia app.',
+        'Eso es. En Compose el nombre del servicio funciona como nombre de máquina.',
+        'No hace falta salir a tu ordenador: los servicios comparten red.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa: la app **foro** necesita el servicio **cache** (Redis, puerto 6379), y Redis guarda sus datos en un volumen llamado **memoria**.',
+      codigo: `services:
+  foro:
+    build: .
+    environment:
+      - REDIS_URL=redis://___:6379
+    ___:
+      - cache
+  cache:
+    image: redis:7
+    volumes:
+      - ___:/data
+___:
+  memoria:`,
+      huecos: [
+        { ok: ['cache'], pista: 'La dirección es el nombre del otro servicio.' },
+        { ok: ['depends_on'], pista: 'La clave que dice "arranca después de".' },
+        { ok: ['memoria'], pista: 'El nombre del volumen, el mismo de abajo.' },
+        { ok: ['volumes'], pista: 'La sección final que declara los volúmenes.' },
+      ],
+    },
+  },
 };
