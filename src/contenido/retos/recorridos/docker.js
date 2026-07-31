@@ -266,4 +266,480 @@ CMD ["node", "___"]`,
       ],
     },
   },
+
+  'dk-4': {
+    corto: 'Dependencias y caché',
+    min: 7,
+    video: [
+      {
+        titulo: 'La idea: no repetir la compra',
+        codigo: `capa 1:  FROM        (casi nunca cambia)
+capa 2:  librerías   (cambian poco)
+capa 3:  tu código   (cambia a cada rato)`,
+        subtitulos: [
+          'Cada instrucción del Dockerfile crea una capa, como pisos de una tarta.',
+          'Si una capa no ha cambiado, Docker la reutiliza y tarda cero.',
+          'Pero cuando una capa cambia, se rehacen esa y todas las de debajo en el archivo.',
+        ],
+      },
+      {
+        titulo: 'Primero la lista, luego el código',
+        codigo: `FROM node:22-slim
+WORKDIR /srv
+COPY package.json .
+RUN npm install
+COPY . .
+CMD ["node", "api.js"]`,
+        subtitulos: [
+          'Las librerías de un proyecto están apuntadas en una lista. En Node, package.json.',
+          'Primero se copia solo esa lista y se instalan las librerías con RUN.',
+          'RUN ejecuta un comando mientras se construye la imagen.',
+          'Después se copia el resto del código.',
+        ],
+      },
+      {
+        titulo: 'Qué pasa al cambiar tu código',
+        codigo: `COPY package.json .   # igual  -> reutilizada
+RUN npm install       # igual  -> reutilizada
+COPY . .              # cambió -> se repite`,
+        subtitulos: [
+          'Cambias una línea de tu código y vuelves a construir.',
+          'La lista de librerías no ha cambiado, así que no se instala nada.',
+          'Solo se repite la copia del código. De minutos pasas a segundos.',
+          'En Python la idea es igual: la lista es requirements.txt y se instala con pip.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `# mal: cada cambio reinstala todo
+COPY . .
+RUN npm install
+
+# bien: la lista va primero
+COPY package.json .
+RUN npm install
+COPY . .`,
+        subtitulos: [
+          'El error más común: copiar todo el proyecto antes de instalar.',
+          'Cualquier letra que cambies invalida la copia, y la instalación se repite.',
+          'La regla: arriba lo que cambia poco, abajo lo que cambia mucho.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `FROM ruby:3.3-slim
+WORKDIR /web
+COPY Gemfile .
+RUN bundle install
+COPY . .`,
+      titulo: 'Segunda construcción: solo cambiaste el código',
+      ayuda: 'Avanza y mira qué capas se reutilizan.',
+      rotulo: 'Capas',
+      pasos: [
+        { l: 1, m: [['FROM', 'reutilizada']], nota: 'La imagen base es la misma de la otra vez.' },
+        { l: 2, m: [['WORKDIR', 'reutilizada']], nota: 'La carpeta de trabajo tampoco cambió.' },
+        { l: 3, m: [['COPY Gemfile', 'reutilizada']], nota: 'Gemfile (la lista de librerías de Ruby) está igual.' },
+        { l: 4, m: [['instalación', 'reutilizada']], nota: 'Como todo lo de arriba está igual, no instala nada.' },
+        { l: 5, m: [['instalación', 'reutilizada'], ['COPY del código', 'se repite']], nota: 'Tu código sí cambió: esta capa se vuelve a hacer.' },
+        { l: null, m: [['resultado', 'imagen nueva en segundos']], nota: 'Si hubieras cambiado el Gemfile, se repetirían las líneas 3, 4 y 5.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Cambias tu código, pero no la lista de librerías. Con el orden bueno, ¿qué repite Docker?',
+      opciones: ['La instalación de librerías', 'Solo la copia del código y lo que haya debajo', 'Absolutamente todo, desde FROM'],
+      correcta: 1,
+      porque: [
+        'La instalación está arriba del código y su lista no cambió: se reutiliza.',
+        'Eso es. Todo lo que está por encima de la primera capa que cambia se aprovecha.',
+        'Docker guarda las capas justo para no empezar de cero.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el Dockerfile de una app de **Node** para que cambiar el código no reinstale las librerías.',
+      codigo: `FROM node:22-slim
+WORKDIR /srv
+COPY ___ .
+___ npm install
+___ . .
+CMD ["node", "api.js"]`,
+      huecos: [
+        { ok: ['package.json'], pista: 'Solo la lista de librerías de Node.' },
+        { ok: ['RUN', 'run'], pista: 'La instrucción que ejecuta un comando al construir.' },
+        { ok: ['COPY', 'copy'], pista: 'Ahora se mete el resto del código.' },
+      ],
+    },
+  },
+
+  'dk-5': {
+    corto: 'Puertos',
+    min: 7,
+    video: [
+      {
+        titulo: 'La idea: una puerta a la calle',
+        codigo: `tu navegador -> puerto de tu PC -> puerto del contenedor`,
+        subtitulos: [
+          'Un puerto es como el número de puerta por el que atiende un programa.',
+          'El contenedor está aislado: sus puertas no se ven desde tu PC.',
+          'Para entrar hay que conectar una puerta de tu PC con una del contenedor.',
+        ],
+      },
+      {
+        titulo: 'EXPOSE avisa, -p abre',
+        codigo: `# en el Dockerfile
+EXPOSE 3000
+
+# en la terminal
+docker run -p 9000:3000 tienda`,
+        subtitulos: [
+          'EXPOSE apunta en la imagen qué puerto usa la app. No abre nada por sí solo.',
+          'El que abre la puerta es -p, al arrancar el contenedor.',
+          '-p 9000:3000: lo que llegue al 9000 de tu PC va al 3000 del contenedor.',
+          'Ahora abres http://localhost:9000 y ves la app.',
+        ],
+      },
+      {
+        titulo: 'De fuera hacia dentro',
+        codigo: `-p 9000:3000
+    |     |
+ tu PC   contenedor`,
+        subtitulos: [
+          'El primer número es el de tu ordenador: lo eliges tú.',
+          'El segundo es el de dentro: tiene que ser el que usa la app.',
+          'Con otro primer número puedes tener dos copias de la misma app a la vez.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `docker run -p 3000:9000 tienda    # mal: números al revés
+docker run tienda -p 9000:3000    # mal: -p después de la imagen
+docker run -p 9000:3000 tienda    # bien`,
+        subtitulos: [
+          'El error más común: poner los puertos al revés.',
+          'Además, -p va antes del nombre de la imagen; después, Docker ya no lo lee.',
+          'Si aun así no carga, la app debe escuchar en 0.0.0.0 y no solo en 127.0.0.1.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `FROM nginx:1.27-alpine
+COPY . /usr/share/nginx/html
+EXPOSE 80
+
+# docker run -p 8000:80 portada`,
+      titulo: 'Del navegador al contenedor',
+      rotulo: 'Qué está conectado',
+      pasos: [
+        { l: 1, m: [['programa', 'nginx']], nota: 'nginx es un servidor web. Atiende en el puerto 80.' },
+        { l: 2, m: [['programa', 'nginx'], ['páginas', 'copiadas']], nota: 'Copiamos la web a la carpeta que nginx sirve.' },
+        { l: 3, m: [['puerto anunciado', '80'], ['puerto abierto', 'ninguno todavía']], nota: 'EXPOSE solo avisa. Desde tu PC aún no se llega.' },
+        { l: 5, m: [['PC', '8000'], ['contenedor', '80']], nota: 'Este comando (aquí anotado como comentario) sí conecta las dos puertas.' },
+        { l: null, m: [['dirección', 'http://localhost:8000']], nota: 'El navegador llama al 8000 de tu PC y Docker lo lleva al 80 del contenedor.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'En docker run -p 7000:4000, ¿a qué puerto vas con el navegador?',
+      opciones: ['Al 4000', 'Al 7000', 'A cualquiera de los dos'],
+      correcta: 1,
+      porque: [
+        'El 4000 es el de dentro del contenedor.',
+        'Eso es. El primero es el de tu PC: http://localhost:7000.',
+        'Solo se publica el primero en tu ordenador.',
+      ],
+    },
+    guiado: {
+      enunciado: 'La app **chat** escucha en el puerto **4000** dentro del contenedor y quieres verla en **http://localhost:9090**.',
+      codigo: `___ 4000
+# docker run ___ ___:___ chat`,
+      huecos: [
+        { ok: ['EXPOSE', 'expose'], pista: 'La instrucción que anuncia el puerto de la app.' },
+        { ok: ['-p', '--publish'], pista: 'La opción que publica un puerto.' },
+        { ok: ['9090'], pista: 'Primero va el puerto de tu PC.' },
+        { ok: ['4000'], pista: 'Después, el puerto donde escucha la app.' },
+      ],
+    },
+  },
+
+  'dk-6': {
+    corto: 'Variables de entorno',
+    min: 6,
+    video: [
+      {
+        titulo: 'La idea: un interruptor',
+        codigo: `IDIOMA=es    # la app saluda en español
+IDIOMA=en    # la misma app saluda en inglés`,
+        subtitulos: [
+          'Una variable de entorno es un dato que el programa lee al arrancar.',
+          'Con ella cambias cómo se comporta sin tocar el código.',
+          'Es lo normal en el trabajo: la misma imagen sirve para pruebas y para producción.',
+        ],
+      },
+      {
+        titulo: 'ENV: el valor de fábrica',
+        codigo: `FROM node:22-slim
+WORKDIR /srv
+COPY . .
+ENV IDIOMA=es
+CMD ["node", "saluda.js"]`,
+        subtitulos: [
+          'ENV guarda la variable dentro de la imagen.',
+          'Se escribe NOMBRE=valor, sin espacios alrededor del igual.',
+          'Si al arrancar no dices nada, la app usa ese valor.',
+        ],
+      },
+      {
+        titulo: '-e: cambiarlo al arrancar',
+        codigo: `docker run -e IDIOMA=en saluda
+docker run --env-file .env saluda`,
+        subtitulos: [
+          '-e cambia la variable solo para ese contenedor.',
+          'No hace falta reconstruir la imagen.',
+          'Si son muchas, --env-file las carga todas desde un archivo.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `docker run saluda -e IDIOMA=en    # mal: Docker ya no lo lee
+docker run -e IDIOMA=en saluda    # bien
+ENV CLAVE=abc123                  # mal: secreto dentro de la imagen`,
+        subtitulos: [
+          'El error más común: poner -e después del nombre de la imagen.',
+          'Todo lo que va después de la imagen se le pasa al contenedor como comando.',
+          'Y nunca pongas contraseñas con ENV: quien tenga la imagen puede leerlas.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `FROM python:3.12-slim
+COPY avisos.py .
+ENV NIVEL=normal
+CMD ["python", "avisos.py"]
+
+# docker run -e NIVEL=detallado avisos`,
+      titulo: '¿Qué valor ve el programa?',
+      rotulo: 'Valor de NIVEL',
+      pasos: [
+        { l: 1, m: [['NIVEL', 'sin definir']], nota: 'Partimos de la imagen de Python.' },
+        { l: 2, m: [['NIVEL', 'sin definir']], nota: 'Se copia el programa.' },
+        { l: 3, m: [['NIVEL en la imagen', 'normal']], nota: 'ENV fija el valor por defecto.' },
+        { l: 4, m: [['NIVEL en la imagen', 'normal']], nota: 'El programa leerá la variable cuando arranque.' },
+        { l: 6, m: [['NIVEL en la imagen', 'normal'], ['NIVEL en este contenedor', 'detallado']], nota: '-e manda sobre ENV, pero solo en este contenedor.' },
+        { l: null, m: [['NIVEL en este contenedor', 'detallado']], nota: 'Otro contenedor arrancado sin -e seguiría viendo "normal".' },
+      ],
+    },
+    quiz: {
+      pregunta: 'La imagen tiene ENV IDIOMA=es y arrancas con -e IDIOMA=fr. ¿Qué valor ve la app?',
+      opciones: ['es', 'Los dos a la vez', 'fr'],
+      correcta: 2,
+      porque: [
+        'es sería el valor si no pasaras -e.',
+        'Una variable solo tiene un valor.',
+        'Eso es. -e sustituye el valor de la imagen en ese contenedor.',
+      ],
+    },
+    guiado: {
+      enunciado: 'La app **reloj** usa la variable **ZONA**. Déjale **madrid** por defecto y arráncala una vez con **lima**.',
+      codigo: `___ ZONA=madrid
+# docker run ___ ___=lima ___`,
+      huecos: [
+        { ok: ['ENV', 'env'], pista: 'La instrucción que fija una variable en la imagen.' },
+        { ok: ['-e', '--env'], pista: 'La opción de docker run para cambiar una variable.' },
+        { ok: ['ZONA'], pista: 'El nombre de la variable, igual que arriba.' },
+        { ok: ['reloj'], pista: 'Al final, el nombre de la imagen.' },
+      ],
+    },
+  },
+
+  'dk-7': {
+    corto: '.dockerignore',
+    min: 6,
+    video: [
+      {
+        titulo: 'La idea: la maleta',
+        codigo: `mi-web/
+  Dockerfile
+  .dockerignore    <- la lista de lo que NO viaja
+  index.js
+  node_modules/
+  secretos.txt`,
+        subtitulos: [
+          'COPY . . mete en la imagen toda la carpeta, como volcar el armario en la maleta.',
+          '.dockerignore es la lista de lo que se queda en casa.',
+          'Se llama exactamente así y va junto al Dockerfile.',
+        ],
+      },
+      {
+        titulo: 'Una línea por cosa',
+        codigo: `node_modules
+secretos.txt
+.vscode`,
+        subtitulos: [
+          'Cada línea nombra un archivo o una carpeta que no se copia.',
+          'Las carpetas se escriben con su nombre, tal cual.',
+          'Los archivos que empiezan por punto se escriben con el punto.',
+        ],
+      },
+      {
+        titulo: 'En cualquier carpeta: **/',
+        codigo: `temporal        # solo la que está junto al Dockerfile
+**/temporal     # todas, en cualquier subcarpeta
+**/*.log        # todos los archivos .log`,
+        subtitulos: [
+          'Un nombre a secas se busca solo en la primera carpeta del proyecto.',
+          'Con **/ delante se excluye esté donde esté.',
+          'Es útil para las carpetas de caché, que aparecen dentro de muchas carpetas.',
+          'En esto es distinto de .gitignore, donde el nombre a secas ya vale en todas.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `# .gitignore      <- esto NO protege la imagen
+secretos.txt
+
+# .dockerignore   <- esto sí
+secretos.txt`,
+        subtitulos: [
+          'El error más común: creer que con .gitignore ya está.',
+          'Docker no lee .gitignore: lo que no pongas en .dockerignore se copia.',
+          'Un archivo con contraseñas dentro de una imagen lo puede leer cualquiera que la tenga.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `node_modules
+claves.json
+**/*.log`,
+      titulo: 'Qué se queda fuera',
+      ayuda: 'Avanza y mira lo que ya no se copia.',
+      rotulo: 'Fuera de la imagen',
+      pasos: [
+        { l: 1, m: [['fuera', 'node_modules/']], nota: 'La carpeta de librerías no hace falta: se instalan dentro de la imagen.' },
+        { l: 2, m: [['fuera', 'node_modules/, claves.json']], nota: 'El archivo de claves es secreto: nunca debe viajar.' },
+        { l: 3, m: [['fuera', 'node_modules/, claves.json, todos los .log']], nota: 'El patrón coge los .log de la carpeta principal y de las subcarpetas.' },
+        { l: null, m: [['dentro', 'tu código y el resto']], nota: 'COPY . . copia todo lo que no esté en la lista.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Para qué sirve .dockerignore?',
+      opciones: ['Para borrar archivos de tu ordenador', 'Para que ciertos archivos no entren en la imagen', 'Para que Git no suba archivos'],
+      correcta: 1,
+      porque: [
+        'No borra nada: tus archivos siguen donde estaban.',
+        'Eso es. COPY ni siquiera los ve.',
+        'Eso lo hace .gitignore, que es de Git.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Deja fuera de la imagen la carpeta **.vscode**, el archivo **notas.txt** y todas las carpetas **temporal**, estén donde estén.',
+      codigo: `___
+___
+___temporal`,
+      huecos: [
+        { ok: ['.vscode', '.vscode/'], pista: 'La carpeta empieza por punto: escríbelo.' },
+        { ok: ['notas.txt'], pista: 'El nombre completo del archivo, con su extensión.' },
+        { ok: ['**/'], pista: 'Dos asteriscos y una barra: "en cualquier carpeta".' },
+      ],
+    },
+  },
+
+  'dk-8': {
+    corto: 'Compose: un servicio',
+    min: 7,
+    video: [
+      {
+        titulo: 'La idea: apuntarlo una vez',
+        codigo: `docker build -t tienda .
+docker run -p 3000:3000 tienda
+
+# con Compose, todo eso es:
+docker compose up`,
+        subtitulos: [
+          'Escribir comandos largos cada vez cansa y se olvidan cosas.',
+          'Compose los guarda en un archivo llamado compose.yaml.',
+          'Después, un solo comando construye y arranca todo.',
+        ],
+      },
+      {
+        titulo: 'La forma del archivo',
+        codigo: `services:
+  blog:
+    image: nginx:1.27-alpine
+    ports:
+      - "4000:80"`,
+        subtitulos: [
+          'services es la lista de contenedores de tu proyecto.',
+          'Debajo, con 2 espacios, el nombre de cada servicio. Aquí, blog.',
+          'Debajo, con 4 espacios, sus ajustes.',
+          'ports es una lista: cada elemento empieza con un guion.',
+        ],
+      },
+      {
+        titulo: 'build o image',
+        codigo: `  blog:
+    image: nginx:1.27-alpine   # usa una imagen ya hecha
+
+  tienda:
+    build: .                   # la construye con tu Dockerfile`,
+        subtitulos: [
+          'image usa una imagen que ya existe.',
+          'build construye la imagen. El punto es la carpeta donde está tu Dockerfile.',
+          'ports funciona como -p: primero tu PC y después el contenedor.',
+          'docker compose down para y borra los contenedores.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `services:
+  blog:
+   image: nginx      # mal: 3 espacios
+    image: nginx     # bien: 4 espacios`,
+        subtitulos: [
+          'El error más común: equivocarse con la sangría.',
+          'En YAML los espacios del principio dicen qué cosa va dentro de cuál.',
+          'Usa 2 espacios por nivel y nunca el tabulador.',
+          'Pon los puertos entre comillas para que YAML no los lea mal.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `services:
+  panel:
+    build: ./panel
+    ports:
+      - "5000:3000"`,
+      titulo: 'Léelo de fuera hacia dentro',
+      rotulo: 'Lo que Compose entiende',
+      pasos: [
+        { l: 1, m: [['sección', 'servicios']], nota: 'Aquí empieza la lista de contenedores.' },
+        { l: 2, m: [['servicio', 'panel']], nota: 'Con 2 espacios: es un servicio llamado panel.' },
+        { l: 3, m: [['servicio', 'panel'], ['imagen', 'se construye de ./panel']], nota: 'Con 4 espacios: es un ajuste de panel. Busca el Dockerfile en esa carpeta.' },
+        { l: 4, m: [['puertos', 'lista']], nota: 'Empieza la lista de puertos de panel.' },
+        { l: 5, m: [['puertos', 'PC 5000 -> contenedor 3000']], nota: 'Un elemento de la lista, con 6 espacios y un guion.' },
+        { l: null, m: [['orden', 'docker compose up']], nota: 'Un solo comando construye la imagen y arranca el servicio.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Qué significa build: ./panel?',
+      opciones: ['Construye la imagen con el Dockerfile de la carpeta panel', 'Descarga una imagen llamada panel', 'Borra la carpeta panel'],
+      correcta: 0,
+      porque: [
+        'Eso es. build apunta a una carpeta con un Dockerfile.',
+        'Para usar una imagen ya hecha se escribe image:.',
+        'Compose solo lee la carpeta para construir.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa un compose.yaml con un servicio **foro** construido desde la carpeta actual y con el puerto **7000** de tu PC en el **7000** del contenedor.',
+      codigo: `___:
+  foro:
+    ___: .
+    ___:
+      - "___:7000"`,
+      huecos: [
+        { ok: ['services'], pista: 'La palabra de la primera línea, en inglés y en plural.' },
+        { ok: ['build'], pista: 'La clave para construir con tu Dockerfile.' },
+        { ok: ['ports'], pista: 'La clave de la lista de puertos.' },
+        { ok: ['7000'], pista: 'Primero el puerto de tu PC.' },
+      ],
+    },
+  },
 };
