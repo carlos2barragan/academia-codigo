@@ -369,4 +369,395 @@ print(len(pila))`,
       comprueba: 'signos_ok("¿Sí? ¡Ya!") and signos_ok("¿¡!?") and not signos_ok("¿!") and not signos_ok("¡¡!") and not signos_ok("?") and signos_ok("hola")',
     },
   },
+
+  'est-4': {
+    corto: 'Caché LRU',
+    min: 10,
+    ejemplos: ['(c := LRUCache(2)).put(1, 10)', 'c.put(2, 20)', 'c.get(1)', 'c.put(3, 30)', 'c.get(2)', 'c.get(3)'],
+    video: [
+      {
+        titulo: 'La idea: una repisa pequeña',
+        codigo: `# 2 sitios. Izquierda: olvidado. Derecha: recién usado.
+# pones A   -> [A]
+# pones B   -> [A, B]
+# usas A    -> [B, A]
+# pones C   -> [A, C]    (sale B)`,
+        subtitulos: [
+          'Una caché es una repisa a mano para no volver a buscar lejos.',
+          'Como es pequeña, al llenarse hay que sacar algo.',
+          'LRU saca lo que hace más tiempo que no se usa.',
+        ],
+      },
+      {
+        titulo: 'OrderedDict: un diccionario con orden',
+        codigo: `from collections import OrderedDict
+
+repisa = OrderedDict()
+repisa["a"] = 1
+repisa["b"] = 2
+
+repisa.move_to_end("a")   # "a" pasa a ser la más reciente
+list(repisa)              # ["b", "a"]`,
+        subtitulos: [
+          'Es un diccionario que además recuerda en qué orden están las claves.',
+          'move_to_end manda una clave al final: "la acabo de usar".',
+          'Buscar y mover cuestan lo mismo haya 10 elementos o un millón.',
+        ],
+      },
+      {
+        titulo: 'Sacar al más antiguo',
+        codigo: `repisa.popitem(last=False)    # sale el primero: ("b", 2)
+list(repisa)                  # ["a"]
+
+"z" in repisa                 # False
+len(repisa)                   # 1`,
+        subtitulos: [
+          'popitem(last=False) saca el del principio: el más antiguo.',
+          'Solo toca sacar cuando len supera la capacidad, que se guarda al crear el objeto.',
+          'Con in sabes si una clave está; el reto pide devolver -1 cuando no está.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `x = repisa["a"]       # mal: leer sin moverla
+repisa["a"] = 5       # ojo: cambiar el valor no la mueve
+repisa.popitem()      # mal: saca la más NUEVA`,
+        subtitulos: [
+          'El error más común: olvidar que leer también es usar.',
+          'Actualizar una clave que ya existe tampoco la mueve sola.',
+          'Sin last=False, popitem saca justo la que no debe.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `from collections import OrderedDict
+
+recientes = OrderedDict()
+for cancion in ["sol", "mar", "sol", "luz"]:
+    recientes[cancion] = True
+    recientes.move_to_end(cancion)
+    if len(recientes) > 2:
+        recientes.popitem(last=False)
+print(list(recientes))`,
+      notas: {
+        1: 'Trae el diccionario con orden.',
+        3: 'La lista de canciones recientes, vacía. Caben 2.',
+        4: 'Suena una canción.',
+        5: 'Se apunta (si ya estaba, no se repite).',
+        6: 'Pasa al final: es la más reciente.',
+        7: '¿Hay más de 2?',
+        8: 'Sobra una: sale la que lleva más tiempo sin sonar.',
+        9: 'Enseña lo que quedó, de más antigua a más reciente.',
+        fin: 'Fin. "mar" salió porque "sol" volvió a sonar y se salvó.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Qué canciones quedan, de más antigua a más reciente?',
+      expr: 'list(recientes)',
+      opciones: ['["mar", "luz"]', '["sol", "luz"]', '["sol", "mar", "luz"]'],
+      correcta: 1,
+      porque: [
+        '"sol" volvió a sonar después de "mar", así que la olvidada era "mar".',
+        'Eso es: cuando llegó "luz", la menos usada era "mar".',
+        'Solo caben 2: popitem sacó una.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa **Recientes**: la lista de archivos abiertos hace poco de un programa.',
+      codigo: `from collections import OrderedDict
+
+class Recientes:
+    def __init__(self, maximo):
+        self.maximo = maximo
+        self.archivos = ___()
+
+    def abrir(self, nombre):
+        self.archivos[nombre] = True
+        self.archivos.___(nombre)
+        if len(self.archivos) > self.___:
+            self.archivos.popitem(last=___)
+
+    def lista(self):
+        return list(self.archivos)
+
+r = Recientes(2)
+r.abrir("cv")
+r.abrir("tesis")
+r.abrir("cv")
+r.abrir("foto")`,
+      huecos: [
+        { ok: ['OrderedDict'], pista: 'El diccionario que recuerda el orden.' },
+        { ok: ['move_to_end'], pista: 'El método que manda una clave al final.' },
+        { ok: ['maximo'], pista: 'El límite que se guardó al crear el objeto.' },
+        { ok: ['False'], pista: 'Para sacar el del principio y no el del final.' },
+      ],
+      comprueba: 'r.lista() == ["cv", "foto"]',
+    },
+  },
+
+  'est-5': {
+    corto: 'Camino más corto',
+    min: 12,
+    ejemplos: ['dijkstra({"A": [("B", 4), ("C", 1)], "B": [("D", 1)], "C": [("B", 2), ("D", 5)], "D": []}, "A")', 'dijkstra({"X": []}, "X")'],
+    video: [
+      {
+        titulo: 'La idea: el camino más barato',
+        codigo: `mapa = {
+    "casa":   [("parque", 7), ("kiosco", 2)],
+    "kiosco": [("parque", 3)],
+    "parque": [],
+}
+# directo al parque:       7 minutos
+# pasando por el kiosco:   2 + 3 = 5 minutos`,
+        subtitulos: [
+          'Un grafo son lugares unidos por caminos, y cada camino tiene un coste.',
+          'Para cada lugar se apunta una lista de parejas (vecino, coste).',
+          'El camino con menos tramos no siempre es el más corto.',
+        ],
+      },
+      {
+        titulo: 'heapq: siempre sale el más cercano',
+        codigo: `import heapq
+
+cola = []
+heapq.heappush(cola, (7, "parque"))
+heapq.heappush(cola, (2, "kiosco"))
+
+heapq.heappop(cola)    # (2, "kiosco")`,
+        subtitulos: [
+          'Una cola de prioridad es como urgencias: no sale quien llegó antes, sino el primero en importancia.',
+          'heappush mete y heappop saca siempre el menor.',
+          'Pon la distancia primero en la pareja, para que ordene por ella.',
+        ],
+      },
+      {
+        titulo: 'Apuntar y mejorar',
+        codigo: `dist = {"casa": 0}                     # mi libreta
+dist.get("parque", float("inf"))       # inf: aún sin camino
+
+# estoy en un lugar que está a 2 minutos de casa,
+# y desde él el parque queda a 3
+if 2 + 3 < dist.get("parque", float("inf")):
+    dist["parque"] = 2 + 3
+    heapq.heappush(cola, (2 + 3, "parque"))`,
+        subtitulos: [
+          'En la libreta guardas la mejor distancia conocida; al principio solo la del origen, 0.',
+          'float("inf") es infinito: cualquier camino real lo mejora.',
+          'Para cada vecino: lo que llevas andado más el tramo.',
+          'Si mejora lo apuntado, lo apuntas y metes ese vecino en la cola.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `# el recorrido, mientras quede algo en la cola:
+#   1. saca el lugar más cercano
+#   2. si esa distancia es peor que la apuntada, sáltalo
+#   3. intenta mejorar cada uno de sus vecinos
+
+if peso < mejor:        # mal: olvida lo que ya llevabas andado
+if d + peso < mejor:    # bien`,
+        subtitulos: [
+          'El error más común: comparar solo el último tramo.',
+          'En la cola quedan apuntes viejos y peores: con continue se saltan.',
+          'Un lugar sin caminos no debe romper nada: mapa.get(lugar, []).',
+          'Esto solo vale con costes que no sean negativos.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `import heapq
+
+dist = {"casa": 0}
+cola = []
+for lugar, minutos in [("parque", 7), ("kiosco", 2)]:
+    dist[lugar] = minutos
+    heapq.heappush(cola, (minutos, lugar))
+d, lugar = heapq.heappop(cola)
+if d + 3 < dist["parque"]:
+    dist["parque"] = d + 3
+print(dist["parque"])`,
+      notas: {
+        1: 'Trae la cola de prioridad.',
+        3: 'La libreta: de casa a casa hay 0 minutos.',
+        4: 'La cola de lugares por visitar.',
+        5: 'Los dos caminos que salen de casa.',
+        6: 'Se apunta cuánto se tarda.',
+        7: 'Y se mete en la cola, con los minutos delante.',
+        8: 'Sale el más cercano: el kiosco, a 2 minutos.',
+        9: 'Desde el kiosco al parque hay 3. ¿2 + 3 mejora lo apuntado?',
+        10: 'Sí mejora: se corrige la libreta.',
+        11: 'Enseña la mejor distancia al parque.',
+        fin: 'Fin. En el recorrido completo esto se repite hasta vaciar la cola.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Cuánto queda apuntado para el parque?',
+      expr: 'dist["parque"]',
+      opciones: ['7', '5', '3'],
+      correcta: 1,
+      porque: [
+        'Ese era el camino directo; luego se encontró uno mejor.',
+        'Eso es: 2 hasta el kiosco más 3 hasta el parque.',
+        '3 es solo el último tramo: hay que sumar lo andado antes.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa **mejorar**: estás en un lugar a d minutos del origen y revisas todos sus caminos.',
+      codigo: `import heapq
+
+def mejorar(dist, cola, d, caminos):
+    for vecino, peso in caminos:
+        nuevo = d ___ peso
+        if nuevo < dist.get(vecino, float(___)):
+            dist[vecino] = nuevo
+            heapq.___(cola, (nuevo, vecino))
+
+dist = {"casa": 0, "parque": 7}
+cola = []
+mejorar(dist, cola, 2, [("cine", 6), ("parque", 3)])
+primero = heapq.___(cola)`,
+      huecos: [
+        { ok: ['+'], pista: 'Lo andado y el tramo se juntan.' },
+        { ok: ['"inf"'], pista: 'El texto que float convierte en infinito, entre comillas.' },
+        { ok: ['heappush'], pista: 'La función que mete en la cola de prioridad.' },
+        { ok: ['heappop'], pista: 'La función que saca el menor.' },
+      ],
+      comprueba: 'dist == {"casa": 0, "parque": 5, "cine": 8} and primero == (5, "parque")',
+    },
+  },
+
+  'est-6': {
+    corto: 'Diseñar un sistema',
+    min: 12,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: el plano antes de construir',
+        codigo: `# Diseño: seguimiento de paquetes
+
+## Requisitos
+## API
+## Modelo de datos
+## Generación del código
+## Caché
+## Escalado
+## Trade-offs`,
+        subtitulos: [
+          'Un documento de diseño es como el plano de una casa.',
+          'En el trabajo se escribe antes de programar, para discutirlo en equipo.',
+          'Una sección por tema, empezando por lo que se necesita.',
+        ],
+      },
+      {
+        titulo: 'Requisitos, API y datos',
+        codigo: `## Requisitos
+- Funcionales: registrar un paquete y consultar dónde está.
+- No funcionales: responder en menos de 200 ms y no caerse.
+- Estimación: 2M paquetes al mes ≈ 1 nuevo por segundo;
+  con 50 consultas por paquete ≈ 40 consultas/s.
+
+## API
+- POST /api/paquetes {destino}  -> {codigo}
+- GET /api/paquetes/{codigo}    -> {estado, ciudad}
+# Para mandar a otra dirección web: 302 (temporal) o 301 (permanente)
+
+## Modelo de datos
+- Tabla paquetes(codigo PK, destino, estado, creado_en)`,
+        subtitulos: [
+          'Funcionales es qué hace; no funcionales, qué tan bien (velocidad, aguante).',
+          'Las cuentas aproximadas deciden qué tecnología hace falta.',
+          'La API son las puertas: POST para crear, GET para consultar.',
+          'Con 301 el navegador recuerda el destino; con 302 vuelve a preguntarte cada vez.',
+        ],
+      },
+      {
+        titulo: 'Códigos cortos, caché y crecer',
+        codigo: `## Generación del código
+- Contador (1, 2, 3...) escrito en base62: 0-9, a-z, A-Z.
+  6 caracteres = 62^6 ≈ 57 mil millones de códigos.
+- O un hash recortado: dos pueden coincidir (colisión).
+
+## Caché y escalado
+- Redis delante de la base de datos.
+- Varios servidores detrás de un balanceador.
+- Réplicas de lectura y particionado.`,
+        subtitulos: [
+          'Base62 es contar con 62 símbolos: salen códigos muy cortos.',
+          'Un hash es un revoltijo del texto; si se repite, hay que resolverlo.',
+          'La caché guarda en memoria lo que se pide una y otra vez.',
+          'Réplicas son copias para leer; particionar es repartir las filas entre varias bases.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `- "Usaré una base de datos rápida."   # mal: ¿cuál y por qué?
+- "Aguantará muchos usuarios."        # mal: sin números
+
+## Trade-offs
+- Elijo X porque gano ..., aunque pierdo ...`,
+        subtitulos: [
+          'El error más común: nombrar tecnologías sin justificarlas.',
+          'Pon números: peticiones por segundo, datos al año, milisegundos.',
+          'Un trade-off es lo que ganas y lo que sacrificas con cada decisión.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Sistema: carta digital para restaurantes
+Escrituras al mes: 26 millones
+Segundos en un mes: unos 2,6 millones
+Escrituras por segundo: 10
+Lecturas por cada escritura: 200
+Lecturas por segundo: 2000
+Decisión: caché y réplicas de lectura`,
+      titulo: 'De los números a la decisión',
+      ayuda: 'Avanza y mira cómo cada cuenta lleva a la siguiente.',
+      rotulo: 'Lo que ya sabemos',
+      pasos: [
+        { l: 1, m: [['sistema', 'cartas de restaurantes']], nota: 'Primero, qué se está diseñando.' },
+        { l: 2, m: [['al mes', '26 millones']], nota: 'Una suposición razonable de cuánto se guarda. Se dice que es una suposición.' },
+        { l: 3, m: [['segundos/mes', '2,6 millones']], nota: 'Un dato útil para pasar de "al mes" a "por segundo".' },
+        { l: 4, m: [['escrituras/s', '10']], nota: '26 millones entre 2,6 millones son 10.' },
+        { l: 5, m: [['escrituras/s', '10'], ['proporción', '200 a 1']], nota: 'La carta se cambia poco y se mira muchísimo.' },
+        { l: 6, m: [['escrituras/s', '10'], ['lecturas/s', '2000']], nota: '10 por 200 son 2000.' },
+        { l: 7, m: [['problema', 'leer'], ['solución', 'caché y réplicas']], nota: 'Los números señalan dónde está el esfuerzo: en las lecturas.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Tu sistema tiene 100 lecturas por cada escritura. ¿Qué mejora va primero?',
+      opciones: ['Una caché para las lecturas', 'Un contador más rápido para escribir', 'Quitar la base de datos'],
+      correcta: 0,
+      porque: [
+        'Eso es: el grueso del trabajo es leer, y la caché lo alivia.',
+        'Escribir es solo una parte muy pequeña del tráfico.',
+        'La caché no sustituye a la base de datos: si se borra, hay que volver a leer de ella.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el esqueleto del diseño del seguimiento de paquetes.',
+      codigo: `## ___
+- Funcionales: registrar y consultar paquetes.
+- No ___: consulta en menos de 200 ms.
+
+## API
+- ___ /api/paquetes            -> crea un paquete
+- ___ /api/paquetes/{codigo}   -> lo consulta
+
+## Escalado
+- ___ delante de la base de datos para lo más pedido.
+- ___ de lectura: copias de la base de datos.
+
+## ___
+- Contador: nunca se repite, pero los códigos se adivinan.`,
+      huecos: [
+        { ok: ['Requisitos', 'requisitos'], pista: 'La primera sección: lo que el sistema necesita.' },
+        { ok: ['funcionales'], pista: 'La otra clase de requisitos: qué tan bien lo hace.' },
+        { ok: ['POST', 'post'], pista: 'El método HTTP para crear algo.' },
+        { ok: ['GET', 'get'], pista: 'El método HTTP para consultar.' },
+        { ok: ['Redis', 'Caché', 'Cache', 'Una caché', 'Una cache', 'redis', 'caché', 'cache', 'Memcached'], pista: 'Lo que guarda en memoria lo más pedido.' },
+        { ok: ['Réplicas', 'Replicas', 'réplicas', 'replicas'], pista: 'El nombre de las copias de una base de datos.' },
+        { ok: ['Trade-offs', 'Tradeoffs', 'trade-offs', 'tradeoffs', 'Compromisos', 'compromisos'], pista: 'La sección de lo que ganas y lo que pierdes.' },
+      ],
+    },
+  },
 };
