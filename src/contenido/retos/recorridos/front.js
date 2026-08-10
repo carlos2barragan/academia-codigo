@@ -1002,4 +1002,483 @@ useEffect(async () => { /* ... */ }, []);  // mal`,
       ],
     },
   },
+
+  'fe-10': {
+    corto: 'Formularios controlados',
+    min: 9,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: React sabe lo que escribes',
+        codigo: `const [color, setColor] = useState("");
+
+<input
+  value={color}
+  onChange={(e) => setColor(e.target.value)}
+/>`,
+        subtitulos: [
+          'Un input controlado guarda lo escrito en el estado.',
+          'value: el input enseña lo que hay en el estado.',
+          'onChange: cada tecla guarda el texto nuevo.',
+          'e es el evento; e.target es el input; e.target.value, lo escrito.',
+        ],
+      },
+      {
+        titulo: 'Enviar sin recargar',
+        codigo: `function aplicar(e) {
+  e.preventDefault();   // no recargues la página
+  console.log(color);
+}
+
+<form onSubmit={aplicar}>
+  {/* aquí va el input */}
+  <button type="submit">Pintar</button>
+</form>`,
+        subtitulos: [
+          'El formulario se envía al pulsar su botón o la tecla Enter.',
+          'Por su cuenta, el navegador recarga la página al enviar.',
+          'preventDefault lo evita y tu app sigue como estaba.',
+          'onSubmit={aplicar}, sin paréntesis: pasas la función.',
+        ],
+      },
+      {
+        titulo: 'Avisar al padre',
+        codigo: `export default function Firma({ onFirmar }) {
+  const [nombre, setNombre] = useState("");
+
+  function firmar(e) {
+    e.preventDefault();
+    onFirmar(nombre);
+  }
+  // ... el formulario
+}
+
+// <Firma onFirmar={(n) => console.log(n)} />`,
+        subtitulos: [
+          'El padre puede pasar una función como prop.',
+          'El hijo la llama con el dato: así la información sube.',
+          'El hijo no sabe qué hará el padre con ello; solo avisa.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `<input value={color} />       // mal: no deja escribir
+
+function aplicar() {          // mal: sin preventDefault
+  onElegir(color);            // la página se recarga
+}
+
+<form onSubmit={aplicar()}>   // mal: se llama al pintar`,
+        subtitulos: [
+          'El error más común: olvidar preventDefault. La página se recarga y se pierde el estado.',
+          'value sin onChange deja el campo bloqueado.',
+          'Pasa la función sin llamarla.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `function Apodo({ onElegir }) {
+  const [apodo, setApodo] = useState("");
+  function enviar(e) {
+    e.preventDefault();
+    onElegir(apodo);
+  }
+  return (
+    <form onSubmit={enviar}>
+      <input value={apodo} onChange={(e) => setApodo(e.target.value)} />
+      <button type="submit">Usar</button>
+    </form>
+  );
+}`,
+      pasos: [
+        { l: 2, m: [['apodo', '""']], nota: 'El estado empieza como texto vacío.' },
+        { l: 9, m: [['apodo', '"N"']], nota: 'Tecleas N: onChange guarda lo escrito y el input lo enseña.' },
+        { l: 9, m: [['apodo', '"Neo"']], nota: 'Con cada tecla pasa lo mismo.' },
+        { l: 8, m: [['apodo', '"Neo"'], ['evento', 'submit']], nota: 'Pulsas Usar: el formulario se envía y llama a enviar.' },
+        { l: 4, m: [['apodo', '"Neo"'], ['recarga', 'evitada']], nota: 'preventDefault frena la recarga del navegador.' },
+        { l: 5, m: [['onElegir recibe', '"Neo"']], nota: 'Avisa al padre con el texto.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'El input tiene value={texto} pero no tiene onChange. Al teclear, ¿qué pasa?',
+      opciones: ['Se escribe con normalidad', 'No cambia lo que se ve', 'Se recarga la página'],
+      correcta: 1,
+      porque: [
+        'React mantiene el input igual que el estado, y el estado no cambia.',
+        'Eso es: sin onChange nadie actualiza el estado.',
+        'Recargar pasa al enviar un formulario sin preventDefault.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Crea **Comentario**: guarda lo escrito y al enviar llama a onPublicar(opinion) sin recargar.',
+      codigo: `export default function Comentario({ onPublicar }) {
+  const [opinion, setOpinion] = useState("");
+
+  function publicar(e) {
+    e.___();
+    onPublicar(opinion);
+  }
+
+  return (
+    <form ___={publicar}>
+      <input ___={opinion} onChange={(e) => setOpinion(e.target.___)} />
+      <button type="submit">Publicar</button>
+    </form>
+  );
+}`,
+      huecos: [
+        { ok: ['preventDefault'], pista: 'El método que evita lo que el navegador haría por su cuenta.' },
+        { ok: ['onSubmit'], pista: 'El evento de enviar el formulario.' },
+        { ok: ['value'], pista: 'El atributo que dice qué enseña el input.' },
+        { ok: ['value'], pista: 'La propiedad con lo que hay escrito en el input.' },
+      ],
+    },
+  },
+
+  'fe-11': {
+    corto: 'Servidor con Express',
+    min: 8,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: un mostrador',
+        codigo: `Navegador:  GET /api/menu        (quiero el menú)
+Servidor:   200 {"plato":"sopa"}  (aquí tienes)`,
+        subtitulos: [
+          'Un servidor es como un mostrador: alguien pide y él responde.',
+          'Cada petición tiene un método (GET es "dame") y una dirección.',
+          'Node.js ejecuta JavaScript en el servidor; Express te ayuda a atender peticiones.',
+        ],
+      },
+      {
+        titulo: 'Crear la app y abrirla',
+        codigo: `// Antes, en la terminal:  npm install express
+const express = require("express");
+
+const app = express();
+
+app.listen(4000);   // atiende en el puerto 4000`,
+        subtitulos: [
+          'require("express") trae la librería.',
+          'express() crea tu aplicación.',
+          'listen la deja esperando peticiones en un puerto: la puerta del servidor.',
+        ],
+      },
+      {
+        titulo: 'Una ruta',
+        codigo: `app.get("/api/estado", (req, res) => {
+  res.json({ activo: true });
+});
+
+// http://localhost:4000/api/estado
+// {"activo":true}`,
+        subtitulos: [
+          'app.get dice qué hacer cuando piden esa dirección.',
+          'req es lo que llega; res es con lo que respondes.',
+          'res.json convierte el objeto en JSON y lo envía.',
+          'localhost significa "este mismo ordenador".',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `app.get("/api/estado", (req, res) => {
+  return { activo: true };     // mal: nadie responde
+});
+
+app.get("api/estado", ...)     // mal: falta la /
+
+// sin app.listen: el programa termina sin atender`,
+        subtitulos: [
+          'El error más común: devolver el objeto con return. El navegador se queda esperando.',
+          'La ruta empieza siempre por /.',
+          'Sin listen no hay servidor: el programa se acaba enseguida.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `const express = require("express");
+const app = express();
+
+app.get("/api/menu", (req, res) => {
+  res.json({ plato: "sopa", precio: 5 });
+});
+
+app.listen(8080, () => {
+  console.log("Abierto en el 8080");
+});`,
+      pasos: [
+        { l: 1, m: [['express', 'la librería']], nota: 'Carga Express, instalado antes con npm.' },
+        { l: 2, m: [['app', 'tu servidor']], nota: 'Crea la aplicación.' },
+        { l: 4, m: [['rutas', 'GET /api/menu']], nota: 'Apunta la ruta. La función de dentro todavía no se ejecuta.' },
+        { l: 8, m: [['rutas', 'GET /api/menu'], ['puerto', '8080']], nota: 'Empieza a escuchar en el puerto 8080.' },
+        { l: 9, m: [['puerto', '8080']], s: 'Abierto en el 8080', nota: 'Aviso en la terminal. El programa se queda esperando.' },
+        { l: 5, m: [['petición', 'GET /api/menu'], ['código', '200']], s: '{"plato":"sopa","precio":5}', nota: 'Llega una petición: ahora sí se ejecuta la función y responde.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'El servidor escucha en el 4000 y tiene app.get("/api/estado", ...). ¿Qué dirección abres?',
+      opciones: ['http://localhost:4000/api/estado', 'http://localhost/api/estado:4000', 'http://api/estado:4000'],
+      correcta: 0,
+      porque: [
+        'Eso es: máquina, dos puntos y puerto, y después la ruta.',
+        'El puerto va pegado a localhost, no al final.',
+        'api no es el nombre de tu ordenador; es parte de la ruta.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Crea un servidor que en **GET /api/curso** responda { nombre: "Node" } y escuche en el puerto 5000.',
+      codigo: `const express = ___("express");
+const app = ___();
+
+app.___("/api/curso", (req, res) => {
+  res.___({ nombre: "Node" });
+});
+
+app.___(5000);`,
+      huecos: [
+        { ok: ['require'], pista: 'La función de Node para traer una librería.' },
+        { ok: ['express'], pista: 'Llama a lo que acabas de importar.' },
+        { ok: ['get'], pista: 'El método para peticiones de tipo "dame".' },
+        { ok: ['json'], pista: 'El método de res que envía un objeto.' },
+        { ok: ['listen'], pista: 'El método que deja el servidor escuchando.' },
+      ],
+    },
+  },
+
+  'fe-12': {
+    corto: 'Parámetros y 404',
+    min: 9,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: un hueco en la dirección',
+        codigo: `Ruta:      /api/libros/:id
+
+Petición:  /api/libros/7    ->  req.params.id = "7"
+Petición:  /api/libros/42   ->  req.params.id = "42"`,
+        subtitulos: [
+          'No haces una ruta por cada libro: haces una con un hueco.',
+          'Los dos puntos de :id marcan el hueco.',
+          'Lo que venga ahí llega en req.params.id, siempre como texto.',
+        ],
+      },
+      {
+        titulo: 'Convertir y buscar',
+        codigo: `const libros = [{ id: 7, titulo: "Momo" }];
+
+Number("7");                       // 7, número
+libros.find((l) => l.id === 7);    // el libro Momo
+libros.find((l) => l.id === 99);   // undefined`,
+        subtitulos: [
+          'Number convierte el texto "7" en el número 7.',
+          'find devuelve el primer elemento que cumple la condición.',
+          'Si ninguno cumple, devuelve undefined.',
+        ],
+      },
+      {
+        titulo: 'Responder 404 si no está',
+        codigo: `app.get("/api/libros/:id", (req, res) => {
+  const buscado = Number(req.params.id);
+  const libro = libros.find((l) => l.id === buscado);
+  if (!libro) {
+    return res.status(404).json({ error: "No lo tenemos" });
+  }
+  res.json(libro);
+});`,
+        subtitulos: [
+          'El código de estado dice cómo fue: 200 bien, 404 no existe.',
+          '!libro significa "no hay libro".',
+          'res.status(404) pone el código y .json envía el mensaje.',
+          'return sale de la función: así no respondes dos veces.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `libros.find((l) => l.id === req.params.id);
+// mal: 7 === "7" es false
+
+if (!libro) {
+  res.status(404).json({ error: "..." });  // falta return
+}
+res.json(libro);   // intenta responder otra vez`,
+        subtitulos: [
+          'El error más común: comparar número con texto. Con === nunca son iguales y todo da 404.',
+          'Sin return se responde dos veces y Node protesta: las cabeceras ya se enviaron.',
+          'Convierte primero y compara después.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `const pelis = [{ id: 3, titulo: "Up" }];
+
+app.get("/api/pelis/:id", (req, res) => {
+  const buscada = Number(req.params.id);
+  const peli = pelis.find((p) => p.id === buscada);
+  if (!peli) {
+    return res.status(404).json({ error: "No existe" });
+  }
+  res.json(peli);
+});`,
+      pasos: [
+        { l: 3, m: [['petición', 'GET /api/pelis/3'], ['req.params.id', '"3"']], nota: 'Llega una petición y el 3 cae en el hueco, como texto.' },
+        { l: 4, m: [['buscada', '3']], nota: 'Number lo convierte en número.' },
+        { l: 5, m: [['peli', '{ id: 3, titulo: "Up" }']], nota: 'find la encuentra.' },
+        { l: 9, m: [['código', '200']], s: '{"id":3,"titulo":"Up"}', nota: 'No entra en el if: responde con la película.' },
+        { l: 5, m: [['petición', 'GET /api/pelis/8'], ['peli', 'undefined']], nota: 'Otra petición, con un 8: no hay ninguna.' },
+        { l: 7, m: [['código', '404']], s: '{"error":"No existe"}', nota: 'Responde 404 y return corta aquí.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Con la ruta /api/salas/:id y la petición /api/salas/15, ¿qué vale req.params.id?',
+      opciones: ['El número 15', 'El texto "15"', 'El texto ":id"'],
+      correcta: 1,
+      porque: [
+        'Todo lo que llega en la dirección es texto.',
+        'Eso es. Si lo comparas con números, conviértelo.',
+        ':id es el nombre del hueco; llega lo que pusieron en él.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Con un array **mascotas** ya creado, completa **GET /api/mascotas/:id** con 404 si no existe.',
+      codigo: `app.get("/api/mascotas/___", (req, res) => {
+  const numero = ___(req.params.id);
+  const mascota = mascotas.___((m) => m.id === numero);
+  if (!mascota) {
+    return res.___(404).json({ error: "No está" });
+  }
+  res.___(mascota);
+});`,
+      huecos: [
+        { ok: [':id'], pista: 'El hueco de la ruta: dos puntos y su nombre.' },
+        { ok: ['Number', 'parseInt'], pista: 'La función que convierte un texto en número.' },
+        { ok: ['find'], pista: 'El método que devuelve el primer elemento que cumple.' },
+        { ok: ['status'], pista: 'El método que pone el código de estado.' },
+        { ok: ['json'], pista: 'El método que envía un objeto como respuesta.' },
+      ],
+    },
+  },
+
+  'fe-13': {
+    corto: 'POST y validación',
+    min: 9,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: entregar un formulario',
+        codigo: `GET  /api/notas    ->  dame las notas
+
+POST /api/notas    ->  crea esta nota
+Content-Type: application/json
+{ "titulo": "Comprar" }      <- el cuerpo`,
+        subtitulos: [
+          'GET pide cosas; POST envía datos para crear algo.',
+          'Los datos viajan en el cuerpo de la petición, casi siempre en JSON.',
+          'La cabecera Content-Type avisa de que es JSON.',
+        ],
+      },
+      {
+        titulo: 'Leer el cuerpo',
+        codigo: `const app = express();
+app.use(express.json());   // para leer JSON
+
+app.post("/api/notas", (req, res) => {
+  const { titulo } = req.body;   // "Comprar"
+  // ...
+});`,
+        subtitulos: [
+          'Express no lee el cuerpo por su cuenta.',
+          'app.use(express.json()) se escribe una vez, antes de las rutas.',
+          'Después, los datos están en req.body como un objeto.',
+        ],
+      },
+      {
+        titulo: 'Validar, guardar y responder 201',
+        codigo: `app.post("/api/mensajes", (req, res) => {
+  const { autor } = req.body;
+  if (!autor || autor.trim().length === 0) {
+    return res.status(400).json({ error: "¿Quién eres?" });
+  }
+  const mensaje = { id: mensajes.length + 1, autor };
+  mensajes.push(mensaje);
+  res.status(201).json(mensaje);
+});`,
+        subtitulos: [
+          'Nunca te fíes de lo que llega: compruébalo antes de guardar.',
+          '|| significa "o". trim quita los espacios de los lados.',
+          '400: los datos están mal. 201: creado.',
+          'push añade el elemento al final del array.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `// Sin app.use(express.json()):
+const { autor } = req.body;   // error: es undefined
+
+mensajes.push(mensaje);       // mal: guardar antes
+if (!mensaje.autor) { }       // de validar
+
+res.json(mensaje);              // responde 200
+res.status(201).json(mensaje);  // mejor: creado`,
+        subtitulos: [
+          'El error más común: olvidar express.json(). req.body no existe y el servidor da 500.',
+          'Valida primero y guarda después.',
+          'Al crear algo, responde 201.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `app.use(express.json());
+const notas = [];
+
+app.post("/api/notas", (req, res) => {
+  const { titulo } = req.body;
+  if (!titulo) {
+    return res.status(400).json({ error: "Sin título" });
+  }
+  const nota = { id: notas.length + 1, titulo };
+  notas.push(nota);
+  res.status(201).json(nota);
+});`,
+      pasos: [
+        { l: 5, m: [['req.body', '{ titulo: "Pan" }'], ['titulo', '"Pan"']], nota: 'Llega un POST con JSON y se saca el título.' },
+        { l: 6, m: [['titulo', '"Pan"']], nota: 'Hay título: no entra en el if.' },
+        { l: 9, m: [['nota', '{ id: 1, titulo: "Pan" }']], nota: 'Crea la nota con el siguiente número.' },
+        { l: 10, m: [['notas', '1 nota']], nota: 'La guarda en el array.' },
+        { l: 11, m: [['código', '201']], s: '{"id":1,"titulo":"Pan"}', nota: 'Responde "creado" con la nota nueva.' },
+        { l: 7, m: [['req.body', '{}'], ['código', '400'], ['notas', '1 nota']], s: '{"error":"Sin título"}', nota: 'Otro POST sin título: responde 400 y no guarda nada.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Alguien envía un POST sin un dato obligatorio. ¿Qué código respondes?',
+      opciones: ['201', '400', '404'],
+      correcta: 1,
+      porque: [
+        '201 significa "creado", y no has creado nada.',
+        'Eso es: 400 dice que la petición viene mal.',
+        '404 es "eso no existe", no "faltan datos".',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa **POST /api/comentarios**: si falta mensaje, 400; si está, guárdalo y responde 201.',
+      codigo: `app.use(express.___());
+const comentarios = [];
+
+app.post("/api/comentarios", (req, res) => {
+  const { mensaje } = req.___;
+  if (!mensaje) {
+    return res.status(___).json({ error: "Falta el mensaje" });
+  }
+  const nuevo = { id: comentarios.length + 1, mensaje };
+  comentarios.___(nuevo);
+  res.status(___).json(nuevo);
+});`,
+      huecos: [
+        { ok: ['json'], pista: 'El formato en que llegan los datos.' },
+        { ok: ['body'], pista: 'El "cuerpo" de la petición, en inglés.' },
+        { ok: ['400'], pista: 'El código de "tus datos están mal".' },
+        { ok: ['push'], pista: 'El método que añade al final de un array.' },
+        { ok: ['201'], pista: 'El código de "creado".' },
+      ],
+    },
+  },
 };
