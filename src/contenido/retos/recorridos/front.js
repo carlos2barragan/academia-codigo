@@ -535,4 +535,471 @@ boton.___("click", () => {
       ],
     },
   },
+
+  'fe-6': {
+    corto: 'Componentes y props',
+    min: 8,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: piezas de construcción',
+        codigo: `export default function Aviso() {
+  return <p>Cerrado por vacaciones</p>;
+}
+
+// Se usa como una etiqueta:  <Aviso />`,
+        subtitulos: [
+          'En React la pantalla se arma con piezas, como un juego de bloques.',
+          'Cada pieza es una función con nombre en Mayúscula: un componente.',
+          'Devuelve JSX: algo que parece HTML, escrito dentro de JavaScript.',
+        ],
+      },
+      {
+        titulo: 'Props: los datos que le pasas',
+        codigo: `export default function Entrada({ pelicula, sala }) {
+  return <p>{pelicula} en la sala {sala}</p>;
+}
+
+// <Entrada pelicula="Coco" sala={4} />`,
+        subtitulos: [
+          'Las props son los datos que le das a la pieza al usarla.',
+          '{ pelicula, sala } las saca del objeto: desestructuración.',
+          'En el JSX, las llaves meten el valor de una variable.',
+          'Los textos se pasan entre comillas; los números, entre llaves.',
+        ],
+      },
+      {
+        titulo: 'Varias líneas y className',
+        codigo: `export default function Mascota({ nombre, comida }) {
+  return (
+    <section className="mascota">
+      <h3>{nombre}</h3>
+      <p>Come {comida}</p>
+    </section>
+  );
+}`,
+        subtitulos: [
+          'Si el JSX ocupa varias líneas, va entre paréntesis.',
+          'Solo puede haber una etiqueta padre; las demás van dentro.',
+          'La clase de CSS se escribe className, no class.',
+          'export default deja que otros archivos usen el componente.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `<h3>nombre</h3>          // mal: pinta "nombre"
+<h3>{nombre}</h3>        // bien
+
+<p class="ficha">        // mal en JSX
+<p className="ficha">    // bien
+
+function mascota() {}    // mal: en minúscula`,
+        subtitulos: [
+          'El error más común: olvidar las llaves y ver la palabra en vez del valor.',
+          'En JSX se escribe className; con class React se queja.',
+          'Un componente empieza en Mayúscula; en minúscula React lo toma por HTML.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `function Billete({ destino, asiento }) {
+  return (
+    <div className="billete">
+      <h2>{destino}</h2>
+      <p>Asiento {asiento}</p>
+    </div>
+  );
+}
+
+<Billete destino="Cali" asiento={12} />`,
+      pasos: [
+        { l: 10, m: [['destino', '"Cali"'], ['asiento', '12']], nota: 'Alguien usa Billete y le pasa dos props.' },
+        { l: 1, m: [['destino', '"Cali"'], ['asiento', '12']], nota: 'React llama a la función; las llaves sacan las dos props.' },
+        { l: 4, m: [['h2', 'Cali']], nota: '{destino} se cambia por su valor.' },
+        { l: 5, m: [['h2', 'Cali'], ['p', 'Asiento 12']], nota: 'El texto normal sale igual y {asiento} se cambia por 12.' },
+        { l: null, m: [['div', 'clase billete']], s: 'Cali\nAsiento 12', nota: 'Eso es lo que se ve en la página.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Usas <Billete destino="Lima" /> y dentro pone <h2>destino</h2>, sin llaves. ¿Qué se ve?',
+      opciones: ['Lima', 'destino', 'Nada'],
+      correcta: 1,
+      porque: [
+        'Para ver el valor hacen falta las llaves: {destino}.',
+        'Eso es. Sin llaves es texto normal.',
+        'El texto se pinta; lo que no se pinta es el valor de la variable.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Crea **Libro**: recibe titulo y autor y los pinta dentro de un div con la clase "libro".',
+      codigo: `export ___ function Libro({ titulo, ___ }) {
+  return (
+    <div ___="libro">
+      <h3>___titulo}</h3>
+      <p>Escrito por {autor}</p>
+    </div>
+  );
+}`,
+      huecos: [
+        { ok: ['default'], pista: 'La palabra que acompaña a export para la pieza principal del archivo.' },
+        { ok: ['autor'], pista: 'La segunda prop, la que se usa en el párrafo.' },
+        { ok: ['className'], pista: 'Así se escribe la clase de CSS en JSX.' },
+        { ok: ['{'], pista: 'El símbolo que abre un hueco de JavaScript en JSX.' },
+      ],
+    },
+  },
+
+  'fe-7': {
+    corto: 'Estado con useState',
+    min: 9,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: un componente con memoria',
+        codigo: `// Esto no se ve en pantalla
+let likes = 0;
+likes = likes + 1;
+
+// Esto sí: estado
+const [likes, setLikes] = useState(0);`,
+        subtitulos: [
+          'El estado es la memoria del componente: lo que cambia mientras lo usas.',
+          'Una variable normal cambia, pero React no se entera y no vuelve a pintar.',
+          'Con useState, React sí se entera.',
+        ],
+      },
+      {
+        titulo: 'useState te da dos cosas',
+        codigo: `import { useState } from "react";
+
+const [vidas, setVidas] = useState(3);
+
+// vidas      el valor de ahora
+// setVidas   la función para cambiarlo
+// 3          el valor del principio`,
+        subtitulos: [
+          'Primero se importa useState desde "react".',
+          'Los corchetes sacan dos cosas: el valor y la función que lo cambia.',
+          'Por costumbre se llaman cosa y setCosa.',
+          'Lo que va en useState(...) es el valor inicial.',
+        ],
+      },
+      {
+        titulo: 'Un botón que cambia el estado',
+        codigo: `export default function Vidas() {
+  const [vidas, setVidas] = useState(3);
+  return (
+    <div>
+      <p>{vidas}</p>
+      <button onClick={() => setVidas(vidas - 1)}>
+        Perder una
+      </button>
+    </div>
+  );
+}`,
+        subtitulos: [
+          '{vidas} enseña el valor actual dentro del párrafo.',
+          'onClick recibe una función: lo que pasa al pulsar.',
+          'setVidas guarda el valor nuevo y React vuelve a pintar.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `<button onClick={setVidas(vidas - 1)}>        // mal
+<button onClick={() => setVidas(vidas - 1)}>  // bien
+
+vidas = vidas - 1;     // mal: es const, da error
+setVidas(vidas - 1);   // bien`,
+        subtitulos: [
+          'El error más común: llamar al setter directamente en onClick.',
+          'Se ejecuta al pintar, vuelve a pintar y así sin fin: React corta con un error.',
+          'Pásale una función: () => ...',
+          'Nunca cambies el valor a mano: usa siempre el setter.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `import { useState } from "react";
+
+export default function Vasos() {
+  const [vasos, setVasos] = useState(0);
+  return (
+    <div>
+      <p>{vasos} vasos de agua</p>
+      <button onClick={() => setVasos(vasos + 2)}>Dos más</button>
+    </div>
+  );
+}`,
+      pasos: [
+        { l: 4, m: [['vasos', '0']], nota: 'Primer pintado: el estado empieza en 0.' },
+        { l: 7, m: [['vasos', '0']], s: '0 vasos de agua', nota: 'El párrafo enseña el valor.' },
+        { l: 8, m: [['vasos', '0'], ['clic', 'setVasos(2)']], s: '0 vasos de agua', nota: 'Pulsas el botón: se llama a setVasos con 0 + 2.' },
+        { l: 4, m: [['vasos', '2']], s: '0 vasos de agua', nota: 'React vuelve a ejecutar la función. Ahora useState entrega 2.' },
+        { l: 7, m: [['vasos', '2']], s: '2 vasos de agua', nota: 'La pantalla se actualiza sola.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Un estado empieza con useState(10) y el botón hace setN(n - 1). Tras 2 clics, ¿qué se ve?',
+      opciones: ['10', '8', '9'],
+      correcta: 1,
+      porque: [
+        'El setter guarda el valor y React vuelve a pintar: la pantalla cambia.',
+        'Eso es: 10, 9, 8.',
+        '9 sería después de un solo clic.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Crea **Volumen**: empieza en 5 y cada clic en "Bajar" resta 1.',
+      codigo: `import { ___ } from "react";
+
+export default function Volumen() {
+  const [nivel, ___] = useState(___);
+  return (
+    <div>
+      <p>{nivel}</p>
+      <button ___={() => setNivel(nivel - 1)}>Bajar</button>
+    </div>
+  );
+}`,
+      huecos: [
+        { ok: ['useState'], pista: 'La función de React para guardar estado.' },
+        { ok: ['setNivel'], pista: 'La que cambia nivel: set y el nombre con mayúscula.' },
+        { ok: ['5'], pista: 'El valor con el que empieza.' },
+        { ok: ['onClick'], pista: 'El evento del clic, con C mayúscula.' },
+      ],
+    },
+  },
+
+  'fe-8': {
+    corto: 'Listas con map y key',
+    min: 7,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: un molde que se repite',
+        codigo: `const frutas = ["kiwi", "pera"];
+
+frutas.map((f) => <li>{f}</li>);
+// [<li>kiwi</li>, <li>pera</li>]`,
+        subtitulos: [
+          'Tienes una lista de datos y quieres una línea en pantalla por cada uno.',
+          'map convierte cada dato en un trozo de JSX.',
+          'React sabe pintar el array de elementos que sale.',
+        ],
+      },
+      {
+        titulo: 'map dentro del JSX',
+        codigo: `export default function Invitados({ personas }) {
+  return (
+    <ol>
+      {personas.map((p) => (
+        <li key={p.dni}>{p.nombre}</li>
+      ))}
+    </ol>
+  );
+}`,
+        subtitulos: [
+          'Las llaves abren JavaScript en mitad del JSX.',
+          '(p) => ( ... ) devuelve el JSX sin escribir return.',
+          'p es cada elemento del array: pintas lo que quieras de él.',
+          'La etiqueta de la lista va fuera del map; los <li>, dentro.',
+        ],
+      },
+      {
+        titulo: 'key: el carné de cada elemento',
+        codigo: `const personas = [
+  { dni: "A1", nombre: "Ana" },
+  { dni: "B2", nombre: "Leo" },
+];
+
+<li key={p.dni}>{p.nombre}</li>`,
+        subtitulos: [
+          'key es un nombre único para cada elemento de la lista.',
+          'Con ella React sabe cuál se añadió, se movió o se borró.',
+          'Usa el identificador de tus datos: algo que no cambie.',
+          'La key no se ve en pantalla.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `{personas.map((p) => {
+  <li key={p.dni}>{p.nombre}</li>   // mal: falta return
+})}
+
+{personas.map((p) => <li>{p.nombre}</li>)}  // falta key
+
+{personas.map((p) => <li key={p.dni}>{p.nombre}</li>)}`,
+        subtitulos: [
+          'El error más común: llaves en la flecha sin return. La lista sale vacía y sin error.',
+          'Sin key, React avisa en la consola.',
+          'No pintes el objeto entero ({p}): React da error. Pinta sus campos.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `function Compra({ cosas }) {
+  return (
+    <ul>
+      {cosas.map((c) => (
+        <li key={c.codigo}>{c.nombre}</li>
+      ))}
+    </ul>
+  );
+}
+// cosas: [{ codigo: 7, nombre: "Leche" }, { codigo: 9, nombre: "Pan" }]`,
+      pasos: [
+        { l: 3, m: [['cosas', '2 objetos']], nota: 'Se abre la lista. Dentro irán los elementos.' },
+        { l: 4, m: [['cosas', '2 objetos']], nota: 'map va a pasar por cada objeto de cosas.' },
+        { l: 5, m: [['c', 'Leche'], ['key', '7']], nota: 'Primera vuelta: un <li> con el nombre y su key.' },
+        { l: 5, m: [['c', 'Pan'], ['key', '9']], nota: 'Segunda vuelta: otro <li>.' },
+        { l: null, m: [['elementos', '2']], s: '• Leche\n• Pan', nota: 'React pinta los dos. La key no aparece en la pantalla.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Cuál es la mejor key para una lista de pedidos que se puede reordenar?',
+      opciones: ['La posición en la lista', 'El id de cada pedido', 'Un número al azar en cada pintado'],
+      correcta: 1,
+      porque: [
+        'Al reordenar, la posición cambia y React confunde unos con otros.',
+        'Eso es: es único y siempre es el mismo para el mismo pedido.',
+        'Si cambia en cada pintado, React cree que todos son nuevos.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Crea **Ranking**: recibe jugadores ([{ id, apodo }]) y pinta una lista numerada con sus apodos.',
+      codigo: `export default function Ranking({ jugadores }) {
+  return (
+    <ol>
+      {jugadores.___((j) => (
+        <li ___={j.___}>{j.___}</li>
+      ))}
+    </ol>
+  );
+}`,
+      huecos: [
+        { ok: ['map'], pista: 'El método que convierte cada dato en un elemento.' },
+        { ok: ['key'], pista: 'El atributo que identifica cada elemento de la lista.' },
+        { ok: ['id'], pista: 'El campo único de cada jugador.' },
+        { ok: ['apodo'], pista: 'El campo que quieres que se lea.' },
+      ],
+    },
+  },
+
+  'fe-9': {
+    corto: 'useEffect y cargar datos',
+    min: 10,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: primero pintar, luego pedir',
+        codigo: `1. Se pinta el componente  ->  "Cargando..."
+2. useEffect pide los datos
+3. Llegan los datos        ->  se guardan en el estado
+4. React vuelve a pintar   ->  la lista`,
+        subtitulos: [
+          'Los datos tardan, pero la pantalla tiene que enseñar algo ya.',
+          'useEffect ejecuta código después de pintar: es el sitio para pedir datos.',
+          'Al guardar los datos en el estado, React vuelve a pintar solo.',
+        ],
+      },
+      {
+        titulo: 'La forma de useEffect',
+        codigo: `useEffect(() => {
+  fetch("/api/noticias")
+    .then((res) => res.json())
+    .then((datos) => setNoticias(datos));
+}, []);`,
+        subtitulos: [
+          'Recibe dos cosas: una función y un array de dependencias.',
+          '[] significa: ejecútalo solo una vez, al aparecer.',
+          '.then dice qué hacer cuando llegue cada cosa: como await, escrito de otra forma.',
+        ],
+      },
+      {
+        titulo: 'Cargando y después la lista',
+        codigo: `const [equipos, setEquipos] = useState([]);
+// ... aquí va el useEffect
+if (equipos.length === 0) {
+  return <p>Cargando...</p>;
+}
+return (
+  <ol>
+    {equipos.map((e) => <li key={e.sigla}>{e.ciudad}</li>)}
+  </ol>
+);`,
+        subtitulos: [
+          'El estado empieza como array vacío: así length es 0 y map no falla.',
+          'Mientras está vacío, se pinta el aviso de carga.',
+          'Cuando hay datos, el if ya no se cumple y se pinta la lista.',
+          'En un proyecto real se guarda además un estado de error.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `useEffect(() => {
+  fetch("/api/noticias")
+    .then((res) => res.json())
+    .then((datos) => setNoticias(datos));
+});          // mal: sin [] pide sin parar
+
+useEffect(async () => { /* ... */ }, []);  // mal`,
+        subtitulos: [
+          'El error más común: olvidar el []. Cada respuesta repinta y cada pintado vuelve a pedir.',
+          'La función de useEffect no puede ser async: usa .then o crea una async dentro.',
+          'Otro clásico: useState() sin valor, y length falla porque es undefined.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `function Mensajes() {
+  const [mensajes, setMensajes] = useState([]);
+  useEffect(() => {
+    fetch("/api/mensajes")
+      .then((res) => res.json())
+      .then((datos) => setMensajes(datos));
+  }, []);
+  if (mensajes.length === 0) return <p>Cargando...</p>;
+  return <p>Tienes {mensajes.length} mensajes</p>;
+}`,
+      pasos: [
+        { l: 2, m: [['mensajes', '[]']], nota: 'Primer pintado: el estado es una lista vacía.' },
+        { l: 8, m: [['mensajes', '[]']], s: 'Cargando...', nota: 'Como está vacía, se pinta el aviso.' },
+        { l: 4, m: [['mensajes', '[]'], ['petición', 'en camino']], s: 'Cargando...', nota: 'Ya pintado, se ejecuta el efecto y pide los datos.' },
+        { l: 6, m: [['datos', '3 mensajes']], s: 'Cargando...', nota: 'Llegan los datos y se guardan con setMensajes.' },
+        { l: 2, m: [['mensajes', '3 mensajes']], s: 'Cargando...', nota: 'El estado cambió: React vuelve a ejecutar el componente.' },
+        { l: 9, m: [['mensajes', '3 mensajes']], s: 'Tienes 3 mensajes', nota: 'El if ya no se cumple. Gracias al [], no vuelve a pedir.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'useEffect(() => { ... }, [id]);  ¿Cuándo se ejecuta?',
+      opciones: ['Solo la primera vez', 'Al aparecer y cada vez que cambia id', 'Solo cuando tú lo llamas'],
+      correcta: 1,
+      porque: [
+        'Eso sería con [] vacío.',
+        'Eso es: las dependencias dicen cuándo repetirlo.',
+        'No se llama a mano: React lo ejecuta después de pintar.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Crea **Paises**: pide /api/paises una sola vez y pinta sus nombres; mientras, "Cargando...".',
+      codigo: `function Paises() {
+  const [paises, setPaises] = useState(___);
+
+  ___(() => {
+    fetch("/api/paises")
+      .then((res) => res.___())
+      .then((datos) => ___(datos));
+  }, []);
+
+  if (paises.length === 0) return <p>Cargando...</p>;
+  return <ul>{paises.map((x) => <li key={x.sigla}>{x.pais}</li>)}</ul>;
+}`,
+      huecos: [
+        { ok: ['[]'], pista: 'El estado empieza como una lista vacía.' },
+        { ok: ['useEffect'], pista: 'El hook que ejecuta código después de pintar.' },
+        { ok: ['json'], pista: 'El método que convierte la respuesta en un objeto.' },
+        { ok: ['setPaises'], pista: 'La función que guarda en el estado paises.' },
+      ],
+    },
+  },
 };
