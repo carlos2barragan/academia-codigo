@@ -362,4 +362,449 @@ git commit ___ "Actualiza el indice"`,
       ],
     },
   },
+
+  'git-5': {
+    corto: '.gitignore',
+    min: 7,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: la lista de no pasar',
+        codigo: `# .gitignore
+*.tmp
+cache/
+.env`,
+        subtitulos: [
+          '.gitignore es una lista de cosas que Git debe ignorar.',
+          'Ahí van archivos temporales, registros y dependencias descargadas.',
+          'Y sobre todo secretos: contraseñas y claves nunca se suben.',
+        ],
+      },
+      {
+        titulo: 'Los patrones',
+        codigo: `*.tmp       # cualquier archivo que termine en .tmp
+cache/      # la carpeta cache con todo lo de dentro
+clave.txt   # ese archivo exacto`,
+        subtitulos: [
+          'El asterisco significa cualquier cosa.',
+          'La barra al final indica que es una carpeta.',
+          'Va un patrón por línea.',
+        ],
+      },
+      {
+        titulo: 'Crearlo con echo',
+        codigo: `echo "*.tmp" > .gitignore
+echo "cache/" >> .gitignore
+git add .
+git commit -m "Ignora temporales"`,
+        subtitulos: [
+          'Un solo > crea el archivo, o lo sobrescribe si ya existe.',
+          'Dos >> añaden una línea al final sin borrar nada.',
+          'Primero el .gitignore, después git add .',
+          'El propio .gitignore sí se guarda, para que lo use todo el equipo.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `echo "*.tmp" > .gitignore
+echo "cache/" > .gitignore     # mal: borró la línea de *.tmp
+echo "cache/" >> .gitignore    # bien: la añade`,
+        subtitulos: [
+          'El error más común: usar > en la segunda línea y perder la primera.',
+          'Otro: hacer git add . antes de crear el .gitignore.',
+          'Ignorar no quita lo que ya estaba guardado en un commit.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `git status
+echo "*.bak" > .gitignore
+echo "salida/" >> .gitignore
+git status
+git add .`,
+      titulo: 'La lista hace desaparecer el ruido',
+      ayuda: 'En esta carpeta hay main.js, copia.bak y la carpeta salida/.',
+      rotulo: ESTADO,
+      pasos: [
+        { l: 1, m: [['reglas', 'ninguna'], ['Git ve', 'copia.bak, main.js, salida/'], ['preparado', 'nada']], s: 'Untracked files:\n  copia.bak\n  main.js\n  salida/', nota: 'Sin reglas, Git ofrece guardarlo todo.' },
+        { l: 2, m: [['reglas', '*.bak'], ['Git ve', '.gitignore, main.js, salida/'], ['preparado', 'nada']], nota: 'Se crea el .gitignore. Las copias .bak dejan de aparecer.' },
+        { l: 3, m: [['reglas', '*.bak y salida/'], ['Git ve', '.gitignore, main.js'], ['preparado', 'nada']], nota: '>> añade la segunda regla sin borrar la primera.' },
+        { l: 4, m: [['reglas', '*.bak y salida/'], ['Git ve', '.gitignore, main.js'], ['preparado', 'nada']], s: 'Untracked files:\n  .gitignore\n  main.js', nota: 'Solo queda lo que de verdad es parte del proyecto.' },
+        { l: 5, m: [['reglas', '*.bak y salida/'], ['Git ve', 'nada más'], ['preparado', '.gitignore, main.js']], nota: 'Ahora git add . es seguro: la lista protege el resto.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Qué ignora la línea *.bak en el .gitignore?',
+      opciones: ['Solo un archivo que se llame exactamente .bak', 'La carpeta bak', 'Cualquier archivo cuyo nombre termine en .bak'],
+      correcta: 2,
+      porque: [
+        'No: el asterisco permite cualquier nombre delante.',
+        'No: para una carpeta se escribe su nombre con una barra al final.',
+        'Eso es. viejo.bak, copia.bak y cualquier otro.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Ignora los archivos **.cache** y la carpeta **dist/**, y guarda el resto.',
+      codigo: `echo "___.cache" > .gitignore
+echo "dist___" ___ .gitignore
+git add ___
+git commit -m "Prepara el proyecto"`,
+      huecos: [
+        { ok: ['*'], pista: 'El símbolo que significa cualquier nombre.' },
+        { ok: ['/'], pista: 'Lo que se pone al final para decir que es una carpeta.' },
+        { ok: ['>>'], pista: 'Añadir al final sin sobrescribir.' },
+        { ok: ['.', '-A', '--all'], pista: 'La forma corta de decir todo lo de esta carpeta.' },
+      ],
+    },
+  },
+
+  'git-6': {
+    corto: 'Trabajar en una rama',
+    min: 7,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: una copia para probar',
+        codigo: `main:               A
+                     \\
+feature/carrito:      B`,
+        subtitulos: [
+          'Una rama es una línea de trabajo aparte.',
+          'main es la principal, la que debe funcionar siempre.',
+          'Pruebas en tu rama y main no se entera.',
+          'Por dentro, una rama es solo una etiqueta que apunta a un commit.',
+        ],
+      },
+      {
+        titulo: 'Crear y cambiar',
+        codigo: `git switch -c feature/carrito
+git branch`,
+        subtitulos: [
+          'git switch cambia de rama.',
+          '-c de create: la crea y te mueve a ella en un paso.',
+          'git branch lista las ramas y marca con * la actual.',
+          'En los equipos se usan nombres como feature/algo o fix/algo.',
+        ],
+      },
+      {
+        titulo: 'Commits en la rama',
+        codigo: `git switch -c feature/carrito
+echo "Carrito vacío" > carrito.html
+git add carrito.html
+git commit -m "Agrega el carrito"
+git switch main   # carrito.html desaparece de la carpeta`,
+        subtitulos: [
+          'El commit se guarda en la rama donde estás.',
+          'Al volver a main, la carpeta muestra los archivos de main.',
+          'El archivo no se perdió: sigue en tu rama.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `git branch feature/carrito      # solo la crea: sigues en main
+git switch -c feature/carrito   # la crea y te cambia`,
+        subtitulos: [
+          'El error más común: crear la rama y no cambiarse a ella.',
+          'Entonces tu commit acaba en main sin que lo notes.',
+          'git checkout -b hace lo mismo que git switch -c.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `git switch -c fix/buscador
+echo "Buscar libros" > buscador.html
+git add buscador.html
+git commit -m "Arregla el buscador"
+git switch main`,
+      titulo: 'Dos líneas que no se pisan',
+      rotulo: ESTADO,
+      pasos: [
+        { l: 1, m: [['rama actual', 'fix/buscador'], ['commits en main', '1'], ['commits en fix/buscador', '1']], s: "Switched to a new branch 'fix/buscador'", nota: 'La rama nueva nace en el mismo commit que main.' },
+        { l: 2, m: [['rama actual', 'fix/buscador'], ['sin preparar', 'buscador.html'], ['commits en main', '1']], nota: 'Creas el archivo mientras estás en la rama.' },
+        { l: 3, m: [['rama actual', 'fix/buscador'], ['preparado', 'buscador.html'], ['commits en main', '1']], nota: 'Preparas como siempre.' },
+        { l: 4, m: [['rama actual', 'fix/buscador'], ['commits en main', '1'], ['commits en fix/buscador', '2']], s: '[fix/buscador 4bb7c37] Arregla el buscador', nota: 'Solo avanza la rama donde estás. main se queda quieta.' },
+        { l: 5, m: [['rama actual', 'main'], ['buscador.html', 'no está aquí'], ['commits en main', '1']], s: "Switched to branch 'main'", nota: 'En main el archivo no se ve. Sigue guardado en fix/buscador.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Escribes git branch pruebas y enseguida haces un commit. ¿Dónde queda ese commit?',
+      opciones: ['En la rama pruebas', 'En la rama en la que ya estabas', 'En las dos ramas'],
+      correcta: 1,
+      porque: [
+        'No: git branch crea la rama pero no te mueve a ella.',
+        'Eso es. Para trabajar en pruebas hay que hacer git switch pruebas.',
+        'No: un commit avanza solo la rama actual.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Crea la rama **feature/perfil**, cámbiate a ella y guarda **perfil.html**.',
+      codigo: `git ___ feature/perfil
+echo "Mi perfil" > perfil.html
+git add ___
+git commit -m "Agrega el perfil"`,
+      huecos: [
+        { ok: ['switch -c', 'switch --create', 'checkout -b'], pista: 'La orden para cambiar de rama, con la opción que además la crea (la c de create).' },
+        { ok: ['perfil.html', '.', '-A'], pista: 'El archivo que quieres preparar.' },
+      ],
+    },
+  },
+
+  'git-7': {
+    corto: 'Fusionar con --no-ff',
+    min: 7,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: juntar dos caminos',
+        codigo: `main:      A ─────────── M
+            \\           /
+buscador:    B ─── C ──┘`,
+        subtitulos: [
+          'Fusionar es traer a tu rama el trabajo de otra.',
+          'Primero te pones en la rama que recibe.',
+          'M es un commit de fusión: tiene dos padres, uno por cada camino.',
+        ],
+      },
+      {
+        titulo: 'Avance rápido',
+        codigo: `main:      A
+            \\
+buscador:    B ─── C
+
+git merge buscador
+main:      A ─── B ─── C`,
+        subtitulos: [
+          'Si main no avanzó, Git solo mueve main hacia delante.',
+          'Eso se llama fast-forward: no se crea ningún commit.',
+          'La historia queda recta y no se nota que hubo una rama.',
+        ],
+      },
+      {
+        titulo: 'Forzar el commit de fusión',
+        codigo: `git switch main
+git merge --no-ff buscador -m "Integra el buscador"`,
+        subtitulos: [
+          '--no-ff significa sin avance rápido.',
+          'Git crea siempre un commit de fusión.',
+          '-m pone el mensaje de ese commit sin abrir el editor.',
+          'Muchos equipos lo usan para ver en la historia cada función que entró.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `git switch buscador
+git merge main       # al revés: mete main dentro de buscador
+
+git switch main
+git merge buscador   # bien`,
+        subtitulos: [
+          'El error más común: fusionar estando en la rama equivocada.',
+          'merge trae la rama que nombras a la rama donde estás.',
+          'Mira con git branch dónde estás antes de fusionar.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `git branch
+git merge --no-ff pagos -m "Integra los pagos"
+git log --oneline --graph
+git branch`,
+      titulo: 'Una fusión que deja huella',
+      ayuda: 'La rama pagos tiene un commit que main no tiene.',
+      rotulo: ESTADO,
+      pasos: [
+        { l: 1, m: [['rama actual', 'main'], ['commits solo en pagos', '1'], ['fusión', 'pendiente']], s: '* main\n  pagos', nota: 'El asterisco confirma que estás en main, la que va a recibir.' },
+        { l: 2, m: [['rama actual', 'main'], ['commits solo en pagos', '0'], ['fusión', 'commit con 2 padres']], s: "Merge made by the 'ort' strategy.", nota: 'Aunque se podía avanzar rápido, --no-ff crea el commit de fusión. ort es el método interno de Git.' },
+        { l: 3, m: [['rama actual', 'main'], ['fusión', 'commit con 2 padres']], s: '*   72e845b Integra los pagos\n|\\\n| * 4bb7c37 Agrega el pago con tarjeta\n|/\n* cd210f0 Inicio', nota: 'El dibujo muestra el desvío y la unión.' },
+        { l: 4, m: [['rama actual', 'main'], ['rama pagos', 'sigue existiendo']], s: '* main\n  pagos', nota: 'Fusionar no borra la rama.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'main no avanzó desde que nació la rama y haces git merge sin opciones. ¿Qué ocurre?',
+      opciones: ['Se crea un commit con dos padres', 'Da un conflicto', 'main avanza sin crear ningún commit'],
+      correcta: 2,
+      porque: [
+        'Eso pasaría con --no-ff, o si las dos ramas hubieran avanzado.',
+        'No hay nada que chocar: solo una de las dos cambió.',
+        'Eso es. Es el fast-forward, y por eso a veces se fuerza con --no-ff.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Estás en **main**. Trae la rama **informes** dejando un commit de fusión.',
+      codigo: `git ___ ___ informes ___ "Integra los informes"`,
+      huecos: [
+        { ok: ['merge'], pista: 'La orden que fusiona.' },
+        { ok: ['--no-ff'], pista: 'La opción que prohíbe el avance rápido.' },
+        { ok: ['-m', '--message'], pista: 'La opción del mensaje.' },
+      ],
+    },
+  },
+
+  'git-8': {
+    corto: 'Corregir con --amend',
+    min: 6,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: repetir la última foto',
+        codigo: `antes:    A ─── B
+después:  A ─── B2   (B mejorado)`,
+        subtitulos: [
+          'amend significa enmendar: corregir.',
+          'Git cambia el último commit por una versión nueva.',
+          'El total de commits no sube.',
+        ],
+      },
+      {
+        titulo: 'Cambiar el mensaje',
+        codigo: `git commit --amend -m "Corrige el título del blog"`,
+        subtitulos: [
+          '--amend actúa sobre el último commit.',
+          'Con -m escribes el mensaje nuevo, que sustituye al viejo.',
+          'El identificador del commit cambia, porque en realidad es otro.',
+        ],
+      },
+      {
+        titulo: 'Añadir un archivo olvidado',
+        codigo: `git add logo.svg
+git commit --amend -m "Agrega la cabecera con logo"`,
+        subtitulos: [
+          'Primero preparas lo que olvidaste.',
+          'Después --amend lo mete en el último commit.',
+          'Se juntan el contenido anterior y el nuevo.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `git add logo.svg
+git commit -m "Ahora sí, el logo"      # crea OTRO commit
+git commit --amend -m "Cabecera con logo"   # corrige el anterior`,
+        subtitulos: [
+          'El error más común: olvidar --amend y apilar commits de parche.',
+          'Otro: usar amend en un commit que ya subiste al remoto.',
+          'Regla del trabajo: solo se enmienda lo que aún es solo tuyo.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `git commit -m "Agrega galeria"
+git status
+git add fotos.css
+git commit --amend -m "Agrega galería con diseño"
+git log --oneline`,
+      titulo: 'El commit que se rehace',
+      ayuda: 'galeria.html ya está preparado y fotos.css se nos olvidó.',
+      rotulo: ESTADO,
+      pasos: [
+        { l: 1, m: [['commits', '2'], ['último mensaje', 'Agrega galeria'], ['sin preparar', 'fotos.css']], s: '1 file changed', nota: 'El commit sale incompleto: solo lleva galeria.html.' },
+        { l: 2, m: [['commits', '2'], ['último mensaje', 'Agrega galeria'], ['sin preparar', 'fotos.css']], s: 'Untracked files:\n  fotos.css', nota: 'git status delata el archivo olvidado.' },
+        { l: 3, m: [['commits', '2'], ['preparado', 'fotos.css'], ['sin preparar', 'nada']], nota: 'Lo preparas, pero todavía no hagas un commit normal.' },
+        { l: 4, m: [['commits', '2'], ['último mensaje', 'Agrega galería con diseño'], ['archivos del último', 'galeria.html, fotos.css']], s: '2 files changed', nota: 'El último commit se reemplaza por uno con los dos archivos y el mensaje bueno.' },
+        { l: 5, m: [['commits', '2'], ['último mensaje', 'Agrega galería con diseño'], ['sin preparar', 'nada']], s: 'e8a862d Agrega galería con diseño\n72e845b Inicio', nota: 'No hay ningún commit de parche en la historia.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Tienes 5 commits. Haces git commit --amend -m "Otro texto". ¿Cuántos tienes ahora?',
+      opciones: ['5', '6', '4'],
+      correcta: 0,
+      porque: [
+        'Eso es. El quinto se reemplaza por una versión nueva.',
+        'Serían 6 con un commit normal. --amend no añade.',
+        'No se elimina ninguno: solo se sustituye el último.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Olvidaste **pie.html** en tu último commit. Mételo ahí y mejora el mensaje.',
+      codigo: `git ___ pie.html
+git commit ___ ___ "Agrega la plantilla con pie de página"`,
+      huecos: [
+        { ok: ['add'], pista: 'Primero hay que preparar el archivo.' },
+        { ok: ['--amend'], pista: 'La opción que corrige el último commit.' },
+        { ok: ['-m', '--message'], pista: 'La opción del mensaje.' },
+      ],
+    },
+  },
+
+  'git-9': {
+    corto: 'Deshacer con revert',
+    min: 6,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: una contraorden',
+        codigo: `A ─── B (rompe algo) ─── C (hace lo contrario de B)`,
+        subtitulos: [
+          'revert no borra: crea un commit que hace lo contrario.',
+          'Como un banco: no tacha un cargo malo, apunta una devolución.',
+          'Así la historia que tus compañeros ya bajaron sigue intacta.',
+        ],
+      },
+      {
+        titulo: 'Cómo nombrar un commit',
+        codigo: `git log --oneline
+# 1198e4f Rompe el tema      ← HEAD
+# 9ed4187 Tema azul          ← HEAD~1`,
+        subtitulos: [
+          'Cada commit tiene un identificador corto.',
+          'HEAD es el nombre del commit en el que estás: normalmente el último.',
+          'HEAD~1 es el anterior a ese.',
+        ],
+      },
+      {
+        titulo: 'git revert',
+        codigo: `git revert a1b2c3d --no-edit
+git log --oneline
+# 5e6f7a8 Revert "Quita el menú"
+# a1b2c3d Quita el menú`,
+        subtitulos: [
+          'A revert le dices qué commit quieres anular.',
+          '--no-edit acepta el mensaje automático, sin abrir el editor.',
+          'El commit nuevo empieza por Revert y el viejo sigue ahí.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `git reset --hard HEAD~1   # borra el commit de la historia
+# luego el push es rechazado: tu historia ya no coincide`,
+        subtitulos: [
+          'El error más común: usar reset en algo que ya publicaste.',
+          'reset reescribe la historia y choca con la de los demás.',
+          'Si ya se subió, se corrige con un commit nuevo.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `git log --oneline
+git revert 9c3e1f0 --no-edit
+git log --oneline
+git status`,
+      titulo: 'Anular sin borrar',
+      ayuda: 'El commit 9c3e1f0 puso el horario en 99:00.',
+      rotulo: ESTADO,
+      pasos: [
+        { l: 1, m: [['commits', '2'], ['horario.txt', '99:00']], s: '9c3e1f0 Rompe el horario\n4b3cac6 Fija el horario', nota: 'El de arriba es el más reciente: ese es el malo.' },
+        { l: 2, m: [['commits', '3'], ['horario.txt', '09:00']], s: '[main 0070af3] Revert "Rompe el horario"', nota: 'Git calcula el cambio inverso y lo guarda en un commit nuevo.' },
+        { l: 3, m: [['commits', '3'], ['horario.txt', '09:00']], s: '0070af3 Revert "Rompe el horario"\n9c3e1f0 Rompe el horario\n4b3cac6 Fija el horario', nota: 'La historia cuenta todo: el error y su arreglo.' },
+        { l: 4, m: [['commits', '3'], ['sin preparar', 'nada']], s: 'nothing to commit, working tree clean', nota: 'Todo queda guardado. Ahora se puede publicar con un push normal.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Después de revertir un commit, ¿qué pasa con el commit malo?',
+      opciones: ['Desaparece de la historia', 'Sigue en la historia, y hay uno nuevo que lo anula', 'Se queda en el área de preparación'],
+      correcta: 1,
+      porque: [
+        'Eso lo haría reset, que reescribe. revert no borra.',
+        'Eso es. Por eso es seguro en ramas compartidas.',
+        'No: el área de preparación guarda cambios sin confirmar, no commits.',
+      ],
+    },
+    guiado: {
+      enunciado: 'El commit **b7d2e41** rompió el menú y ya está publicado. Anúlalo sin reescribir la historia.',
+      codigo: `git ___ b7d2e41 ___`,
+      huecos: [
+        { ok: ['revert'], pista: 'La orden que crea el commit contrario.' },
+        { ok: ['--no-edit'], pista: 'La opción para no abrir el editor del mensaje.' },
+      ],
+    },
+  },
 };
