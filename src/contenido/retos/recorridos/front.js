@@ -1481,4 +1481,121 @@ app.post("/api/comentarios", (req, res) => {
       ],
     },
   },
+
+  'fe-14': {
+    corto: 'package.json',
+    min: 6,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: la ficha del proyecto',
+        codigo: `{
+  "name": "mi-bot",
+  "version": "0.1.0"
+}`,
+        subtitulos: [
+          'package.json es la ficha de tu proyecto de Node: cómo se llama y qué necesita.',
+          'Se escribe en JSON: llaves, nombres entre comillas dobles, dos puntos y valor.',
+          'Entre un dato y el siguiente va una coma.',
+        ],
+      },
+      {
+        titulo: 'scripts: atajos para tus comandos',
+        codigo: `{
+  "scripts": {
+    "start": "node bot.js",
+    "dev": "node --watch bot.js",
+    "test": "node --test"
+  }
+}`,
+        subtitulos: [
+          'Un script es un comando guardado con un nombre corto.',
+          'npm start y npm test van directos; los demás con npm run, como npm run dev.',
+          '--watch reinicia el programa cada vez que guardas un archivo.',
+        ],
+      },
+      {
+        titulo: 'dependencies: lo que necesitas',
+        codigo: `{
+  "dependencies": {
+    "dotenv": "^16.4.5"
+  }
+}
+
+// npm install   descarga todo en node_modules
+// ^16.4.5       vale 16.5.0, pero no 17.0.0`,
+        subtitulos: [
+          'dependencies es la lista de librerías que tu app necesita para funcionar.',
+          'npm install las descarga; node_modules nunca se sube a git.',
+          'El ^ permite versiones más nuevas sin cambiar el primer número.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `{
+  'name': 'mi-bot',        // mal: comillas simples
+  "version": "0.1.0",      // mal: no hay comentarios
+  "scripts": {
+    "start": "node bot.js",   // mal: coma que sobra
+  }
+}`,
+        subtitulos: [
+          'El error más común: una coma de más después del último dato.',
+          'En JSON solo valen las comillas dobles y no hay comentarios.',
+          'Si el archivo está mal escrito, npm se detiene con un error al leerlo.',
+        ],
+      },
+    ],
+    traza: {
+      titulo: 'Léelo como lo lee npm',
+      codigo: `{
+  "name": "recetario",
+  "version": "2.0.0",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5"
+  }
+}`,
+      pasos: [
+        { l: 2, m: [['nombre', 'recetario']], nota: 'Cómo se llama el proyecto.' },
+        { l: 3, m: [['nombre', 'recetario'], ['versión', '2.0.0']], nota: 'La versión, con tres números separados por puntos.' },
+        { l: 5, m: [['npm start', 'node app.js']], nota: 'Dentro de scripts: al escribir npm start se ejecuta ese comando.' },
+        { l: 8, m: [['npm start', 'node app.js'], ['necesita', 'cors 2.8.5 o más, sin llegar a 3']], nota: 'Dentro de dependencies: lo que npm install tiene que descargar.' },
+        { l: null, m: [['nombre', 'recetario'], ['npm start', 'node app.js']], nota: 'Con este archivo, cualquiera instala y arranca el proyecto.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Tienes un script llamado "dev". ¿Cómo lo ejecutas?',
+      opciones: ['npm dev', 'npm run dev', 'node dev'],
+      correcta: 1,
+      porque: [
+        'Sin run solo funcionan algunos nombres especiales, como start y test.',
+        'Eso es: npm run seguido del nombre del script.',
+        'node dev buscaría un archivo llamado dev, no el script.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el package.json de **mi-tienda**: arranca con node tienda.js y usa la librería cors.',
+      codigo: `{
+  "___": "mi-tienda",
+  "version": "0.2.0",
+  "___": {
+    "___": "node tienda.js",
+    "dev": "node ___ tienda.js"
+  },
+  "___": {
+    "cors": "^2.8.5"
+  }
+}`,
+      huecos: [
+        { ok: ['name'], pista: '"Nombre", en inglés.' },
+        { ok: ['scripts'], pista: 'El bloque de atajos de comandos, en plural.' },
+        { ok: ['start'], pista: 'El script que se ejecuta con npm start.' },
+        { ok: ['--watch'], pista: 'La opción de node que reinicia al guardar (con dos guiones).' },
+        { ok: ['dependencies'], pista: 'El bloque de librerías, en inglés y en plural.' },
+      ],
+    },
+  },
 };
