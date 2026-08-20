@@ -807,4 +807,459 @@ git status`,
       ],
     },
   },
+
+  'git-10': {
+    corto: 'Etiquetar versiones',
+    min: 5,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: un marcapáginas',
+        codigo: `A ─── B ─── C
+            ↑
+         v0.9.0`,
+        subtitulos: [
+          'Una etiqueta (tag) es un marcapáginas puesto en un commit.',
+          'Sirve para decir: esta es la versión que entregamos.',
+          'La etiqueta no se mueve aunque sigas haciendo commits.',
+        ],
+      },
+      {
+        titulo: 'Etiqueta anotada',
+        codigo: `git tag -a v2.3.0 -m "Agrega el modo oscuro"
+git tag`,
+        subtitulos: [
+          '-a de annotated: guarda autor, fecha y mensaje.',
+          '-m pone ese mensaje.',
+          'Si no dices en qué commit, se pone en el último.',
+          'git tag a secas lista las etiquetas.',
+        ],
+      },
+      {
+        titulo: 'Números de versión',
+        codigo: `v MAYOR . MENOR . PARCHE
+v   2   .   3   .   1`,
+        subtitulos: [
+          'PARCHE sube con un arreglo pequeño.',
+          'MENOR sube con una función nueva que no rompe nada.',
+          'MAYOR sube cuando algo deja de ser compatible.',
+          'Es el versionado semántico que usan casi todas las librerías.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `git tag v2.3.0                     # ligera: solo un nombre
+git tag -a v2.3.0 -m "Modo oscuro"  # anotada`,
+        subtitulos: [
+          'El error más común: crear una etiqueta ligera cuando piden anotada.',
+          'La ligera no guarda mensaje ni autor.',
+          'Otro: las etiquetas no suben con un push normal, se usa git push --tags.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `git log --oneline
+git tag -a v0.4.0 -m "Beta para clientes"
+git tag
+git show v0.4.0`,
+      titulo: 'Marca una entrega',
+      rotulo: ESTADO,
+      pasos: [
+        { l: 1, m: [['commits', '2'], ['etiquetas', 'ninguna']], s: 'cd210f0 Agrega el carrito\n0e9de9e Inicio', nota: 'La etiqueta caerá en el commit más reciente.' },
+        { l: 2, m: [['commits', '2'], ['etiquetas', 'v0.4.0 → cd210f0']], nota: 'Etiquetar no crea commits ni imprime nada.' },
+        { l: 3, m: [['commits', '2'], ['etiquetas', 'v0.4.0 → cd210f0']], s: 'v0.4.0', nota: 'Ahí está en la lista.' },
+        { l: 4, m: [['tipo', 'anotada'], ['mensaje', 'Beta para clientes']], s: 'tag v0.4.0\nTagger: ...\nDate: ...\n\nBeta para clientes\n\ncommit cd210f0...', nota: 'Una anotada muestra quién etiquetó, cuándo y por qué.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Publicaste v1.4.2 y arreglas un fallo pequeño que no cambia nada más. ¿Qué número toca?',
+      opciones: ['v2.0.0', 'v1.4.3', 'v1.5.0'],
+      correcta: 1,
+      porque: [
+        'Subir el primer número avisa de cambios que rompen compatibilidad.',
+        'Eso es. Un arreglo sube el último número, el parche.',
+        'El número del medio es para funciones nuevas.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Pon la etiqueta anotada **v3.0.0** en el último commit.',
+      codigo: `git ___ ___ v3.0.0 ___ "Nueva interfaz"`,
+      huecos: [
+        { ok: ['tag'], pista: 'Etiqueta, en inglés.' },
+        { ok: ['-a', '--annotate'], pista: 'La opción que la hace anotada.' },
+        { ok: ['-m', '--message'], pista: 'La opción del mensaje.' },
+      ],
+    },
+  },
+
+  'git-11': {
+    corto: 'Resolver un conflicto',
+    min: 9,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: dos manos en la misma línea',
+        codigo: `main:    saludo=buenas
+ingles:  saludo=hello`,
+        subtitulos: [
+          'Dos ramas cambiaron la misma línea de forma distinta.',
+          'Git no puede adivinar cuál quieres, así que se detiene y te pregunta.',
+          'No es un error grave: es normal trabajando en equipo.',
+        ],
+      },
+      {
+        titulo: 'Las marcas del conflicto',
+        codigo: `<<<<<<< HEAD
+saludo=buenas
+=======
+saludo=hello
+>>>>>>> ingles
+tono=amable`,
+        subtitulos: [
+          'De <<<<<<< a ======= está la versión de tu rama actual.',
+          'De ======= a >>>>>>> está la versión que llega.',
+          'Las líneas fuera de las marcas no tienen problema.',
+          'Tú decides el texto final y las marcas deben desaparecer.',
+        ],
+      },
+      {
+        titulo: 'Resolver en tres pasos',
+        codigo: `echo "saludo=ey" > saludo.txt
+echo "tono=amable" >> saludo.txt
+git add saludo.txt
+git commit -m "Elige el saludo"`,
+        subtitulos: [
+          'Uno: reescribes el archivo entero. > para la primera línea y >> para las demás.',
+          'Dos: git add le dice a Git que ya está resuelto.',
+          'Tres: git commit cierra la fusión.',
+          'Si te lías, git merge --abort lo deja como antes de empezar.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `echo "saludo=ey" > saludo.txt     # borra todo el archivo
+# y la línea tono=amable se perdió`,
+        subtitulos: [
+          'El error más común: escribir solo la línea en conflicto.',
+          'Con > el archivo queda únicamente con lo que escribas.',
+          'Hay que volver a poner también las líneas que no cambiaron.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `git merge tarde
+git status
+echo "turno=noche" > turno.txt
+echo "sala=2" >> turno.txt
+git add turno.txt
+git commit -m "Acuerda el turno"`,
+      titulo: 'Un conflicto de principio a fin',
+      ayuda: 'Estás en main. turno.txt dice turno=mañana aquí y turno=tarde en la otra rama.',
+      rotulo: ESTADO,
+      pasos: [
+        { l: 1, m: [['rama actual', 'main'], ['fusión', 'detenida'], ['turno.txt', 'con marcas']], s: 'CONFLICT (content): Merge conflict in turno.txt\nAutomatic merge failed; fix conflicts and then commit the result.', nota: 'Git para a medias y deja las dos versiones dentro del archivo.' },
+        { l: 2, m: [['fusión', 'detenida'], ['en conflicto', 'turno.txt']], s: 'Unmerged paths:\n  both modified: turno.txt', nota: 'both modified: las dos ramas tocaron este archivo.' },
+        { l: 3, m: [['fusión', 'detenida'], ['turno.txt', 'turno=noche']], nota: '> sustituye todo el contenido, marcas incluidas.' },
+        { l: 4, m: [['fusión', 'detenida'], ['turno.txt', 'turno=noche, sala=2']], nota: '>> recupera la línea que no estaba en conflicto.' },
+        { l: 5, m: [['en conflicto', 'nada'], ['preparado', 'turno.txt']], nota: 'git add marca el conflicto como resuelto.' },
+        { l: 6, m: [['rama actual', 'main'], ['fusión', 'terminada (2 padres)'], ['sin preparar', 'nada']], s: '[main f65a386] Acuerda el turno', nota: 'El commit cierra la fusión y une las dos ramas.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Ya dejaste el archivo en conflicto como quieres. ¿Qué toca ahora?',
+      opciones: ['Repetir git merge con la misma rama', 'Borrar la otra rama', 'git add del archivo y después git commit'],
+      correcta: 2,
+      porque: [
+        'No: la fusión sigue abierta, no hay que empezarla otra vez.',
+        'Borrar la rama no termina la fusión.',
+        'Eso es. add lo marca como resuelto y commit cierra la fusión.',
+      ],
+    },
+    guiado: {
+      enunciado: 'La rama **noche** chocó con la tuya en **tema.txt**. Deja las líneas color=gris y letra=grande y cierra la fusión.',
+      codigo: `git ___ noche
+echo "color=gris" ___ tema.txt
+echo "letra=grande" ___ tema.txt
+git ___ tema.txt
+git ___ -m "Acuerda el tema"`,
+      huecos: [
+        { ok: ['merge'], pista: 'La orden que fusiona.' },
+        { ok: ['>'], pista: 'Escribir desde cero, borrando las marcas.' },
+        { ok: ['>>'], pista: 'Añadir al final sin borrar la línea anterior.' },
+        { ok: ['add'], pista: 'La orden que marca el conflicto como resuelto.' },
+        { ok: ['commit'], pista: 'La orden que cierra la fusión.' },
+      ],
+    },
+  },
+
+  'git-12': {
+    corto: 'Juntar commits (squash)',
+    min: 8,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: pasar a limpio',
+        codigo: `antes:    A ─── x ─── y
+después:  A ─── Z   (Z = x + y)`,
+        subtitulos: [
+          'Mientras trabajas haces commits a medias, como borradores.',
+          'Antes de compartirlos los juntas en uno que se entienda.',
+          'A eso se le llama squash: aplastar.',
+        ],
+      },
+      {
+        titulo: 'Contar hacia atrás',
+        codigo: `git log --oneline
+# 3c3  prueba otra vez   ← HEAD
+# 2b2  prueba            ← HEAD~1
+# 1a1  Crea la tienda    ← HEAD~2`,
+        subtitulos: [
+          'HEAD es donde estás ahora.',
+          'HEAD~2 significa dos commits antes.',
+          'Para juntar 2 borradores, vuelves 2 pasos: al último commit bueno.',
+        ],
+      },
+      {
+        titulo: 'reset --soft',
+        codigo: `git reset --soft HEAD~2
+git commit -m "Agrega el buscador de la tienda"`,
+        subtitulos: [
+          'reset mueve tu rama hacia atrás.',
+          '--soft conserva todo el trabajo y lo deja preparado.',
+          'Un solo commit nuevo recoge todo.',
+          'Hazlo solo con commits que no hayas publicado.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `git reset --soft HEAD~2    # conserva, preparado
+git reset --mixed HEAD~2   # conserva, sin preparar
+git reset --hard HEAD~2    # BORRA el trabajo`,
+        subtitulos: [
+          'El error más común: usar --hard y perder el trabajo.',
+          'Sin opción, reset actúa como --mixed y tendrías que volver a hacer git add.',
+          'Para juntar commits, la opción cómoda es --soft.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `git log --oneline
+git reset --soft HEAD~2
+git status
+git commit -m "Agrega el formulario de contacto"
+git log --oneline`,
+      titulo: 'Dos borradores, un commit',
+      rotulo: ESTADO,
+      pasos: [
+        { l: 1, m: [['commits', '3'], ['preparado', 'nada']], s: 'ea9671d temp 2\n625774f temp 1\n3756afb Crea la web', nota: 'Hay 2 borradores encima del commit bueno.' },
+        { l: 2, m: [['commits', '1'], ['preparado', 'form.html, form.css'], ['sin preparar', 'nada']], nota: 'La rama retrocede 2 commits. El trabajo se queda en la bandeja.' },
+        { l: 3, m: [['commits', '1'], ['preparado', 'form.html, form.css']], s: 'Changes to be committed:\n  new file: form.css\n  new file: form.html', nota: 'Compruébalo: no se perdió nada.' },
+        { l: 4, m: [['commits', '2'], ['preparado', 'nada']], s: '2 files changed', nota: 'Un único commit con un mensaje que explica el cambio.' },
+        { l: 5, m: [['commits', '2'], ['sin preparar', 'nada']], s: 'd64b55e Agrega el formulario de contacto\n3756afb Crea la web', nota: 'La historia queda limpia.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Después de git reset --soft HEAD~2, ¿dónde está el trabajo de esos 2 commits?',
+      opciones: ['Borrado', 'Preparado, listo para commit', 'En el stash'],
+      correcta: 1,
+      porque: [
+        'Eso pasaría con --hard.',
+        'Eso es. --soft mueve la rama y deja los cambios en la preparación.',
+        'reset no usa el stash.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Junta tus últimos **2** commits de borrador en uno, sin perder el trabajo.',
+      codigo: `git ___ ___ HEAD___
+git commit -m "Agrega el filtro de productos"`,
+      huecos: [
+        { ok: ['reset'], pista: 'La orden que mueve la rama hacia atrás.' },
+        { ok: ['--soft'], pista: 'La opción suave: conserva todo preparado.' },
+        { ok: ['~2', '^^'], pista: 'La virgulilla y la cantidad de commits a retroceder.' },
+      ],
+    },
+  },
+
+  'git-13': {
+    corto: 'Guardar con stash',
+    min: 7,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: un cajón',
+        codigo: `trabajo a medias → cajón (stash) → carpeta limpia
+carpeta limpia   ← cajón          cuando vuelvas`,
+        subtitulos: [
+          'stash es un cajón donde guardas lo que está a medias.',
+          'Tu carpeta queda como en el último commit.',
+          'Muy usado cuando llega un fallo urgente en mitad de otra tarea.',
+        ],
+      },
+      {
+        titulo: 'Guardar y recuperar',
+        codigo: `git stash
+git stash list
+git stash pop`,
+        subtitulos: [
+          'git stash guarda los cambios sin hacer commit.',
+          'git stash list muestra lo que hay en el cajón.',
+          'git stash pop lo devuelve y vacía ese hueco.',
+          'apply también lo devuelve, pero lo deja en el cajón.',
+        ],
+      },
+      {
+        titulo: 'El arreglo en medio',
+        codigo: `git stash
+echo "Teléfono corregido" > contacto.txt
+git add contacto.txt
+git commit -m "Corrige el teléfono"
+git stash pop`,
+        subtitulos: [
+          'Guardas, arreglas lo urgente y haces su commit.',
+          'El commit lleva solo el arreglo, nada de lo que estaba a medias.',
+          'Al final recuperas y sigues donde estabas.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `git stash
+# ... arreglas, haces commit ...
+git stash list   # sigue ahí: te falta recuperarlo`,
+        subtitulos: [
+          'El error más común: olvidar el trabajo dentro del cajón.',
+          'Otro: stash no guarda archivos nuevos sin seguir, para eso es git stash -u.',
+          'Revisa con git stash list antes de cerrar el día.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `git stash
+git status
+echo "Enlace corregido" > enlace.txt
+git add enlace.txt
+git commit -m "Corrige el enlace roto"
+git stash pop`,
+      titulo: 'Interrupción urgente',
+      ayuda: 'informe.txt está a medio escribir.',
+      rotulo: ESTADO,
+      pasos: [
+        { l: 1, m: [['sin preparar', 'nada'], ['stash', 'informe.txt'], ['commits', '1']], s: 'Saved working directory and index state WIP on main: d64b55e Inicio', nota: 'Los cambios van al cajón. WIP significa trabajo en progreso.' },
+        { l: 2, m: [['sin preparar', 'nada'], ['stash', 'informe.txt'], ['commits', '1']], s: 'nothing to commit, working tree clean', nota: 'Carpeta limpia: puedes arreglar lo urgente tranquilo.' },
+        { l: 3, m: [['sin preparar', 'enlace.txt'], ['stash', 'informe.txt'], ['commits', '1']], nota: 'Haces el arreglo.' },
+        { l: 4, m: [['preparado', 'enlace.txt'], ['stash', 'informe.txt'], ['commits', '1']], nota: 'Preparas solo el arreglo.' },
+        { l: 5, m: [['preparado', 'nada'], ['stash', 'informe.txt'], ['commits', '2']], s: '1 file changed', nota: 'El arreglo ya está guardado en la historia.' },
+        { l: 6, m: [['sin preparar', 'informe.txt'], ['stash', 'vacío'], ['commits', '2']], s: 'modified: informe.txt\nDropped refs/stash@{0}', nota: 'Vuelve tu trabajo, sin commit, y el cajón queda vacío.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿En qué se diferencia git stash pop de git stash apply?',
+      opciones: ['pop hace un commit y apply no', 'pop recupera y borra del cajón; apply recupera y lo conserva', 'No hay ninguna diferencia'],
+      correcta: 1,
+      porque: [
+        'Ninguno de los dos crea commits.',
+        'Eso es. Con apply, el cajón sigue ocupado.',
+        'Sí la hay: se nota al mirar git stash list.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Guarda tu trabajo a medias, corrige **aviso.txt** y recupera lo que tenías.',
+      codigo: `git ___
+echo "Aviso corregido" > aviso.txt
+git add aviso.txt
+git ___ -m "Corrige el aviso"
+git stash ___`,
+      huecos: [
+        { ok: ['stash', 'stash push'], pista: 'La orden del cajón.' },
+        { ok: ['commit'], pista: 'La orden que guarda el arreglo en la historia.' },
+        { ok: ['pop'], pista: 'Recupera y vacía el cajón.' },
+      ],
+    },
+  },
+
+  'git-14': {
+    corto: 'Copiar un commit',
+    min: 7,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: tomar una sola cereza',
+        codigo: `main:         A ─────────── C'
+               \\
+laboratorio:    B ─── C ─── D`,
+        subtitulos: [
+          'cherry-pick copia un solo commit a tu rama.',
+          'Como elegir una cereza sin llevarte la caja entera.',
+          'Se usa para llevar un arreglo urgente sin traer lo que está sin terminar.',
+        ],
+      },
+      {
+        titulo: 'Señalar el commit',
+        codigo: `git log --oneline laboratorio
+# b443df0 Otra prueba        laboratorio
+# 08e0115 Prueba rara        laboratorio~1
+# fa48517 Corrige el total   laboratorio~2`,
+        subtitulos: [
+          'El nombre de la rama señala su último commit.',
+          'Con ~1 es el anterior, con ~2 el de antes.',
+          'También vale el identificador corto que muestra git log.',
+        ],
+      },
+      {
+        titulo: 'git cherry-pick',
+        codigo: `git switch main
+git cherry-pick fa48517`,
+        subtitulos: [
+          'Te pones en la rama que va a recibir el cambio.',
+          'cherry-pick aplica ese cambio como un commit nuevo.',
+          'Conserva el mensaje, pero el identificador es distinto.',
+          'La rama de origen no cambia.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `git merge laboratorio          # trae los 3 commits
+git cherry-pick laboratorio~2  # trae solo uno`,
+        subtitulos: [
+          'El error más común: usar merge y traerlo todo.',
+          'Otro: copiar el último cuando el bueno está más atrás.',
+          'Mira git log antes de elegir.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `git log --oneline laboratorio
+git cherry-pick laboratorio~2
+git log --oneline
+git status`,
+      titulo: 'Rescatar un arreglo',
+      ayuda: 'Estás en main. El arreglo bueno está en la rama laboratorio.',
+      rotulo: ESTADO,
+      pasos: [
+        { l: 1, m: [['rama actual', 'main'], ['commits en main', '1'], ['commits en laboratorio', '4']], s: 'b443df0 Otra prueba\n08e0115 Prueba rara\nfa48517 Corrige el total\n0fe3c7e Inicio', nota: 'Cuentas desde arriba: Corrige el total es laboratorio~2.' },
+        { l: 2, m: [['rama actual', 'main'], ['commits en main', '2'], ['commits en laboratorio', '4']], s: '[main bdfae01] Corrige el total', nota: 'Git copia ese cambio sobre main.' },
+        { l: 3, m: [['rama actual', 'main'], ['commits en main', '2']], s: 'bdfae01 Corrige el total\n0fe3c7e Inicio', nota: 'Mismo mensaje, identificador nuevo: es una copia.' },
+        { l: 4, m: [['rama actual', 'main'], ['sin preparar', 'nada']], s: 'nothing to commit, working tree clean', nota: 'No queda nada pendiente: cherry-pick ya hizo el commit.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'La rama demo tiene tres commits. ¿Cuál es demo~2?',
+      opciones: ['El más nuevo', 'Los dos últimos a la vez', 'El más antiguo de esos tres'],
+      correcta: 2,
+      porque: [
+        'El más nuevo es demo, sin número.',
+        '~2 señala un solo commit, no un grupo.',
+        'Eso es. Desde el último, das dos pasos atrás.',
+      ],
+    },
+    guiado: {
+      enunciado: 'La rama **demo** tiene 3 commits y solo quieres en **main** el **más antiguo** de ellos.',
+      codigo: `git switch ___
+git ___ demo___`,
+      huecos: [
+        { ok: ['main'], pista: 'La rama que recibe el cambio.' },
+        { ok: ['cherry-pick'], pista: 'La orden que copia un solo commit (lleva guion).' },
+        { ok: ['~2', '^^'], pista: 'Dos pasos atrás desde el último.' },
+      ],
+    },
+  },
 };
