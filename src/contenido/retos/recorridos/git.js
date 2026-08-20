@@ -1262,4 +1262,180 @@ git ___ demo___`,
       ],
     },
   },
+
+  'git-15': {
+    corto: 'Remoto y publicar',
+    min: 7,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: una copia en otro sitio',
+        codigo: `tu equipo (local)   ──push──▶   remoto (GitHub)
+                    ◀──pull──`,
+        subtitulos: [
+          'Un remoto es otra copia del repositorio, normalmente en un servidor.',
+          'Ahí publicas tu trabajo para respaldarlo y compartirlo.',
+          'push envía tus commits; pull trae los de los demás.',
+        ],
+      },
+      {
+        titulo: 'Registrar el remoto',
+        codigo: `git remote add respaldo ../respaldo.git
+git remote -v`,
+        subtitulos: [
+          'git remote add guarda una dirección con un apodo.',
+          'Primero va el apodo y después la dirección: una URL o una carpeta.',
+          'Por costumbre, el remoto principal se llama origin.',
+          'git remote -v muestra los que tienes.',
+        ],
+      },
+      {
+        titulo: 'Publicar con seguimiento',
+        codigo: `git push -u respaldo main
+git push      # las siguientes veces basta con esto`,
+        subtitulos: [
+          'Después de push van el remoto y la rama.',
+          '-u recuerda que tu main sigue al main de ese remoto.',
+          'A eso se le llama upstream. Desde ahí, git push y git pull ya saben adónde ir.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `git push
+# fatal: No configured push destination.`,
+        subtitulos: [
+          'El error más común: hacer push sin haber registrado el remoto.',
+          'Otro: publicar sin -u y que Git no sepa adónde enviar la próxima vez.',
+          'En GitHub, además, necesitarás una clave SSH o un token para entrar.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `git remote add respaldo ../respaldo.git
+git remote -v
+git push -u respaldo main
+git status`,
+      titulo: 'La primera publicación',
+      ayuda: 'Tienes commits en main y una carpeta vecina vacía que hará de servidor.',
+      rotulo: ESTADO,
+      pasos: [
+        { l: 1, m: [['remotos', 'respaldo'], ['commits publicados', '0'], ['upstream', 'ninguno']], nota: 'Solo apuntas la dirección. Todavía no se envía nada.' },
+        { l: 2, m: [['remotos', 'respaldo'], ['commits publicados', '0'], ['upstream', 'ninguno']], s: 'respaldo  ../respaldo.git (fetch)\nrespaldo  ../respaldo.git (push)', nota: 'Salen dos líneas: una para traer y otra para enviar.' },
+        { l: 3, m: [['remotos', 'respaldo'], ['commits publicados', '2'], ['upstream', 'respaldo/main']], s: "To ../respaldo.git\n * [new branch]      main -> main\nbranch 'main' set up to track 'respaldo/main'.", nota: 'La rama main aparece en el remoto y queda el seguimiento.' },
+        { l: 4, m: [['upstream', 'respaldo/main'], ['pendiente de enviar', 'nada']], s: "Your branch is up to date with 'respaldo/main'.", nota: 'Git ya sabe comparar tu rama con la del remoto.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Para qué sirve -u en git push -u respaldo main?',
+      opciones: ['Para recordar el seguimiento y luego usar solo git push', 'Para borrar lo que haya en el remoto', 'Para subir también los archivos sin commit'],
+      correcta: 0,
+      porque: [
+        'Eso es. Se escribe una vez por rama.',
+        'No borra nada. Lo peligroso es --force.',
+        'push solo envía commits, nunca cambios sin confirmar.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Registra la carpeta **../copia.git** con el nombre **copia** y publica main con seguimiento.',
+      codigo: `git ___ ___ copia ../copia.git
+git push ___ copia main`,
+      huecos: [
+        { ok: ['remote'], pista: 'La orden de los remotos.' },
+        { ok: ['add'], pista: 'La palabra para agregar uno.' },
+        { ok: ['-u', '--set-upstream'], pista: 'La opción que deja el seguimiento: una letra.' },
+      ],
+    },
+  },
+
+  'git-16': {
+    corto: 'Sincronizar con rebase',
+    min: 8,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: la historia se bifurca',
+        codigo: `remoto:  A ─── B   (tu colega)
+tú:      A ─── C   (tú)`,
+        subtitulos: [
+          'Tú y tu colega partisteis del mismo commit.',
+          'Cada uno hizo el suyo: ahora hay dos caminos.',
+          'Antes de publicar el tuyo, tienes que traer el suyo.',
+        ],
+      },
+      {
+        titulo: 'merge o rebase',
+        codigo: `con merge:   A ─── B ─── M
+              \\         /
+               C ──────┘
+
+con rebase:  A ─── B ─── C'`,
+        subtitulos: [
+          'merge une los dos caminos con un commit extra.',
+          'rebase quita tu commit un momento, pone el de tu colega y repone el tuyo encima.',
+          'La historia queda en línea recta.',
+          'Muchos equipos piden rebase para que el historial se lea fácil.',
+        ],
+      },
+      {
+        titulo: 'Traer, reponer y publicar',
+        codigo: `git fetch                  # baja las novedades
+git rebase respaldo/main   # repone tu commit encima
+
+# o todo en una orden:
+git pull --rebase respaldo main`,
+        subtitulos: [
+          'fetch mira lo que hay en el remoto sin tocar tus archivos.',
+          'pull es traer e integrar.',
+          'Con --rebase, pull integra reponiendo tus commits encima.',
+          'Si ya configuraste el upstream, no hace falta nombrar remoto ni rama.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `git push --force   # PELIGRO: borra del remoto el trabajo de tu colega`,
+        subtitulos: [
+          'El error más común: forzar el push cuando Git lo rechaza.',
+          'El rechazo es una protección: te falta traer cambios.',
+          'Primero sincroniza y después haz un push normal.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `git push respaldo main
+git pull
+git pull --rebase respaldo main
+git log --oneline
+git push respaldo main`,
+      titulo: 'Del rechazo a la publicación',
+      ayuda: 'Luis publicó un commit mientras tú hacías el tuyo. Tu main ya sigue a respaldo/main.',
+      rotulo: ESTADO,
+      pasos: [
+        { l: 1, m: [['tuyos sin publicar', '1'], ['del remoto sin integrar', '1'], ['historia', 'dividida']], s: '! [rejected]        main -> main (fetch first)', nota: 'Git no deja pisar el trabajo de Luis. fetch first: primero trae.' },
+        { l: 2, m: [['tuyos sin publicar', '1'], ['del remoto sin integrar', '1'], ['historia', 'dividida']], s: 'fatal: Need to specify how to reconcile divergent branches.', nota: 'Un pull a secas no sabe si quieres merge o rebase, y se detiene.' },
+        { l: 3, m: [['tuyos sin publicar', '1'], ['del remoto sin integrar', '0'], ['historia', 'recta']], s: 'Successfully rebased and updated refs/heads/main.', nota: 'Entra el commit de Luis y el tuyo se repone encima.' },
+        { l: 4, m: [['tuyos sin publicar', '1'], ['commits de fusión', '0']], s: 'db7faf8 Agrega el menu\n6fddc26 Luis agrega la guia\nbdfae01 Inicio', nota: 'Una sola línea, sin commit de fusión.' },
+        { l: 5, m: [['tuyos sin publicar', '0'], ['historia', 'recta y compartida']], s: '6fddc26..db7faf8  main -> main', nota: 'Ahora el push entra sin forzar nada.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Git rechaza tu push porque el remoto tiene commits que tú no tienes. ¿Qué haces?',
+      opciones: ['git push --force', 'Traer los cambios con rebase y volver a hacer push', 'Borrar tu commit y empezar de nuevo'],
+      correcta: 1,
+      porque: [
+        'Eso borraría el trabajo de tu compañero en el remoto.',
+        'Eso es. Integras primero y publicas después.',
+        'No hace falta perder nada: rebase conserva tu commit.',
+      ],
+    },
+    guiado: {
+      enunciado: 'El **develop** del remoto **equipo** avanzó. Trae sus cambios sin commit de fusión y publica los tuyos.',
+      codigo: `git ___ ___ equipo develop
+git ___ equipo develop`,
+      huecos: [
+        { ok: ['pull'], pista: 'La orden que trae e integra.' },
+        { ok: ['--rebase'], pista: 'La opción que repone tus commits encima.' },
+        { ok: ['push'], pista: 'La orden que publica.' },
+      ],
+    },
+  },
 };
