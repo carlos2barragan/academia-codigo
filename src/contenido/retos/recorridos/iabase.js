@@ -1198,4 +1198,110 @@ mcp.___()`,
       ],
     },
   },
+
+  'ai-11': {
+    corto: 'Diseñar una automatización',
+    min: 9,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: una cadena de montaje',
+        codigo: `Disparador: cada hora (cron)
+1. Leer los formularios nuevos del gimnasio    -> código
+2. Entender qué pide cada persona              -> modelo
+3. Apuntarlo en la lista de atención           -> código`,
+        subtitulos: [
+          'El disparador es lo que la pone en marcha: una hora, un correo que llega, un mensaje.',
+          'Los pasos se escriben en orden, y de cada uno se dice quién lo hace.',
+          'El modelo solo donde haya que entender lenguaje; lo demás, código, que no se equivoca igual.',
+        ],
+      },
+      {
+        titulo: 'No te fíes: valida y avisa',
+        codigo: `Validación: el motivo es "alta", "baja" o "queja",
+  y el teléfono aparece tal cual en el mensaje.
+
+Si falla la API: 3 reintentos, esperando 1, 2 y 4 s.
+Si sigue fallando: alerta por Telegram con el error.`,
+        subtitulos: [
+          'Valida con reglas concretas, no con "reviso que esté bien".',
+          'Una buena regla compara lo que dice el modelo con el texto original.',
+          'Reintentos para los fallos pasajeros y una alerta cuando no se arregla solo.',
+        ],
+      },
+      {
+        titulo: 'Sin repetir, con una persona y con topes',
+        codigo: `No repetir: guardo el id de cada formulario
+  procesado y salto los que ya estén.
+Humano: las bajas las aprueba una persona.
+Coste: modelo pequeño, máximo 50 por ejecución.
+Permisos: solo lectura del formulario;
+  las claves, en secretos.`,
+        subtitulos: [
+          'Hacer dos veces lo mismo por error es un clásico: recuerda lo ya procesado.',
+          'Lo raro o lo que no se puede deshacer lo aprueba una persona.',
+          'Pon un tope de gasto y da solo los permisos imprescindibles.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `Mal:  "una IA lo lee todo, decide y responde sola"
+
+Bien: pasos escritos, cada uno con su responsable,
+      validación, aviso de fallos, tope de gasto
+      y una persona donde importa.`,
+        subtitulos: [
+          'El error más común: dejarle todo al modelo.',
+          'Cuesta más, falla de formas raras y nadie se entera.',
+          'Si puedes dibujar los pasos en un papel, haz un flujo fijo.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Disparador: cuando un vecino avisa de una avería.
+Pasos: leer (código), clasificar (modelo), anotar (código).
+Validación: el portal debe existir en la lista.
+Fallos: 3 reintentos y, si no, aviso al administrador.
+Repetidos: se guarda el id de cada aviso.
+Humano: el administrador aprueba llamar al técnico.
+Coste y permisos: máximo 100 al día, solo lectura.`,
+      titulo: 'Un diseño, punto por punto',
+      pasos: [
+        { l: 1, m: [['empieza', 'al llegar un aviso']], nota: 'Todo flujo necesita saber cuándo arrancar.' },
+        { l: 2, m: [['modelo', '1 paso de 3']], nota: 'Solo clasificar necesita entender lenguaje.' },
+        { l: 3, m: [['control', 'portal conocido']], nota: 'Una regla que el código puede comprobar sin dudas.' },
+        { l: 4, m: [['si falla', 'reintentar y avisar']], nota: 'Nunca fallar en silencio.' },
+        { l: 5, m: [['memoria', 'ids procesados']], nota: 'Si se ejecuta dos veces, se salta lo ya hecho.' },
+        { l: 6, m: [['decide', 'una persona']], nota: 'Llamar al técnico cuesta dinero: lo aprueba alguien.' },
+        { l: 7, m: [['tope', '100 al día']], nota: 'Límite de gasto y permisos mínimos.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Tu script se ejecuta dos veces por error. ¿Qué evita que apunte todo dos veces?',
+      opciones: ['Usar un modelo más listo', 'Guardar el id de lo ya procesado y saltarlo', 'Reintentar con espera exponencial'],
+      correcta: 1,
+      porque: [
+        'El modelo no recuerda las ejecuciones anteriores.',
+        'Eso es. Hacer algo dos veces no cambia el resultado: se llama idempotencia.',
+        'Reintentar sirve cuando algo falla, no para evitar repeticiones.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el diseño que responde las reseñas de una tienda.',
+      codigo: `___: cada lunes a las 9 (cron).
+1. Leer las reseñas nuevas              -> ___
+2. Clasificar cada una en JSON          -> ___ pequeño
+3. ___ que la nota sea del 1 al 5       -> código
+No repetir: guardo el ___ de cada reseña procesada.
+Humano: una ___ aprueba cada respuesta antes de publicarla.`,
+      huecos: [
+        { ok: ['Disparador', 'disparador'], pista: 'El nombre de lo que pone en marcha la automatización.' },
+        { ok: ['código', 'codigo', 'Código'], pista: 'Leer datos no necesita entender lenguaje.' },
+        { ok: ['modelo', 'Modelo'], pista: 'Quien entiende el texto de la reseña.' },
+        { ok: ['Validar', 'validar', 'Comprobar', 'comprobar'], pista: 'Lo que se hace con la salida del modelo antes de fiarse.' },
+        { ok: ['id', 'ID', 'identificador'], pista: 'Dos letras: lo que identifica a cada reseña.' },
+        { ok: ['persona', 'Persona'], pista: 'Quien tiene la última palabra no es una máquina.' },
+      ],
+    },
+  },
 };
