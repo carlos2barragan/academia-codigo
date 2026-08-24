@@ -718,4 +718,484 @@ for orden in ordenes:
       comprueba: 'atender(lambda r: {"accion": "fin", "frase": "listo"}, {}, "hola") == "listo" and atender(lambda r: {"accion": "usar", "mando": "luz", "datos": {}}, {}, "x", 2) == "Me rindo"',
     },
   },
+
+  'ai-7': {
+    corto: 'Permisos de comandos',
+    min: 7,
+    ejemplos: ['decidir("ls -la")', 'decidir("sudo rm -rf /")', 'decidir("pip install requests")'],
+    video: [
+      {
+        titulo: 'La idea: tres respuestas',
+        codigo: `"luz cocina"      -> permitir    (inofensivo)
+"abrir gas"       -> denegar     (peligroso)
+"pedir pizza"     -> preguntar   (no lo conozco)`,
+        subtitulos: [
+          'Un asistente de casa no puede hacer todo lo que le pidan.',
+          'Lo seguro se hace, lo peligroso nunca y lo dudoso se pregunta a una persona.',
+          'Los agentes que ejecutan comandos funcionan igual.',
+        ],
+      },
+      {
+        titulo: '¿Aparece algo peligroso?',
+        codigo: `MALO = ["abrir gas", "borrar"]
+orden = "  Abrir GAS  ".strip().lower()   # "abrir gas"
+any(m in orden for m in MALO)             # True`,
+        subtitulos: [
+          'strip quita los espacios de los lados y lower pasa todo a minúsculas.',
+          'Así "BORRAR" y "borrar" cuentan como lo mismo.',
+          'any responde True si al menos uno de la lista cumple la condición.',
+        ],
+      },
+      {
+        titulo: 'Igual o empieza por',
+        codigo: `"radio fm".startswith("radio" + " ")    # True
+"radiador".startswith("radio" + " ")    # False
+"radiador".startswith("radi")           # True: ¡ojo!
+
+BUENO = ["luz", "radio"]
+any(o == b or o.startswith(b + " ") for b in BUENO)`,
+        subtitulos: [
+          'startswith mira si un texto empieza por otro.',
+          'Se añade un espacio para que solo valga la palabra entera.',
+          'Como "radio" a secas no lleva espacio detrás, se compara también con ==.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `orden = "radio; borrar fotos"
+
+# mal: mirar primero lo bueno -> "permitir"
+# bien: mirar primero lo malo  -> "denegar"`,
+        subtitulos: [
+          'El error más común: mirar antes la lista de permitidos.',
+          'Una orden que empieza bien puede llevar algo peligroso detrás.',
+          'Y lo que no está en ninguna lista nunca se permite solo: se pregunta.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `def juzgar(orden):
+    orden = orden.strip().lower()
+    for palabra in ["borrar", "abrir gas"]:
+        if palabra in orden:
+            return "denegar"
+    if orden == "radio" or orden.startswith("radio "):
+        return "permitir"
+    return "preguntar"
+
+a = juzgar("Radio; BORRAR fotos")
+b = juzgar("radiador on")`,
+      notas: {
+        10: 'Llega una orden que empieza bien, pero esconde algo peligroso.',
+        2: 'Limpia los espacios y pasa a minúsculas.',
+        3: 'Repasa lo prohibido antes que nada.',
+        4: '¿Esta palabra prohibida aparece en la orden?',
+        5: 'Aparece: se deniega y la función termina aquí.',
+        11: 'Segunda orden: "radiador" no es "radio".',
+        6: 'No es "radio" ni empieza por "radio " con su espacio.',
+        7: 'Era una orden permitida.',
+        8: 'No la conoce: pregunta.',
+        fin: 'Fin. a quedó en "denegar" y b en "preguntar".',
+      },
+    },
+    quiz: {
+      pregunta: '¿Qué devuelve juzgar("  RADIO fm ")?',
+      expr: 'juzgar("  RADIO fm ")',
+      opciones: ['"preguntar"', '"permitir"', '"denegar"'],
+      correcta: 1,
+      porque: [
+        'Después de strip y lower queda "radio fm", que sí empieza por "radio ".',
+        'Eso es. Los espacios y las mayúsculas se limpian antes de mirar.',
+        'No contiene ninguna palabra prohibida.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa **juzgar(orden)** para una casa domótica: "no", "si" o "consultar".',
+      codigo: `NUNCA = ["apagar nevera", "abrir puerta"]
+SIEMPRE = ["musica", "ver temperatura"]
+
+def juzgar(orden):
+    o = orden.___().lower()
+    if ___(n in o for n in NUNCA):
+        return "no"
+    if any(o ___ s or o.___(s + " ") for s in SIEMPRE):
+        return "si"
+    return "consultar"`,
+      huecos: [
+        { ok: ['strip'], pista: 'El método que quita los espacios de los lados.' },
+        { ok: ['any'], pista: 'La función que dice si al menos uno cumple.' },
+        { ok: ['=='], pista: 'El símbolo que compara si dos textos son iguales.' },
+        { ok: ['startswith'], pista: 'El método que mira cómo empieza un texto.' },
+      ],
+      comprueba: 'juzgar("  Musica rock ") == "si" and juzgar("musica") == "si" and juzgar("musicales") == "consultar" and juzgar("musica; ABRIR PUERTA") == "no"',
+    },
+  },
+
+  'ai-8': {
+    corto: 'Recortar el historial',
+    min: 8,
+    ejemplos: ['recortar([{"texto": "a" * 40}, {"texto": "b" * 40}, {"texto": "c" * 40}], 20)'],
+    video: [
+      {
+        titulo: 'La idea: la maleta',
+        codigo: `Maleta con límite de peso:
+  pasaporte          <- va siempre
+  lo último que usé  <- mientras quepa
+  lo más viejo       <- se queda en casa`,
+        subtitulos: [
+          'La ventana de contexto es una maleta: el modelo solo ve lo que cabe.',
+          'Las instrucciones, que son el primer mensaje, van siempre.',
+          'Del resto importa lo más reciente, así que se empieza a llenar por el final.',
+        ],
+      },
+      {
+        titulo: 'Del final al principio',
+        codigo: `meses = ["enero", "marzo", "junio"]
+for m in reversed(meses):
+    print(m)               # junio, marzo, enero
+
+meses[0]                   # "enero": el primero
+meses[1:]                  # todos menos el primero
+meses[::-1]                # copia dada la vuelta`,
+        subtitulos: [
+          'reversed recorre una lista desde el último hasta el primero.',
+          '[1:] es la lista sin su primer elemento.',
+          '[::-1] da una copia al revés, útil para recuperar el orden.',
+        ],
+      },
+      {
+        titulo: 'Sumar hasta que no quepa',
+        codigo: `usado = 3                  # lo fijo ya pesa 3
+dentro = []
+for peso in reversed([5, 4, 2]):
+    if usado + peso > 10:
+        break              # no cabe: aquí se para
+    dentro.append(peso)
+    usado += peso          # dentro queda [2, 4]`,
+        subtitulos: [
+          'Antes de meter algo, se comprueba si con ello se pasa del límite.',
+          'break termina el bucle: no se mira nada más viejo.',
+          'En el reto, lo que pesa cada mensaje te lo dice contar(mensaje).',
+          'Como se recorrió al revés, antes de devolverlos hay que darles la vuelta.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `continue    # mal: salta uno y mete otro más viejo
+break       # bien: se para ahí
+
+[fijo] + dentro           # mal: salen al revés
+[fijo] + dentro[::-1]     # bien`,
+        subtitulos: [
+          'El error más común: saltarse el que no cabe y seguir. Queda un hueco en la conversación.',
+          'El segundo: devolverlos en el orden en que los metiste, que es el inverso.',
+          'Y con la lista vacía no hay primero: devuelve una lista vacía.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `pesos = [3, 5, 4, 2]
+fijo = pesos[0]
+usado = fijo
+dentro = []
+for peso in reversed(pesos[1:]):
+    if usado + peso > 10:
+        break
+    dentro.append(peso)
+    usado += peso
+elegidos = [fijo] + dentro[::-1]
+print(elegidos)`,
+      notas: {
+        1: 'Lo que pesa cada cosa, de la más vieja a la más nueva.',
+        2: 'La primera va siempre.',
+        3: 'Su peso ya cuenta para el límite.',
+        4: 'Aquí irán las recientes que quepan.',
+        5: 'Recorre las demás desde la última.',
+        6: '¿Con esta se pasa de 10?',
+        7: 'Se pasa: deja de mirar.',
+        8: 'Cabe: la mete.',
+        9: 'Y suma su peso.',
+        10: 'Pone la fija delante y las recientes en su orden original.',
+        11: 'Enseña la selección.',
+        fin: 'Fin. El 5 se quedó fuera porque ya no cabía.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Qué hay en elegidos?',
+      expr: 'elegidos',
+      opciones: ['[3, 2, 4]', '[3, 4, 2]', '[3, 5, 2]'],
+      correcta: 1,
+      porque: [
+        'Ese es el orden en que entraron. Al final se les da la vuelta.',
+        'Eso es. El fijo y las dos más recientes, en su orden original.',
+        'Se elige de reciente a antiguo sin saltos: el 4 va antes que el 5.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa **ultimas**: la primera canción suena siempre y detrás van las más recientes que quepan.',
+      codigo: `def ultimas(canciones, minutos, dura):
+    if not canciones:
+        return []
+    himno = canciones[0]
+    total = dura(himno)
+    elegidas = []
+    for c in ___(canciones[1:]):
+        if total + dura(c) > minutos:
+            ___
+        elegidas.append(c)
+        total += dura(c)
+    return [___] + elegidas[___]`,
+      huecos: [
+        { ok: ['reversed'], pista: 'La función que recorre una lista desde el final.' },
+        { ok: ['break'], pista: 'La palabra que corta el bucle.' },
+        { ok: ['himno', 'canciones[0]'], pista: 'La que va siempre en primer lugar.' },
+        { ok: ['::-1'], pista: 'El corte que da la vuelta a una lista: dos puntos, dos puntos y un número.' },
+      ],
+      comprueba: 'ultimas([2, 9, 3, 4], 10, int) == [2, 3, 4] and ultimas([2, 1, 9, 3], 8, int) == [2, 3] and ultimas([], 5, int) == []',
+    },
+  },
+
+  'ai-9': {
+    corto: 'Escribir una skill',
+    min: 7,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: una ficha de trabajo',
+        codigo: `skills/
+  revisar-pendientes/
+    SKILL.md      <- las instrucciones`,
+        subtitulos: [
+          'Una skill es una ficha con instrucciones para una tarea que repites.',
+          'Es una carpeta con un archivo llamado SKILL.md.',
+          'El agente la abre solo cuando le hace falta.',
+        ],
+      },
+      {
+        titulo: 'La cabecera',
+        codigo: `---
+name: revisar-pendientes
+description: Busca notas TODO en el código y las resume. Úsala cuando pregunten qué queda por hacer.
+---`,
+        subtitulos: [
+          'La cabecera va entre dos líneas con tres guiones.',
+          'name: en minúsculas, con guiones y sin espacios.',
+          'description: qué hace y cuándo usarla. Empieza esa parte con "Úsala cuando...".',
+          'El agente decide leyendo la description si carga la skill.',
+        ],
+      },
+      {
+        titulo: 'Los pasos y el formato',
+        codigo: `# Pendientes del código
+
+1. Ejecuta grep -rn "TODO" src/ para buscar las notas.
+2. Si no hay ninguna, responde "No queda nada pendiente".
+3. Agrupa las notas por archivo, sin inventar ninguna.
+
+## Formato
+
+archivo.py: 2 pendientes`,
+        subtitulos: [
+          'Pasos numerados y concretos, con el comando exacto que hay que ejecutar.',
+          'Di siempre qué hacer cuando no hay nada que encontrar.',
+          'En Git, el historial se lee con git log; con --since="2 weeks ago" ves solo dos semanas.',
+          'Una sección de formato enseña cómo debe quedar la respuesta.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `name: Revisar Pendientes     # mal: mayúsculas y espacio
+name: revisar-pendientes     # bien
+
+description: Cosas del código.
+# mal: no dice cuándo usarla`,
+        subtitulos: [
+          'El error más común: una description vaga. El agente no sabrá cuándo usar la skill.',
+          'El segundo: un nombre con espacios o mayúsculas.',
+          'Y olvidar el caso vacío: el agente acaba inventando un resultado.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `---
+name: pasar-pruebas
+description: Ejecuta las pruebas y resume los fallos. Úsala cuando pidan comprobar que todo funciona.
+---
+1. Ejecuta npm test en la carpeta del proyecto.
+2. Si no hay pruebas, dilo y termina.
+3. Copia el nombre de cada prueba que falle.
+## Formato
+Pruebas: N bien, M mal`,
+      titulo: 'Léela como la lee el agente',
+      pasos: [
+        { l: 2, m: [['nombre', 'pasar-pruebas']], nota: 'El nombre con el que se identifica la skill.' },
+        { l: 3, m: [['nombre', 'pasar-pruebas'], ['¿cuándo?', 'al pedir comprobar']], nota: 'Con esta línea el agente decide si abre la skill.' },
+        { l: 5, m: [['paso', '1']], nota: 'Ya abierta, sigue los pasos. El comando está escrito tal cual.' },
+        { l: 6, m: [['paso', '2']], nota: 'El caso vacío: qué responder si no hay nada.' },
+        { l: 7, m: [['paso', '3']], nota: 'El trabajo en sí, dicho sin ambigüedad.' },
+        { l: 9, m: [['formato', 'N bien, M mal']], nota: 'Por último, la forma de la respuesta.' },
+        { l: null, m: [['skill', 'completa']], nota: 'Cabecera, pasos, caso vacío y formato.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Qué parte mira el agente para decidir si carga una skill?',
+      opciones: ['La sección de formato', 'El comando del paso 1', 'La description de la cabecera'],
+      correcta: 2,
+      porque: [
+        'El formato se usa al final, cuando la skill ya está cargada.',
+        'Los pasos se leen después de decidir que la skill sirve.',
+        'Eso es. Por eso tiene que decir qué hace y cuándo usarla.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa la skill que ordena la carpeta de descargas.',
+      codigo: `---
+name: ___
+description: Ordena las descargas por tipo de archivo. ___ cuando pidan limpiar las descargas.
+---
+# Ordenar descargas
+1. Ejecuta ls en la carpeta Descargas.
+___ Si no hay archivos, responde "Ya está limpia" y termina.
+3. Mueve cada archivo a la carpeta de su tipo.
+## ___
+Movidos: N archivos`,
+      huecos: [
+        { ok: ['ordenar-descargas', 'limpiar-descargas'], pista: 'Dos palabras en minúsculas unidas por un guion: ordenar y descargas.' },
+        { ok: ['Úsala', 'Usala', 'úsala', 'usala'], pista: 'La palabra que empieza la frase sobre cuándo usar la skill.' },
+        { ok: ['2.'], pista: 'Los pasos van numerados: falta el número con su punto.' },
+        { ok: ['Formato', 'formato'], pista: 'El título de la sección que enseña cómo debe quedar la respuesta.' },
+      ],
+    },
+  },
+
+  'ai-10': {
+    corto: 'Tu servidor MCP',
+    min: 9,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: un enchufe para herramientas',
+        codigo: `agente (Claude Code, Hermes...)    <- pide
+        |
+       MCP                          <- el idioma común
+        |
+servidor "pelis"                   <- hace el trabajo
+  - apuntar_peli(titulo)
+  - buscar_pelis(trozo)`,
+        subtitulos: [
+          'MCP es un estándar para conectar herramientas a agentes.',
+          'Escribes un servidor una vez y lo usa cualquier agente compatible.',
+          'El servidor es tu programa; sus herramientas son funciones de Python.',
+        ],
+      },
+      {
+        titulo: 'Una función se vuelve herramienta',
+        codigo: `from mcp.server import MCPServer
+
+mcp = MCPServer("pelis")
+PELIS = []
+
+@mcp.tool()
+def apuntar_peli(titulo: str) -> str:
+    """Apunta una película. Úsala cuando quieran verla luego."""
+    PELIS.append(titulo)
+    return "Apuntada"`,
+        subtitulos: [
+          'MCPServer("pelis") crea el servidor y le pone nombre.',
+          '@mcp.tool(), justo encima de la función, la convierte en herramienta.',
+          'titulo: str dice que recibe un texto; -> str, que devuelve un texto.',
+          'El docstring, entre tres comillas, le cuenta al modelo qué hace y cuándo usarla.',
+        ],
+      },
+      {
+        titulo: 'Buscar y arrancar',
+        codigo: `@mcp.tool()
+def buscar_pelis(trozo: str) -> str:
+    """Busca películas apuntadas. Úsala cuando pregunten."""
+    halladas = [p for p in PELIS if trozo.lower() in p.lower()]
+    if not halladas:
+        return "No la tengo apuntada"
+    return "\\n".join(halladas)
+
+mcp.run()`,
+        subtitulos: [
+          'La línea con corchetes recorre la lista y se queda con las que contienen el trozo.',
+          'lower en los dos lados hace que no importen las mayúsculas.',
+          'join pega las halladas poniendo un salto de línea entre ellas.',
+          'mcp.run() va al final: arranca el servidor y espera peticiones.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `def apuntar_peli(titulo):    # mal: sin @mcp.tool(),
+    PELIS.append(titulo)     # sin tipos ni docstring
+
+@mcp.tool()                  # bien
+def apuntar_peli(titulo: str) -> str:
+    """Apunta una película. Úsala cuando..."""`,
+        subtitulos: [
+          'El error más común: olvidar @mcp.tool(). El agente no ve la función.',
+          'Sin tipos ni docstring, el modelo no sabe qué mandar ni cuándo.',
+          'La herramienta devuelve el texto con return, no lo imprime con print.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `from mcp.server import MCPServer
+mcp = MCPServer("jardin")
+RIEGOS = []
+
+@mcp.tool()
+def apuntar_riego(planta: str) -> str:
+    """Apunta un riego. Úsala cuando digan que regaron."""
+    RIEGOS.append(planta)
+    return f"Apuntado: {planta}"
+
+mcp.run()`,
+      pasos: [
+        { l: 1, m: [], nota: 'Trae la pieza del SDK oficial de MCP.' },
+        { l: 2, m: [['servidor', 'jardin']], nota: 'Crea el servidor con su nombre.' },
+        { l: 3, m: [['servidor', 'jardin'], ['RIEGOS', '[]']], nota: 'Una lista vacía donde guardar.' },
+        { l: 5, m: [['herramientas', 'apuntar_riego']], nota: 'El decorador apunta la función de abajo como herramienta. Aún no se ejecuta.' },
+        { l: 11, m: [['herramientas', 'apuntar_riego'], ['estado', 'esperando']], nota: 'El servidor arranca y espera a que un agente le pida algo.' },
+        { l: 8, m: [['planta', "'ficus'"], ['RIEGOS', "['ficus']"]], nota: 'Un agente pide apuntar_riego con "ficus": ahora sí se ejecuta la función.' },
+        { l: 9, m: [['RIEGOS', "['ficus']"], ['respuesta', "'Apuntado: ficus'"]], nota: 'Lo que devuelves es lo que lee el modelo.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Con qué decide el modelo cuándo usar una herramienta MCP?',
+      opciones: ['Con las líneas de código de dentro', 'Con el nombre, los parámetros y el docstring', 'Con el nombre del archivo .py'],
+      correcta: 1,
+      porque: [
+        'El modelo no ve el interior de la función.',
+        'Eso es. Por eso conviene escribirlos claros.',
+        'El nombre del archivo solo sirve para arrancar el servidor.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el servidor **"recetas"**, con una herramienta que busca por ingrediente.',
+      codigo: `from mcp.server import MCPServer
+
+mcp = ___("recetas")
+RECETAS = []
+
+@mcp.___()
+def buscar_receta(ingrediente: ___) -> str:
+    """Busca recetas por ingrediente. Úsala para ideas de cena."""
+    halladas = [r for r in RECETAS if ingrediente.___() in r.lower()]
+    if not halladas:
+        return "No hay ninguna"
+    return "\\n".___(halladas)
+
+mcp.___()`,
+      huecos: [
+        { ok: ['MCPServer'], pista: 'La clase que importas en la primera línea.' },
+        { ok: ['tool'], pista: '"Herramienta" en inglés.' },
+        { ok: ['str'], pista: 'El tipo de Python para un texto.' },
+        { ok: ['lower'], pista: 'El método que pasa un texto a minúsculas.' },
+        { ok: ['join'], pista: 'El método que pega una lista de textos.' },
+        { ok: ['run'], pista: 'La orden que arranca el servidor.' },
+      ],
+    },
+  },
 };
