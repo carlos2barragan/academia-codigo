@@ -378,4 +378,459 @@ volumes:
       ],
     },
   },
+
+  'inf-4': {
+    corto: 'CI con GitHub Actions',
+    min: 8,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: un robot que revisa',
+        codigo: `# Subes un cambio
+#     |
+# GitHub enciende una máquina limpia
+#     |
+# baja tu código, instala y prueba
+#     |
+# verde o rojo`,
+        subtitulos: [
+          'CI significa probar automáticamente cada cambio.',
+          'En GitHub se hace con un workflow: un archivo YAML en la carpeta .github/workflows.',
+          'Si algo se rompe, lo sabes en minutos y no en producción.',
+        ],
+      },
+      {
+        titulo: 'Cuándo se ejecuta',
+        codigo: `name: Pruebas
+
+on:
+  push:
+    branches: [desarrollo]
+  pull_request:
+    branches: [desarrollo]`,
+        subtitulos: [
+          'name es el nombre que verás en la pestaña Actions.',
+          'on dice cuándo se dispara: push es subir cambios y pull_request es pedir que los integren.',
+          'branches limita a qué rama.',
+        ],
+      },
+      {
+        titulo: 'Qué hace',
+        codigo: `jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+# Para Python: actions/setup-python@v5
+# con python-version y cache: pip`,
+        subtitulos: [
+          'Cada job corre en una máquina vacía, así que primero hay que bajar el código con checkout.',
+          'uses reutiliza una acción hecha por otros; with le pasa ajustes.',
+          'run ejecuta un comando, como en tu terminal.',
+          'cache guarda las descargas para que la siguiente vez vaya más rápido.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `steps:
+  - run: npm test          # mal: no hay código
+
+steps:
+  - uses: actions/checkout@v4
+  - run: npm ci
+  - run: npm test          # bien`,
+        subtitulos: [
+          'El error más común: olvidar checkout o no instalar las dependencias.',
+          'La máquina empieza sin tu código.',
+          'En el trabajo, se obliga a que esté en verde antes de unir un pull request.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `on:
+  pull_request:
+    branches: [desarrollo]
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+      - run: npm ci
+      - run: npm test`,
+      titulo: 'Alguien abre un pull request',
+      ayuda: 'Es un resumen. Avanza y mira qué hace GitHub.',
+      pasos: [
+        { l: 3, m: [['disparado', 'sí']], nota: 'El pull request va hacia la rama desarrollo, así que arranca.' },
+        { l: 6, m: [['máquina', 'Ubuntu limpio']], nota: 'GitHub enciende una máquina nueva.' },
+        { l: 8, m: [['código', 'descargado']], nota: 'Baja tu repositorio a la máquina.' },
+        { l: 9, m: [['código', 'descargado'], ['Node', 'instalado']], nota: 'Prepara el lenguaje.' },
+        { l: 10, m: [['dependencias', 'instaladas']], nota: 'Instala lo que el proyecto necesita.' },
+        { l: 11, m: [['resultado', 'rojo']], s: 'Error: Process completed with exit code 1.', nota: 'Una prueba falla: el job se marca en rojo y se ve en el pull request.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Cuál es la diferencia entre uses y run en un paso?',
+      opciones: ['uses reutiliza una acción y run ejecuta un comando', 'run reutiliza una acción y uses ejecuta un comando', 'Son lo mismo'],
+      correcta: 0,
+      porque: [
+        'Eso es. Por ejemplo, uses para checkout y run para lanzar las pruebas.',
+        'Es justo al revés.',
+        'No: uno llama a una acción publicada y el otro escribe en la terminal.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa un workflow para un proyecto en Go: en cada push a **estable**, baja el código y ejecuta las pruebas.',
+      codigo: `___: Revisar
+
+___:
+  ___:
+    branches: [estable]
+
+___:
+  probar:
+    ___: ubuntu-latest
+    steps:
+      - ___: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - ___: go test ./...`,
+      huecos: [
+        { ok: ['name'], pista: 'La clave del nombre del workflow.' },
+        { ok: ['on'], pista: 'Dos letras: cuándo se dispara.' },
+        { ok: ['push'], pista: 'El evento de subir cambios.' },
+        { ok: ['jobs'], pista: 'La sección de los trabajos, en plural.' },
+        { ok: ['runs-on'], pista: 'En qué máquina corre: runs y on con un guion.' },
+        { ok: ['uses'], pista: 'La palabra para reutilizar una acción.' },
+        { ok: ['run'], pista: 'La palabra para ejecutar un comando.' },
+      ],
+    },
+  },
+
+  'inf-5': {
+    corto: 'Deployment y Service juntos',
+    min: 10,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: el equipo y la centralita',
+        codigo: `# Deployment  ->  mantiene las copias
+# probes      ->  vigilan la salud
+# resources   ->  reparten la máquina
+# Service     ->  la dirección fija`,
+        subtitulos: [
+          'En Kubernetes describes cómo debe quedar todo, y él lo mantiene así.',
+          'El Deployment cuida las copias de tu programa, llamadas Pods.',
+          'El Service les da una sola dirección y reparte las peticiones.',
+        ],
+      },
+      {
+        titulo: 'El Deployment',
+        codigo: `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tienda
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: tienda
+  template:
+    metadata:
+      labels:
+        app: tienda
+    spec:
+      containers:
+        - name: tienda
+          image: miorg/tienda:2.3.0
+          ports:
+            - containerPort: 3000`,
+        subtitulos: [
+          'replicas es el número de copias.',
+          'El selector y las etiquetas del template tienen que ser iguales.',
+          'La imagen lleva una versión concreta, nunca latest.',
+          'La sangría, siempre de 2 en 2 espacios, dice qué va dentro de qué.',
+        ],
+      },
+      {
+        titulo: 'Salud, recursos y Service',
+        codigo: `          readinessProbe:
+            httpGet: { path: /listo, port: 3000 }
+          livenessProbe:
+            httpGet: { path: /vivo, port: 3000 }
+          resources:
+            requests: { cpu: 200m, memory: 256Mi }
+            limits: { cpu: "1", memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: tienda }
+spec:
+  type: ClusterIP
+  selector: { app: tienda }
+  ports:
+    - { port: 8080, targetPort: 3000 }`,
+        subtitulos: [
+          'readinessProbe decide si recibe tráfico; livenessProbe, si hay que reiniciarlo.',
+          'requests es lo que se reserva y limits, el tope.',
+          'Tres guiones separan el segundo objeto. ClusterIP es el tipo normal: solo se ve dentro del clúster.',
+          'port es el del Service y targetPort el del contenedor. Las llaves son la forma corta de escribir lo mismo.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `selector:
+  app: tiendas       # mal: no coincide
+
+selector:
+  app: tienda        # bien
+
+image: miorg/tienda:latest   # mal
+image: miorg/tienda:2.3.0    # bien`,
+        subtitulos: [
+          'El error más común: una letra distinta en la etiqueta y el Service no encuentra a nadie.',
+          'El segundo: usar latest y no saber qué versión está corriendo.',
+          'Para investigar: kubectl get pods, kubectl describe y kubectl logs.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `kind: Deployment
+spec:
+  replicas: 2
+  template:
+    metadata:
+      labels: { app: tienda }
+    spec:
+      containers:
+        - readinessProbe:
+            httpGet: { path: /listo, port: 3000 }
+---
+kind: Service
+spec:
+  selector: { app: tienda }
+  ports:
+    - { port: 8080, targetPort: 3000 }`,
+      titulo: 'Cómo encajan las piezas',
+      ayuda: 'Es un resumen con lo importante. Avanza y mira cómo se conectan.',
+      pasos: [
+        { l: 3, m: [['Pods', '2 creándose']], nota: 'El Deployment fabrica dos copias.' },
+        { l: 6, m: [['Pods', '2'], ['etiqueta', 'app: tienda']], nota: 'Cada una nace con su pegatina.' },
+        { l: 10, m: [['listos', '2 de 2']], nota: 'La prueba de /listo pasa en las dos.' },
+        { l: 14, m: [['listos', '2 de 2'], ['Service encuentra', '2 Pods']], nota: 'El Service los localiza por la etiqueta.' },
+        { l: 16, m: [['petición', '8080 -> 3000']], nota: 'Quien llama a tienda:8080 acaba en el puerto 3000 de un Pod listo.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Un programa se queda colgado para siempre. ¿Qué hace que Kubernetes lo reinicie?',
+      opciones: ['La livenessProbe', 'El Service', 'requests'],
+      correcta: 0,
+      porque: [
+        'Eso es. Al fallar varias veces, reinicia el contenedor.',
+        'El Service reparte tráfico, no reinicia nada.',
+        'requests solo reserva recursos.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa: el Deployment **reservas** (4 copias, imagen con versión, puerto 5000) y su Service en el puerto **9090**.',
+      codigo: `apiVersion: apps/v1
+kind: ___
+metadata: { name: reservas }
+spec:
+  ___: 4
+  selector:
+    ___: { app: reservas }
+  template:
+    metadata:
+      labels: { app: ___ }
+    spec:
+      containers:
+        - name: reservas
+          image: miorg/reservas:3.1.0
+          ports: [{ containerPort: 5000 }]
+          ___:
+            httpGet: { path: /listo, port: 5000 }
+          livenessProbe:
+            httpGet: { path: /vivo, port: 5000 }
+          resources:
+            ___: { cpu: 50m, memory: 64Mi }
+            limits: { cpu: 300m, memory: 128Mi }
+---
+apiVersion: v1
+kind: ___
+metadata: { name: reservas }
+spec:
+  selector: { app: reservas }
+  ports:
+    - { port: 9090, ___: 5000 }`,
+      huecos: [
+        { ok: ['Deployment'], pista: 'El objeto que mantiene las copias.' },
+        { ok: ['replicas'], pista: 'El número de copias.' },
+        { ok: ['matchLabels'], pista: 'Dentro de selector: match y Labels juntas.' },
+        { ok: ['reservas'], pista: 'La misma etiqueta que busca el selector.' },
+        { ok: ['readinessProbe'], pista: 'La prueba que decide si recibe tráfico.' },
+        { ok: ['requests'], pista: 'Lo que se reserva.' },
+        { ok: ['Service'], pista: 'El objeto que da la dirección fija.' },
+        { ok: ['targetPort'], pista: 'El puerto del contenedor: target y Port.' },
+      ],
+    },
+  },
+
+  'inf-6': {
+    corto: 'Un módulo de Terraform',
+    min: 10,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: el plano completo',
+        codigo: `# terraform {}  ->  ajustes y memoria
+# variable      ->  entradas
+# provider      ->  con quién hablar
+# resource      ->  lo que se crea
+# output        ->  lo que se devuelve`,
+        subtitulos: [
+          'Terraform crea cosas en la nube a partir de archivos de texto.',
+          'Un proyecto completo se arma con estos cinco tipos de bloque.',
+          'Aquí montaremos un almacén de archivos de AWS, llamado bucket S3.',
+        ],
+      },
+      {
+        titulo: 'Ajustes, entradas y conexión',
+        codigo: `terraform {
+  backend "s3" {
+    bucket = "equipo-azul-estado"
+    key    = "informes/terraform.tfstate"
+    region = "eu-west-1"
+  }
+}
+
+variable "zona" {
+  type    = string
+  default = "eu-west-1"
+}
+
+provider "aws" {
+  region = var.zona
+}`,
+        subtitulos: [
+          'El backend guarda el estado, la memoria de Terraform, en un sitio que comparte el equipo.',
+          'variable declara una entrada y var.zona la usa.',
+          'provider es el plugin que habla con AWS, y la región es el lugar del mundo donde crea.',
+        ],
+      },
+      {
+        titulo: 'El bucket y su protección',
+        codigo: `resource "aws_s3_bucket" "informes" {
+  bucket = "equipo-azul-informes"
+  tags   = { area = "ventas" }
+}
+resource "aws_s3_bucket_versioning" "informes" {
+  bucket = aws_s3_bucket.informes.id
+  versioning_configuration { status = "Enabled" }
+}
+resource "aws_s3_bucket_public_access_block" "informes" {
+  bucket                  = aws_s3_bucket.informes.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+output "arn_informes" {
+  value = aws_s3_bucket.informes.arn
+}`,
+        subtitulos: [
+          'tags son etiquetas. Las referencias, como aws_s3_bucket.informes.id, unen los recursos.',
+          'El versionado guarda las versiones antiguas de cada archivo: es tu botón de deshacer.',
+          'El bloqueo de acceso público lleva cuatro opciones a true.',
+          'output devuelve un dato del recurso creado.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `bucket = "aws_s3_bucket.informes.id"   # mal
+bucket = aws_s3_bucket.informes.id     # bien
+
+#   terraform plan    # léelo
+#   terraform apply   # después`,
+        subtitulos: [
+          'El error más común: poner comillas a una referencia, que pasa a ser un simple texto.',
+          'Otro: aplicar sin leer el plan y borrar algo que no querías.',
+          'En el trabajo, el estado se protege: puede llevar datos sensibles.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `variable "zona" { default = "eu-west-1" }
+provider "aws" { region = var.zona }
+resource "aws_s3_bucket" "informes" {
+  bucket = "equipo-azul-informes"
+}
+resource "aws_s3_bucket_versioning" "informes" {
+  bucket = aws_s3_bucket.informes.id
+  versioning_configuration { status = "Enabled" }
+}
+output "arn_informes" {
+  value = aws_s3_bucket.informes.arn
+}`,
+      titulo: 'En qué orden lo construye',
+      pasos: [
+        { l: 1, m: [['zona', 'eu-west-1']], nota: 'Nadie da otro valor, así que usa el de default.' },
+        { l: 2, m: [['zona', 'eu-west-1'], ['conexión', 'AWS']], nota: 'Configura la conexión con esa región.' },
+        { l: 4, m: [['bucket', 'creado']], nota: 'Crea el bucket primero, porque otros bloques lo referencian.' },
+        { l: 8, m: [['bucket', 'creado'], ['versionado', 'Enabled']], nota: 'Después activa el versionado en ese bucket.' },
+        { l: 11, m: [['arn_informes', 'arn:aws:s3:::equipo-azul-informes']], nota: 'El ARN es el identificador completo del bucket en AWS.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Para qué sirve el versionado de un bucket?',
+      opciones: ['Para hacerlo público', 'Para recuperar versiones anteriores de un archivo', 'Para fijar la versión del provider'],
+      correcta: 1,
+      porque: [
+        'No cambia quién puede entrar.',
+        'Eso es. Si alguien sobrescribe o borra un archivo, la versión anterior sigue guardada.',
+        'La versión del provider se fija en required_providers.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa: un bucket **copias** con versionado, nombre y región desde variables, y su nombre como salida.',
+      codigo: `variable "lugar" {
+  type = string
+}
+
+___ "aws" {
+  region = ___
+}
+
+resource "___" "copias" {
+  bucket = var.nombre_copias
+  ___   = { equipo = "datos" }
+}
+
+resource "aws_s3_bucket_versioning" "copias" {
+  bucket = ___
+  versioning_configuration { status = "___" }
+}
+
+___ "nombre" {
+  value = aws_s3_bucket.copias.bucket
+}`,
+      huecos: [
+        { ok: ['provider'], pista: 'El bloque que configura la conexión con la nube.' },
+        { ok: ['var.lugar'], pista: 'La variable declarada arriba: var, punto, nombre.' },
+        { ok: ['aws_s3_bucket'], pista: 'El tipo de recurso de un bucket: aws, s3, bucket con guiones bajos.' },
+        { ok: ['tags'], pista: '"Etiquetas" en inglés.' },
+        { ok: ['aws_s3_bucket.copias.id'], pista: 'Referencia: tipo, punto, nombre, punto, id.' },
+        { ok: ['Enabled'], pista: 'La palabra "activado" en inglés, con mayúscula.' },
+        { ok: ['output'], pista: 'El bloque de los datos de salida.' },
+      ],
+    },
+  },
 };
