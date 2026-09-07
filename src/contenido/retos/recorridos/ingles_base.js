@@ -459,4 +459,237 @@ The fish are ___ the water. (dentro de)`,
       ],
     },
   },
+
+  'ing-base-5': {
+    corto: 'Presente simple o continuo',
+    min: 8,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: siempre o ahora',
+        codigo: `I cook every day.                 # cocino cada día
+I am cooking now.                 # estoy cocinando ahora
+She reads on Mondays.             # lee los lunes
+She is reading at the moment.     # está leyendo ahora mismo`,
+        subtitulos: [
+          'Presente simple: lo que haces siempre, una costumbre.',
+          'Presente continuo: lo que pasa justo ahora, como en una foto.',
+          'El continuo lleva dos piezas: am, is o are + verbo con -ing.',
+          'every day pide simple. now, right now y at the moment piden continuo.',
+        ],
+      },
+      {
+        titulo: 'Formar el -ing, negar y preguntar',
+        codigo: `snow, snowing               # nevar
+write, writing              # escribir
+run, running                # correr
+He is not sleeping.         # no está durmiendo
+Are you listening?          # ¿estás escuchando?
+What is she cooking?        # ¿qué está cocinando?
+learn, study, do            # aprender, estudiar, hacer
+work from home              # trabajar desde casa`,
+        subtitulos: [
+          'Se añade -ing. La e final se cae (writing) y a veces se dobla (running).',
+          'Para negar: am, is o are + not + verbo con -ing.',
+          'Para preguntar, am, is o are van delante del sujeto. What es qué.',
+          'from home es desde casa; at home, en casa.',
+        ],
+      },
+      {
+        titulo: 'Verbos de estado y always',
+        codigo: `I like this song.                  # me gusta
+Do you want some tea?              # ¿quieres té?
+He needs help now.                 # necesita ayuda ahora
+They believe me.                   # me creen
+My boss always comes early.        # siempre llega temprano
+The shop is always open.           # siempre está abierta
+arrive, come, late                 # llegar, venir, tarde`,
+        subtitulos: [
+          'like, want, need, believe, know o understand son verbos de estado.',
+          'Van en presente simple aunque sea ahora, y preguntan con do o does.',
+          'always (siempre) va antes del verbo, pero después de am, is, are.',
+          'arrive y come sirven para llegar; late es tarde y early, temprano.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `# mal: I am wanting a coffee.
+I want a coffee.               # bien
+
+# mal: He is play now.
+He is playing now.             # bien
+
+# mal: She working today.
+She is working today.          # bien
+
+# mal: I am swim every summer.
+I swim every summer.           # bien`,
+        subtitulos: [
+          'El error más común: poner en -ing un verbo de estado.',
+          'El continuo necesita las dos piezas: am, is, are y el -ing.',
+          'Y para las costumbres no uses am: va el verbo solo.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Listen! The baby is crying.
+He usually drinks tea.
+Today he is drinking juice.
+I love this city.`,
+      pasos: [
+        { l: 1, m: [['señal', 'Listen!'], ['verbo', 'is crying']], nota: 'Si te piden escuchar, está pasando ahora: continuo.' },
+        { l: 2, m: [['señal', 'usually'], ['verbo', 'drinks']], nota: 'Es su costumbre: presente simple, con -s.' },
+        { l: 3, m: [['señal', 'Today'], ['verbo', 'is drinking']], nota: 'Solo por hoy, algo temporal: continuo.' },
+        { l: 4, m: [['tipo', 'verbo de estado'], ['verbo', 'love']], nota: 'love es un sentimiento: simple, no am loving.' },
+        { l: null, m: [['costumbre', 'simple'], ['ahora', 'am/is/are + -ing'], ['estado', 'simple']], s: '¡Escucha! El bebé está llorando.\nÉl suele beber té.\nHoy está bebiendo zumo.\nMe encanta esta ciudad.', nota: 'Primero busca la señal; después elige el tiempo.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Cómo se dice «Ahora mismo necesito un bolígrafo»?',
+      opciones: ['I am needing a pen right now.', 'I need a pen right now.', 'I needing a pen right now.'],
+      correcta: 1,
+      porque: [
+        'need es un verbo de estado: no suele ir en -ing, aunque diga ahora.',
+        'Eso es. Con verbos de estado se usa el simple.',
+        'El -ing nunca va solo: y además need es de estado.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Elige **presente simple** o **presente continuo**. Busca la señal en cada frase.',
+      codigo: `Shh! The baby ___ (sleep).
+My dog ___ (run) in the park every morning.
+They ___ (not / study) now.
+___ you like this film?
+I ___ (want) a sandwich now.
+What is he ___ (read) now?`,
+      huecos: [
+        { ok: ['is sleeping'], pista: 'Shh! indica que pasa ahora: is + -ing.' },
+        { ok: ['runs'], pista: 'every morning es una costumbre; my dog es como it.' },
+        { ok: ['are not studying', "aren't studying"], pista: 'now: are + not + -ing.' },
+        { ok: ['do'], pista: 'like es de estado: la pregunta usa el ayudante.' },
+        { ok: ['want'], pista: 'want es de estado, aunque diga now.' },
+        { ok: ['reading'], pista: 'Ya hay is delante: falta el -ing.' },
+      ],
+    },
+  },
+
+  'ing-base-6': {
+    corto: 'Pasado simple',
+    min: 9,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: lo que ya terminó',
+        codigo: `I cooked last night.             # cociné anoche
+She visited Rome in 2020.        # visitó Roma en 2020
+It snowed a lot last week.       # nevó mucho la semana pasada
+
+work, worked                     # trabajar
+study, studied                   # estudiar
+rain, rained                     # llover
+yesterday                        # ayer`,
+        subtitulos: [
+          'El pasado simple cuenta algo terminado: ayer, anoche, en 2020.',
+          'Los verbos regulares añaden -ed, igual para todas las personas.',
+          'a lot (mucho) va después del verbo, no delante.',
+          'yesterday es ayer; suele ir al final de la frase.',
+        ],
+      },
+      {
+        titulo: 'Los irregulares: se memorizan',
+        codigo: `go, went            # ir        We went to the beach.
+see, saw            # ver       I saw a fox.
+buy, bought         # comprar   They bought a sofa.
+think, thought      # pensar    She thought about it.
+write, wrote        # escribir  He wrote a long email.
+meet, met           # conocer   I met Laura in June.
+take, took          # tomar
+come, came          # venir
+eat, ate            # comer`,
+        subtitulos: [
+          'Estos verbos no usan -ed: cada uno tiene su propia forma.',
+          'Dilos en parejas y en voz alta: go, went; see, saw.',
+          'bought es de comprar y thought es de pensar: no los confundas.',
+          'meet es conocer a alguien o quedar con él.',
+        ],
+      },
+      {
+        titulo: 'Negar, preguntar y was / were',
+        codigo: `We did not buy the house.        # no compramos la casa
+She did not come to class.       # no vino
+Did you write to him?            # ¿le escribiste?
+I was at home.                   # estaba en casa
+They were in Lima.               # estaban en Lima
+Where was your dad last night?   # ¿dónde estuvo anoche?
+
+movie, film                      # película
+see, watch                       # ver`,
+        subtitulos: [
+          'Para negar: did not + verbo sin pasado. did ya lleva el pasado.',
+          'Para preguntar: Did + sujeto + verbo base.',
+          'El pasado de to be es was (I, he, she, it) y were (you, we, they).',
+          'was y were no usan did: se ponen delante para preguntar.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `# mal: I did not saw him.
+I did not see him.               # bien
+
+# mal: Did you went to the party?
+Did you go to the party?         # bien
+
+# mal: She buyed a car.
+She bought a car.                # bien
+
+# mal: You was late.
+You were late.                   # bien`,
+        subtitulos: [
+          'El error más común: poner el pasado dos veces con did.',
+          'Otro: añadir -ed a un irregular.',
+          'Y con you va were, también si hablas con una sola persona.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Last Friday we ate at a new place.
+The food was very good.
+I did not take any photos.
+Where were your friends?`,
+      pasos: [
+        { l: 1, m: [['cuándo', 'Last Friday'], ['verbo', 'ate (eat)']], nota: 'Hay un momento terminado. eat es irregular: ate.' },
+        { l: 2, m: [['sujeto', 'The food'], ['to be', 'was']], nota: 'the food es como it: was.' },
+        { l: 3, m: [['negación', 'did not'], ['verbo base', 'take']], nota: 'El pasado está en did not. take no cambia a took.' },
+        { l: 4, m: [['pregunta', 'Where'], ['to be', 'were'], ['sujeto', 'your friends']], nota: 'Con to be: palabra para preguntar, were y el sujeto.' },
+        { l: null, m: [['afirmar', 'pasado'], ['negar', 'did not + base'], ['to be', 'was / were']], s: 'El viernes pasado comimos en un sitio nuevo.\nLa comida estaba muy buena.\nNo hice fotos.\n¿Dónde estaban tus amigos?', nota: 'El pasado se marca una sola vez en cada frase.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Cómo se dice «No compré pan»?',
+      opciones: ['I did not bought bread.', 'I did not buy bread.', 'I not bought bread.'],
+      correcta: 1,
+      porque: [
+        'did ya está en pasado: después va la forma base, buy.',
+        'Eso es. did not + verbo base.',
+        'Para negar en pasado hace falta did not delante del verbo.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Pon cada frase en **pasado**. Cuidado con los irregulares y con **did**.',
+      codigo: `Last night I ___ (watch) a series.
+My mom ___ (take) the bus yesterday.
+We ___ (come) home late.
+He ___ (not / eat) breakfast.
+___ you at the party?
+___ she call you?`,
+      huecos: [
+        { ok: ['watched'], pista: 'Es regular: añade -ed.' },
+        { ok: ['took'], pista: 'take es irregular: mira la lista.' },
+        { ok: ['came'], pista: 'come es irregular: cambia una vocal.' },
+        { ok: ['did not eat', "didn't eat"], pista: 'did not + el verbo sin cambiar.' },
+        { ok: ['were'], pista: 'El pasado de to be con you.' },
+        { ok: ['did'], pista: 'El ayudante del pasado para preguntar.' },
+      ],
+    },
+  },
 };
