@@ -401,4 +401,473 @@ chocolate (choc-o-late)      → ___`,
       ],
     },
   },
+
+  'ing-sonido-5': {
+    corto: 'Homófonos',
+    min: 7,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: mismo sonido, distinta letra',
+        codigo: `meat, meet      # carne / conocer a alguien
+right, write    # correcto / escribir
+one, won        # uno / ganó`,
+        subtitulos: [
+          'Los homófonos suenan igual: el oído no puede distinguirlos.',
+          'Decide el sentido de la frase.',
+          'Pregúntate qué hace esa palabra ahí: ¿es una cosa, una acción, "de alguien"?',
+        ],
+      },
+      {
+        titulo: 'Con apóstrofo o sin él',
+        codigo: `Who's at the door?            # who's = who is
+Whose bag is this?            # whose = de quién
+He's tall and his dog is small.   # he's = he is, his = su`,
+        subtitulos: [
+          'El apóstrofo marca que falta una letra: son dos palabras pegadas.',
+          'Truco: cambia la palabra por las dos completas y lee la frase.',
+          'Si tiene sentido, lleva apóstrofo. Si no, es la que indica "de quién".',
+        ],
+      },
+      {
+        titulo: 'Parejas con su truco',
+        codigo: `I know the answer is no.          # know = saber, no = no
+We ate eight cakes.               # ate = comimos, eight = ocho
+Wear a coat. Where is it?         # wear = ponerse, where = dónde
+We waited an hour at our house.   # hour = hora, our = nuestro
+A piece of pie, then some peace.  # piece = trozo, peace = paz`,
+        subtitulos: [
+          'know tiene una k muda, como knife.',
+          'Trucos: en piece está pie, y meat lleva dentro eat (comer).',
+          'where, when y what son preguntas: empiezan por wh.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `I want to write a letter.        # Mal: "to right a letter"
+Eating isn't allowed.            # allowed = permitido, no aloud (en voz alta)
+Whose phone rang?                # Mal: "Who's phone"
+I know his name.                 # Mal: "I now his name"`,
+        subtitulos: [
+          'El error más común: escribir la primera que viene a la cabeza.',
+          'El corrector no avisa, porque las dos palabras existen.',
+          'Relee y comprueba el sentido de cada una.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Whose laptop is this?
+Who's using it?
+We won one game.`,
+      pasos: [
+        { l: 1, m: [['palabra', 'Whose'], ['función', 'de quién']], nota: 'Pregunta por el dueño del portátil. "Who is laptop" no tendría sentido.' },
+        { l: 2, m: [['palabra', "Who's"], ['son', 'Who is']], nota: '"Who is using it?" tiene sentido: lleva apóstrofo.' },
+        { l: 3, m: [['won', 'ganamos (verbo)'], ['one', 'uno (número)']], nota: 'Suenan igual; la posición dice cuál es el verbo y cuál el número.' },
+      ],
+    },
+    quiz: {
+      pregunta: '"¿Quién viene a cenar?": ___ coming to dinner?',
+      opciones: ['Whose', "Who's", 'Whos'],
+      correcta: 1,
+      porque: [
+        'Whose significa "de quién".',
+        'Eso es: Who is coming.',
+        'Sin apóstrofo no existe esa palabra.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Elige la opción correcta.',
+      codigo: `I ___ the answer.            (know / no)
+___ jacket is that?          (Whose / Who's)
+___ ready to go?             (Whose / Who's)
+Can I have a ___ of cake?    (peace / piece)
+What will you ___ tonight?   (wear / where)
+Please ___ your name here.   (right / write)`,
+      huecos: [
+        { ok: ['know'], pista: 'Hace falta el verbo "saber".' },
+        { ok: ['whose'], pista: 'Prueba con "Who is jacket": ¿tiene sentido?' },
+        { ok: ["who's", 'who is'], pista: 'Prueba con "Who is ready": tiene sentido.' },
+        { ok: ['piece'], pista: '"Trozo": lleva pie dentro.' },
+        { ok: ['wear'], pista: 'Es la acción de ponerse ropa, no un lugar.' },
+        { ok: ['write'], pista: 'Es la acción de escribir.' },
+      ],
+    },
+  },
+
+  'ing-sonido-6': {
+    corto: 'Reducciones',
+    min: 7,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: palabras que se pegan',
+        codigo: `coulda     # could have
+sorta      # sort of
+tryna      # trying to`,
+        subtitulos: [
+          'Al hablar rápido, las palabras pequeñas se pegan a la anterior.',
+          'Así se escriben en chats y canciones, no en el trabajo formal.',
+          'Importa entenderlas: para eso hay que saber deshacerlas.',
+        ],
+      },
+      {
+        titulo: 'La -a final: of, to o have',
+        codigo: `a lotta work           # a lot of work
+a cuppa tea            # a cup of tea
+I hafta go             # I have to go
+He hasta leave         # he has to leave
+You woulda loved it    # you would have loved it
+She musta left         # she must have left`,
+        subtitulos: [
+          'La a floja del final esconde una palabra pequeña.',
+          'Después de una cosa o una cantidad suele ser of.',
+          'Después de un verbo que pide otro verbo, suele ser to.',
+          'Después de could, would o must, es have.',
+        ],
+      },
+      {
+        titulo: 'Letras que desaparecen',
+        codigo: `Tell 'em.             # tell them
+'Cause I said so.     # because
+Whatcha doing?        # what are you doing
+Gotcha.               # got you
+C'mere.               # come here
+I don't care.         # suena "ai dun ker"`,
+        subtitulos: [
+          'A veces se pierde el principio: em por them, cause por because.',
+          'En c\'mere, la c\' es come.',
+          'La t de don\'t casi no se oye: piensa en "do not" + el verbo.',
+          'Cuando el verbo va seguido de me, su última consonante se contagia y suena doble m.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `I could have told you.     # Mal: "could of"
+I'm trying to help.        # En un correo, nunca "tryna"
+That's a lot of money.     # En un correo, nunca "lotta"`,
+        subtitulos: [
+          'El error más común: escribir of donde va have, porque suenan igual.',
+          'could of no existe: es could have.',
+          'En textos de trabajo escribe siempre la forma completa.',
+        ],
+      },
+    ],
+    traza: {
+      titulo: 'Deshaz la frase hablada',
+      codigo: `We coulda taken a taxi.
+It's sorta weird.
+You hafta see this.`,
+      pasos: [
+        { l: 1, m: [['se oye', 'coulda'], ['completo', 'could have']], nota: 'Va detrás de could y delante de un participio (taken): la a es have.' },
+        { l: 2, m: [['se oye', 'sorta'], ['completo', 'sort of']], nota: 'sort es "tipo": un tipo de. La a es of.' },
+        { l: 3, m: [['se oye', 'hafta'], ['completo', 'have to']], nota: 'Detrás viene un verbo (see): la a es to.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Cuál es la forma completa de "woulda"?',
+      opciones: ['would of', 'would have', 'would to'],
+      correcta: 1,
+      porque: [
+        'Suena así, pero no existe: es un error muy típico.',
+        'Eso es: después de would, la a es have.',
+        'would nunca va seguido de to.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Escribe la palabra que se escondió al hablar.',
+      codigo: `musta     =  must ___
+a lotta   =  a lot ___
+hasta     =  has ___
+tryna     =  trying ___
+Whatcha doing?  =  What ___ you doing?
+'em       =  ___`,
+      huecos: [
+        { ok: ['have'], pista: 'Detrás de must (o could, would), la a es otro verbo.' },
+        { ok: ['of'], pista: 'Detrás de una cantidad.' },
+        { ok: ['to'], pista: 'has + la palabra que pide el verbo siguiente.' },
+        { ok: ['to'], pista: 'Se intenta "hacer" algo: la misma palabra pequeña de antes.' },
+        { ok: ['are'], pista: 'En una pregunta con doing hace falta el verbo to be.' },
+        { ok: ['them'], pista: 'La palabra para "a ellos"; se le cayó el principio.' },
+      ],
+    },
+  },
+
+  'ing-sonido-7': {
+    corto: 'Dictado corto',
+    min: 7,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: dos escuchas',
+        codigo: `My dog is very old.
+They have a big garden.
+We eat lunch at noon.`,
+        subtitulos: [
+          'Primera escucha sin escribir: ¿quién es y qué pasa?',
+          'Segunda: escribe sujeto y verbo, y completa el resto.',
+          'Practica aquí con el botón "Oír en inglés", y después escribe de memoria.',
+        ],
+      },
+      {
+        titulo: 'Las palabras pequeñas',
+        codigo: `I go to the gym.         # "to the" casi desaparece
+She's in a meeting.      # "in a" suena "ina"
+He swims at a club.      # "at a" suena "ata"`,
+        subtitulos: [
+          'a, an, the, to, at, in, of e is se dicen muy rápido y flojo.',
+          'Si te falta una, la gramática te dice cuál: un sustantivo contable en singular pide a, the o my.',
+          'Fuerte suenan los nombres y los verbos: esos son tu esqueleto.',
+        ],
+      },
+      {
+        titulo: 'Las contracciones al oído',
+        codigo: `He isn't here.          # is not
+You don't know me.      # do not
+She doesn't drive.      # does not
+I'm hungry.             # I am
+Do you live here?       # pregunta: do + sujeto + verbo`,
+        subtitulos: [
+          'n\'t suena como una "nt" corta pegada al verbo: no la pierdas.',
+          'Puedes escribir la contracción o la forma completa: las dos valen.',
+          'Una pregunta suele empezar con do, does, can o una palabra como where o what.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `He has three cats.            # no te comas la s de cats
+We aren't busy.               # si pierdes el not, dice lo contrario
+Can I sit here?               # can suena flojo: "kn"
+No, you can't sit there.      # can't suena fuerte y largo`,
+        subtitulos: [
+          'El error más común: perder una s o un not.',
+          'can suena casi "kn"; can\'t suena claro y más largo.',
+          'Al acabar, relee: ¿la frase tiene sentido y gramática?',
+        ],
+      },
+    ],
+    traza: {
+      titulo: 'Escribe en dos vueltas',
+      codigo: `She's at the office today.
+They don't have a car.
+Where does he study?`,
+      pasos: [
+        { l: 1, m: [['fuerte', 'office, today'], ['flojo', 'at the']], nota: "Primero apunta lo fuerte. She's = she is." },
+        { l: 2, m: [['sujeto', 'They'], ['negación', "don't"], ['cosa', 'a car']], nota: "No pierdas don't ni la a: casi no se oyen, pero hacen falta." },
+        { l: 3, m: [['pregunta', 'Where'], ['auxiliar', 'does'], ['sujeto', 'he'], ['verbo', 'study']], nota: 'El orden de la pregunta te ayuda a adivinar lo que no oíste.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'En "I go to the gym", ¿qué palabras suenan más flojas?',
+      opciones: ['go y gym', 'to y the', 'I y gym'],
+      correcta: 1,
+      porque: [
+        'go y gym llevan el significado: suenan fuerte.',
+        'Eso es: las palabras de gramática pasan muy rápido.',
+        'gym es la palabra más fuerte de la frase.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa las palabras que casi no se oyen.',
+      codigo: `My sister works ___ a school.
+We are going ___ the park.
+He does ___ eat meat.
+___ late, go to bed.         (dos palabras pegadas)
+She has two ___.             (gatos)`,
+      huecos: [
+        { ok: ['at', 'in'], pista: '"En" un lugar de trabajo: dos letras.' },
+        { ok: ['to'], pista: 'La palabra de movimiento "hacia".' },
+        { ok: ['not'], pista: 'La palabra que niega.' },
+        { ok: ["it's", 'it is'], pista: '"Es tarde": no te olvides del sujeto.' },
+        { ok: ['cats'], pista: 'Con two va plural: se oye una s al final.' },
+      ],
+    },
+  },
+
+  'ing-sonido-8': {
+    corto: 'Inglés encadenado',
+    min: 8,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: las palabras se pegan',
+        codigo: `pick it up      # "pi-ki-tap"
+come on in      # "ca-mo-nin"
+an apple        # "a-na-pol"`,
+        subtitulos: [
+          'Si una palabra acaba en consonante y la siguiente empieza en vocal, se unen.',
+          'Tu oído cree oír una palabra rara.',
+          'Truco: prueba a partirla en dos o tres palabras conocidas.',
+        ],
+      },
+      {
+        titulo: 'Las palabras débiles',
+        codigo: `I could have gone.     # have suena "av"
+We want to see it.     # to suena "te"
+This is for you.       # for suena "fer"
+It's as cold as ice.   # as suena "az"
+He told us a story.    # told us suena "toul-das"`,
+        subtitulos: [
+          'have, to, for, as y of se dicen con una vocal neutra y muy corta.',
+          'Después de could, should, would o might, ese "av" siempre es have.',
+          'No las escribas como suenan: escribe la palabra entera.',
+        ],
+      },
+      {
+        titulo: 'Sonidos que se funden',
+        codigo: `Did you eat?            # "di-yu"
+Would you like some?    # "wu-yu"
+Don't you see?          # "doun-chu"
+I've seen it.           # la v casi no se oye`,
+        subtitulos: [
+          'd + you suena como "yu", con una y muy marcada.',
+          't + you suena "chu".',
+          've es have: aunque casi no se oiga, el participio (seen) te avisa.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `You might have heard of it.    # Mal: "might of"
+I've known her for ages.       # no pierdas el 've
+Pick me up at eight.           # at es muy flojo`,
+        subtitulos: [
+          'El error más común: saltarse have, to o at porque casi no suenan.',
+          'Si delante de un participio no oyes nada, seguramente hay un have.',
+          'Escucha en bloques de sentido, no palabra a palabra.',
+        ],
+      },
+    ],
+    traza: {
+      titulo: 'Despega las palabras',
+      codigo: `Check it out.
+I've been busy all afternoon.
+Would you pass me the salt?`,
+      pasos: [
+        { l: 1, m: [['se oye', 'che-ki-taut'], ['son', 'check + it + out']], nota: 'Dos uniones seguidas de consonante y vocal.' },
+        { l: 2, m: [['se oye', 'aiv-bin'], ['son', "I've + been"]], nota: "Delante de been siempre hay have o has: aquí, I've." },
+        { l: 3, m: [['se oye', 'wu-yu'], ['son', 'would + you']], nota: 'La d y la y se funden. Después viene el verbo en su forma base.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Oyes "pi-ki-tap". ¿Qué es?',
+      opciones: ['picky tap', 'pick it up', 'pick a top'],
+      correcta: 1,
+      porque: [
+        'Suena parecido, pero no tiene sentido como frase.',
+        'Eso es: la k se pega a "it" y la t a "up".',
+        'La última vocal sería otra, y "it" es mucho más probable.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Entre comillas está lo que se oye. Escribe la palabra que falta.',
+      codigo: `"fi-li-tin"   →  Fill it ___, please.
+"aiv-bin"     →  I've ___ busy.
+"fer-yu"      →  This is ___ you.
+"cu-dav"      →  You could ___ asked me.
+"wu-yu"       →  ___ you like some tea?
+"az-big-az"   →  It's ___ big as a bus.`,
+      huecos: [
+        { ok: ['in'], pista: 'Rellenar un formulario: fill it + dos letras.' },
+        { ok: ['been'], pista: 'El participio de to be.' },
+        { ok: ['for'], pista: '"Para".' },
+        { ok: ['have'], pista: 'Después de could, ese "av" es un verbo.' },
+        { ok: ['would'], pista: 'El modal para ofrecer con educación.' },
+        { ok: ['as'], pista: 'La comparación "tan ... como" usa la misma palabra dos veces.' },
+      ],
+    },
+  },
+
+  'ing-sonido-9': {
+    corto: 'Dictado de trabajo',
+    min: 8,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: trocea la frase',
+        codigo: `The new server is ready,
+so we can start testing
+before the weekend.`,
+        subtitulos: [
+          'Una frase larga no cabe en la memoria: pártela en trozos de 3 o 4 palabras.',
+          'so, because, before, until, if y that suelen marcar dónde empieza otro trozo.',
+          'Escribe un trozo, vuelve a escuchar y sigue con el siguiente.',
+        ],
+      },
+      {
+        titulo: 'Palabras de oficina al oído',
+        codigo: `The server crashed after the last patch.
+We ran out of disk space.
+The release has been pushed to Friday.
+It turned out to be a typo.
+Please back up your files tonight.`,
+        subtitulos: [
+          'run out of (quedarse sin), turn out (resultar) y back up (hacer copia) suenan como un solo bloque.',
+          'has been + participio es "ha sido...": has been suena muy corto.',
+          'La -ed del pasado suena poco: dedúcela por el sentido.',
+        ],
+      },
+      {
+        titulo: 'Contracciones y frases con if',
+        codigo: `I'd rather stay late today.                # I would
+If she had asked, I would have helped.     # would have
+We haven't tested it yet.                  # have not
+He isn't sure whether to accept.           # whether = si`,
+        subtitulos: [
+          'I\'d puede ser I would o I had: con rather es would.',
+          'would have suena "wu-dav": escribe have.',
+          'whether significa "si", cuando hay que elegir entre opciones.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `The tests passed before the meeting.    # no te comas la ed
+We need to review the logs.             # to suena muy flojo
+Nobody told me about the delay.         # Nobody ya niega: sin not
+Don't merge it until the tests pass.    # until, con una l`,
+        subtitulos: [
+          'El error más común: querer escribir toda la frase de una vez.',
+          'Otros: perder -ed, to o the, y añadir un not que no está.',
+          'Al terminar, lee la frase entera y comprueba que tenga sentido.',
+        ],
+      },
+    ],
+    traza: {
+      titulo: 'Escribe la frase por trozos',
+      codigo: `The build failed
+because the password
+had expired.`,
+      pasos: [
+        { l: 1, m: [['trozo 1', 'sujeto + verbo']], nota: 'Empieza por lo seguro: quién y qué pasó. failed lleva -ed.' },
+        { l: 2, m: [['unión', 'because'], ['nuevo sujeto', 'the password']], nota: 'because anuncia la causa: viene otra frase completa.' },
+        { l: 3, m: [['verbo', 'had expired'], ['tiempo', 'antes del fallo']], nota: 'had casi no se oye, pero indica que la clave caducó antes.' },
+        { l: null, m: [['frase', 'tres trozos unidos']], s: 'The build failed because the password had expired.', nota: 'Une los trozos y relee.' },
+      ],
+    },
+    quiz: {
+      pregunta: "¿Qué esconde I'd en \"I'd rather walk\"?",
+      opciones: ['I had', 'I would', 'I did'],
+      correcta: 1,
+      porque: [
+        "I'd puede ser I had, pero con rather + verbo es otra cosa.",
+        'Eso es: I would rather significa "prefiero".',
+        'did no se contrae así.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa las palabras que más cuesta oír.',
+      codigo: `We ran ___ of coffee.                     (quedarse sin)
+It turned ___ that the cable was loose.   (resultó que)
+If I had seen it, I would ___ told you.
+The call has ___ moved to noon.
+I'd ___ finish this today.                (preferiría)
+We don't know ___ to wait or leave.       (si)`,
+      huecos: [
+        { ok: ['out'], pista: 'run ... of: "fuera".' },
+        { ok: ['out'], pista: 'La misma partícula que en la frase anterior.' },
+        { ok: ['have'], pista: 'Después de would, ese "av" es un verbo.' },
+        { ok: ['been'], pista: 'El participio de to be, para decir "ha sido".' },
+        { ok: ['rather'], pista: 'La palabra que va con would para decir "prefiero".' },
+        { ok: ['whether'], pista: '"Si" entre dos opciones: empieza por wh.' },
+      ],
+    },
+  },
 };
