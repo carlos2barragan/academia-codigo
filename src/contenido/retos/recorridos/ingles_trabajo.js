@@ -483,4 +483,105 @@ Let's ___ the key tasks first.`,
       ],
     },
   },
+
+  'ing-trabajo-6': {
+    corto: 'Tono profesional',
+    min: 8,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: de la orden a la petición',
+        codigo: `Share the slides.                      # Directo: suena a orden.
+Could you share the slides, please?    # Cortés.
+I want a day off.                      # Directo.
+I would like to request a day off.     # Formal.
+Please reply as soon as possible.      # ASAP escrito entero.`,
+        subtitulos: [
+          'El mismo mensaje puede sonar brusco o profesional según las palabras.',
+          'Pide con Could you, Can you o Would you + verbo, y añade please.',
+          'Cambia I want por I would like to + verbo. request es "solicitar" y refund, "reembolso".',
+          'ASAP significa as soon as possible: en un correo cuidado, escríbelo entero.',
+        ],
+      },
+      {
+        titulo: 'Palabras más formales',
+        codigo: `I'm afraid the manager is unavailable.   # Lamento decirle que no está disponible.
+The client gave us useful feedback.      # El cliente nos dio comentarios útiles.
+We are truly sorry for the error.        # Sentimos de verdad el error.
+I'm grateful for this chance.            # Agradezco esta oportunidad.
+Please open a new issue on GitHub.       # Abre un reporte nuevo en GitHub.`,
+        subtitulos: [
+          'I am afraid... suaviza una mala noticia. El prefijo un- niega: available, unavailable.',
+          'feedback y thoughts son "opiniones o comentarios". grateful es "agradecido".',
+          'truly, very o extremely dan fuerza a sorry o grateful.',
+          'En GitHub, la pestaña donde se reportan los problemas se llama Issues.',
+        ],
+      },
+      {
+        titulo: 'Saludar, cerrar y proponer',
+        codigo: `Hello everyone,                          # Saludo neutro a un grupo.
+We look forward to working with you.     # Deseamos trabajar con ustedes.
+Would you mind waiting a moment?         # ¿Le importaría esperar un momento?
+We might want to reschedule the demo.    # Quizá convenga cambiar la fecha de la demo.
+They decided to postpone the trip.       # Decidieron posponer el viaje.`,
+        subtitulos: [
+          'En formal, a un grupo se le escribe Dear + una palabra como all (todos) o team (equipo).',
+          'look forward to + verbo en -ing. Would you mind + verbo en -ing pide un favor.',
+          'We might want to + verbo es una forma muy suave de proponer.',
+          'Para aplazar: postpone, o reschedule (poner otra fecha).',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `Would you mind sending it again?   # Bien. Mal: "mind to send"
+Could you check this, please?      # Bien. Mal: "Check this ASAP!!!"
+I won't be able to join.           # Bien. Mal: "I don't can join."
+I'm very interested in the role.   # Bien. Mal: "I'm much interested"`,
+        subtitulos: [
+          'El error más común: escribir como en un chat con amigos.',
+          'Nada de gimme, mayúsculas ni varios signos de exclamación.',
+          'able es "capaz": be able to es "poder".',
+        ],
+      },
+    ],
+    traza: {
+      titulo: 'De brusco a profesional',
+      codigo: `Hey, I need that file now.
+Could you please share the file by noon?
+I'm afraid I can't make it on Friday.`,
+      pasos: [
+        { l: 1, m: [['tono', 'brusco'], ['problema', 'Hey, I need, now']], nota: 'Correcto en gramática, pero suena a exigencia.' },
+        { l: 2, m: [['petición', 'Could you please'], ['verbo', 'share'], ['plazo', 'by noon']], nota: 'Pides con could y please, y das una hora concreta en vez de "ya".' },
+        { l: 3, m: [['suaviza', "I'm afraid"], ['noticia', "I can't make it"]], nota: 'Para decir que no puedes, empieza con I am afraid.' },
+        { l: null, m: [['receta', 'suavizar + pedir + agradecer']], nota: 'Con modales y verbos suaves, cualquier mensaje suena profesional.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Cuál es la más cortés?',
+      opciones: ['Fix this today.', 'Could you take a look at this today, please?', 'I want this fixed today.'],
+      correcta: 1,
+      porque: [
+        'Es una orden: sin please ni could suena brusca.',
+        'Eso es: pregunta con could, verbo suave y please.',
+        'I want suena exigente en un correo de trabajo.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el correo formal de un cliente y la respuesta de la tienda.',
+      codigo: `___ you please check my order?
+I would like to ___ an exchange.
+I'm afraid I am not ___ to join the call.
+Would you mind ___ (send) the receipt?
+We are ___ sorry for the mistake.
+We look forward to ___ (work) with you.`,
+      huecos: [
+        { ok: ['could', 'would', 'can'], pista: 'El modal con el que se pide con educación.' },
+        { ok: ['request'], pista: '"Solicitar".' },
+        { ok: ['able'], pista: '"Capaz": not ... to es "no poder".' },
+        { ok: ['sending'], pista: 'Después de mind, el verbo en -ing.' },
+        { ok: ['truly', 'very', 'extremely', 'deeply', 'really', 'so'], pista: 'Una palabra que dé fuerza a sorry: "de verdad" o "muy".' },
+        { ok: ['working'], pista: 'Después de look forward to, el verbo en -ing.' },
+      ],
+    },
+  },
 };
