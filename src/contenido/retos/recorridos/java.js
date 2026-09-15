@@ -616,4 +616,115 @@ class Orquesta {
       ],
     },
   },
+
+  'java-6': {
+    corto: 'Hilos sin perder cuentas',
+    min: 9,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: dos personas, una pizarra',
+        codigo: `total++;     // parece un paso, pero son tres:
+             // 1. leer total   (vale 5)
+             // 2. sumarle 1    (6)
+             // 3. escribirlo   (6)`,
+        subtitulos: [
+          'Un hilo es un trabajador que ejecuta código a la vez que otros.',
+          'Imagina dos personas anotando en la misma pizarra.',
+          'Si las dos leen 5 antes de que alguien escriba, las dos ponen 6: se pierde una suma.',
+          'Eso se llama condición de carrera.',
+        ],
+      },
+      {
+        titulo: 'AtomicInteger: todo de una vez',
+        codigo: `AtomicInteger ventas = new AtomicInteger();   // empieza en 0
+
+ventas.incrementAndGet();   // 1
+ventas.incrementAndGet();   // 2
+ventas.get();               // 2`,
+        subtitulos: [
+          'Un AtomicInteger es un número preparado para varios hilos.',
+          'incrementAndGet lee, suma y escribe sin que nadie se cuele en medio.',
+          'get() te da el valor actual como un int normal.',
+        ],
+      },
+      {
+        titulo: 'Un equipo de hilos',
+        codigo: `ExecutorService equipo = Executors.newFixedThreadPool(2);
+equipo.submit(() -> {
+    for (int i = 0; i < 50; i++) ventas.incrementAndGet();
+});
+equipo.shutdown();                              // no admite más tareas
+equipo.awaitTermination(5, TimeUnit.SECONDS);   // espera a que acaben`,
+        subtitulos: [
+          'Un pool es un equipo fijo de hilos; este tiene 2.',
+          'submit deja una tarea. () -> { ... } es "este trabajo".',
+          'Cada submit es una tarea: para repartir varias, se llama varias veces (por ejemplo en un for).',
+          'Esperar puede lanzar errores: por eso el método declara throws Exception.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `int ventas = 0;          // mal: con varios hilos se pierden sumas
+
+equipo.submit(tarea);
+return ventas.get();     // mal: la tarea aún no ha terminado`,
+        subtitulos: [
+          'El error más común: usar un int normal compartido.',
+          'Otro: leer el resultado sin esperar; saldrá menos de lo que toca.',
+          'Y olvidar shutdown(): el programa puede quedarse sin terminar.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `int total = 5;
+int leeA = total;     // hilo A lee
+int leeB = total;     // hilo B lee
+total = leeA + 1;     // hilo A escribe
+total = leeB + 1;     // hilo B escribe
+System.out.println(total);`,
+      titulo: 'Así se pierde una suma',
+      ayuda: 'Los dos hilos quieren sumar 1. Mira en qué orden les toca.',
+      rotulo: 'Valores',
+      pasos: [
+        { l: 1, m: [['total', '5']], nota: 'Dos hilos van a sumar 1 cada uno: debería acabar en 7.' },
+        { l: 2, m: [['total', '5'], ['leeA', '5']], nota: 'El hilo A lee un 5.' },
+        { l: 3, m: [['total', '5'], ['leeA', '5'], ['leeB', '5']], nota: 'Antes de que A escriba, B lee también un 5.' },
+        { l: 4, m: [['total', '6'], ['leeA', '5'], ['leeB', '5']], nota: 'A escribe 6.' },
+        { l: 5, m: [['total', '6'], ['leeA', '5'], ['leeB', '5']], nota: 'B escribe 6 encima: la suma de A desaparece.' },
+        { l: 6, m: [['total', '6']], s: '6', nota: 'Salen 6 y no 7. incrementAndGet junta los tres pasos y lo impide.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Por qué hay que llamar a awaitTermination antes de leer el contador?',
+      opciones: ['Para que los hilos trabajen más rápido', 'Porque submit deja la tarea y sigue sin esperar a que termine', 'Porque get() no funciona sin un pool'],
+      correcta: 1,
+      porque: [
+        'Esperar no acelera a nadie: solo detiene a quien va a leer.',
+        'Eso es. Si lees enseguida, los hilos pueden ir a medias y verás menos.',
+        'get() funciona siempre; el problema es leer demasiado pronto.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el marcador de un juego: 3 jugadores a la vez, cada uno anota 5 puntos 10 veces.',
+      codigo: `AtomicInteger puntos = new ___();
+ExecutorService mesa = Executors.newFixedThreadPool(3);
+for (int j = 0; j < 3; j++) {
+    mesa.___(() -> {
+        for (int i = 0; i < 10; i++) puntos.___(5);
+    });
+}
+mesa.___();
+mesa.___(5, TimeUnit.SECONDS);
+System.out.println(puntos.___());`,
+      huecos: [
+        { ok: ['AtomicInteger'], pista: 'El número seguro entre hilos.' },
+        { ok: ['submit', 'execute'], pista: 'El método que entrega una tarea al equipo.' },
+        { ok: ['addAndGet', 'getAndAdd'], pista: 'Como incrementAndGet, pero suma la cantidad que le digas: add...' },
+        { ok: ['shutdown'], pista: 'Avisa de que ya no habrá más tareas.' },
+        { ok: ['awaitTermination'], pista: 'Espera a que terminen las tareas.' },
+        { ok: ['get', 'intValue'], pista: 'El método que lee el valor.' },
+      ],
+    },
+  },
 };
