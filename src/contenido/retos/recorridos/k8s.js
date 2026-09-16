@@ -374,4 +374,410 @@ spec:
       ],
     },
   },
+
+  'k8s-4': {
+    corto: 'Un Service estable',
+    min: 7,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: la centralita',
+        codigo: `# Los Pods nacen y mueren, y cambian de IP.
+
+# cliente  ->  centralita  ->  Pod a
+#              (Service)   ->  Pod b
+
+# Siempre llamas al mismo número.`,
+        subtitulos: [
+          'Cada Pod tiene su propia dirección, y esa dirección cambia cuando se repone.',
+          'Un Service es una centralita: una dirección fija que reparte las llamadas.',
+          'Encuentra a sus Pods por la etiqueta, no por el nombre.',
+        ],
+      },
+      {
+        titulo: 'Escribir el Service',
+        codigo: `apiVersion: v1
+kind: Service
+metadata:
+  name: cocina
+spec:
+  selector:
+    app: cocina        # a quién llamo
+  ports:
+    - port: 9000       # puerto del Service
+      targetPort: 3000 # puerto del contenedor`,
+        subtitulos: [
+          'selector lleva la etiqueta directamente, sin matchLabels.',
+          'port es el número de la centralita.',
+          'targetPort es el puerto donde de verdad escucha el contenedor.',
+          'ports es una lista, por eso lleva guion.',
+        ],
+      },
+      {
+        titulo: 'Verlo desde tu PC',
+        codigo: `kubectl port-forward service/cocina 3333:9000
+#                                   tu PC : Service
+
+# Luego, en el navegador:
+# http://localhost:3333`,
+        subtitulos: [
+          'El Service normal solo se ve desde dentro del clúster.',
+          'Para probarlo, abres un túnel con port-forward hacia service/nombre.',
+          'A la izquierda va el puerto de tu PC; a la derecha, el puerto del Service.',
+          'Una línea que empieza con # es un comentario: sirve para dejar anotado el comando en el archivo.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `spec:
+  selector:
+    matchLabels:     # mal en un Service
+      app: cocina
+
+spec:
+  selector:
+    app: cocina      # bien`,
+        subtitulos: [
+          'El error más común: copiar matchLabels del Deployment. El Service no lo usa.',
+          'Otro clásico: confundir port con targetPort.',
+          'Si la etiqueta no coincide, el Service existe pero no tiene a quién llamar.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `kind: Service
+metadata:
+  name: cocina
+spec:
+  selector:
+    app: cocina
+  ports:
+    - port: 9000
+      targetPort: 3000`,
+      titulo: 'El camino de una petición',
+      pasos: [
+        { l: 6, m: [['Pods encontrados', '2']], nota: 'El Service busca todos los Pods con la etiqueta app: cocina.' },
+        { l: 3, m: [['dirección', 'cocina:9000']], nota: 'Dentro del clúster, los demás lo llaman por su nombre: cocina.' },
+        { l: 8, m: [['llega al puerto', '9000']], nota: 'Una petición entra por el puerto del Service.' },
+        { l: 9, m: [['llega al puerto', '9000'], ['sale al puerto', '3000']], nota: 'El Service la manda al puerto 3000 de uno de los Pods.' },
+        { l: null, m: [['respuesta', 'recibida']], nota: 'Aunque un Pod se reponga con otra IP, quien llama no se entera.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Qué indica targetPort en un Service?',
+      opciones: ['El puerto de tu PC', 'El puerto del contenedor', 'El número de réplicas'],
+      correcta: 1,
+      porque: [
+        'El puerto de tu PC solo aparece en port-forward, no en el Service.',
+        'Eso es. port es el del Service y targetPort el del contenedor.',
+        'Las réplicas las decide el Deployment.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el Service **taller**: escucha en el **7000**, manda a los contenedores en el **4000** (etiqueta **app: taller**) y se prueba en tu PC en el puerto **7777**.',
+      codigo: `apiVersion: v1
+kind: ___
+metadata:
+  name: taller
+spec:
+  ___:
+    app: taller
+  ports:
+    - ___: 7000
+      ___: 4000
+
+# kubectl port-forward ___/taller 7777:___`,
+      huecos: [
+        { ok: ['Service'], pista: 'El tipo de objeto que hace de centralita. Con mayúscula.' },
+        { ok: ['selector'], pista: 'La palabra que elige a los Pods por etiqueta.' },
+        { ok: ['port'], pista: 'El puerto del propio Service.' },
+        { ok: ['targetPort'], pista: 'El puerto destino: target y Port juntas.' },
+        { ok: ['service', 'svc'], pista: 'El tipo de cosa al que abres el túnel, en minúscula.' },
+        { ok: ['7000'], pista: 'A la derecha va el puerto en el que escucha el Service.' },
+      ],
+    },
+  },
+
+  'k8s-5': {
+    corto: 'ConfigMap y Secret',
+    min: 8,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: la nota y la caja fuerte',
+        codigo: `# La misma imagen, distinta configuración:
+
+# ConfigMap  ->  nota en la nevera
+#                IDIOMA: es
+
+# Secret     ->  caja fuerte
+#                API_TOKEN: abc123`,
+        subtitulos: [
+          'La configuración no se mete dentro de la imagen: se le entrega al arrancar.',
+          'Lo que no es secreto va en un ConfigMap.',
+          'Contraseñas y claves van en un Secret.',
+        ],
+      },
+      {
+        titulo: 'Escribir los dos',
+        codigo: `apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cocina-config
+data:
+  IDIOMA: es
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: cocina-claves
+type: Opaque
+stringData:
+  API_TOKEN: abc123`,
+        subtitulos: [
+          'El ConfigMap guarda pares clave: valor dentro de data.',
+          'En el Secret, stringData te deja escribir el texto tal cual. type: Opaque es el tipo normal.',
+          'Tres guiones separan dos objetos dentro del mismo archivo.',
+        ],
+      },
+      {
+        titulo: 'Entregárselos al contenedor',
+        codigo: `env:
+  - name: IDIOMA
+    valueFrom:
+      configMapKeyRef:
+        name: cocina-config
+        key: IDIOMA
+  - name: API_TOKEN
+    valueFrom:
+      secretKeyRef:
+        name: cocina-claves
+        key: API_TOKEN`,
+        subtitulos: [
+          'env es la lista de variables de entorno del contenedor.',
+          'valueFrom significa: el valor no está aquí, tráelo de otro sitio.',
+          'configMapKeyRef lo trae de un ConfigMap; secretKeyRef, de un Secret.',
+          'name es el nombre del objeto y key es la clave que quieres de dentro.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `secretKeyRef:
+  name: API_TOKEN       # mal: eso es la clave
+  key: cocina-claves
+
+secretKeyRef:
+  name: cocina-claves   # bien: el objeto
+  key: API_TOKEN        # bien: la clave`,
+        subtitulos: [
+          'El error más común: cruzar name y key.',
+          'Ojo en el trabajo: un Secret solo va codificado en base64, no cifrado.',
+          'Por eso un archivo con contraseñas de verdad no se sube a Git.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `kind: ConfigMap
+metadata:
+  name: cocina-config
+data:
+  IDIOMA: es
+---
+env:
+  - name: IDIOMA
+    valueFrom:
+      configMapKeyRef:
+        name: cocina-config
+        key: IDIOMA`,
+      titulo: 'Cómo llega el valor al programa',
+      ayuda: 'Es un resumen con las partes importantes. Avanza y sigue el valor.',
+      pasos: [
+        { l: 3, m: [['ConfigMap', 'cocina-config']], nota: 'Primero se guarda la nota con su nombre.' },
+        { l: 5, m: [['ConfigMap', 'cocina-config'], ['IDIOMA', 'es']], nota: 'Dentro hay una clave y su valor.' },
+        { l: 8, m: [['variable', 'IDIOMA']], nota: 'El contenedor pide una variable de entorno llamada IDIOMA.' },
+        { l: 11, m: [['busca en', 'cocina-config']], nota: 'name dice en qué ConfigMap mirar.' },
+        { l: 12, m: [['busca en', 'cocina-config'], ['clave', 'IDIOMA']], nota: 'key dice qué dato coger de él.' },
+        { l: null, m: [['IDIOMA', 'es']], nota: 'El programa arranca y ve IDIOMA=es en su entorno.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Dónde guardarías la contraseña de la base de datos?',
+      opciones: ['En un ConfigMap', 'En un Secret', 'Dentro de la imagen'],
+      correcta: 1,
+      porque: [
+        'El ConfigMap es para configuración que no pasa nada si se ve.',
+        'Eso es. Y además se limita quién puede leer los Secrets.',
+        'Quien tenga la imagen tendría la contraseña, y cambiarla obligaría a reconstruirla.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa: el ConfigMap **taller-config** guarda **ZONA: norte**, el Secret **taller-claves** guarda **PIN**, y el contenedor lee los dos.',
+      codigo: `kind: ConfigMap
+metadata:
+  name: taller-config
+___:
+  ZONA: norte
+___
+kind: Secret
+metadata:
+  name: taller-claves
+___:
+  PIN: "4321"
+---
+env:
+  - name: ZONA
+    valueFrom:
+      ___:
+        name: taller-config
+        key: ZONA
+  - name: PIN
+    valueFrom:
+      ___:
+        name: taller-claves
+        ___: PIN`,
+      huecos: [
+        { ok: ['data'], pista: 'La sección de datos de un ConfigMap.' },
+        { ok: ['---'], pista: 'El separador entre dos objetos: tres signos iguales entre sí.' },
+        { ok: ['stringData'], pista: 'La sección del Secret para escribir texto normal: string y Data.' },
+        { ok: ['configMapKeyRef'], pista: 'Referencia a una clave de un ConfigMap: configMap, Key, Ref.' },
+        { ok: ['secretKeyRef'], pista: 'Igual que la anterior, pero para un Secret.' },
+        { ok: ['key'], pista: 'La palabra que dice qué clave coger.' },
+      ],
+    },
+  },
+
+  'k8s-6': {
+    corto: 'Salud y recursos',
+    min: 8,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: el chequeo médico',
+        codigo: `# Dos preguntas distintas:
+
+# readiness:  "¿puedes atender ya?"
+#   no  ->  no le mandes clientes
+
+# liveness:   "¿sigues vivo?"
+#   no  ->  reinícialo`,
+        subtitulos: [
+          'Un programa puede estar arrancado y aun así no servir: está cargando o se ha quedado colgado.',
+          'readinessProbe decide si el Pod recibe tráfico.',
+          'livenessProbe decide si hay que reiniciar el contenedor.',
+        ],
+      },
+      {
+        titulo: 'Escribir las probes',
+        codigo: `containers:
+  - name: plancha
+    image: menu:2.1
+    readinessProbe:
+      httpGet:
+        path: /listo
+        port: 3000
+    livenessProbe:
+      httpGet:
+        path: /vivo
+        port: 3000
+      initialDelaySeconds: 15`,
+        subtitulos: [
+          'httpGet hace una visita web al contenedor: una ruta y un puerto.',
+          'Si responde bien, aprueba el chequeo. Si falla varias veces seguidas, actúa.',
+          'initialDelaySeconds espera unos segundos antes del primer chequeo.',
+          'Las dos van dentro del contenedor, al mismo nivel que image.',
+        ],
+      },
+      {
+        titulo: 'Cuánta máquina puede usar',
+        codigo: `    resources:
+      requests:        # lo que le reservan
+        cpu: 50m
+        memory: 64Mi
+      limits:          # su tope
+        cpu: 200m
+        memory: 128Mi`,
+        subtitulos: [
+          'requests es la reserva: con ella Kubernetes elige en qué máquina cabe el Pod.',
+          'limits es el tope que no puede pasar.',
+          '50m de cpu son 50 milésimas de un procesador. Mi son megas.',
+          'Si se pasa de cpu, va más lento. Si se pasa de memoria, lo matan y se reinicia.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `    resources:
+    requests:          # mal: fuera de resources
+      cpu: 50m
+
+    resources:
+      requests:        # bien: dentro
+        cpu: 50m`,
+        subtitulos: [
+          'El error más común: la sangría. requests y limits van dentro de resources.',
+          'En el trabajo: una livenessProbe sin margen reinicia sin parar a un programa lento al arrancar.',
+          'Sin requests, el clúster reparte a ciegas.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `containers:
+  - name: plancha
+    image: menu:2.1
+    readinessProbe:
+      httpGet: { path: /listo, port: 3000 }
+    livenessProbe:
+      httpGet: { path: /vivo, port: 3000 }
+    resources:
+      requests: { cpu: 50m, memory: 64Mi }
+      limits: { cpu: 200m, memory: 128Mi }`,
+      titulo: 'La vida de un contenedor vigilado',
+      ayuda: 'Aquí las llaves { } son una forma corta de escribir lo mismo en una línea.',
+      pasos: [
+        { l: 9, m: [['reservado', '50m y 64Mi']], nota: 'Kubernetes busca una máquina con ese hueco libre y coloca el Pod.' },
+        { l: 5, m: [['listo', 'no'], ['tráfico', 'ninguno']], nota: 'El programa aún está cargando: /listo falla y no le llegan clientes.' },
+        { l: 5, m: [['listo', 'sí'], ['tráfico', 'entrando']], nota: 'Ya responde bien: el Service empieza a mandarle peticiones.' },
+        { l: 7, m: [['vivo', 'no'], ['acción', 'reinicio']], nota: 'Un día se cuelga: /vivo falla varias veces y Kubernetes reinicia el contenedor.' },
+        { l: 10, m: [['tope de memoria', '128Mi']], nota: 'Y en todo momento, si pide más memoria que el tope, lo matan y vuelve a arrancar.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Falla la readinessProbe de un Pod. ¿Qué hace Kubernetes?',
+      opciones: ['Lo reinicia', 'Deja de mandarle tráfico', 'Borra el Deployment'],
+      correcta: 1,
+      porque: [
+        'Reiniciar es lo que hace cuando falla la livenessProbe.',
+        'Eso es. El Pod sigue ahí, pero el Service no le manda peticiones hasta que vuelva a responder.',
+        'Una prueba fallida nunca borra el Deployment.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el contenedor **taller** (puerto **4000**, ruta **/estado**): reserva 200m y 100Mi, con tope de 400m y 200Mi.',
+      codigo: `containers:
+  - name: taller
+    image: mecanico:3.2
+    ___:
+      httpGet:
+        path: /estado
+        port: 4000
+    ___:
+      httpGet:
+        ___: /estado
+        port: 4000
+    ___:
+      ___:
+        cpu: 200m
+        memory: 100Mi
+      ___:
+        cpu: 400m
+        memory: 200Mi`,
+      huecos: [
+        { ok: ['readinessProbe', 'livenessProbe'], pista: 'La prueba de "¿puedes atender ya?": readiness y Probe.' },
+        { ok: ['livenessProbe', 'readinessProbe'], pista: 'La prueba de "¿sigues vivo?": liveness y Probe.' },
+        { ok: ['path'], pista: 'La palabra para la ruta de la visita web.' },
+        { ok: ['resources'], pista: 'El bloque que agrupa la reserva y el tope: "recursos" en inglés.' },
+        { ok: ['requests'], pista: 'Lo que se reserva.' },
+        { ok: ['limits'], pista: 'El tope.' },
+      ],
+    },
+  },
 };
