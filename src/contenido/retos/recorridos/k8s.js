@@ -780,4 +780,236 @@ env:
       ],
     },
   },
+
+  'k8s-7': {
+    corto: 'Escalar y actualizar',
+    min: 7,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: cambiar ruedas en marcha',
+        codigo: `# versión vieja:  A  A  A
+
+#                 B  A  A
+#                 B  B  A
+# versión nueva:  B  B  B`,
+        subtitulos: [
+          'Un Deployment actualiza poco a poco: entran Pods nuevos y salen los viejos.',
+          'Así la aplicación no se corta. Se llama rolling update.',
+          'Y si la versión nueva falla, se puede volver a la anterior.',
+        ],
+      },
+      {
+        titulo: 'Más copias y nueva imagen',
+        codigo: `# Deployment "pagos", contenedor "api"
+
+kubectl scale deployment pagos --replicas=2
+
+kubectl set image deployment/pagos api=pagos:3.0
+#                            contenedor=imagen`,
+        subtitulos: [
+          'scale cambia cuántas copias hay.',
+          'set image cambia la imagen y empieza la actualización.',
+          'Antes del signo igual va el nombre del contenedor, no el del Deployment.',
+        ],
+      },
+      {
+        titulo: 'Vigilar, volver atrás y mirar todo',
+        codigo: `kubectl rollout status deployment/pagos
+kubectl rollout undo deployment/pagos
+
+kubectl get deployments -A`,
+        subtitulos: [
+          'rollout es la familia de comandos de las actualizaciones.',
+          'status se queda esperando y te cuenta cómo avanza.',
+          'undo devuelve el Deployment a la versión anterior.',
+          'Un namespace es como una carpeta del clúster. Con -A miras en todas a la vez.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `# mal: repite el nombre del Deployment
+kubectl set image deployment/pagos pagos=pagos:3.0
+
+# bien: nombre del contenedor
+kubectl set image deployment/pagos api=pagos:3.0`,
+        subtitulos: [
+          'El error más común: no usar el nombre del contenedor antes del igual.',
+          'Muchas veces se llama igual que el Deployment y por eso se confunden.',
+          'En el trabajo, cambia también el archivo YAML en Git: si no, el próximo apply deshace tu cambio.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `kubectl scale deployment pagos --replicas=2
+kubectl set image deployment/pagos api=pagos:3.0
+kubectl rollout status deployment/pagos
+kubectl rollout undo deployment/pagos
+kubectl get pods -A`,
+      titulo: 'Una actualización que sale mal',
+      pasos: [
+        { l: 1, m: [['copias', '2'], ['imagen', 'pagos:2.9']], s: 'deployment.apps/pagos scaled', nota: 'Ahora hay 2 Pods con la versión que ya corría.' },
+        { l: 2, m: [['copias', '2'], ['imagen', 'pagos:3.0']], s: 'deployment.apps/pagos image updated', nota: 'Pides la versión nueva. Empiezan a entrar Pods nuevos.' },
+        { l: 3, m: [['actualización', 'atascada']], s: 'Waiting for deployment "pagos" rollout to finish...', nota: 'El comando sigue esperando: los Pods nuevos no llegan a estar listos. Lo cortas con Ctrl+C.' },
+        { l: 4, m: [['imagen', 'pagos:2.9']], s: 'deployment.apps/pagos rolled back', nota: 'Vuelves a la versión que funcionaba.' },
+        { l: 5, m: [['namespaces', 'todos']], nota: 'Revisas los Pods de todo el clúster para confirmar que están bien.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'La versión nueva falla en producción. ¿Qué comando vuelve a la anterior?',
+      opciones: ['kubectl rollout undo', 'kubectl rollout status', 'kubectl scale'],
+      correcta: 0,
+      porque: [
+        'Eso es. undo recupera la versión anterior del Deployment.',
+        'status solo informa de cómo va; no cambia nada.',
+        'scale cambia el número de copias, no la versión.',
+      ],
+    },
+    guiado: {
+      enunciado: 'El Deployment **correo** tiene un contenedor llamado **envios**. Súbelo a **4** copias, ponle la imagen **envios:5.2**, vigila, vuelve atrás y mira los Pods de todos los namespaces.',
+      codigo: `kubectl ___ deployment correo --replicas=4
+kubectl set image deployment/correo ___=envios:5.2
+kubectl ___ status deployment/correo
+kubectl rollout ___ deployment/correo
+kubectl get pods ___`,
+      huecos: [
+        { ok: ['scale'], pista: 'El verbo "escalar" en inglés.' },
+        { ok: ['envios'], pista: 'Antes del igual va el nombre del contenedor.' },
+        { ok: ['rollout'], pista: 'La familia de comandos de las actualizaciones.' },
+        { ok: ['undo'], pista: 'La palabra "deshacer" en inglés.' },
+        { ok: ['-A', '--all-namespaces'], pista: 'Un guion y una A mayúscula.' },
+      ],
+    },
+  },
+
+  'k8s-8': {
+    corto: 'Ingress: la puerta web',
+    min: 7,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: el recepcionista',
+        codigo: `# Internet
+#    |
+#  Ingress     "¿por quién preguntas?"
+#    |-- blog.local    ->  Service blog
+#    |-- tienda.local  ->  Service tienda`,
+        subtitulos: [
+          'Un Ingress es la puerta de entrada web al clúster.',
+          'Mira el nombre de la web y la ruta, y envía la petición al Service que toca.',
+          'Necesita un programa que lo atienda, llamado controlador de Ingress.',
+        ],
+      },
+      {
+        titulo: 'Escribir una regla',
+        codigo: `apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: blog
+spec:
+  rules:
+    - host: blog.local        # qué web
+      http:
+        paths:
+          - path: /           # qué ruta
+            pathType: Prefix`,
+        subtitulos: [
+          'rules es una lista de reglas. Cada una empieza con un guion.',
+          'host es el nombre que se escribe en el navegador.',
+          'paths es otra lista: las rutas dentro de esa web.',
+          'Prefix significa: todo lo que empiece por esa ruta. Con / entra todo.',
+        ],
+      },
+      {
+        titulo: 'A dónde mandarlo',
+        codigo: `            backend:
+              service:
+                name: blog
+                port:
+                  number: 8000`,
+        subtitulos: [
+          'backend dice quién atiende esa ruta.',
+          'Siempre es un Service, nunca un Pod.',
+          'number es el puerto del Service, no el del contenedor.',
+          'backend va a la misma altura que path y pathType.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `backend:
+  service: blog        # mal
+  port: 8000           # mal
+
+backend:
+  service:
+    name: blog         # bien
+    port:
+      number: 8000     # bien`,
+        subtitulos: [
+          'El error más común: acortar la estructura. service y port llevan cosas dentro.',
+          'El nombre y el puerto deben ser los del Service que ya existe.',
+          'Si no hay controlador de Ingress instalado, el archivo se guarda pero nada atiende.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `rules:
+  - host: blog.local
+    http:
+      paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: blog
+              port:
+                number: 8000`,
+      titulo: 'El camino de una visita',
+      ayuda: 'Alguien abre http://blog.local/noticias. Avanza y mira cómo decide.',
+      pasos: [
+        { l: 2, m: [['web pedida', 'blog.local']], nota: 'El nombre coincide con esta regla.' },
+        { l: 5, m: [['web pedida', 'blog.local'], ['ruta', '/noticias']], nota: 'La ruta /noticias empieza por /, así que entra.' },
+        { l: 6, m: [['coincide', 'sí']], nota: 'Prefix compara el principio de la ruta.' },
+        { l: 9, m: [['destino', 'Service blog']], nota: 'Elige el Service que atenderá.' },
+        { l: 11, m: [['destino', 'blog:8000']], nota: 'Envía la petición al puerto 8000 del Service, y este a uno de sus Pods.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿A qué apunta el backend de un Ingress?',
+      opciones: ['A un Pod', 'A un Service', 'A un ConfigMap'],
+      correcta: 1,
+      porque: [
+        'Los Pods cambian de dirección; por eso nunca se apunta a ellos directamente.',
+        'Eso es. El Ingress manda al Service, y el Service reparte entre los Pods.',
+        'Un ConfigMap guarda configuración, no atiende visitas.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el Ingress **fotos**: las visitas a **fotos.local** van al Service **galeria** en el puerto **5000**.',
+      codigo: `apiVersion: networking.k8s.io/v1
+kind: ___
+metadata:
+  name: fotos
+spec:
+  ___:
+    - ___: fotos.local
+      http:
+        paths:
+          - path: /
+            pathType: ___
+            ___:
+              service:
+                name: galeria
+                port:
+                  ___: 5000`,
+      huecos: [
+        { ok: ['Ingress'], pista: 'El tipo de objeto que es la puerta de entrada web.' },
+        { ok: ['rules'], pista: '"Reglas" en inglés.' },
+        { ok: ['host'], pista: 'La palabra para el nombre de la web.' },
+        { ok: ['Prefix'], pista: 'El tipo que compara el principio de la ruta. Con mayúscula.' },
+        { ok: ['backend'], pista: 'La parte que dice quién atiende.' },
+        { ok: ['number'], pista: 'Dentro de port, la palabra para el número de puerto.' },
+      ],
+    },
+  },
 };
