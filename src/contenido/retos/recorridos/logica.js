@@ -656,4 +656,346 @@ for pos, nombre in enumerate(nombres):
       comprueba: 'primer_repetido(["a", "b", "a"]) == (0, 2) and primer_repetido(["x"]) is None',
     },
   },
+
+  'log-7': {
+    corto: 'Recursión en listas',
+    min: 10,
+    ejemplos: ['aplanar([1, [2, [3, 4]], 5, []])', 'aplanar([[], [[]]])', 'aplanar(["ab", ["cd"]])'],
+    video: [
+      {
+        titulo: 'La idea: cajas dentro de cajas',
+        codigo: `caja = [1, [2, 3], 4]
+# para cada cosa:
+#   ¿es otra caja?  -> la abro igual que esta
+#   ¿no lo es?      -> la uso tal cual`,
+        subtitulos: [
+          'Una carpeta puede tener carpetas dentro, y esas otras más.',
+          'No sabes cuántos niveles hay, así que un for dentro de otro no alcanza.',
+          'Recursión: una función que se llama a sí misma con algo más pequeño.',
+        ],
+      },
+      {
+        titulo: '¿Es una lista?',
+        codigo: `isinstance([2, 3], list)    # True
+isinstance(7, list)         # False
+isinstance("ab", list)      # False`,
+        subtitulos: [
+          'isinstance pregunta de qué tipo es algo.',
+          'Si no es una lista, ya no se puede abrir: es el caso base.',
+          'Un texto no es una lista, así que no se separa en letras.',
+        ],
+      },
+      {
+        titulo: 'El salto de fe',
+        codigo: `def suma(cosas):
+    total = 0
+    for c in cosas:
+        if isinstance(c, list):
+            total += suma(c)
+        else:
+            total += c
+    return total`,
+        subtitulos: [
+          'Da por hecho que suma ya funciona con una lista más pequeña.',
+          'Si c es una lista, le pides a suma su resultado y lo juntas al tuyo.',
+          'Si no lo es, lo sumas directamente.',
+          'Cada llamada tiene su propio total.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `lista = [1]
+lista.append([2, 3])    # [1, [2, 3]]  mete la lista entera
+
+lista = [1]
+lista.extend([2, 3])    # [1, 2, 3]    mete sus elementos`,
+        subtitulos: [
+          'El error más común: usar append para unir otra lista.',
+          'append mete la lista como una sola cosa y vuelve a anidar.',
+          'extend saca los elementos y los añade uno a uno.',
+          'Otro clásico: llamar a la función y no hacer nada con lo que devuelve.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `def suma(cosas):
+    total = 0
+    for c in cosas:
+        if isinstance(c, list):
+            total += suma(c)
+        else:
+            total += c
+    return total
+
+print(suma([1, [2, 3], 4]))`,
+      notas: {
+        10: 'Llama a suma con una lista que lleva otra dentro.',
+        2: 'Cada llamada empieza su propio total en 0.',
+        3: 'Toma la siguiente cosa de la lista de esta llamada.',
+        4: '¿Es una lista?',
+        5: 'Sí: se llama a sí misma con ella y espera la respuesta para sumarla.',
+        7: 'No es lista: es el caso base, se suma tal cual.',
+        8: 'Esta llamada terminó: entrega su total a quien la llamó.',
+        fin: 'Fin. La llamada de dentro sumó 5 y la de fuera llegó a 10.',
+      },
+    },
+    quiz: {
+      pregunta: 'Si plana = [1] y haces plana.append([2, 3]), ¿cómo queda?',
+      opciones: ['[1, 2, 3]', '[1, [2, 3]]', '[[2, 3]]'],
+      correcta: 1,
+      porque: [
+        'Eso lo haría extend, que añade los elementos uno a uno.',
+        'Eso es. append añade una sola cosa: aquí, la lista entera.',
+        'append no borra lo que había: añade al final.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa **contar(cajas)**: cuántas cosas hay en total, sin contar las cajas, a cualquier profundidad.',
+      codigo: `def contar(cajas):
+    total = 0
+    for cosa in cajas:
+        if ___(cosa, ___):
+            total += ___(cosa)
+        else:
+            total += ___
+    return total`,
+      huecos: [
+        { ok: ['isinstance'], pista: 'La función que pregunta de qué tipo es algo.' },
+        { ok: ['list'], pista: 'El nombre del tipo lista en Python.' },
+        { ok: ['contar'], pista: 'La propia función: es la llamada recursiva.' },
+        { ok: ['1'], pista: 'Una cosa suelta cuenta como una.' },
+      ],
+      comprueba: 'contar(["a", ["b", ["c"]], []]) == 3 and contar([]) == 0',
+    },
+  },
+
+  'log-8': {
+    corto: 'Torres de Hanoi',
+    min: 12,
+    ejemplos: ['hanoi(1)', 'hanoi(2)', 'hanoi(3)'],
+    video: [
+      {
+        titulo: 'La idea: aparta, mueve, vuelve a poner',
+        codigo: `# Mover n discos de una varilla a otra:
+#  1) aparta los n-1 de arriba a la varilla libre
+#  2) mueve el disco grande a su destino
+#  3) trae los n-1 encima de él`,
+        subtitulos: [
+          'El disco grande está abajo: para moverlo hay que quitar todo lo de encima.',
+          'Quitar n-1 discos es el mismo problema, pero más pequeño.',
+          'No simules cada disco: confía en que la función ya sabe resolver n-1.',
+          'Con 0 discos no hay nada que mover: ese es el caso base.',
+        ],
+      },
+      {
+        titulo: 'Recursión que devuelve listas',
+        codigo: `def cuenta_atras(n):
+    if n == 0:
+        return []
+    return [n] + cuenta_atras(n - 1)
+
+cuenta_atras(3)    # [3, 2, 1]`,
+        subtitulos: [
+          'El caso base devuelve una lista vacía.',
+          'Cada llamada pide una lista más pequeña y le añade lo suyo.',
+          'Con + se pegan dos listas, en ese orden.',
+          'Cada llamada baja n en 1, así que algún día llega a 0.',
+        ],
+      },
+      {
+        titulo: 'Los papeles se intercambian',
+        codigo: `def peloteo(golpes, saca, recibe):
+    if golpes == 0:
+        return []
+    return [(saca, recibe)] + peloteo(golpes - 1, recibe, saca)
+
+peloteo(2, "Ana", "Leo")    # [("Ana", "Leo"), ("Leo", "Ana")]`,
+        subtitulos: [
+          'Un parámetro es un papel, no un nombre fijo.',
+          'En la llamada siguiente, quien recibía pasa a sacar.',
+          'Lo que decide el papel es la posición en la que lo pasas.',
+          '(saca, recibe) es una tupla: una pareja que va junta.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `peloteo(golpes - 1, saca, recibe)    # mal: nadie cambia de papel
+peloteo(golpes - 1, recibe, saca)    # bien aquí`,
+        subtitulos: [
+          'El error más común: pasar las varillas siempre en el mismo orden.',
+          'Antes de cada llamada pregunta: ¿de dónde salen, a dónde van y cuál queda libre?',
+          'Otro clásico: olvidar el caso base, y la función no para hasta reventar.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `def eco(n):
+    if n == 0:
+        return []
+    return eco(n - 1) + [n] + eco(n - 1)
+
+print(eco(2))`,
+      notas: {
+        6: 'Llama a eco con 2.',
+        2: '¿Ya no queda nada? Mira el n de esta llamada.',
+        3: 'n es 0: caso base, entrega una lista vacía.',
+        4: 'Pide el eco de n-1, pone su número en medio y pide el eco otra vez.',
+        fin: 'Fin. Salió [1, 2, 1]: lo pequeño, lo grande y lo pequeño otra vez.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Cuántos elementos tiene eco(3)?',
+      expr: 'len(eco(3))',
+      opciones: ['3', '6', '7'],
+      correcta: 2,
+      porque: [
+        'No es uno por número: cada nivel repite dos veces lo del anterior.',
+        'Son dos veces los 3 de eco(2), pero falta el de en medio.',
+        'Eso es. 3 + 1 + 3 = 7. Cada nivel dobla y suma 1.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa **turnos(n, uno, otro)**: n pases en los que cada vez saca el que antes recibía.',
+      codigo: `def turnos(n, uno, otro):
+    if n == ___:
+        return ___
+    return [(uno, otro)] + turnos(n ___ 1, ___, uno)`,
+      huecos: [
+        { ok: ['0'], pista: '¿Con cuántos pases ya no hay nada que hacer?' },
+        { ok: ['[]', 'list()'], pista: 'Una lista vacía.' },
+        { ok: ['-'], pista: 'Cada llamada se acerca al caso base.' },
+        { ok: ['otro'], pista: 'Quien recibía ahora ocupa el primer puesto.' },
+      ],
+      comprueba: 'turnos(3, "A", "B") == [("A", "B"), ("B", "A"), ("A", "B")] and turnos(0, "A", "B") == []',
+    },
+  },
+
+  'log-9': {
+    corto: 'Comprimir por rachas',
+    min: 12,
+    ejemplos: ['comprimir("aaabccdd")', 'comprimir("")', 'descomprimir("a3b1c2d2")', 'descomprimir("a12")'],
+    video: [
+      {
+        titulo: 'La idea: partir en piezas',
+        codigo: `# Pieza 1: encontrar los grupos seguidos
+# Pieza 2: anotar cada grupo
+# Pieza 3: hacer el camino de vuelta
+trozos = []
+trozos.append(f"{'x'}{4}")    # "x4"
+trozos.append(f"{'y'}{2}")    # "y2"
+"".join(trozos)               # "x4y2"`,
+        subtitulos: [
+          'Un problema grande se parte en piezas que puedas probar por separado.',
+          'Comprimir y descomprimir son dos funciones: haz una y después la otra.',
+          'f"..." mete valores dentro de un texto.',
+          '"".join pega todos los trozos de una lista en un solo texto.',
+        ],
+      },
+      {
+        titulo: 'Contar lo que va seguido',
+        codigo: `mejor = 0
+actual = dias[0]
+seguidos = 1
+for d in dias[1:]:
+    if d == actual:
+        seguidos += 1
+    else:
+        mejor = max(mejor, seguidos)
+        actual = d
+        seguidos = 1
+mejor = max(mejor, seguidos)    # el último grupo`,
+        subtitulos: [
+          'Para buscar la racha más larga recuerdas dos cosas: qué va seguido y cuántos van.',
+          'Si el siguiente es igual, sumas 1.',
+          'Si cambia, el grupo terminó: lo anotas y empiezas otro.',
+          'Después del bucle falta anotar el último grupo.',
+        ],
+      },
+      {
+        titulo: 'Leer números de varias cifras',
+        codigo: `texto = "25m"
+i = 0
+while i < len(texto) and texto[i].isdigit():
+    i += 1
+cuantos = int(texto[0:i])    # 25
+"m" * 3                      # "mmm"`,
+        subtitulos: [
+          'isdigit pregunta si un carácter es una cifra.',
+          'Avanza mientras haya cifras: así lees 25 entero y no solo el 2.',
+          'int convierte el trozo de texto en número.',
+          'Texto por número repite el texto.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `for d in dias[1:]:
+    ...                          # anota solo cuando cambia
+# mal: aquí se acaba y el último grupo se pierde
+mejor = max(mejor, seguidos)     # bien: anótalo al salir`,
+        subtitulos: [
+          'El error más común: perder el último grupo.',
+          'Nada "cambia" después de él, así que el bucle no lo anota.',
+          'Y con un texto vacío no existe el primer elemento: trátalo antes que nada.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `codigo = "10-3*"
+i = 0
+dibujo = ""
+while i < len(codigo):
+    inicio = i
+    while codigo[i].isdigit():
+        i += 1
+    veces = int(codigo[inicio:i])
+    dibujo += codigo[i] * veces
+    i += 1
+print(dibujo)`,
+      notas: {
+        1: 'Un código con el número delante: 10 guiones y 3 asteriscos.',
+        2: 'i es el puntero que avanza por el código.',
+        3: 'El dibujo empieza vacío.',
+        4: '¿Queda código por leer?',
+        5: 'Apunta dónde empieza el número.',
+        6: '¿El carácter actual es una cifra?',
+        7: 'Sí: avanza para seguir leyendo el número.',
+        8: 'Convierte las cifras leídas en un número.',
+        9: 'Repite el símbolo que va detrás tantas veces como diga el número.',
+        10: 'Salta el símbolo y pasa al siguiente grupo.',
+        11: 'Enseña el resultado.',
+        fin: 'Fin. Leyó el 10 completo, con sus dos cifras.',
+      },
+    },
+    quiz: {
+      pregunta: 'En "k12", si tu código lee una sola cifra, ¿cuántas k escribe?',
+      opciones: ['12', '1', '3'],
+      correcta: 1,
+      porque: [
+        '12 saldría leyendo las dos cifras, que es lo correcto.',
+        'Eso es. Solo vería el 1. Por eso hay que avanzar mientras siga habiendo cifras.',
+        'Las cifras no se suman: juntas forman el número doce.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa **abrir(codigo)**: aquí el número va delante, "3a2b" significa "aaabb".',
+      codigo: `def abrir(codigo):
+    partes = []
+    i = 0
+    while i < len(codigo):
+        inicio = i
+        while codigo[i].___():
+            i += 1
+        veces = ___(codigo[inicio:i])
+        partes.append(codigo[i] ___ veces)
+        i += 1
+    return "".___(partes)`,
+      huecos: [
+        { ok: ['isdigit'], pista: 'El método que pregunta si es una cifra.' },
+        { ok: ['int'], pista: 'La función que convierte texto en número entero.' },
+        { ok: ['*'], pista: 'El símbolo que repite un texto.' },
+        { ok: ['join'], pista: 'El método que pega los trozos de una lista.' },
+      ],
+      comprueba: 'abrir("3a2b") == "aaabb" and abrir("12z") == "z" * 12 and abrir("") == ""',
+    },
+  },
 };
