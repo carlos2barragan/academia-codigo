@@ -1005,4 +1005,296 @@ El archivo terraform.___ no se sube a Git.`,
       ],
     },
   },
+
+  'pr-8': {
+    corto: 'CI con GitHub Actions',
+    min: 12,
+    video: [
+      {
+        titulo: 'La idea: un revisor que no se cansa',
+        codigo: `push o pull request
+   -> pruebas
+   -> construir la imagen
+   -> revisar Terraform
+   -> verde: se puede fusionar / rojo: no`,
+        subtitulos: [
+          'CI significa que cada cambio se comprueba solo, en un ordenador de GitHub.',
+          'Si algo falla, se ve en rojo en el pull request antes de llegar a main.',
+          'Es lo normal en cualquier equipo.',
+        ],
+      },
+      {
+        titulo: 'El archivo del workflow',
+        codigo: `# .github/workflows/ci.yml
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest
+      - run: pytest
+  docker:
+    needs: pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t frases:\${{ github.sha }} .`,
+        subtitulos: [
+          'on dice cuándo se ejecuta; jobs son los trabajos y steps sus pasos.',
+          'uses usa un paso hecho por otros; run ejecuta un comando tuyo.',
+          'needs hace que Docker espere a que pasen las pruebas.',
+          'Para Terraform se añade otro job: fmt -check, init -backend=false y validate.',
+        ],
+      },
+      {
+        titulo: 'Proteger y enseñar',
+        codigo: `Settings -> Branches -> proteger main:
+  [x] exigir pull request
+  [x] exigir que el CI pase
+
+![CI](https://github.com/pablo/frases/actions/workflows/ci.yml/badge.svg)`,
+        subtitulos: [
+          'Con main protegida, solo entra lo que pasa las comprobaciones.',
+          'La insignia es una imagen que dice si el CI está en verde.',
+          'Cambia usuario y repositorio por los tuyos.',
+          'En el README resume el proyecto entero: Docker, la nube, Kubernetes, Terraform y el CI.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `.github/workflow/ci.yml      # mal: falta la s
+.github/workflows/ci.yml     # bien`,
+        subtitulos: [
+          'El error más común: guardar el workflow en otra carpeta. No se ejecuta y no avisa.',
+          'Mira la pestaña Actions: si no aparece nada, revisa la ruta.',
+          'Rompe una prueba a propósito una vez, para ver que el rojo funciona.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Repositorio: https://github.com/pablo/frases
+
+![CI](https://github.com/pablo/frases/actions/workflows/ci.yml/badge.svg)
+
+# API de frases
+
+API con Flask empaquetada con Docker, con manifiestos de Kubernetes y Terraform.
+
+## Cómo ejecutarlo
+
+- Docker: docker build -t frases:1.0 .
+- Kubernetes: kubectl apply -f k8s/
+- Terraform: cd infra y terraform apply
+
+## CI
+
+En cada pull request, GitHub Actions pasa las pruebas con pytest, construye la imagen y valida Terraform.
+
+## Ejemplo
+
+    GET /salud -> {"estado": "ok"}
+
+## Qué aprendí
+
+- A no dejar que nada roto llegue a main.`,
+      titulo: 'El README final, línea a línea',
+      ayuda: 'Avanza y mira cómo se resume un proyecto completo.',
+      pasos: [
+        { l: 3, m: [['parte', 'insignia']], nota: 'Una imagen con forma ![texto](dirección). Va arriba para verse de un vistazo.' },
+        { l: 7, m: [['resumen', 'todo el proyecto']], nota: 'Una frase con las tecnologías por su nombre.' },
+        { l: 11, m: [['formas', 'tres']], nota: 'Una línea por cada forma de ejecutarlo.' },
+        { l: 17, m: [['CI', 'pruebas, imagen, Terraform']], nota: 'Explica qué comprueba el CI, paso por paso.' },
+        { l: 21, m: [['parte', 'ejemplo']], nota: 'Una respuesta real de tu API.' },
+        { l: 25, m: [['parte', 'qué aprendí']], nota: 'Tu conclusión.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Un job tiene needs: pruebas y las pruebas fallan. ¿Qué le pasa a ese job?',
+      opciones: ['Se ejecuta igualmente', 'No se ejecuta', 'Arregla las pruebas'],
+      correcta: 1,
+      porque: [
+        'needs significa que depende de las pruebas.',
+        'Eso es. No tiene sentido construir algo que ya sabes que está roto.',
+        'El CI comprueba; arreglar te toca a ti.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el workflow y la insignia de otro proyecto: una calculadora.',
+      codigo: `# .github/___/ci.yml
+___:
+  pull_request:
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - ___: actions/checkout@v4
+      - ___: pytest
+
+# En el README:
+![CI](https://github.com/ana/calculadora/actions/workflows/ci.yml/___.svg)`,
+      huecos: [
+        { ok: ['workflows'], pista: 'La carpeta de los flujos de trabajo, en plural.' },
+        { ok: ['on'], pista: 'La clave que dice cuándo se ejecuta.' },
+        { ok: ['uses'], pista: 'Para usar un paso hecho por otros.' },
+        { ok: ['run'], pista: 'Para ejecutar un comando.' },
+        { ok: ['badge'], pista: 'Insignia, en inglés.' },
+      ],
+    },
+  },
+
+  'pr-9': {
+    corto: 'Tu propio agente',
+    min: 14,
+    video: [
+      {
+        titulo: 'La idea: cerebro y manos',
+        codigo: `modelo   -> piensa y pide cosas
+harness  -> tu programa: ejecuta, limita y anota
+
+agente = modelo + harness`,
+        subtitulos: [
+          'El modelo no puede tocar nada: solo pide que se use una herramienta.',
+          'Tu programa, el harness, decide si la ejecuta y le devuelve el resultado.',
+          'Una herramienta es una función tuya con nombre, descripción y datos.',
+        ],
+      },
+      {
+        titulo: 'El bucle con límites',
+        codigo: `def agente(pedido, modelo, herramientas, log):
+    historial = [pedido]
+    for paso in range(6):                      # límite de pasos
+        r = modelo(historial)
+        log.append((paso, r["tipo"], r["tokens"]))
+        if r["tipo"] == "texto":
+            return r["texto"]
+        funcion = herramientas[r["nombre"]]    # solo las permitidas
+        try:
+            historial.append(funcion(r["dato"]))
+        except Exception as error:
+            historial.append(f"Error: {error}")
+    return "Me pasé del límite de pasos"`,
+        subtitulos: [
+          'Es un dibujo simplificado: la forma real de los mensajes está en la lección.',
+          'El bucle tiene un tope para no gastar sin fin.',
+          'Los errores vuelven al modelo como texto, para que pueda reaccionar.',
+          'Si la API falla, se reintenta esperando cada vez más. Y todo queda en el log.',
+        ],
+      },
+      {
+        titulo: 'Que trabaje solo',
+        codigo: `# .github/workflows/semanal.yml
+on:
+  schedule:
+    - cron: "30 7 * * 1"    # lunes a las 7:30 UTC
+  workflow_dispatch:         # botón para lanzarlo a mano
+jobs:
+  aviso:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python agente_libros.py
+        env:
+          TELEGRAM_TOKEN: \${{ secrets.TELEGRAM_TOKEN }}`,
+        subtitulos: [
+          'schedule con cron lanza el programa a su hora, en hora UTC.',
+          'Las claves van en los Secrets del repositorio, nunca en el código.',
+          'El resultado llega a Telegram con un bot y una petición HTTP.',
+          'Antes de fiarte, pásale preguntas de prueba (evals) y apunta cuántas acierta.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `TOKEN = "123456:abc..."                 # mal: secreto en el código
+TOKEN = os.environ["TELEGRAM_TOKEN"]    # bien
+
+while True: ...                         # mal: sin límite
+for paso in range(6): ...               # bien`,
+        subtitulos: [
+          'El error más común: una clave escrita en el código y subida a GitHub.',
+          'Si se te escapa, cámbiala en el momento: borrar el commit no basta.',
+          'El otro: una automatización sin límite, sin log y sin aviso cuando falla.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Repositorio: https://github.com/eva/agente-libros
+
+# Agente de lecturas
+
+## Cómo ejecutarlo
+
+    python agente_libros.py
+
+Se ejecuta solo cada lunes con GitHub Actions (schedule). Las claves están en los Secrets.
+
+## Cómo funciona
+
+- Herramienta buscar_libro(tema): consulta un catálogo.
+- Límite de 6 pasos, reintentos, log y aviso por Telegram si falla.
+
+## Ejemplo
+
+    Esta semana: dos novedades de astronomía.
+
+## Evals y coste
+
+Acierta 8 de 10 casos de prueba. Unos 1.500 tokens por ejecución.
+
+## Comparación con Hermes Agent
+
+Hermes me lo dio casi hecho; mi harness me deja controlar permisos y log.
+
+## Qué aprendí
+
+- Que el harness es código normal.`,
+      titulo: 'El README de un agente, línea a línea',
+      ayuda: 'Avanza: cada sección responde una pregunta que haría tu jefe.',
+      pasos: [
+        { l: 7, m: [['pregunta', '¿cómo se ejecuta?']], nota: 'El comando con tu archivo.' },
+        { l: 9, m: [['pregunta', '¿cuándo y con qué claves?']], nota: 'Cuenta cómo se programa y dónde están las claves, sin escribirlas.' },
+        { l: 13, m: [['pregunta', '¿qué puede hacer?']], nota: 'Cada herramienta, con su nombre y para qué sirve.' },
+        { l: 14, m: [['pregunta', '¿qué lo frena?']], nota: 'Límites, log y avisos.' },
+        { l: 22, m: [['aciertos', '8 de 10'], ['tokens', '1.500']], nota: 'Números medidos por ti. Con la tarifa del modelo, los tokens se convierten en dinero.' },
+        { l: 26, m: [['pregunta', '¿por qué hacerlo tú?']], nota: 'La comparación honesta: qué te dio Hermes y qué controlas tú.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Dónde pones el token de Telegram para que GitHub Actions lo use?',
+      opciones: ['En el README', 'En los Secrets del repositorio', 'En el archivo YAML, entre comillas'],
+      correcta: 1,
+      porque: [
+        'El README es público: cualquiera lo leería.',
+        'Eso es. El workflow lo pide por su nombre y no se muestra.',
+        'El YAML también se sube a GitHub: quedaría a la vista.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el README de otro agente: uno que vigila el precio de un vuelo.',
+      codigo: `    python vigila_vuelos.py
+
+Se ejecuta solo cada día con GitHub Actions (___). Las claves están en los ___.
+
+- ___ consultar_precio(destino).
+- El aviso llega por ___.
+
+Acierta 9 de 10 casos de ___. Cada ejecución gasta unos 900 ___.`,
+      huecos: [
+        { ok: ['schedule', 'cron'], pista: 'La clave del workflow que programa horarios.' },
+        { ok: ['Secrets'], pista: 'La caja fuerte del repositorio, en inglés y en plural.' },
+        { ok: ['Herramienta'], pista: 'Así se llama una función que el modelo puede pedir.' },
+        { ok: ['Telegram'], pista: 'La app de mensajería del proyecto.' },
+        { ok: ['prueba'], pista: 'Casos de...' },
+        { ok: ['tokens'], pista: 'La unidad en que se mide y cobra un modelo.' },
+      ],
+    },
+  },
 };
