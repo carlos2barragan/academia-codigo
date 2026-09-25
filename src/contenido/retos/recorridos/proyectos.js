@@ -584,4 +584,425 @@ GET /frase___idioma=es    -> {"frase": "Poco a poco"}`,
       ],
     },
   },
+
+  'pr-5': {
+    corto: 'Desplegar en la nube',
+    min: 10,
+    video: [
+      {
+        titulo: 'La idea: alquilar un ordenador',
+        codigo: `Usuario -> Cloud Run (tu contenedor) -> otra API`,
+        subtitulos: [
+          'Desplegar es poner tu app en un ordenador de otro, encendido y con dirección pública.',
+          'Un servicio gestionado construye y arranca tu contenedor y te da una URL con HTTPS.',
+          'Hay tres caminos: Cloud Run (Google), Container Apps (Azure) o ECS con Fargate (AWS).',
+          'Ese dibujo de flechas es tu arquitectura: ponlo en el README.',
+        ],
+      },
+      {
+        titulo: 'Antes: proteger y limitar',
+        codigo: `1. Cuenta con MFA (contraseña + código del móvil)
+2. Alerta de presupuesto: 5 euros
+3. Apunta la región: europe-west1
+
+gcloud run deploy frases --source . --region europe-west1 --allow-unauthenticated`,
+        subtitulos: [
+          'MFA evita que alguien entre con tu contraseña y gaste en tu nombre.',
+          'La alerta de presupuesto te avisa por correo. Ojo: avisa, no corta el gasto.',
+          'Después, un comando sube el código, lo construye y lo publica.',
+          '--allow-unauthenticated deja que cualquiera la visite sin iniciar sesión.',
+        ],
+      },
+      {
+        titulo: 'Comprobar, anotar y borrar',
+        codigo: `curl https://frases-abc123-ew.a.run.app/salud
+{"estado": "ok"}
+
+gcloud run services delete frases --region europe-west1
+
+# En Azure se borra el grupo entero:
+az group delete --name rg-frases`,
+        subtitulos: [
+          'Abre la URL y comprueba que responde. Haz capturas.',
+          'Apunta cuánto cuesta: míralo en la calculadora de precios de tu nube.',
+          'Al terminar, borra el servicio. El código y el README se quedan en GitHub.',
+          'En el trabajo, saber borrar es tan importante como saber desplegar.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `## Coste
+(nada)                 <- mal
+
+## Coste
+Capa gratuita con poco tráfico. Alerta de 5 euros.
+
+## Cómo borrarlo
+    gcloud run services delete frases --region europe-west1`,
+        subtitulos: [
+          'El error más común: desplegar y olvidarse. El recurso sigue vivo y puede cobrar.',
+          'El README debe decir cuánto cuesta y cómo borrarlo.',
+          'Y nunca subas claves de la nube al repositorio.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Repositorio: https://github.com/nora/frases-api
+
+# API de frases, en la nube
+
+## Cómo ejecutarlo
+
+    gcloud run deploy frases --source . --region europe-west1 --allow-unauthenticated
+
+URL (ya borrada): https://frases-abc123-ew.a.run.app
+
+## Arquitectura
+
+Usuario -> Cloud Run (mi contenedor) -> API de citas
+
+## Ejemplo
+
+    curl https://frases-abc123-ew.a.run.app/salud
+    {"estado": "ok"}
+
+## Coste
+
+Con poco tráfico, capa gratuita. Activé MFA y una alerta de presupuesto de 5 euros.
+
+## Cómo borrarlo
+
+    gcloud run services delete frases --region europe-west1
+
+## Qué aprendí
+
+- A proteger la cuenta antes de crear nada.`,
+      titulo: 'El README de un despliegue',
+      ayuda: 'Avanza y mira las secciones nuevas.',
+      pasos: [
+        { l: 7, m: [['paso', 'desplegar']], nota: 'El comando exacto que usaste, para poder repetirlo.' },
+        { l: 9, m: [['parte', 'URL pública']], nota: 'La dirección que te dio la nube, aunque luego la borres.' },
+        { l: 13, m: [['parte', 'arquitectura']], nota: 'Quién habla con quién, con flechas.' },
+        { l: 22, m: [['coste', 'capa gratuita'], ['seguridad', 'MFA y presupuesto']], nota: 'El coste y las dos protecciones: así se ve que trabajas con cabeza.' },
+        { l: 26, m: [['parte', 'cómo borrarlo']], nota: 'El comando que deja la cuenta limpia.' },
+        { l: 30, m: [['parte', 'qué aprendí']], nota: 'Tu conclusión, en un punto.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Pones una alerta de presupuesto de 5 euros. ¿Qué pasa al llegar a 5 euros?',
+      opciones: ['La nube apaga tus servicios', 'Recibes un aviso, y el gasto sigue si no haces nada', 'No te pueden cobrar más de 5 euros'],
+      correcta: 1,
+      porque: [
+        'Una alerta no apaga nada por sí sola.',
+        'Eso es. Por eso, además, se borran los recursos al terminar.',
+        'No es un tope: es solo un aviso.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el final del README de otro despliegue: un acortador de enlaces.',
+      codigo: `## Cómo ejecutarlo
+
+    gcloud run ___ enlaces --source . --region europe-west1 --allow-unauthenticated
+
+## ___
+
+Usuario -> Cloud Run (mi contenedor) -> base de datos
+
+## Coste
+
+Capa gratuita con poco tráfico. Activé ___ y una alerta de ___.
+
+## Cómo borrarlo
+
+    gcloud run services ___ enlaces --region europe-west1`,
+      huecos: [
+        { ok: ['deploy'], pista: 'Desplegar, en inglés.' },
+        { ok: ['Arquitectura'], pista: 'La sección del dibujo de quién habla con quién.' },
+        { ok: ['MFA'], pista: 'Las siglas de la verificación en dos pasos.' },
+        { ok: ['presupuesto'], pista: 'La alerta que vigila el dinero.' },
+        { ok: ['delete'], pista: 'Borrar, en inglés.' },
+      ],
+    },
+  },
+
+  'pr-6': {
+    corto: 'Tu app en Kubernetes',
+    min: 11,
+    video: [
+      {
+        titulo: 'La idea: un encargado',
+        codigo: `Service (una sola puerta)
+   -> Pod 1
+   -> Pod 2     <- el Deployment mantiene 3
+   -> Pod 3
+
+ConfigMap: la configuración, fuera de la imagen`,
+        subtitulos: [
+          'Kubernetes es un encargado: le dices cuántas copias quieres y él las mantiene.',
+          'Un Deployment cuida las copias, llamadas pods.',
+          'Un Service es la puerta única que reparte las visitas entre ellas.',
+          'kind crea un clúster dentro de tu PC, gratis.',
+        ],
+      },
+      {
+        titulo: 'Preguntar si está viva',
+        codigo: `# dentro de k8s/deployment.yaml
+spec:
+  replicas: 3
+  template:
+    spec:
+      containers:
+        - name: frases
+          image: frases:1.0
+          readinessProbe:
+            httpGet:
+              path: /salud
+              port: 8080
+          livenessProbe:
+            httpGet:
+              path: /salud
+              port: 8080`,
+        subtitulos: [
+          'replicas dice cuántas copias quieres.',
+          'readinessProbe: no le mandes visitas hasta que /salud responda.',
+          'livenessProbe: si /salud deja de responder, reinicia el contenedor.',
+          'Los archivos YAML van todos en la carpeta k8s del repositorio.',
+        ],
+      },
+      {
+        titulo: 'Arrancar y actualizar',
+        codigo: `kind create cluster --name frases
+docker build -t frases:1.0 .
+kind load docker-image frases:1.0 --name frases
+kubectl apply -f k8s/
+kubectl get pods
+kubectl port-forward service/frases 8080:80
+
+kubectl rollout status deployment/frases
+kubectl rollout undo deployment/frases`,
+        subtitulos: [
+          'kind load mete tu imagen en el clúster: solo no la ve.',
+          'apply crea o actualiza todo lo que haya en la carpeta.',
+          'port-forward une un puerto de tu PC con el Service para abrirlo en el navegador.',
+          'Al cambiar de 1.0 a 1.1, las copias se sustituyen poco a poco. undo vuelve atrás.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `kubectl get pods
+frases-6d8f-xk2   0/1   ImagePullBackOff
+
+# faltó:
+kind load docker-image frases:1.0 --name frases`,
+        subtitulos: [
+          'El error más común: construir la imagen y no cargarla en kind.',
+          'El pod se queda en ImagePullBackOff porque la busca fuera.',
+          'En el README pon la carga de la imagen y cuenta qué viste al borrar un pod.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `kind create cluster --name frases
+docker build -t frases:1.0 .
+kind load docker-image frases:1.0 --name frases
+kubectl apply -f k8s/
+kubectl get pods
+kubectl delete pod frases-6d8f-xk2
+kubectl get pods`,
+      titulo: 'Borra un pod y mira qué pasa',
+      ayuda: 'Avanza por los comandos.',
+      pasos: [
+        { l: 1, m: [['clúster', 'creado']], nota: 'Kubernetes de prueba en tu PC.' },
+        { l: 3, m: [['clúster', 'creado'], ['imagen', 'cargada']], nota: 'Sin este paso el clúster no encuentra tu imagen.' },
+        { l: 4, m: [['pods', 'arrancando'], ['deseados', '3']], nota: 'El Deployment pide 3 copias.' },
+        { l: 5, m: [['pods', '3 de 3']], nota: 'Las tres en Running.' },
+        { l: 6, m: [['pods', '2 de 3']], nota: 'Borras una a mano, como si se hubiera roto.' },
+        { l: 7, m: [['pods', '3 de 3']], s: 'frases-6d8f-7qp   1/1   Running\nfrases-6d8f-m4d   1/1   Running\nfrases-6d8f-z9c   1/1   Running', nota: 'El Deployment creó otra con otro nombre. Esto es lo que se cuenta en el README.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Pides 3 réplicas y borras un pod con kubectl delete pod. ¿Qué pasa?',
+      opciones: ['Se queda con 2 hasta que hagas apply', 'El Deployment crea otro y vuelven a ser 3', 'Se borran los tres'],
+      correcta: 1,
+      porque: [
+        'No hace falta repetir apply: el Deployment vigila todo el tiempo.',
+        'Eso es. Compara lo que hay con lo que pediste y lo corrige.',
+        'Solo se borra el que nombras.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el README de otro proyecto en kind: una API de enlaces.',
+      codigo: `## Cómo ejecutarlo
+
+    kind ___ cluster --name enlaces
+    docker build -t enlaces:1.0 .
+    kind ___ docker-image enlaces:1.0 --name enlaces
+    kubectl ___ -f k8s/
+    kubectl ___ service/enlaces 8080:80
+
+## Ejemplo
+
+Al borrar un pod, el Deployment creó otro. Las ___ siguen siendo 3 y la ___ usa /salud.`,
+      huecos: [
+        { ok: ['create'], pista: 'Crear, en inglés.' },
+        { ok: ['load'], pista: 'Cargar, en inglés.' },
+        { ok: ['apply'], pista: 'El comando que aplica los archivos YAML.' },
+        { ok: ['port-forward'], pista: 'Reenviar un puerto: dos palabras unidas por un guion.' },
+        { ok: ['réplicas', 'replicas'], pista: 'Así se llaman las copias.' },
+        { ok: ['probe', 'readinessProbe'], pista: 'La comprobación de salud, en inglés: p...' },
+      ],
+    },
+  },
+
+  'pr-7': {
+    corto: 'Infraestructura con Terraform',
+    min: 11,
+    video: [
+      {
+        titulo: 'La idea: un plano',
+        codigo: `infra/
+  main.tf         # qué crear
+  variables.tf    # lo que se puede cambiar
+  outputs.tf      # lo que te enseña al final`,
+        subtitulos: [
+          'Terraform lee un plano escrito y construye lo que dice.',
+          'En vez de teclear comandos, describes cómo quieres que quede.',
+          'El plano vive en la carpeta infra y se revisa como cualquier código.',
+        ],
+      },
+      {
+        titulo: 'Varias copias de una web',
+        codigo: `variable "copias" {
+  default = { azul = 8081, verde = 8082 }
+}
+
+resource "docker_image" "web" {
+  name         = "nginx:1.27"
+  keep_locally = true
+}
+
+resource "docker_container" "web" {
+  for_each = var.copias
+  name     = "web-\${each.key}"
+  image    = docker_image.web.image_id
+  ports {
+    internal = 80
+    external = each.value
+  }
+}
+
+output "urls" {
+  value = { for n, p in var.copias : n => "http://localhost:\${p}" }
+}`,
+        subtitulos: [
+          'variable guarda lo que puede cambiar: aquí, nombres y puertos.',
+          'for_each crea un contenedor por cada entrada, sin copiar bloques.',
+          'keep_locally evita que destroy borre la imagen de tu PC.',
+          'output enseña las direcciones al terminar. El archivo declara también el provider kreuzwerker/docker.',
+        ],
+      },
+      {
+        titulo: 'Ver, aplicar y destruir',
+        codigo: `cd infra
+terraform init       # descarga el provider
+terraform plan       # enseña qué cambiaría
+terraform apply      # lo hace (pregunta antes)
+terraform output     # las direcciones
+terraform destroy    # lo borra todo
+
+# .gitignore
+.terraform/
+*.tfstate
+*.tfstate.*`,
+        subtitulos: [
+          'init se ejecuta una vez; plan no cambia nada, solo avisa.',
+          'Lee el plan antes de decir yes: en el trabajo es obligatorio.',
+          'El archivo tfstate es la memoria de Terraform y puede tener datos secretos.',
+          'El estado no se sube a Git. El archivo .terraform.lock.hcl sí.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `git add .           # mal si no hay .gitignore:
+                    #   sube terraform.tfstate
+
+git status          # bien: mira antes qué vas a subir`,
+        subtitulos: [
+          'El error más común: subir el estado a GitHub.',
+          'Pon el .gitignore antes del primer commit de infra.',
+          'Y dilo en el README: el estado no está en Git.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Repositorio: https://github.com/ivan/webs
+
+# Dos webs con Terraform
+
+## Cómo ejecutarlo
+
+    cd infra
+    terraform init
+    terraform plan
+    terraform apply
+    terraform destroy
+
+## Ejemplo
+
+    terraform output
+    urls = {
+      "azul"  = "http://localhost:8081"
+      "verde" = "http://localhost:8082"
+    }
+
+## Notas
+
+El estado (terraform.tfstate) está en el .gitignore.
+
+## Qué aprendí
+
+- A leer el plan antes de hacer apply.`,
+      titulo: 'El README de una infraestructura',
+      ayuda: 'Avanza por el ciclo completo: preparar, ver, crear y borrar.',
+      pasos: [
+        { l: 8, m: [['paso', 'preparar']], nota: 'Sin init no hay provider y nada más funciona.' },
+        { l: 9, m: [['paso', 'ver'], ['cambios reales', 'ninguno']], nota: 'plan es el ensayo.' },
+        { l: 10, m: [['paso', 'crear']], nota: 'apply construye lo que dice el plano.' },
+        { l: 11, m: [['paso', 'borrar']], nota: 'destroy deshace todo. Documentarlo es obligatorio.' },
+        { l: 16, m: [['outputs', 'dos URLs']], nota: 'Pega la salida de terraform output: demuestra que funcionó.' },
+        { l: 24, m: [['estado', 'fuera de Git']], nota: 'Cuenta que el estado no se sube.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Qué hace terraform plan?',
+      opciones: ['Crea los recursos', 'Enseña lo que cambiaría, sin cambiar nada', 'Borra los recursos antiguos'],
+      correcta: 1,
+      porque: [
+        'Quien crea es apply.',
+        'Eso es. Es el momento de revisar antes de tocar.',
+        'Para borrar está destroy.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el trozo de README de otra infraestructura: dos bases de datos de prueba.',
+      codigo: `    cd infra
+    terraform ___
+    terraform ___      # solo mirar
+    terraform ___      # crear
+    terraform ___      # ver las direcciones
+    terraform ___      # borrar todo
+
+## Notas
+
+El archivo terraform.___ no se sube a Git.`,
+      huecos: [
+        { ok: ['init'], pista: 'Preparar la carpeta la primera vez.' },
+        { ok: ['plan'], pista: 'El ensayo.' },
+        { ok: ['apply'], pista: 'Aplicar, en inglés.' },
+        { ok: ['output', 'outputs'], pista: 'La salida, en inglés.' },
+        { ok: ['destroy'], pista: 'Destruir, en inglés.' },
+        { ok: ['tfstate'], pista: 'La extensión del archivo de estado.' },
+      ],
+    },
+  },
 };
