@@ -562,4 +562,130 @@ def primeros_dobles(n):
       comprueba: 'primeros_dobles(5) == [1, 2, 4, 8, 16] and primeros_dobles(0) == []',
     },
   },
+
+  'py-6': {
+    corto: 'Asyncio con límite',
+    min: 11,
+    ejemplos: ['asyncio.run(descargar("abc"))', 'asyncio.run(descargar_todas(["a.com", "bb.com", "ccc.com", "dddd.com"]))'],
+    video: [
+      {
+        titulo: 'La idea: un camarero',
+        codigo: `import asyncio
+
+async def hacer_cafe():
+    await asyncio.sleep(1)    # mientras espera, otros avanzan
+    return "café"
+
+asyncio.run(hacer_cafe())     # "café"`,
+        subtitulos: [
+          'Un buen camarero no se queda mirando la cafetera: atiende otra mesa.',
+          'async def crea una tarea que puede pausarse (una corrutina).',
+          'await significa "espero aquí, y mientras que avancen otros".',
+          'asyncio.run arranca todo; asyncio.sleep imita una espera como la de internet.',
+        ],
+      },
+      {
+        titulo: 'Varias a la vez: gather',
+        codigo: `async def main():
+    pedidos = ["té", "café", "jugo"]
+    return await asyncio.gather(
+        *(preparar(p) for p in pedidos)
+    )`,
+        subtitulos: [
+          'gather lanza varias corrutinas juntas y espera a todas.',
+          'Tres esperas de 1 segundo tardan 1 segundo, no 3.',
+          'Los resultados llegan en el mismo orden en que las pasaste.',
+          'El asterisco reparte los elementos como argumentos separados.',
+        ],
+      },
+      {
+        titulo: 'Un máximo a la vez: Semaphore',
+        codigo: `cafetera = asyncio.Semaphore(2)    # 2 huecos
+
+async def usar_cafetera(nombre):
+    async with cafetera:           # espera un hueco libre
+        await asyncio.sleep(1)
+        return "listo " + nombre`,
+        subtitulos: [
+          'Un semáforo reparte un número fijo de fichas.',
+          'async with toma una ficha y la devuelve al salir.',
+          'Con 2 fichas, el tercero espera su turno.',
+          'Si el límite llega como parámetro, crea el semáforo dentro de esa función y compártelo con las tareas.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `time.sleep(1)             # mal: congela a todos
+await asyncio.sleep(1)    # bien
+
+hacer_cafe()              # mal: sin await no se ejecuta
+await hacer_cafe()        # bien`,
+        subtitulos: [
+          'El error más común: usar time.sleep dentro de async.',
+          'Llamar a una corrutina sin await no la ejecuta.',
+          'Y un semáforo nuevo en cada tarea no limita nada: debe ser el mismo para todas.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `import asyncio
+
+async def preparar(plato, fogon):
+    async with fogon:
+        await asyncio.sleep(0)
+        return plato.upper()
+
+async def main():
+    fogon = asyncio.Semaphore(1)
+    return await asyncio.gather(preparar("sopa", fogon), preparar("pan", fogon))
+
+print(asyncio.run(main()))`,
+      notas: {
+        1: 'Trae asyncio.',
+        3: 'Define la corrutina preparar. Todavía no la ejecuta.',
+        8: 'Define main. Todavía no la ejecuta.',
+        12: 'asyncio.run arranca main y, al final, se imprime lo que devuelva.',
+        9: 'Un solo fogón para todos: un semáforo con 1 ficha.',
+        10: 'gather lanza las dos preparaciones juntas.',
+        4: 'Pide el fogón con async with (y lo suelta al salir). Si está ocupado, espera.',
+        5: 'Una espera con await: aquí puede avanzar otra tarea.',
+        6: 'Devuelve el plato en mayúsculas y libera el fogón.',
+        fin: 'Fin. Los resultados salen en el orden en que se pidieron.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Qué devuelve asyncio.run(main())?',
+      expr: 'asyncio.run(main())',
+      opciones: ['["SOPA", "PAN"]', '["PAN", "SOPA"]', '"SOPAPAN"'],
+      correcta: 0,
+      porque: [
+        'Eso es: gather respeta el orden en que le pasaste las tareas.',
+        'gather no ordena por quién termina: respeta tu orden.',
+        'gather devuelve una lista con un resultado por tarea.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa un reparto en el que solo hay 2 motos: nunca puede haber más de 2 entregas a la vez.',
+      codigo: `import asyncio
+
+async def entregar(paquete, motos):
+    ___ with motos:
+        await asyncio.___(0)
+        return "entregado " + paquete
+
+async def reparto(paquetes):
+    motos = asyncio.___(2)
+    return await asyncio.___(*(entregar(p, motos) for p in paquetes))
+
+resultado = asyncio.___(reparto(["a", "b", "c"]))`,
+      huecos: [
+        { ok: ['async'], pista: 'El with de una corrutina lleva esta palabra delante.' },
+        { ok: ['sleep'], pista: 'La espera que no congela a los demás.' },
+        { ok: ['Semaphore', 'BoundedSemaphore'], pista: 'El que reparte un número fijo de fichas.' },
+        { ok: ['gather'], pista: 'Lanza todas las tareas y junta los resultados.' },
+        { ok: ['run'], pista: 'Arranca el programa asíncrono.' },
+      ],
+      comprueba: 'resultado == ["entregado a", "entregado b", "entregado c"]',
+    },
+  },
 };
