@@ -468,4 +468,128 @@ Si no ___, ajustamos el plan y aviso a mi responsable.`,
       ],
     },
   },
+
+  'lider-5': {
+    corto: 'Estrategia técnica',
+    min: 10,
+    video: [
+      {
+        titulo: 'La idea: elegir',
+        codigo: `# Lista de deseos:  "Más rápido, sin fallos y con todo nuevo."
+# Estrategia:       "Falla el pago en el móvil. Primero eso.
+#                    El rediseño espera."`,
+        subtitulos: [
+          'Una estrategia es decidir en qué gastar un tiempo que no alcanza para todo.',
+          'Tiene un diagnóstico, unas metas, prioridades y cosas que no harás.',
+          'Cabe en una página, para que la gente la lea y la recuerde.',
+        ],
+      },
+      {
+        titulo: 'Medir antes de recetar',
+        codigo: `# Las 4 métricas DORA
+frecuencia de despliegue    cada cuánto sale a producción
+lead time de un cambio      desde el código hasta producción
+tasa de fallos en cambios   % de despliegues que rompen algo
+tiempo de recuperación      cuánto tardas en arreglarlo`,
+        subtitulos: [
+          'Un médico no receta sin examinar. El diagnóstico se apoya en datos.',
+          'DORA es una forma muy usada de medir cómo entrega software un equipo.',
+          'Los datos salen del historial de despliegues, de los incidentes y de entrevistas.',
+          'Cada meta lleva el número de hoy, el de destino y un plazo.',
+        ],
+      },
+      {
+        titulo: 'Prioridades y renuncias',
+        codigo: `## Primero  (mes 1 y 2): pruebas del pago, con un equipo piloto
+## Después  (mes 3 a 6): despliegues pequeños para todos
+## Qué NO haré: reescribir la app desde cero
+## Trade-off: menos funciones nuevas ahora, a cambio de ir
+##            más rápido después`,
+        subtitulos: [
+          'Ordena y justifica: primero lo que más duele y más desbloquea.',
+          'Un piloto con un equipo reduce el riesgo antes de extender el cambio.',
+          'Decir qué no harás protege las prioridades.',
+          'Un trade-off es lo que sacrificas a cambio de lo que ganas: dilo claro.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `# "Vamos a mejorar la calidad, modernizar todo
+#  y ser más ágiles."
+# ¿Desde dónde? ¿Hasta cuánto? ¿Qué va primero?`,
+        subtitulos: [
+          'El error más común: buenas intenciones sin datos, números ni orden.',
+          'Incluye riesgos y cómo los reducirás.',
+          'Explica cómo contarás el avance: un panel semanal y un resumen mensual.',
+          'Y alinea a producto, dirección y otros equipos: sin acuerdo, no hay tiempo reservado.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `# Estrategia: la app móvil, 6 meses
+Diagnóstico: mediremos 2 semanas y entrevistaremos al equipo.
+Meta: publicar cada semana, no cada 6 semanas.
+Meta: tasa de fallos en cambios del 30 % al 10 %.
+Primero: pruebas automáticas, porque hoy se prueba a mano.
+Qué NO haré: cambiar de lenguaje.
+Trade-off: dos funciones menos este trimestre.
+Riesgo: la presión por fechas. Plan: acordar capacidad.
+Avance: panel semanal y resumen mensual a dirección.
+Alineación: acuerdo con producto y soporte antes de empezar.`,
+      titulo: 'Una estrategia de una página',
+      ayuda: 'Avanza y mira qué responde cada línea.',
+      pasos: [
+        { l: 2, m: [['punto de partida', 'por medir']], nota: 'Antes de afirmar causas, se recogen datos y se escucha.' },
+        { l: 4, m: [['frecuencia', 'de 6 semanas a 1'], ['fallos', 'de 30 % a 10 %']], nota: 'Metas con número de salida y de llegada: se sabrá si se cumplen.' },
+        { l: 5, m: [['prioridad 1', 'pruebas automáticas']], nota: 'Qué va primero y por qué.' },
+        { l: 6, m: [['descartado', 'cambiar de lenguaje']], nota: 'La renuncia explícita evita discutirlo cada semana.' },
+        { l: 7, m: [['coste', '2 funciones menos']], nota: 'El trade-off: mejor acordarlo ahora que descubrirlo después.' },
+        { l: 8, m: [['riesgo', 'presión por fechas']], nota: 'Se nombra el riesgo y cómo se va a contener.' },
+        { l: 10, m: [['comunicación', 'semanal y mensual'], ['aliados', 'producto y soporte']], nota: 'La estrategia solo funciona si otros la conocen y la apoyan.' },
+        { l: null, m: [['resultado', 'un plan que se puede seguir']], nota: 'Diagnóstico, metas, orden, renuncias y forma de contarlo.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Cuál de estas es una meta medible?',
+      opciones: [
+        'Mejorar mucho los despliegues.',
+        'Bajar el lead time de 10 días a 3 antes de junio.',
+        'Usar herramientas más modernas.',
+      ],
+      correcta: 1,
+      porque: [
+        '"Mucho" no se puede comprobar.',
+        'Eso es. Dice qué se mide, desde dónde, hasta dónde y para cuándo.',
+        'Eso es un medio, no un resultado, y no se mide.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa la estrategia de un equipo cuyos informes nocturnos fallan a menudo.',
+      codigo: `## ___
+Mediremos fallos y duración durante 2 semanas.
+## Metas
+Informes fallidos: de 12 al mes a 2. Métricas ___ para los despliegues.
+___ de recuperación: menos de 1 hora.
+## Prioridades
+___: avisar cuando un informe falle.
+## Qué ___ haré
+Reescribir todo el sistema.
+## Trade-off
+Un informe nuevo se retrasa, a ___ de dejar de perder noches.
+## ___
+Que no haya tiempo. Plan: reservar un 20 % de cada semana.
+## Comunicación
+Resumen ___ de una página a dirección y producto.`,
+      huecos: [
+        { ok: ['Diagnóstico', 'Diagnostico', 'diagnóstico', 'diagnostico'], pista: 'La sección que describe qué está pasando y por qué.' },
+        { ok: ['DORA'], pista: 'Las cuatro métricas de entrega, en mayúsculas.' },
+        { ok: ['Tiempo', 'tiempo'], pista: 'Cuánto tardas en recuperarte: ... de recuperación.' },
+        { ok: ['Primero', 'primero'], pista: 'La palabra que marca lo que va antes que todo.' },
+        { ok: ['NO', 'no', 'No'], pista: 'La sección de las renuncias: "Qué ... haré".' },
+        { ok: ['cambio'], pista: 'Se pierde algo a... de ganar otra cosa.' },
+        { ok: ['Riesgos', 'riesgos', 'Riesgo', 'riesgo'], pista: 'Lo que puede hacer fallar el plan.' },
+        { ok: ['mensual'], pista: 'Una vez al mes: un resumen...' },
+      ],
+    },
+  },
 };
