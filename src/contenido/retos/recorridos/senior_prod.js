@@ -431,4 +431,245 @@ class Cerradura:
       comprueba: '(lambda c: [c.probar(0), c.probar(0), c.probar(0), c.cerrada_en])(Cerradura(7, lambda: 5)) == [False, False, False, 5] and (lambda c: [c.probar(0), c.probar(7), c.errores])(Cerradura(7, lambda: 0)) == [False, True, 0]',
     },
   },
+
+  'prod-4': {
+    corto: 'Ventana deslizante',
+    min: 13,
+    ejemplos: ['subcadena_sin_repetir("abcabcbb")', 'subcadena_sin_repetir("abba")', 'subcadena_sin_repetir("")'],
+    video: [
+      {
+        titulo: 'La idea: una ventana que avanza',
+        codigo: `a b c d e f g
+[a b c]            # la ventana crece por la derecha
+    [c d e f]      # y cuando algo molesta, avanza la izquierda`,
+        subtitulos: [
+          'Muchos problemas piden el tramo más largo que cumpla una regla.',
+          'Probar todos los tramos es lentísimo: con 200 000 letras tarda muchísimo.',
+          'La ventana tiene un inicio y un final, y los dos solo avanzan.',
+          'Así recorres el texto una sola vez: eso es O(n).',
+        ],
+      },
+      {
+        titulo: 'Recordar dónde viste algo',
+        codigo: `visto = {}                       # letra -> última posición
+for i, letra in enumerate("casaca"):
+    if letra in visto:
+        print(letra, "ya salió en", visto[letra])
+    visto[letra] = i`,
+        subtitulos: [
+          'enumerate te da a la vez la posición y la letra.',
+          'Un diccionario responde al instante si ya viste algo y dónde.',
+          'Guardas siempre la posición más reciente.',
+          'Buscar en un diccionario no recorre el texto de nuevo.',
+        ],
+      },
+      {
+        titulo: 'Mover el inicio de golpe',
+        codigo: `# el tramo más largo con como mucho un descanso "x"
+def tramo(dias):
+    inicio = mejor = 0
+    ultimo = -1                       # dónde estaba la última x
+    for i, dia in enumerate(dias):
+        if dia == "x":
+            inicio = ultimo + 1       # salta justo detrás
+            ultimo = i
+        mejor = max(mejor, i - inicio + 1)
+    return mejor`,
+        subtitulos: [
+          'Cuando entra algo que rompe la regla, no avances de uno en uno.',
+          'Salta justo detrás del causante: sabes dónde está porque lo anotaste.',
+          'La ventana mide final menos inicio, más 1.',
+          'max se queda con la mejor medida vista hasta ahora.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `ventana actual: posiciones 3 a 5
+
+el repetido estaba en la 1  -> fuera de la ventana: no cuenta
+el repetido estaba en la 4  -> dentro: el inicio pasa a la 5`,
+        subtitulos: [
+          'El error más común: hacer retroceder el inicio de la ventana.',
+          'Algo que viste antes del inicio ya no está dentro: no molesta.',
+          'Antes de saltar, comprueba que la posición recordada sea mayor o igual que el inicio.',
+          'Prueba con un texto como abba: es el que destapa este fallo.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `dias = "axaax"
+inicio = 0
+mejor = 0
+ultimo = -1
+for i, d in enumerate(dias):
+    if d == "x":
+        inicio = ultimo + 1
+        ultimo = i
+    mejor = max(mejor, i - inicio + 1)
+print(mejor)`,
+      notas: {
+        1: 'Cinco días: a es trabajo y x es descanso.',
+        2: 'La ventana empieza en la posición 0.',
+        3: 'La mejor medida hasta ahora.',
+        4: 'Todavía no se vio ningún descanso.',
+        5: 'Avanza el final de la ventana, de uno en uno.',
+        6: '¿Entra un descanso?',
+        7: 'Ya había otro: el inicio salta justo detrás de él.',
+        8: 'Recuerda dónde está este descanso.',
+        9: 'Mide la ventana y guarda la mayor.',
+        10: 'La mejor fue de 4 días: axaa.',
+        fin: 'Un solo recorrido: el inicio nunca volvió atrás.',
+      },
+    },
+    quiz: {
+      pregunta: 'La ventana empieza en la posición 2 y vas por la posición 4. ¿Cuánto mide?',
+      expr: '4 - 2 + 1',
+      opciones: ['2', '3', '4'],
+      correcta: 1,
+      porque: [
+        'Falta el + 1: las dos puntas cuentan.',
+        'Eso es: posiciones 2, 3 y 4.',
+        'Las posiciones 0 y 1 ya quedaron fuera.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa **mas_cerca**: la menor distancia entre dos elementos iguales de una lista.',
+      codigo: `def mas_cerca(lista):
+    visto = {}
+    menor = None
+    for i, x in ___(lista):
+        if x ___ visto:
+            distancia = i - ___[x]
+            if menor is None or distancia < menor:
+                menor = distancia
+        visto[x] = ___
+    return menor`,
+      huecos: [
+        { ok: ['enumerate'], pista: 'Da la posición y el elemento a la vez.' },
+        { ok: ['in'], pista: 'La palabra que pregunta si una clave está en el diccionario.' },
+        { ok: ['visto'], pista: 'El diccionario que recuerda las posiciones.' },
+        { ok: ['i'], pista: 'La posición actual.' },
+      ],
+      comprueba: 'mas_cerca([5, 8, 5, 8, 8]) == 1 and mas_cerca([1, 2]) is None',
+    },
+  },
+
+  'prod-5': {
+    corto: 'Pruebas que cazan fallos',
+    min: 12,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: el inspector',
+        codigo: `código bien hecho  -> la prueba pasa
+código con un fallo -> la prueba se queja
+
+una prueba que pasa en los dos casos no sirve`,
+        subtitulos: [
+          'Una prueba es un inspector: tiene que dejar pasar lo bueno y parar lo malo.',
+          'Aquí tú no escribes la función: escribes quien la examina.',
+          'Piensa de qué formas puede estar mal y pon una trampa para cada una.',
+          'En el trabajo, esto es lo que evita que un error llegue a los clientes.',
+        ],
+      },
+      {
+        titulo: 'Recibir la función y comprobar',
+        codigo: `def probar_top3(top3):          # recibe la función a examinar
+    assert top3([5, 1, 9, 7]) == [9, 7, 5]
+    assert top3([4]) == [4]
+    assert top3([]) == []
+    assert top3([2, 2]) == [2, 2]`,
+        subtitulos: [
+          'La función que vas a examinar llega como parámetro.',
+          'assert comprueba una afirmación: si es falsa, lanza AssertionError.',
+          'Compara el resultado completo, no solo su tamaño.',
+          'Incluye lo normal, lo vacío, lo mínimo y los empates.',
+        ],
+      },
+      {
+        titulo: '¿Me tocaron los datos?',
+        codigo: `import copy
+
+def probar_sin_tocar(f):
+    datos = [30, 10, 20]            # desordenados a propósito
+    antes = copy.deepcopy(datos)    # una foto de antes
+    f(datos)
+    assert datos == antes`,
+        subtitulos: [
+          'Una función que cambia tu lista sin avisar causa errores muy difíciles de encontrar.',
+          'Haz una copia antes, llama y compara después.',
+          'deepcopy copia también las listas de dentro.',
+          'Usa datos desordenados: si te ordenan una lista ya ordenada, no lo notarás.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `assert top3(datos)                   # mal: solo mira que haya algo
+assert len(top3(datos)) == 3         # mal: no mira qué hay
+assert top3(datos) == [9, 7, 5]      # bien`,
+        subtitulos: [
+          'El error más común: comprobar demasiado poco.',
+          'Otro: probar solo el caso fácil, con los datos ya en orden.',
+          'Y fíjate en el final de la lista: un fallo clásico es perder el último elemento.',
+          'Para saber si tu prueba sirve, rompe el código a propósito y mira que se queje.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `def mala(puntos):
+    puntos.sort(reverse=True)
+    return puntos[:2]
+
+entrada = [3, 9, 5]
+antes = list(entrada)
+salida = mala(entrada)
+print(salida == [9, 5])
+print(entrada == antes)`,
+      notas: {
+        5: 'Datos desordenados a propósito.',
+        6: 'Guardamos una copia de cómo estaban.',
+        7: 'Llamamos a una función sospechosa.',
+        2: 'Ordena la lista que recibió: es la tuya, no una copia.',
+        3: 'Devuelve los dos mayores.',
+        8: 'El resultado es correcto: esta comprobación pasa.',
+        9: 'Pero tu lista cambió: da False. Aquí cae el fallo.',
+        fin: 'Si solo hubieras mirado el resultado, el error se habría colado.',
+      },
+    },
+    quiz: {
+      pregunta: 'Después de llamar a mala(entrada), ¿qué vale entrada?',
+      expr: 'entrada',
+      opciones: ['[3, 9, 5]', '[9, 5, 3]', '[9, 5]'],
+      correcta: 1,
+      porque: [
+        'Eso valía antes. sort cambia la propia lista.',
+        'Eso es. La función ordenó tu lista original.',
+        'El corte [:2] crea una lista nueva; entrada conserva los tres.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa las pruebas de una función **pares(lista)** que devuelve solo los números pares.',
+      codigo: `import copy
+
+def probar(pares):
+    ___ pares([1, 2, 3, 4]) == [2, 4]
+    assert pares([]) == ___
+    datos = [[8, 5, 2]]
+    antes = copy.___(datos)
+    pares(datos[0])
+    assert datos ___ antes
+
+def pares_bien(lista):
+    return [x for x in lista if x % 2 == 0]
+
+probar(pares_bien)`,
+      huecos: [
+        { ok: ['assert'], pista: 'La palabra que comprueba una afirmación.' },
+        { ok: ['[]'], pista: 'De una lista vacía no puede salir nada: una lista vacía.' },
+        { ok: ['deepcopy'], pista: 'La copia que incluye las listas de dentro.' },
+        { ok: ['=='], pista: 'El símbolo que pregunta si son iguales.' },
+      ],
+      comprueba: 'probar(pares_bien) is None',
+    },
+  },
 };
