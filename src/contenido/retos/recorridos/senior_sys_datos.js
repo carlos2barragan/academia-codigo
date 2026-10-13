@@ -668,4 +668,477 @@ Se vigilan ___ como errores y latencia p95.`,
       ],
     },
   },
+
+  'datos-1': {
+    corto: 'Funciones de ventana',
+    min: 10,
+    video: [
+      {
+        titulo: 'La idea: un podio por equipo',
+        codigo: `equipo   jugador  goles   puesto
+Azules   Leo      9       1
+Azules   Noa      5       2
+Rojos    Eva      7       1
+Rojos    Iván     3       2`,
+        subtitulos: [
+          'Quieres el mejor de cada equipo, con su nombre.',
+          'GROUP BY con MAX te da la cifra más alta, pero aplasta las filas y pierdes quién fue.',
+          'Una función de ventana conserva todas las filas y les añade una columna: su puesto.',
+        ],
+      },
+      {
+        titulo: 'Numerar dentro de cada grupo',
+        codigo: `SELECT nombre, goles,
+  ROW_NUMBER() OVER (
+    PARTITION BY equipo_id   -- empieza de 1 en cada equipo
+    ORDER BY goles DESC      -- el que más tiene va primero
+  ) AS puesto
+FROM jugadores;`,
+        subtitulos: [
+          'ROW_NUMBER() reparte los números 1, 2, 3...',
+          'OVER (...) dice sobre qué grupo de filas y en qué orden.',
+          'PARTITION BY separa los grupos. DESC ordena de mayor a menor.',
+          'AS puesto le pone nombre a la columna nueva.',
+        ],
+      },
+      {
+        titulo: 'Quedarse con los primeros',
+        codigo: `SELECT equipo, jugador
+FROM (
+  SELECT t.nombre AS equipo, j.nombre AS jugador,
+    ROW_NUMBER() OVER (PARTITION BY t.id ORDER BY j.goles DESC) AS puesto
+  FROM jugadores j
+  JOIN equipos t ON t.id = j.equipo_id
+)
+WHERE puesto = 1
+ORDER BY equipo;`,
+        subtitulos: [
+          'La consulta de dentro numera; la de fuera filtra.',
+          'JOIN une cada jugador con su equipo para poder enseñar el nombre del equipo.',
+          'La de fuera elige solo las columnas pedidas y las ordena.',
+          'También se puede escribir con WITH nombre AS (...), y se lee igual.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `-- Mal: todavía no existe "puesto" cuando se filtra
+SELECT nombre, ROW_NUMBER() OVER (ORDER BY goles DESC) AS puesto
+FROM jugadores
+WHERE puesto = 1;`,
+        subtitulos: [
+          'El error más común: filtrar por la ventana en el mismo SELECT. WHERE se hace antes.',
+          'Otro: olvidar PARTITION BY y sacar un solo ganador para todos.',
+          'Ojo con los empates: ROW_NUMBER elige uno; RANK da el 1 a todos los empatados.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `SELECT nombre, equipo_id, goles,
+  ROW_NUMBER() OVER (PARTITION BY equipo_id
+                     ORDER BY goles DESC) AS puesto
+FROM jugadores`,
+      titulo: 'Léelo como lo lee la base de datos',
+      ayuda: 'Avanza y mira cómo se numeran las filas.',
+      rotulo: 'Resultado hasta ahora',
+      pasos: [
+        { l: 4, m: [['filas', 'Eva 7, Leo 9, Iván 3, Noa 5']], nota: 'Primero toma todas las filas de la tabla.' },
+        { l: 2, m: [['grupo 1', 'Eva, Iván'], ['grupo 2', 'Leo, Noa']], nota: 'PARTITION BY las separa por equipo.' },
+        { l: 3, m: [['grupo 1', 'Eva=1, Iván=2'], ['grupo 2', 'Leo=1, Noa=2']], nota: 'Ordena cada grupo por goles y numera desde 1.' },
+        { l: 1, m: [['filas', '4']], s: 'Eva   1  7  1\nIván  1  3  2\nLeo   2  9  1\nNoa   2  5  2', nota: 'No se pierde ninguna fila: cada una tiene ahora su puesto.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Qué pasa si quitas PARTITION BY equipo_id?',
+      opciones: ['Hay un solo puesto 1 en toda la tabla', 'Cada equipo sigue teniendo su puesto 1', 'La consulta devuelve una sola fila'],
+      correcta: 0,
+      porque: [
+        'Eso es: sin partición, toda la tabla es un único grupo.',
+        'Quien separaba por equipo era justo PARTITION BY.',
+        'La ventana no quita filas; solo las numera.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Saca los **dos platos más vendidos de cada categoría** de un restaurante.',
+      codigo: `WITH ordenados AS (
+  SELECT c.nombre AS categoria, p.nombre AS plato,
+    ___() OVER (___ BY c.id ORDER BY p.ventas ___) AS puesto
+  FROM platos p
+  ___ categorias c ON c.id = p.categoria_id
+)
+SELECT categoria, plato
+FROM ordenados
+WHERE puesto <= ___
+ORDER BY categoria, puesto;`,
+      huecos: [
+        { ok: ['ROW_NUMBER', 'row_number'], pista: 'La función que numera las filas: 1, 2, 3...' },
+        { ok: ['PARTITION', 'partition'], pista: 'La palabra que separa en grupos dentro de OVER.' },
+        { ok: ['DESC', 'desc'], pista: 'De mayor a menor.' },
+        { ok: ['JOIN', 'join', 'INNER JOIN', 'inner join'], pista: 'Une dos tablas.' },
+        { ok: ['2'], pista: '¿Cuántos platos queremos por categoría?' },
+      ],
+    },
+  },
+
+  'datos-2': {
+    corto: 'Subir por una jerarquía',
+    min: 10,
+    video: [
+      {
+        titulo: 'La idea: cada fila apunta a su padre',
+        codigo: `categorias
+id  nombre     padre_id
+1   Hogar      NULL
+2   Cocina     1
+3   Sartenes   2
+4   Baño       1`,
+        subtitulos: [
+          'Es un árbol guardado en una tabla: cada fila apunta a la que tiene encima.',
+          'Un JOIN sube un solo escalón. No sabes cuántos escalones habrá.',
+          'Para eso está la consulta recursiva: repite el paso hasta que no salga nada nuevo.',
+        ],
+      },
+      {
+        titulo: 'Las dos partes de la recursión',
+        codigo: `-- Todo lo que cuelga de Hogar (hacia ABAJO)
+WITH RECURSIVE dentro(id, nombre) AS (
+  SELECT id, nombre FROM categorias WHERE nombre = 'Hogar'
+  UNION ALL
+  SELECT c.id, c.nombre
+  FROM categorias c
+  JOIN dentro d ON c.padre_id = d.id
+)
+SELECT nombre FROM dentro;`,
+        subtitulos: [
+          'La primera parte es el punto de partida.',
+          'La segunda se repite usando las filas que salieron en la vuelta anterior.',
+          'UNION ALL junta todo. Cuando una vuelta no trae filas, se detiene.',
+          'La tabla con nombre (dentro) hace de lista que va creciendo.',
+        ],
+      },
+      {
+        titulo: 'Hacia arriba, contando escalones',
+        codigo: `-- El camino por encima de Sartenes
+WITH RECURSIVE ruta(nombre, padre_id, nivel) AS (
+  SELECT nombre, padre_id, 0 FROM categorias WHERE nombre = 'Sartenes'
+  UNION ALL
+  SELECT c.nombre, c.padre_id, r.nivel + 1
+  FROM categorias c
+  JOIN ruta r ON c.id = r.padre_id
+)
+SELECT nombre FROM ruta WHERE nivel > 0 ORDER BY nivel;`,
+        subtitulos: [
+          'Para subir, el JOIN busca la fila cuyo id es el padre_id que ya tienes.',
+          'Por eso la lista tiene que llevar también padre_id.',
+          'nivel empieza en 0 y suma 1 por escalón: sirve para ordenar de cerca a lejos.',
+          'nivel > 0 quita el punto de partida: no es padre de sí mismo.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `JOIN ruta r ON c.padre_id = r.id    -- baja: busca hijos
+JOIN ruta r ON c.id = r.padre_id    -- sube: busca el padre`,
+        subtitulos: [
+          'El error más común: poner el JOIN al revés y bajar cuando querías subir.',
+          'Otro: confiar en que salgan en orden. Sin ORDER BY no hay orden garantizado.',
+          'Y colar en el resultado la fila de partida.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `WITH RECURSIVE ruta(nombre, padre_id, nivel) AS (
+  SELECT nombre, padre_id, 0 FROM carpetas WHERE nombre = 'playa'
+  UNION ALL
+  SELECT c.nombre, c.padre_id, r.nivel + 1
+  FROM carpetas c JOIN ruta r ON c.id = r.padre_id
+)
+SELECT nombre FROM ruta WHERE nivel > 0 ORDER BY nivel`,
+      titulo: 'Léelo vuelta a vuelta',
+      ayuda: 'La carpeta playa está dentro de 2025, que está dentro de Fotos.',
+      rotulo: 'La lista ruta',
+      pasos: [
+        { l: 2, m: [['nivel 0', 'playa']], nota: 'Punto de partida. Su padre_id es el de 2025.' },
+        { l: 5, m: [['nivel 0', 'playa'], ['nivel 1', '2025']], nota: 'Primera vuelta: busca la carpeta cuyo id es ese padre_id.' },
+        { l: 5, m: [['nivel 1', '2025'], ['nivel 2', 'Fotos']], nota: 'Segunda vuelta: ahora parte de la fila nueva, 2025.' },
+        { l: 5, m: [['filas nuevas', 'ninguna']], nota: 'Fotos no tiene padre (NULL): no coincide con nada y se detiene.' },
+        { l: 7, m: [['filas', '2']], s: '2025\nFotos', nota: 'Sin playa, y del más cercano al más lejano.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Cuándo deja de repetirse la parte recursiva?',
+      opciones: ['Después de 10 vueltas', 'Cuando una vuelta no produce filas nuevas', 'Cuando llega a la última fila de la tabla'],
+      correcta: 1,
+      porque: [
+        'No hay un número fijo: depende de la profundidad del árbol.',
+        'Eso es. Al llegar arriba, padre_id es NULL y el JOIN no encuentra nada.',
+        'El orden de las filas en la tabla no influye.',
+      ],
+    },
+    guiado: {
+      enunciado: 'En un hilo de comentarios, saca todos los mensajes a los que responde **jajaja**, del más cercano al primero.',
+      codigo: `WITH ___ hilo(texto, responde_a, nivel) AS (
+  SELECT texto, responde_a, ___ FROM comentarios WHERE texto = 'jajaja'
+  UNION ___
+  SELECT c.texto, c.responde_a, h.nivel ___ 1
+  FROM comentarios c
+  JOIN hilo h ON c.id = h.___
+)
+SELECT texto FROM hilo WHERE nivel > 0 ORDER BY ___;`,
+      huecos: [
+        { ok: ['RECURSIVE', 'recursive'], pista: 'La palabra que dice que la lista se llama a sí misma.' },
+        { ok: ['0'], pista: 'El punto de partida todavía no ha subido ningún escalón.' },
+        { ok: ['ALL', 'all'], pista: 'UNION ... junta todas las filas, sin quitar repetidas.' },
+        { ok: ['+'], pista: 'Cada vuelta es un escalón más.' },
+        { ok: ['responde_a'], pista: 'La columna que apunta al mensaje de arriba.' },
+        { ok: ['nivel'], pista: 'La columna que cuenta los escalones.' },
+      ],
+    },
+  },
+
+  'datos-3': {
+    corto: 'Índices compuestos',
+    min: 10,
+    video: [
+      {
+        titulo: 'La idea: el índice de un libro',
+        codigo: `SELECT texto FROM mensajes
+WHERE sala_id = 7 AND enviado >= '2025-03-01'
+ORDER BY enviado;
+
+sin índice:  mirar TODOS los mensajes y luego ordenar`,
+        subtitulos: [
+          'Sin índice, la base lee fila por fila, como buscar una palabra hojeando todo el libro.',
+          'Un índice es una lista aparte, ya ordenada, que dice dónde está cada fila.',
+          'Ocupa sitio y hace un poco más lentas las escrituras: se crea para consultas concretas.',
+        ],
+      },
+      {
+        titulo: 'Dos columnas, y el orden importa',
+        codigo: `CREATE INDEX idx_mensajes_sala ON mensajes(sala_id, enviado);
+
+índice:  sala  enviado
+         6     2025-04-02
+         7     2025-02-10
+         7     2025-03-05   <- empieza aquí
+         7     2025-03-09   <- y sigue en orden
+         8     2025-01-01`,
+        subtitulos: [
+          'Es como una agenda ordenada por apellido y, dentro de cada apellido, por nombre.',
+          'Primero la columna que filtras con "=".',
+          'Después la del rango (>=) o la del ORDER BY.',
+          'Así las filas buenas están juntas y ya salen ordenadas.',
+        ],
+      },
+      {
+        titulo: 'Preguntarle a la base qué hará',
+        codigo: `EXPLAIN QUERY PLAN SELECT ...
+
+SCAN mensajes                   lee la tabla entera
+SEARCH mensajes USING INDEX     va directa con el índice
+USE TEMP B-TREE FOR ORDER BY    tiene que ordenar aparte`,
+        subtitulos: [
+          'EXPLAIN QUERY PLAN no ejecuta la consulta: cuenta cómo la haría.',
+          'Busca SEARCH y desconfía de SCAN.',
+          'Si aparece TEMP B-TREE, el índice no está dando el orden.',
+          'En el trabajo se mira el plan antes y después de crear el índice.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `ON mensajes(sala_id)            -- encuentra la sala, pero ordena aparte
+ON mensajes(texto)              -- la consulta no filtra por texto
+dos índices de una columna      -- normalmente usa solo uno`,
+        subtitulos: [
+          'El error más común: indexar una sola columna y esperar que haga todo.',
+          'Otro: poner primero la columna del rango. Después de ella, lo demás ayuda poco.',
+          'No indexes todo: cada índice se actualiza en cada escritura.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `SELECT texto FROM mensajes
+WHERE sala_id = 7 AND enviado >= '2025-03-01'
+ORDER BY enviado;
+CREATE INDEX idx_sala ON mensajes(sala_id);
+CREATE INDEX idx_sala_fecha ON mensajes(sala_id, enviado);`,
+      titulo: 'Mira cómo cambia el plan',
+      ayuda: 'La misma consulta, con distintos índices.',
+      rotulo: 'Plan de la consulta',
+      pasos: [
+        { l: 2, m: [['plan', 'SCAN'], ['orden', 'TEMP B-TREE']], nota: 'Sin índices: lee todo y ordena al final.' },
+        { l: 4, m: [['plan', 'SEARCH (sala_id=?)'], ['orden', 'TEMP B-TREE']], nota: 'Ya encuentra la sala, pero las fechas siguen desordenadas.' },
+        { l: 5, m: [['plan', 'SEARCH (sala_id=? AND enviado>?)'], ['orden', 'ya viene']], nota: 'Dentro de la sala 7 las fechas están en orden: no hay nada que ordenar.' },
+        { l: 3, m: [['filas leídas', 'solo las buenas']], nota: 'ORDER BY ahora sale gratis gracias al índice.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Para WHERE ciudad = \'Lima\' ORDER BY precio, ¿qué índice conviene?',
+      opciones: ['(precio, ciudad)', '(ciudad)', '(ciudad, precio)'],
+      correcta: 2,
+      porque: [
+        'Ordenado primero por precio, las filas de Lima quedan desperdigadas.',
+        'Encuentra Lima, pero luego tiene que ordenar por precio aparte.',
+        'Eso es: primero la igualdad, después la columna del orden.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Acelera la agenda de reservas: filtra por restaurante y por fecha, y ordena por fecha.',
+      codigo: `-- SELECT nombre FROM reservas
+-- WHERE restaurante_id = 3 AND hora >= '2025-05-01'
+-- ORDER BY hora;
+
+___ ___ idx_reservas ON reservas(___, ___);
+
+___ QUERY PLAN
+SELECT nombre FROM reservas
+WHERE restaurante_id = 3 AND hora >= '2025-05-01'
+ORDER BY hora;`,
+      huecos: [
+        { ok: ['CREATE', 'create'], pista: 'El verbo de SQL para crear.' },
+        { ok: ['INDEX', 'index'], pista: 'Índice, en inglés.' },
+        { ok: ['restaurante_id'], pista: 'La columna que se filtra con "=" va primero.' },
+        { ok: ['hora'], pista: 'La columna del rango y del orden va después.' },
+        { ok: ['EXPLAIN', 'explain'], pista: '"Explica", en inglés.' },
+      ],
+    },
+  },
+
+  'datos-4': {
+    corto: 'Transacciones: todo o nada',
+    min: 10,
+    ejemplos: [
+      `(lambda db: [transferir(db, 1, 2, 30), db.execute("SELECT id, saldo FROM cuentas").fetchall()][1])(${BANCO})`,
+      `(lambda db: [transferir(db, 2, 1, 50), db.execute("SELECT id, saldo FROM cuentas").fetchall()][1])(${BANCO})`,
+    ],
+    video: [
+      {
+        titulo: 'La idea: o pasa todo o no pasa nada',
+        codigo: `Canjear puntos por un premio:
+1. restar 20 puntos al socio
+2. crear su cupón
+
+si falla el 2, el 1 tiene que deshacerse`,
+        subtitulos: [
+          'Entre dos cambios puede fallar cualquier cosa: una regla, la red, la luz.',
+          'Una transacción agrupa varios cambios en uno solo: todo o nada.',
+          'Confirmar es commit. Deshacer es rollback.',
+        ],
+      },
+      {
+        titulo: 'with db: lo hace por ti',
+        codigo: `with db:
+    db.execute("UPDATE socios SET puntos = puntos - ? WHERE id = ?", (coste, socio))
+    db.execute("INSERT INTO cupones VALUES (?, ?)", (socio, premio))
+# salió bien -> commit
+# hubo un error -> rollback, y el error sigue subiendo`,
+        subtitulos: [
+          'En sqlite3, la conexión se puede usar con with.',
+          'Si el bloque termina sin errores, confirma.',
+          'Si salta una excepción, deshace todo y deja que la excepción llegue a quien llamó.',
+          'Los datos van con ?, nunca pegados dentro del texto SQL.',
+        ],
+      },
+      {
+        titulo: 'Validar antes y dejar que la base vigile',
+        codigo: `def canjear(db, socio, premio, coste):
+    if coste <= 0:
+        raise ValueError("el coste debe ser positivo")
+    ...
+
+CREATE TABLE socios(id, puntos CHECK(puntos >= 0))
+-- si bajan de 0, la base lanza IntegrityError`,
+        subtitulos: [
+          'Lo que está mal desde el principio se rechaza antes de tocar la base, con raise.',
+          'Un coste negativo sumaría puntos: por eso se comprueba.',
+          'CHECK es una regla de la tabla: la base la hace cumplir y lanza el error.',
+          'No hace falta mirar el saldo antes: la regla ya salta dentro de la transacción.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `db.execute("UPDATE ...")    # restar
+db.commit()                 # mal: ya no se puede deshacer
+db.execute("INSERT ...")    # si falla, los puntos se perdieron
+
+try:
+    ...
+except Exception:
+    pass                    # mal: nadie se entera del fallo`,
+        subtitulos: [
+          'El error más común: confirmar en medio, o no usar transacción.',
+          'Otro: tragarse la excepción. Quien llama cree que todo salió bien.',
+          'Con dinero real, un cambio a medias es dinero que desaparece.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE cajas(huevos INTEGER CHECK(huevos >= 0))")
+db.execute("INSERT INTO cajas VALUES (6)")
+db.commit()
+try:
+    with db:
+        db.execute("UPDATE cajas SET huevos = huevos - 2")
+        db.execute("UPDATE cajas SET huevos = huevos - 10")
+except sqlite3.IntegrityError as error:
+    print("No se pudo:", error)
+print(db.execute("SELECT huevos FROM cajas").fetchone()[0])`,
+      notas: {
+        1: 'Trae sqlite3.',
+        2: 'Una base de datos de prueba en memoria.',
+        3: 'La regla CHECK prohíbe tener menos de 0 huevos.',
+        4: 'Hay 6 huevos.',
+        5: 'commit confirma lo anterior.',
+        6: 'Vamos a intentar algo que puede fallar.',
+        7: 'with db agrupa los cambios. Python vuelve a esta línea al salir: confirma si fue bien, o deshace si hubo error.',
+        8: 'Quita 2: quedarían 4, todavía sin confirmar.',
+        9: 'Quitar 10 dejaría -6: la regla salta y lanza IntegrityError.',
+        10: 'El error llegó hasta aquí. Antes, with ya deshizo los dos cambios.',
+        11: 'Avisa de lo que pasó.',
+        12: 'Siguen los 6: ni siquiera quedó el primer cambio.',
+        fin: 'Fin. Todo o nada.',
+      },
+    },
+    quiz: {
+      pregunta: 'Al final, ¿cuántos huevos hay en la caja?',
+      expr: 'db.execute("SELECT huevos FROM cajas").fetchone()[0]',
+      opciones: ['6', '4', '-6'],
+      correcta: 0,
+      porque: [
+        'Eso es: el fallo del segundo cambio deshizo también el primero.',
+        'Así quedaría sin transacción, con el primer cambio ya confirmado.',
+        'La regla CHECK impide guardar un número negativo.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa **canjear** puntos: resta los puntos y crea el cupón, o no hace nada.',
+      codigo: `import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE socios(id INTEGER, puntos INTEGER CHECK(puntos >= 0));
+CREATE TABLE cupones(socio INTEGER, premio TEXT NOT NULL);
+INSERT INTO socios VALUES (1, 50);
+""")
+
+def canjear(db, socio, premio, coste):
+    if coste <= 0:
+        raise ___("el coste debe ser positivo")
+    ___ db:
+        db.execute("UPDATE socios SET puntos = puntos - ___ WHERE id = ?", (coste, socio))
+        db.execute("INSERT INTO cupones VALUES (?, ___)", (socio, premio))
+
+canjear(db, 1, "taza", 20)
+try:
+    canjear(db, 1, None, 10)      # sin premio: falla el cupón
+except sqlite3.IntegrityError:
+    pass`,
+      huecos: [
+        { ok: ['ValueError'], pista: 'El error de Python para un valor que no sirve.' },
+        { ok: ['with'], pista: 'La palabra que abre un bloque que confirma o deshace solo.' },
+        { ok: ['?'], pista: 'El marcador donde va un dato.' },
+        { ok: ['?'], pista: 'El mismo marcador, para el segundo dato.' },
+      ],
+      comprueba: 'db.execute("SELECT puntos FROM socios").fetchone() == (30,) and db.execute("SELECT premio FROM cupones").fetchall() == [("taza",)] and not db.in_transaction',
+    },
+  },
 };
