@@ -1141,4 +1141,123 @@ except sqlite3.IntegrityError:
       comprueba: 'db.execute("SELECT puntos FROM socios").fetchone() == (30,) and db.execute("SELECT premio FROM cupones").fetchall() == [("taza",)] and not db.in_transaction',
     },
   },
+
+  'datos-5': {
+    corto: 'Diagnosticar una consulta lenta',
+    min: 12,
+    video: [
+      {
+        titulo: 'La idea: primero el médico pregunta',
+        codigo: `# El historial de pedidos pasó de 200 ms a 6 s
+
+## Confirmar y acotar
+- ¿Cuánto tarda de verdad? Mirar p50, p95 y p99.
+- ¿Desde cuándo? ¿Hubo un despliegue, una carga de datos?
+- ¿Es esa consulta o va lento todo?
+- Repetirla con los mismos datos en una copia.`,
+        subtitulos: [
+          'Antes de recetar hay que medir. "Va lento" no es un dato.',
+          'p95 es el tiempo que no superan 95 de cada 100 peticiones.',
+          'Saber cuándo empezó reduce mucho la lista de sospechosos.',
+        ],
+      },
+      {
+        titulo: 'Los sospechosos',
+        codigo: `Plan de ejecución   EXPLAIN: ¿usa índice o recorre la tabla?
+Índices             ¿falta alguno? ¿alguien lo borró?
+Estadísticas        ¿viejas? ANALYZE las actualiza
+Bloqueos            ¿espera a una transacción larga?
+Volumen             ¿la tabla creció 10 veces?
+N+1                 1 consulta + 1 por cada fila = 501 viajes
+Caché y máquina     ¿dejó de acertar? ¿CPU, disco, memoria?`,
+        subtitulos: [
+          'El plan de ejecución es la radiografía: casi siempre se empieza por él.',
+          'La base elige el plan según sus estadísticas. Si están viejas, elige mal.',
+          'El código puede ser el mismo y los datos haber crecido muchísimo.',
+          'N+1: pedir una lista y luego hacer otra consulta por cada elemento.',
+        ],
+      },
+      {
+        titulo: 'Arreglar, comprobar y prevenir',
+        codigo: `## Arreglos, del más suave al más fuerte
+1. ANALYZE   2. índice   3. reescribir   4. caché   5. partir o archivar
+
+## Verificar
+- Un cambio cada vez. Medir antes y después en staging.
+- Comprobar que escribir no se volvió más lento.
+
+## Prevenir
+- Alerta si p95 pasa de 500 ms. Registro de consultas lentas.
+- Anotar los pasos en un runbook.`,
+        subtitulos: [
+          'Primero lo barato y fácil de deshacer.',
+          'Staging es una copia de producción para probar sin riesgo.',
+          'Un runbook es la receta escrita para la próxima vez que suene la alarma.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `Mal:  "Le subimos RAM al servidor y creamos cinco índices."
+
+- no sabes cuál era el problema
+- no sabes qué lo arregló
+- las escrituras quedan más lentas`,
+        subtitulos: [
+          'El error más común: probar cosas a ciegas, y varias a la vez.',
+          'Otro: arreglarlo y no poner ninguna alerta. Volverá.',
+          'Una buena guía dice qué miras, en qué orden y cómo sabes que funcionó.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `La alerta dice que el historial tarda 6 s
+Las métricas muestran que empezó tras importar 2 millones de filas
+EXPLAIN dice que ahora recorre la tabla entera
+Se ejecuta ANALYZE: el plan sigue igual
+Se crea un índice en una copia y se mide
+Se aplica en producción y se añade una alerta`,
+      titulo: 'Un diagnóstico real, paso a paso',
+      ayuda: 'Avanza y mira cómo se descartan sospechosos.',
+      rotulo: 'Lo que sabemos',
+      pasos: [
+        { l: 1, m: [['p95', '6 s'], ['antes', '200 ms']], nota: 'El problema está confirmado con un número.' },
+        { l: 2, m: [['sospechoso', 'volumen']], nota: 'Nadie tocó el código, pero los datos sí cambiaron.' },
+        { l: 3, m: [['plan', 'recorre toda la tabla']], nota: 'El plan enseña dónde se va el tiempo.' },
+        { l: 4, m: [['estadísticas', 'descartadas']], nota: 'El arreglo más suave se prueba primero. No bastó.' },
+        { l: 5, m: [['copia', '150 ms']], nota: 'Se mide antes y después con los mismos datos.' },
+        { l: 6, m: [['p95', '160 ms'], ['alerta', 'puesta']], nota: 'Verificado en producción y vigilado para la próxima.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'La pantalla pide 100 pedidos y luego hace una consulta por cada pedido para traer el cliente. ¿Qué es?',
+      opciones: ['Un bloqueo', 'Estadísticas viejas', 'El problema N+1'],
+      correcta: 2,
+      porque: [
+        'Un bloqueo es esperar a que otra transacción suelte algo.',
+        'Las estadísticas afectan al plan de una consulta, no a cuántas consultas lanza el código.',
+        'Eso es: 1 consulta para la lista y N más, una por elemento. Se arregla pidiéndolo todo junto.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el runbook para un informe de ventas que se volvió lento.',
+      codigo: `1. Confirmar: mirar la latencia ___ en las métricas.
+2. Ver el plan de ejecución con ___.
+3. Si falta uno, crear un ___.
+4. Si las estadísticas son viejas, ejecutar ___.
+5. Revisar si espera por ___ de otra transacción.
+6. Buscar el patrón ___: una consulta por cada fila.
+7. Medir antes y después en ___.
+8. Poner una ___ para enterarse la próxima vez.`,
+      huecos: [
+        { ok: ['p95', 'P95', 'p99'], pista: 'El percentil: lo que no superan 95 de cada 100.' },
+        { ok: ['EXPLAIN', 'explain', 'EXPLAIN ANALYZE'], pista: 'La palabra de SQL que "explica" el plan.' },
+        { ok: ['índice', 'indice'], pista: 'La lista ordenada que evita leer toda la tabla.' },
+        { ok: ['ANALYZE', 'analyze'], pista: 'El comando que actualiza las estadísticas.' },
+        { ok: ['bloqueos', 'bloqueo', 'locks'], pista: 'Cuando alguien tiene "cerrada" una fila y los demás esperan.' },
+        { ok: ['N+1', 'n+1'], pista: 'Una letra, un signo y un número.' },
+        { ok: ['staging', 'Staging'], pista: 'La copia de producción para ensayar.' },
+        { ok: ['alerta'], pista: 'El aviso automático.' },
+      ],
+    },
+  },
 };
