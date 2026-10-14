@@ -316,4 +316,342 @@ ___ BY p.producto;`,
       ],
     },
   },
+
+  'sql-4': {
+    corto: 'Agrupar con GROUP BY',
+    min: 9,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: hacer montones',
+        codigo: `-- titulo | genero   | precio
+-- Momo   | fantasia |     12
+-- Hobbit | fantasia |     18
+-- Emma   | novela   |      9
+-- Dune   | ficcion  |     25
+
+SELECT genero, COUNT(*)
+FROM libros
+GROUP BY genero;
+-- fantasia 2, ficcion 1, novela 1`,
+        subtitulos: [
+          'Imagina que haces montones de libros: uno por cada género.',
+          'GROUP BY genero hace los montones.',
+          'COUNT o SUM trabajan montón por montón: sale una fila por grupo.',
+        ],
+      },
+      {
+        titulo: 'WHERE filtra filas, HAVING filtra montones',
+        codigo: `SELECT genero, SUM(precio) AS total
+FROM libros
+WHERE precio > 10          -- antes: quita libros
+GROUP BY genero
+HAVING SUM(precio) > 26    -- después: quita montones
+ORDER BY total DESC;
+
+-- fantasia | 30`,
+        subtitulos: [
+          'WHERE mira cada libro, antes de hacer los montones.',
+          'HAVING mira cada montón ya hecho, con su total.',
+          'ORDER BY va al final y puede usar el nombre que pusiste con AS.',
+        ],
+      },
+      {
+        titulo: 'Agrupar después de un JOIN',
+        codigo: `SELECT a.nombre, SUM(l.paginas) AS paginas
+FROM libros l
+JOIN autores a ON a.id = l.autor_id
+GROUP BY a.id, a.nombre;
+
+-- Austen | 700    (libros de 450 y 250)
+-- Ende   | 800    (libros de 300 y 500)`,
+        subtitulos: [
+          'Primero JOIN une las tablas y después GROUP BY hace los montones.',
+          'Se agrupa por la clave, a.id: dos autores podrían llamarse igual.',
+          'Se añade a.nombre porque lo quieres ver: lo que enseñas sin resumir va en GROUP BY.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `SELECT genero, COUNT(*)
+FROM libros
+WHERE COUNT(*) > 1        -- mal: error
+GROUP BY genero;
+
+SELECT genero, COUNT(*)
+FROM libros
+GROUP BY genero
+HAVING COUNT(*) > 1;      -- bien`,
+        subtitulos: [
+          'El error más común: poner COUNT dentro de WHERE. La consulta falla.',
+          'WHERE actúa antes de agrupar: todavía no sabe cuántos hay en cada montón.',
+          'Las condiciones sobre totales van en HAVING, después de GROUP BY.',
+        ],
+      },
+    ],
+    traza: {
+      titulo: 'El orden en que trabaja la base de datos',
+      codigo: `SELECT genero, SUM(precio) AS total
+FROM libros
+GROUP BY genero
+HAVING SUM(precio) >= 20
+ORDER BY total DESC;`,
+      pasos: [
+        { l: 2, m: [['filas', '6 libros']], nota: 'Abre la tabla libros.' },
+        { l: 3, m: [['fantasia', '12, 18'], ['novela', '9, 11'], ['ficcion', '25'], ['cocina', '15']], nota: 'GROUP BY hace un montón por cada género.' },
+        { l: 4, m: [['fantasia', '30'], ['novela', '20'], ['ficcion', '25']], nota: 'HAVING suma cada montón y quita cocina, que solo llega a 15.' },
+        { l: 1, m: [['columnas', 'genero, total'], ['fantasia', '30'], ['novela', '20'], ['ficcion', '25']], nota: 'SELECT enseña el género y su suma, con el nombre total.' },
+        { l: 5, m: [['filas', 'fantasia 30, ficcion 25, novela 20']], nota: 'Ordena los totales de mayor a menor.' },
+        { l: null, m: [['filas', '3']], s: 'fantasia | 30\nficcion  | 25\nnovela   | 20', nota: 'Una fila por cada montón que pasó el filtro.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Cómo te quedas solo con los géneros que tienen al menos 3 libros?',
+      opciones: ['WHERE COUNT(*) >= 3', 'HAVING COUNT(*) >= 3', 'ORDER BY COUNT(*) >= 3'],
+      correcta: 1,
+      porque: [
+        'WHERE filtra filas antes de agrupar y no admite COUNT.',
+        'Eso es. HAVING filtra grupos ya formados.',
+        'ORDER BY solo ordena: no quita ninguna fila.',
+      ],
+    },
+    guiado: {
+      enunciado: 'En **ventas**(vendedor, importe), muestra cada vendedor con **al menos 2 ventas** y la suma de sus importes, de mayor a menor.',
+      codigo: `SELECT vendedor, ___(importe) AS total
+FROM ventas
+GROUP ___ vendedor
+___ COUNT(*) >= 2
+ORDER BY total ___;`,
+      huecos: [
+        { ok: ['SUM', 'sum', 'Sum'], pista: 'La función que suma.' },
+        { ok: ['BY', 'by', 'By'], pista: 'GROUP va con la misma palabra que ORDER.' },
+        { ok: ['HAVING', 'having', 'Having'], pista: 'El filtro para los grupos, no para las filas.' },
+        { ok: ['DESC', 'desc', 'Desc'], pista: 'De mayor a menor.' },
+      ],
+    },
+  },
+
+  'sql-5': {
+    corto: 'LEFT JOIN y los ceros',
+    min: 8,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: pasar lista',
+        codigo: `-- autores        -- libros
+-- 1 Ende         -- Momo  (autor 1)
+-- 2 Austen       -- Emma  (autor 2)
+-- 3 Borges       -- (ninguno es de Borges)
+
+-- JOIN:       Ende, Austen
+-- LEFT JOIN:  Ende, Austen, Borges`,
+        subtitulos: [
+          'Pasar lista es nombrar a todos, aunque alguno no haya traído nada.',
+          'JOIN solo deja a los que tienen pareja: Borges desaparece.',
+          'LEFT JOIN conserva a todos los de la tabla de la izquierda.',
+        ],
+      },
+      {
+        titulo: 'LEFT JOIN rellena con NULL',
+        codigo: `SELECT a.nombre, l.titulo
+FROM autores a
+LEFT JOIN libros l ON l.autor_id = a.id;
+
+-- Ende   | Momo
+-- Austen | Emma
+-- Borges | NULL`,
+        subtitulos: [
+          'La tabla de la izquierda es la que va en FROM: se conserva entera.',
+          'Si una fila no encuentra pareja, las columnas de la otra tabla salen NULL.',
+          'Por eso se empieza por la tabla que no quieres perder.',
+        ],
+      },
+      {
+        titulo: 'Contar, incluidos los ceros',
+        codigo: `SELECT a.nombre AS autor, COUNT(l.id) AS libros
+FROM autores a
+LEFT JOIN libros l ON l.autor_id = a.id
+GROUP BY a.id, a.nombre;
+
+-- Austen | 1
+-- Borges | 0
+-- Ende   | 1`,
+        subtitulos: [
+          'GROUP BY hace un montón por autor.',
+          'COUNT(l.id) cuenta cuántos libros de verdad hay en cada montón.',
+          'En el montón de Borges solo hay un NULL, así que da 0.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `SELECT a.nombre, COUNT(*)     -- mal: Borges sale con 1
+SELECT a.nombre, COUNT(l.id)  -- bien: Borges sale con 0
+
+FROM libros l                 -- mal: conserva los libros
+LEFT JOIN autores a ON a.id = l.autor_id
+
+FROM autores a                -- bien: conserva los autores
+LEFT JOIN libros l ON l.autor_id = a.id`,
+        subtitulos: [
+          'El error más común: usar COUNT(*). Cuenta filas, y Borges tiene una (llena de NULL).',
+          'COUNT(columna) salta los NULL.',
+          'Otro clásico: poner las tablas al revés. A la izquierda va la que quieres entera.',
+        ],
+      },
+    ],
+    traza: {
+      titulo: 'Sigue a la sala vacía',
+      codigo: `SELECT s.nombre, COUNT(r.id) AS reservas
+FROM salas s
+LEFT JOIN reservas r ON r.sala_id = s.id
+GROUP BY s.id, s.nombre;`,
+      pasos: [
+        { l: 2, m: [['salas', 'Azul, Roja, Verde']], nota: 'La tabla de la izquierda es salas: ninguna se va a perder.' },
+        { l: 3, m: [['filas', 'Azul-r1, Azul-r2, Roja-NULL, Verde-r3']], nota: 'Une cada sala con sus reservas. Roja no tiene, así que su pareja es NULL.' },
+        { l: 4, m: [['Azul', 'r1, r2'], ['Roja', 'NULL'], ['Verde', 'r3']], nota: 'Un montón por cada sala.' },
+        { l: 1, m: [['Azul', '2'], ['Roja', '0'], ['Verde', '1']], nota: 'COUNT(r.id) no cuenta el NULL: Roja da 0.' },
+        { l: null, m: [['filas', '3']], s: 'Azul  | 2\nRoja  | 0\nVerde | 1', nota: 'Las tres salas aparecen, también la vacía.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Un grupo tiene una sola fila y en ella r.id es NULL. ¿Qué dan COUNT(*) y COUNT(r.id)?',
+      opciones: ['COUNT(*) = 0 y COUNT(r.id) = 0', 'COUNT(*) = 1 y COUNT(r.id) = 0', 'COUNT(*) = 1 y COUNT(r.id) = 1'],
+      correcta: 1,
+      porque: [
+        'La fila existe, aunque tenga un NULL: COUNT(*) la cuenta.',
+        'Eso es. COUNT(*) cuenta la fila; COUNT(r.id) salta el NULL.',
+        'COUNT(columna) no cuenta los NULL.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Tablas **categorias**(id, nombre) y **productos**(id, nombre, categoria_id). Muestra **todas** las categorías con cuántos productos tienen, aunque sean 0, por nombre.',
+      codigo: `SELECT c.nombre AS categoria, COUNT(___) AS cuantos
+FROM categorias c
+___ JOIN productos p ON p.categoria_id = c.id
+___ BY c.id, c.nombre
+ORDER BY c.nombre;`,
+      huecos: [
+        { ok: ['p.id', 'p.categoria_id', 'p.nombre'], pista: 'Cuenta una columna de productos (con su apodo p), no el asterisco.' },
+        { ok: ['LEFT', 'left', 'Left', 'LEFT OUTER', 'left outer'], pista: 'La palabra que conserva toda la tabla de la izquierda.' },
+        { ok: ['GROUP', 'group', 'Group'], pista: 'La palabra que, junto con BY, hace los montones.' },
+      ],
+    },
+  },
+
+  'sql-6': {
+    corto: 'Subconsultas',
+    min: 9,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: una consulta dentro de otra',
+        codigo: `-- Páginas: 300, 500, 450, 250  (media: 375)
+
+SELECT titulo
+FROM libros
+WHERE paginas > (SELECT AVG(paginas) FROM libros);
+
+-- salen los libros de 500 y 450 páginas`,
+        subtitulos: [
+          'Para saber quién pasa de la media, primero hay que calcular la media.',
+          'La consulta entre paréntesis es una subconsulta: calcula ese número.',
+          'La de fuera lo usa para filtrar.',
+          'No se puede escribir WHERE paginas > AVG(paginas): da error.',
+        ],
+      },
+      {
+        titulo: 'La media de SU grupo',
+        codigo: `SELECT l.titulo
+FROM libros l
+WHERE l.paginas > (
+  SELECT AVG(x.paginas)
+  FROM libros x
+  WHERE x.genero = l.genero   -- solo los de su género
+);
+-- fantasia: 300 y 500, media 400
+-- novela:   450 y 250, media 350`,
+        subtitulos: [
+          'Ahora cada libro se compara con la media de su propio género.',
+          'La misma tabla sale dos veces, con dos apodos: l (fuera) y x (dentro).',
+          'x.genero = l.genero las une: es una subconsulta correlacionada.',
+          'Piénsalo así: para cada libro de fuera se calcula la media de dentro.',
+        ],
+      },
+      {
+        titulo: 'Otra forma: la función de ventana',
+        codigo: `SELECT titulo, paginas,
+       AVG(paginas) OVER (PARTITION BY genero) AS media
+FROM libros;
+
+-- Momo          | 300 | 400.0
+-- Interminable  | 500 | 400.0
+-- Emma          | 450 | 350.0
+-- Persuasión    | 250 | 350.0`,
+        subtitulos: [
+          'OVER (PARTITION BY genero) calcula la media de cada género sin juntar filas.',
+          'Cada libro conserva su fila y ve al lado la media de su grupo.',
+          'Para filtrar con ella hay que meterla en otra consulta: WHERE no la admite.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `WHERE l.paginas > (SELECT AVG(paginas) FROM libros)
+-- mal: es la media de TODA la tabla
+
+WHERE l.paginas > (
+  SELECT AVG(x.paginas)
+  FROM libros x
+  WHERE x.genero = l.genero)   -- bien: la de su género`,
+        subtitulos: [
+          'El error más común: olvidar la condición de dentro y comparar con la media de todo.',
+          'No da ningún error: devuelve filas que parecen razonables, pero están mal.',
+          'Comprueba a mano un par de filas antes de darlo por bueno.',
+        ],
+      },
+    ],
+    traza: {
+      titulo: 'Fila por fila',
+      codigo: `SELECT p.titulo
+FROM peliculas p
+WHERE p.minutos > (
+  SELECT AVG(x.minutos)
+  FROM peliculas x
+  WHERE x.genero = p.genero
+);`,
+      pasos: [
+        { l: 2, m: [['animación', 'Coco 105, Up 95'], ['terror', 'Alien 117, It 135']], nota: 'La consulta de fuera va a mirar las películas una a una.' },
+        { l: 6, m: [['fila de fuera', 'Coco (animación, 105)'], ['dentro mira', 'Coco 105, Up 95']], nota: 'Para Coco, la subconsulta solo mira las de animación.' },
+        { l: 4, m: [['fila de fuera', 'Coco (105)'], ['media', '100']], nota: 'La media de su género es (105 + 95) / 2.' },
+        { l: 3, m: [['105 > 100', 'sí'], ['elegidas', 'Coco']], nota: 'Coco pasa. Con Up (95 > 100) no se cumple.' },
+        { l: 6, m: [['fila de fuera', 'Alien (terror, 117)'], ['dentro mira', 'Alien 117, It 135']], nota: 'Al cambiar de género, la media se calcula con otras filas.' },
+        { l: 4, m: [['media', '126'], ['elegidas', 'Coco, It']], nota: 'Media de terror: 126. Alien (117) no pasa; It (135) sí.' },
+        { l: null, m: [['filas', '2']], s: 'Coco\nIt', nota: 'Cada película se comparó con las de su género.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Una categoría tiene precios 10, 20 y 60. ¿Cuántos de sus productos están por encima de la media de la categoría?',
+      opciones: ['2', '1', '0'],
+      correcta: 1,
+      porque: [
+        'La media es 30, no 15: 20 queda por debajo.',
+        'Eso es. La media es 30 y solo 60 la supera.',
+        '60 sí está por encima de la media, que es 30.',
+      ],
+    },
+    guiado: {
+      enunciado: 'En **productos**(nombre, categoria, precio), muestra el nombre de los que cuestan **menos** que la media de **su** categoría.',
+      codigo: `SELECT p.nombre
+FROM productos p
+WHERE p.precio ___ (
+  SELECT ___(q.precio)
+  FROM productos q
+  WHERE q.categoria = ___
+);`,
+      huecos: [
+        { ok: ['<'], pista: 'El símbolo de "menor que".' },
+        { ok: ['AVG', 'avg', 'Avg'], pista: 'La función del promedio.' },
+        { ok: ['p.categoria'], pista: 'La categoría del producto de fuera, con su apodo p.' },
+      ],
+    },
+  },
 };
