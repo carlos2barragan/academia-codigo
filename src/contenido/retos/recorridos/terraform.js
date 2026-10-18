@@ -554,4 +554,400 @@ ___.zip
       ],
     },
   },
+
+  'tf-6': {
+    corto: 'Muchos con for_each',
+    min: 8,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: un molde y una lista',
+        codigo: `# Sin for_each:   3 bloques casi iguales
+# Con for_each:   1 bloque + 1 lista
+
+#   ventas -> 6380
+#   stock  -> 6381`,
+        subtitulos: [
+          'Copiar y pegar bloques acaba en errores.',
+          'for_each repite un mismo recurso una vez por cada elemento de una colección.',
+          'Añadir uno nuevo es añadir una línea a la lista.',
+        ],
+      },
+      {
+        titulo: 'El mapa',
+        codigo: `variable "caches" {
+  type = map(number)
+  default = {
+    ventas = 6380
+    stock  = 6381
+  }
+}`,
+        subtitulos: [
+          'Un mapa es una lista de parejas clave = valor.',
+          'map(number) significa que los valores son números.',
+          'Se escribe entre llaves, una pareja por línea.',
+        ],
+      },
+      {
+        titulo: 'El recurso repetido',
+        codigo: `resource "docker_container" "cache" {
+  for_each = var.caches
+
+  name  = "cache-\${each.key}"
+  image = docker_image.redis.image_id
+
+  ports {
+    internal = 6379
+    external = each.value
+  }
+}`,
+        subtitulos: [
+          'for_each recibe el mapa y crea un contenedor por pareja.',
+          'each.key es la clave de la vuelta actual, por ejemplo ventas.',
+          'each.value es su valor, por ejemplo 6380.',
+          'El nombre usa la clave para que no haya dos contenedores iguales.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `name     = "cache"        # mal: nombre repetido
+external = 6380           # mal: puerto repetido
+
+name     = "cache-\${each.key}"   # bien
+external = each.value            # bien`,
+        subtitulos: [
+          'El error más común: dejar fijo algo que debe cambiar en cada copia.',
+          'Docker no permite dos contenedores con el mismo nombre ni con el mismo puerto de tu PC.',
+          'Con for_each cada copia se identifica por su clave, así que quitar una no toca las demás.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `default = {
+  ventas = 6380
+  stock  = 6381
+}
+resource "docker_container" "cache" {
+  for_each = var.caches
+  name     = "cache-\${each.key}"
+  ports {
+    internal = 6379
+    external = each.value
+  }
+}`,
+      titulo: 'Vuelta a vuelta',
+      ayuda: 'Es un fragmento. Mira cuánto valen each.key y each.value en cada vuelta.',
+      pasos: [
+        { l: 6, m: [['vueltas', '2']], nota: 'Hay dos parejas en el mapa: dos contenedores.' },
+        { l: 7, m: [['each.key', 'ventas'], ['name', 'cache-ventas']], nota: 'Primera pareja: el nombre usa la clave.' },
+        { l: 10, m: [['each.value', '6380'], ['external', '6380']], nota: 'Y el puerto usa el valor.' },
+        { l: 7, m: [['each.key', 'stock'], ['name', 'cache-stock']], nota: 'Segunda pareja: mismo molde, otros datos.' },
+        { l: 10, m: [['each.value', '6381'], ['external', '6381']], nota: 'Su puerto es el suyo.' },
+        { l: null, m: [['contenedores', 'cache-ventas, cache-stock']], nota: 'Un solo bloque ha creado dos contenedores.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'En un mapa { norte = 7001 }, ¿cuánto vale each.key?',
+      opciones: ['7001', 'norte', 'for_each'],
+      correcta: 1,
+      porque: [
+        'Ese es each.value, el valor.',
+        'Eso es. La clave es lo que está a la izquierda del igual.',
+        'for_each es la instrucción que repite, no un dato de la vuelta.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa: un contenedor **tienda-...** por cada ciudad del mapa **var.tiendas**, cada una en su puerto.',
+      codigo: `variable "tiendas" {
+  type = ___(number)
+  default = {
+    lima  = 7001
+    quito = 7002
+  }
+}
+
+resource "docker_container" "tienda" {
+  ___ = var.tiendas
+
+  name  = "tienda-___"
+  image = docker_image.nginx.image_id
+
+  ports {
+    internal = 80
+    external = ___
+  }
+}`,
+      huecos: [
+        { ok: ['map'], pista: 'El tipo de las parejas clave = valor.' },
+        { ok: ['for_each'], pista: '"Para cada uno", con guion bajo.' },
+        { ok: ['\${each.key}'], pista: 'La clave de la vuelta, metida en un texto con dólar y llaves.' },
+        { ok: ['each.value'], pista: 'El valor de la pareja actual. Sin comillas ni dólar.' },
+      ],
+    },
+  },
+
+  'tf-7': {
+    corto: 'Un bucket S3 seguro',
+    min: 8,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: un trastero con candado',
+        codigo: `# S3      = el almacén de archivos de AWS
+# bucket  = un trastero tuyo
+# su nombre es único en todo AWS
+
+# bloqueo de acceso público = candado`,
+        subtitulos: [
+          'Un bucket de S3 es un contenedor de archivos en la nube de AWS.',
+          'Ningún otro cliente de AWS puede tener un bucket con tu mismo nombre.',
+          'Muchas filtraciones de datos vienen de buckets abiertos sin querer.',
+        ],
+      },
+      {
+        titulo: 'Provider y bucket',
+        codigo: `provider "aws" {
+  region = var.zona
+}
+
+resource "aws_s3_bucket" "apuntes" {
+  bucket = var.nombre_apuntes
+
+  tags = {
+    equipo = "estudio"
+  }
+}`,
+        subtitulos: [
+          'La región es el lugar del mundo donde viven tus cosas. Aquí sale de una variable.',
+          'bucket es el nombre real que tendrá en AWS.',
+          'tags son etiquetas para saber de quién es cada cosa y cuánto cuesta.',
+          'tags lleva signo igual porque es un mapa de valores.',
+        ],
+      },
+      {
+        titulo: 'El candado',
+        codigo: `resource "aws_s3_bucket_public_access_block" "apuntes" {
+  bucket                  = aws_s3_bucket.apuntes.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}`,
+        subtitulos: [
+          'El candado es un recurso aparte que apunta al bucket con una referencia.',
+          'ACL y política son las dos formas de dar permisos en S3.',
+          'Dos opciones frenan permisos públicos nuevos y las otras dos anulan los que ya hubiera.',
+          'Las cuatro a true cierran todo acceso público.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `bucket = "aws_s3_bucket.apuntes.id"   # mal: texto
+bucket = aws_s3_bucket.apuntes.id     # bien
+
+block_public_acls   = true
+block_public_policy = true            # mal: faltan dos`,
+        subtitulos: [
+          'El error más común: dejar el candado a medias. Son cuatro opciones.',
+          'La referencia al bucket va sin comillas.',
+          'AWS ya bloquea los buckets nuevos, pero escribirlo evita que alguien lo abra sin que nadie lo note.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `resource "aws_s3_bucket" "apuntes" {
+  bucket = var.nombre_apuntes
+  tags = {
+    equipo = "estudio"
+  }
+}
+resource "aws_s3_bucket_public_access_block" "apuntes" {
+  bucket                  = aws_s3_bucket.apuntes.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}`,
+      titulo: 'Construir y cerrar',
+      pasos: [
+        { l: 2, m: [['bucket', 'creado']], nota: 'Primero nace el bucket, porque el candado lo necesita.' },
+        { l: 4, m: [['bucket', 'creado'], ['etiqueta', 'equipo = estudio']], nota: 'Se le pega su etiqueta.' },
+        { l: 8, m: [['candado', 'puesto en el bucket']], nota: 'La referencia une el candado con ese bucket concreto.' },
+        { l: 9, m: [['ACL públicas nuevas', 'bloqueadas']], nota: 'No se pueden añadir permisos públicos por lista.' },
+        { l: 10, m: [['políticas públicas nuevas', 'bloqueadas']], nota: 'Ni por política.' },
+        { l: 12, m: [['acceso público', 'cerrado']], nota: 'Con las otras dos, lo que ya fuera público tampoco funciona.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Cómo sabe el bloqueo de acceso público a qué bucket aplicarse?',
+      opciones: ['Por tener la misma etiqueta', 'Por su atributo bucket, que referencia al bucket', 'Se aplica solo a todos'],
+      correcta: 1,
+      porque: [
+        'Las etiquetas sirven para organizar, no para conectar recursos.',
+        'Eso es: aws_s3_bucket, punto, el nombre, punto, id.',
+        'Este recurso afecta solo al bucket que le indiques.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa: un bucket **recibos** con nombre en **var.nombre_recibos**, etiqueta **area = "cuentas"** y totalmente cerrado.',
+      codigo: `resource "aws_s3_bucket" "recibos" {
+  ___ = var.nombre_recibos
+
+  ___ = {
+    area = "cuentas"
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "recibos" {
+  bucket                  = ___
+  ___       = true
+  block_public_policy     = ___
+  ___      = true
+  restrict_public_buckets = true
+}`,
+      huecos: [
+        { ok: ['bucket'], pista: 'El atributo con el nombre del bucket.' },
+        { ok: ['tags'], pista: '"Etiquetas" en inglés.' },
+        { ok: ['aws_s3_bucket.recibos.id'], pista: 'Referencia: tipo, punto, nombre, punto, id.' },
+        { ok: ['block_public_acls'], pista: 'Bloquear las ACL públicas: block, public, acls.' },
+        { ok: ['true'], pista: 'El valor que activa la opción.' },
+        { ok: ['ignore_public_acls'], pista: 'Ignorar las ACL públicas: ignore, public, acls.' },
+      ],
+    },
+  },
+
+  'tf-8': {
+    corto: 'Estado remoto y módulos',
+    min: 9,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: la libreta compartida',
+        codigo: `# estado = la libreta donde Terraform
+#          apunta lo que ha creado
+
+# en tu PC      ->  solo tú la ves
+# en un bucket  ->  la ve todo el equipo`,
+        subtitulos: [
+          'Terraform apunta lo que creó en un archivo llamado estado.',
+          'Si cada persona tiene su copia, se pisan y duplican cosas.',
+          'Un backend remoto guarda esa libreta en un sitio común.',
+        ],
+      },
+      {
+        titulo: 'El backend',
+        codigo: `terraform {
+  backend "s3" {
+    bucket       = "club-ajedrez-estado"
+    key          = "torneo/terraform.tfstate"
+    region       = "us-east-1"
+    use_lockfile = true
+  }
+}`,
+        subtitulos: [
+          'El backend va dentro del bloque terraform.',
+          'bucket es dónde se guarda y key, la ruta del archivo dentro.',
+          'use_lockfile pone un candado mientras alguien aplica. Existe en versiones recientes de Terraform.',
+          'El bucket del estado se crea antes, y después se ejecuta terraform init.',
+        ],
+      },
+      {
+        titulo: 'Módulos: piezas reutilizables',
+        codigo: `module "api" {
+  source = "./modulos/api"
+
+  nombre  = "pagos"
+  memoria = 256
+}
+
+output "direccion_api" {
+  value = module.api.direccion
+}`,
+        subtitulos: [
+          'Un módulo es una carpeta con archivos .tf que se usa como una función.',
+          'source dice dónde está. Lo demás son las variables que le pasas.',
+          'El módulo devuelve datos con sus outputs.',
+          'Se leen así: module, punto, nombre del módulo, punto, nombre del output.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `value = direccion                # mal
+value = module.api.direccion     # bien
+
+backend "s3" {
+  bucket = var.mi_bucket         # mal: sin variables
+}`,
+        subtitulos: [
+          'El error más común: querer leer un output del módulo sin decir de qué módulo.',
+          'En el backend se escriben los valores tal cual: no admite variables.',
+          'Sin candado, dos apply a la vez pueden estropear el estado.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `terraform {
+  backend "s3" {
+    bucket       = "club-ajedrez-estado"
+    key          = "torneo/terraform.tfstate"
+    use_lockfile = true
+  }
+}
+module "api" {
+  source = "./modulos/api"
+  nombre = "pagos"
+}
+output "direccion_api" {
+  value = module.api.direccion
+}`,
+      titulo: 'Qué ocurre al aplicar',
+      ayuda: 'Es un fragmento (en el real también va la región). Avanza y mira qué pasa.',
+      pasos: [
+        { l: 5, m: [['candado', 'cogido']], nota: 'Antes de tocar nada, cierra la libreta para que nadie más escriba.' },
+        { l: 4, m: [['estado', 'leído del bucket']], nota: 'Lee el estado compartido para saber qué existe.' },
+        { l: 9, m: [['módulo', './modulos/api']], nota: 'Abre la carpeta del módulo.' },
+        { l: 10, m: [['módulo', './modulos/api'], ['nombre', 'pagos']], nota: 'Le entrega la variable y crea lo que el módulo describe.' },
+        { l: 13, m: [['direccion_api', 'lista']], nota: 'Recoge el dato que el módulo devuelve y lo enseña.' },
+        { l: null, m: [['estado', 'guardado'], ['candado', 'libre']], nota: 'Guarda la libreta actualizada y suelta el candado.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Para qué sirve use_lockfile = true?',
+      opciones: ['Para cifrar los archivos .tf', 'Para que dos personas no apliquen a la vez', 'Para fijar la versión de los providers'],
+      correcta: 1,
+      porque: [
+        'Tus archivos .tf no cambian.',
+        'Eso es. Crea un candado junto al estado mientras alguien trabaja.',
+        'Las versiones se fijan en el archivo .terraform.lock.hcl, que se llama parecido.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa: estado en el bucket **banda-estado** (clave **gira/terraform.tfstate**), un módulo **web** en **./modulos/escaparate** y un output con su dirección.',
+      codigo: `terraform {
+  ___ "s3" {
+    bucket       = "banda-estado"
+    ___          = "gira/terraform.tfstate"
+    region       = "us-east-1"
+    ___ = true
+  }
+}
+
+___ "web" {
+  ___ = "./modulos/escaparate"
+  nombre = "gira"
+}
+
+output "direccion" {
+  value = ___.web.direccion
+}`,
+      huecos: [
+        { ok: ['backend'], pista: 'La palabra para el lugar donde se guarda el estado.' },
+        { ok: ['key'], pista: 'La ruta del archivo dentro del bucket; en inglés, "clave".' },
+        { ok: ['use_lockfile'], pista: 'La opción del candado: use, guion bajo, lockfile.' },
+        { ok: ['module'], pista: 'La palabra que usa una pieza reutilizable.' },
+        { ok: ['source'], pista: '"Origen": dónde está el módulo.' },
+        { ok: ['module'], pista: 'Para leer un output se empieza por la misma palabra del bloque.' },
+      ],
+    },
+  },
 };

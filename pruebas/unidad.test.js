@@ -330,3 +330,10 @@ test('guía de cada reto: trae lo que se aprende y lo esencial de su lección, y
     assert.equal(v.solution, null, `${c.id}: la solución no debe verse antes del primer intento`);
   }
 });
+
+test('bk-1: las cinco familias valen con cualquier comilla y en cualquier orden', () => {
+  const [regex] = CHALLENGES.find((c) => c.id === 'bk-1').checks[1];
+  const familias = ['error_servidor', 'error_cliente', 'redireccion', 'exitosa', 'informativa'];
+  assert.ok(regex.test(familias.map((f) => `return '${f}'`).join('\n')));
+  assert.ok(!regex.test(familias.slice(1).map((f) => `return "${f}"`).join('\n')), 'falta una familia');
+});

@@ -175,6 +175,9 @@ function lessonView(db, l) {
 }
 
 // "Mira → Entiende → Practica guiado" de un reto, con "Tu camino": las lecciones de su módulo y la meta.
+// Los mismos nombres que usa el mapa (app.js) para las rutas sin niveles propios.
+const NIVELES = { 1: 'Fácil', 2: 'Medio', 3: 'Difícil', 4: 'Semi-senior', 5: 'Senior', 6: 'Staff' };
+
 function recorridoView(db, c) {
   const r = RECORRIDO[c.id];
   const t = TRACKS.find((x) => x.id === c.track);
@@ -182,7 +185,7 @@ function recorridoView(db, c) {
   const delModulo = byTrack(c.track).filter((x) => x.level === c.level && RECORRIDO[x.id]);
   const retoMeta = meta && byTrack(c.track).find((x) => x.id === meta.reto);
   return {
-    id: c.id, titulo: c.title, corto: r.corto, ruta: t.name, nivel: t.levels[c.level], modulo: c.level,
+    id: c.id, titulo: c.title, corto: r.corto, ruta: t.name, nivel: (t.levels || NIVELES)[c.level], modulo: c.level,
     lang: r.lang || langOf(c), video: r.video, quiz: r.quiz, guiado: r.guiado,
     // En Python los pasos salen de ejecutar el ejemplo; en lo demás vienen escritos en el recorrido.
     traza: r.traza.pasos ? r.traza : { codigo: r.traza.codigo, notas: r.traza.notas, pasos: TRAZAS[c.id] || [] },
