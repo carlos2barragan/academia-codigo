@@ -370,4 +370,396 @@ def campo_malo(datos):
       comprueba: 'campo_malo("x") == "datos" and campo_malo({"huesped": "  "}) == "huesped" and campo_malo({"huesped": "Eva", "noches": True}) == "noches" and campo_malo({"huesped": "Eva", "noches": 15}) == "noches" and revisar({"huesped": " Eva ", "noches": 14}) == "Eva"',
     },
   },
+
+  'antojo-4': {
+    corto: 'Servicio y repositorio',
+    min: 12,
+    ejemplos: [
+      'ServicioPedidos(RepositorioMemoria(), MENU).crear({"cliente": "Ana", "lineas": [{"plato": "torta", "cantidad": 1}]}, "lunes")',
+      'ServicioPedidos(RepositorioMemoria(), MENU).obtener(99)',
+    ],
+    video: [
+      {
+        titulo: 'La idea: cada quien su trabajo',
+        codigo: `ventanilla  ──▶  Biblioteca (decide las reglas)
+                     │
+                     ▼
+              AlmacenPrestamos (guarda y busca)`,
+        subtitulos: [
+          'En una biblioteca, quien decide si te prestan no es quien archiva las fichas.',
+          'El servicio tiene las reglas. El repositorio solo guarda y busca.',
+          'Así, cambiar de archivador no toca las reglas.',
+        ],
+      },
+      {
+        titulo: 'El repositorio',
+        codigo: `multas = {}
+numero = len(multas) + 1                     # 1, 2, 3...
+multas[numero] = {**ficha, "numero": numero}
+
+ficha = multas.get(numero)                   # None si no existe
+copia = dict(ficha)
+mias = [dict(f) for f in multas.values() if f["socio"] == "Eva"]`,
+        subtitulos: [
+          '{**ficha, "numero": numero} es una copia de la ficha con un dato más.',
+          'get devuelve None cuando no está, sin reventar.',
+          'dict(ficha) entrega una copia: así nadie cambia lo guardado sin querer.',
+          'Una lista por comprensión filtra las de una persona.',
+        ],
+      },
+      {
+        titulo: 'El servicio',
+        codigo: `class Biblioteca:
+    def __init__(self, almacen):
+        self.almacen = almacen       # se lo pasan desde fuera
+
+    def consultar(self, numero):
+        ficha = self.almacen.buscar(numero)
+        if ficha is None:
+            raise PrestamoNoExiste(numero)
+        return ficha`,
+        subtitulos: [
+          'El almacén se pasa desde fuera: eso es inyección de dependencias.',
+          'El servicio usa sus métodos; nunca mete la mano en sus datos.',
+          'Si algo no existe, lo avisa con una excepción.',
+          'Para crear: validar, calcular, guardar y devolver lo guardado, en ese orden.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `# mal: el servicio conoce las tripas del almacén
+self.almacen.fichas[1] = ficha
+
+# bien: pide las cosas
+numero = self.almacen.guardar(ficha)`,
+        subtitulos: [
+          'Si el servicio toca el diccionario, ya no puedes cambiarlo por una base de datos.',
+          'Habla solo con los métodos del repositorio.',
+          'Y las reglas no se copian en cada ventanilla: viven en el servicio.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `class Estante:
+    def __init__(self):
+        self.fichas = {}
+
+estante = Estante()
+numero = len(estante.fichas) + 1
+estante.fichas[numero] = {"libro": "Momo", "numero": numero}
+copia = dict(estante.fichas[1])
+copia["libro"] = "Otro"
+print(estante.fichas[1]["libro"])`,
+      notas: {
+        5: 'Se crea un estante.',
+        3: 'Empieza sin fichas.',
+        6: 'Cero fichas más uno: el primer número es 1.',
+        7: 'La ficha queda guardada bajo su número.',
+        8: 'dict hace una copia de la ficha.',
+        9: 'Cambiamos la copia.',
+        10: 'La original sigue igual.',
+        fin: 'Entregar copias protege lo guardado.',
+      },
+    },
+    quiz: {
+      pregunta: 'Después de cambiar la copia, ¿qué libro dice la ficha guardada?',
+      expr: 'estante.fichas[1]["libro"]',
+      opciones: ['"Otro"', '"Momo"', 'None'],
+      correcta: 1,
+      porque: [
+        'No: eso cambió solo en la copia.',
+        'Sí: la original no se tocó.',
+        'No: la ficha sigue ahí con su libro.',
+      ],
+    },
+    guiado: {
+      enunciado: 'La biblioteca: este archivador usa una lista. El servicio presta y consulta sin saber cómo se guarda.',
+      codigo: `class PrestamoNoExiste(Exception):
+    pass
+
+class Archivador:
+    def __init__(self):
+        self.filas = []
+
+    def guardar(self, ficha):
+        numero = len(self.filas) + ___
+        self.filas.append({___ficha, "numero": numero})
+        return numero
+
+    def buscar(self, numero):
+        for ficha in self.filas:
+            if ficha["numero"] == numero:
+                return dict(ficha)
+        return ___
+
+class Biblioteca:
+    def __init__(self, almacen):
+        self.almacen = ___
+
+    def prestar(self, socio, libro):
+        numero = self.almacen.___({"socio": socio, "libro": libro})
+        return self.almacen.buscar(numero)
+
+    def consultar(self, numero):
+        ficha = self.almacen.buscar(numero)
+        if ficha is None:
+            ___ PrestamoNoExiste(numero)
+        return ficha`,
+      huecos: [
+        { ok: ['1'], pista: 'La primera ficha es la número 1.' },
+        { ok: ['**'], pista: 'Dos signos que copian todo un diccionario dentro de otro.' },
+        { ok: ['None'], pista: 'Lo que significa "no está".' },
+        { ok: ['almacen'], pista: 'Lo que llegó por el paréntesis.' },
+        { ok: ['guardar'], pista: 'El método del archivador que da el número.' },
+        { ok: ['raise'], pista: 'La palabra para lanzar una excepción.' },
+      ],
+      comprueba: '(lambda b: b.prestar("Eva", "Momo") == {"socio": "Eva", "libro": "Momo", "numero": 1} and b.consultar(1)["libro"] == "Momo" and b.almacen.buscar(9) is None)(Biblioteca(Archivador()))',
+    },
+  },
+
+  'antojo-5': {
+    corto: 'Guardar en SQLite',
+    min: 14,
+    ejemplos: [
+      'ServicioPedidos(RepositorioSQL(sqlite3.connect(":memory:")), MENU).crear({"cliente": "Ana", "lineas": [{"plato": "taco", "cantidad": 2}]}, "lunes")',
+      'RepositorioSQL(sqlite3.connect(":memory:")).buscar(99)',
+    ],
+    video: [
+      {
+        titulo: 'La idea: un cuaderno que no se borra',
+        codigo: `con = sqlite3.connect("veterinaria.db")
+con.execute("CREATE TABLE citas (id INTEGER PRIMARY KEY, mascota TEXT)")
+con.execute("INSERT INTO citas (mascota) VALUES (?)", ("Toby",))`,
+        subtitulos: [
+          'Lo que está en la memoria desaparece al apagar. Una base de datos no.',
+          'sqlite3 viene con Python: la base es un archivo.',
+          'Con ":memory:" vive en la memoria, útil para hacer pruebas.',
+        ],
+      },
+      {
+        titulo: 'Guardar todo junto',
+        codigo: `with con:
+    cur = con.execute("INSERT INTO citas (mascota) VALUES (?)", ("Toby",))
+    numero = cur.lastrowid
+    con.execute("INSERT INTO vacunas VALUES (?, ?, ?)", (numero, "rabia", 1))`,
+        subtitulos: [
+          'with con abre una transacción: se guarda todo, o nada.',
+          'cur.lastrowid es el número que la base puso a la fila nueva.',
+          'Ese número se usa para enlazar las filas hijas.',
+          'Varias filas hijas se insertan con un for.',
+        ],
+      },
+      {
+        titulo: 'Leer de vuelta',
+        codigo: `fila = con.execute("SELECT mascota FROM citas WHERE id = ?", (1,)).fetchone()
+# ("Toby",)   o None
+
+dosis = dict(con.execute("SELECT nombre, dosis FROM vacunas WHERE cita_id = ?", (1,)))
+
+filas = con.execute("SELECT id FROM citas WHERE mascota = ? ORDER BY id", ("Toby",))
+numeros = [f[0] for f in filas.fetchall()]`,
+        subtitulos: [
+          'fetchone da una fila como tupla, o None si no hay.',
+          'Dos columnas se convierten en diccionario con dict.',
+          'fetchall da todas las filas; ORDER BY las ordena.',
+          'Con esos números puedes volver a buscar cada una completa.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `con.execute("SELECT * FROM citas WHERE mascota = '" + nombre + "'")   # peligro
+con.execute("SELECT * FROM citas WHERE mascota = ?", (nombre,))        # bien`,
+        subtitulos: [
+          'Pegar el valor al texto permite colar órdenes SQL: inyección SQL.',
+          'Con ?, el valor viaja aparte y nunca se confunde con la orden.',
+          'Otro clásico: (nombre) no es una tupla; (nombre,) sí.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `import sqlite3
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE mascotas (id INTEGER PRIMARY KEY, nombre TEXT)")
+with con:
+    cur = con.execute("INSERT INTO mascotas (nombre) VALUES (?)", ("Toby",))
+numero = cur.lastrowid
+fila = con.execute("SELECT nombre FROM mascotas WHERE id = ?", (numero,)).fetchone()
+print(numero, fila)`,
+      notas: {
+        1: 'Se carga sqlite3.',
+        2: 'Se abre una base en memoria.',
+        3: 'Se crea la tabla; el id lo pone la base.',
+        4: 'La transacción: al terminar el bloque, se confirma.',
+        5: 'Se inserta Toby; el nombre va en el ?.',
+        6: 'Se recoge el número que le tocó.',
+        7: 'Se busca por ese número y se pide una fila.',
+        8: 'La fila viene como tupla.',
+        fin: 'Guardar, recoger el id y leer: eso es la persistencia.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Qué hay en fila?',
+      expr: 'fila',
+      opciones: ['"Toby"', '("Toby",)', 'None'],
+      correcta: 1,
+      porque: [
+        'No: aunque sea una sola columna, viene dentro de una tupla.',
+        'Sí: el nombre está en fila[0].',
+        'No: la mascota existe; None saldría con un id que no está.',
+      ],
+    },
+    guiado: {
+      enunciado: 'La veterinaria apunta una cita y sus vacunas, todo junto, y luego las lee.',
+      codigo: `import sqlite3
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE citas (id INTEGER PRIMARY KEY, mascota TEXT)")
+con.execute("CREATE TABLE vacunas (cita_id INTEGER, nombre TEXT, dosis INTEGER)")
+
+def apuntar(mascota, vacunas):
+    with ___:
+        cur = con.execute("INSERT INTO citas (mascota) VALUES (?)", (mascota,))
+        numero = cur.___
+        for nombre, dosis in vacunas.items():
+            con.execute("INSERT INTO vacunas VALUES (?, ?, ?)", (numero, nombre, dosis))
+    return numero
+
+def vacunas_de(numero):
+    filas = con.execute("SELECT nombre, dosis FROM vacunas WHERE cita_id = ___", (numero___))
+    return dict(filas)
+
+apuntar("Toby", {"rabia": 1})`,
+      huecos: [
+        { ok: ['con'], pista: 'La conexión: así empieza la transacción.' },
+        { ok: ['lastrowid'], pista: 'El id de la última fila insertada.' },
+        { ok: ['?'], pista: 'El hueco para un parámetro.' },
+        { ok: [','], pista: 'Lo que convierte un solo valor en tupla.' },
+      ],
+      comprueba: 'vacunas_de(1) == {"rabia": 1} and apuntar("Mishi", {}) == 2 and vacunas_de(99) == {}',
+    },
+  },
+
+  'antojo-6': {
+    corto: 'Una API REST',
+    min: 12,
+    ejemplos: [
+      'Api(ServicioPedidos(RepositorioMemoria(), MENU)).manejar("GET", "/menu")',
+      'Api(ServicioPedidos(RepositorioMemoria(), MENU)).manejar("POST", "/pedidos", {"cliente": "Ana", "lineas": []})',
+      'Api(ServicioPedidos(RepositorioMemoria(), MENU)).manejar("DELETE", "/menu")',
+    ],
+    video: [
+      {
+        titulo: 'La idea: la ventanilla del programa',
+        codigo: `GET  /clases        ver las clases
+GET  /clases/3      ver la clase 3
+POST /reservas      crear una reserva`,
+        subtitulos: [
+          'Una API es la ventanilla por donde otros programas piden cosas.',
+          'La dirección nombra la cosa; el verbo dice qué hacer.',
+          'La respuesta lleva un número y unos datos.',
+        ],
+      },
+      {
+        titulo: 'Los códigos',
+        codigo: `200 aquí tienes        201 creado
+400 tus datos están mal
+404 no existe          405 con ese verbo, no`,
+        subtitulos: [
+          'Los que empiezan por 2 salieron bien.',
+          'Los que empiezan por 4 son fallos de quien pide.',
+          '201 es para algo recién creado.',
+          '405: la ruta existe, pero no acepta ese verbo.',
+        ],
+      },
+      {
+        titulo: 'Leer la ruta y traducir errores',
+        codigo: `partes = "/clases/3".strip("/").split("/")   # ["clases", "3"]
+
+if len(partes) == 2 and partes[0] == "clases" and partes[1].isdigit():
+    try:
+        return 200, gimnasio.buscar(int(partes[1]))
+    except ClaseNoExiste as e:
+        return 404, {"error": str(e)}`,
+        subtitulos: [
+          'strip quita las barras de los lados y split parte la ruta.',
+          'isdigit evita que int reviente con /clases/abc.',
+          'La API no decide nada: llama al servicio y traduce sus excepciones.',
+          'str(e) saca el mensaje; e.otro_dato saca lo que la excepción guarde.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `return 200, {"error": "No existe"}     # mal: dice que todo fue bien
+return 404, {"error": "No existe"}     # bien`,
+        subtitulos: [
+          'Responder 200 con un error dentro engaña a quien llama.',
+          'El código es lo primero que mira la otra app.',
+          'Tampoco copies las reglas del servicio en la API.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `ruta = "/clases/3"
+partes = ruta.strip("/").split("/")
+clases = {3: "Yoga"}
+if len(partes) == 2 and partes[1].isdigit():
+    numero = int(partes[1])
+    if numero in clases:
+        respuesta = (200, clases[numero])
+    else:
+        respuesta = (404, "No existe")
+print(respuesta)`,
+      notas: {
+        1: 'Llega una ruta.',
+        2: 'Se parte en trozos.',
+        3: 'Las clases que hay.',
+        4: 'Dos trozos y el segundo es un número.',
+        5: 'El texto "3" pasa a ser el número 3.',
+        6: '¿Existe esa clase?',
+        7: 'Sí: 200 y la clase.',
+        10: 'Se enseña la pareja (código, datos).',
+        fin: 'Un enrutador es solo mirar los trozos de la ruta.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Qué queda en respuesta?',
+      expr: 'respuesta',
+      opciones: ['(200, "Yoga")', '(404, "No existe")', '"Yoga"'],
+      correcta: 0,
+      porque: [
+        'Sí: la clase 3 existe.',
+        'No: eso pasaría con una clase que no está.',
+        'No: se devuelve una pareja con el código delante.',
+      ],
+    },
+    guiado: {
+      enunciado: 'El gimnasio recibe reservas por POST /reservas y responde con el código que toca.',
+      codigo: `class SinCupo(Exception):
+    pass
+
+class Gimnasio:
+    def reservar(self, datos):
+        if datos["clase"] != 1:
+            raise SinCupo("Esa clase no está disponible")
+        return {"id": 1, **datos}
+
+def atender(gym, metodo, ruta, cuerpo=None):
+    partes = ruta.strip("/").split("___")
+    if partes == ["reservas"]:
+        if metodo != "___":
+            return 405, {"error": "Método no permitido"}
+        try:
+            return ___, gym.reservar(cuerpo)
+        ___ SinCupo as e:
+            return 400, {"error": str(e)}
+    return ___, {"error": "Esa ruta no existe"}`,
+      huecos: [
+        { ok: ['/'], pista: 'El signo que separa los trozos de una ruta.' },
+        { ok: ['POST'], pista: 'El verbo para crear.' },
+        { ok: ['201'], pista: 'El código de "creado".' },
+        { ok: ['except'], pista: 'La palabra que atrapa una excepción.' },
+        { ok: ['404'], pista: 'El código de "no existe".' },
+      ],
+      comprueba: 'atender(Gimnasio(), "POST", "/reservas", {"clase": 1})[0] == 201 and atender(Gimnasio(), "GET", "/reservas")[0] == 405 and atender(Gimnasio(), "POST", "/reservas", {"clase": 9})[0] == 400 and atender(Gimnasio(), "GET", "/x")[0] == 404',
+    },
+  },
 };
