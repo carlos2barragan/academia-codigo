@@ -762,4 +762,415 @@ def atender(gym, metodo, ruta, cuerpo=None):
       comprueba: 'atender(Gimnasio(), "POST", "/reservas", {"clase": 1})[0] == 201 and atender(Gimnasio(), "GET", "/reservas")[0] == 405 and atender(Gimnasio(), "POST", "/reservas", {"clase": 9})[0] == 400 and atender(Gimnasio(), "GET", "/x")[0] == 404',
     },
   },
+
+  'antojo-7': {
+    corto: 'Quién eres y qué puedes',
+    min: 14,
+    ejemplos: [
+      'ApiSegura(ServicioPedidos(RepositorioMemoria(), MENU)).manejar("GET", "/pedidos/1")',
+      'ApiSegura(ServicioPedidos(RepositorioMemoria(), MENU)).manejar("POST", "/pedidos", {"cliente": "Beto", "lineas": [{"plato": "taco", "cantidad": 1}]}, {"Authorization": "Bearer tok-ana"})',
+    ],
+    video: [
+      {
+        titulo: 'La idea: dos preguntas',
+        codigo: `¿Quién eres?              si no se sabe  ──▶ 401
+¿Puedes ver esto?         si no puedes   ──▶ 403`,
+        subtitulos: [
+          'Autenticación: saber quién pide.',
+          'Autorización: saber qué puede hacer.',
+          'En un colegio: enseñar el carné y, aparte, tener permiso para entrar al archivo.',
+        ],
+      },
+      {
+        titulo: 'El token y su huella',
+        codigo: `valor = cabeceras.get("Authorization", "")    # "Bearer abc123"
+if valor.startswith("Bearer "):
+    llave = valor[len("Bearer "):]             # "abc123"
+
+socio = SOCIOS.get(huella(llave))              # None si no existe`,
+        subtitulos: [
+          'El token llega en la cabecera Authorization, detrás de la palabra Bearer.',
+          'Un corte de texto separa la palabra del token.',
+          'Se guarda la huella (hash), nunca el token: si roban la base, no sirve.',
+          'Sin cabeceras, usa un diccionario vacío: (cabeceras or {}).',
+        ],
+      },
+      {
+        titulo: 'Permisos y de quién es',
+        codigo: `def puede_leer(usuario, ficha):
+    return usuario["rol"] == "profe" or ficha["alumno"] == usuario["nombre"]
+
+nueva = {**cuerpo, "alumno": usuario["nombre"]}`,
+        subtitulos: [
+          'Puede leerla un profe, o el dueño de la ficha.',
+          'Al crear algo, el dueño sale del token.',
+          'La última llave gana: lo que mandó el cliente queda pisado.',
+          'Primero se busca (404) y después se mira el permiso (403).',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `# mal: cualquiera cambia el número y ve lo de otro
+return 200, NOTAS[numero]
+
+# bien
+if not puede_leer(usuario, ficha):
+    return 403, {"error": "No es tuyo"}`,
+        subtitulos: [
+          'Este fallo se llama IDOR y es de los más comunes.',
+          'Estar identificado no da permiso para verlo todo.',
+          'Comprueba el dueño en cada petición de un dato.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `import hashlib
+
+def huella(llave):
+    return hashlib.sha256(llave.encode()).hexdigest()
+
+socios = {huella("abc"): "Leo"}
+cabecera = "Bearer abc"
+tipo, _, llave = cabecera.partition(" ")
+quien = socios.get(huella(llave))
+print(tipo, quien)`,
+      notas: {
+        1: 'hashlib sirve para calcular huellas.',
+        6: 'Se guarda la huella del token junto al nombre.',
+        4: 'La huella es un texto largo que no se puede deshacer.',
+        7: 'La cabecera que llega con la petición.',
+        8: 'partition separa por el primer espacio: la palabra y el token.',
+        9: 'Se calcula la huella de lo recibido y se busca.',
+        10: 'Sabemos quién es.',
+        fin: 'Comparando huellas se identifica sin guardar el token.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Qué vale quien?',
+      expr: 'quien',
+      opciones: ['"abc"', '"Leo"', 'None'],
+      correcta: 1,
+      porque: [
+        'No: "abc" es el token, no el nombre.',
+        'Sí: la huella coincide con la de Leo.',
+        'No: saldría None con un token que no está.',
+      ],
+    },
+    guiado: {
+      enunciado: 'El colegio: cada alumno ve solo su nota; la profe ve todas.',
+      codigo: `import hashlib
+
+def huella(llave):
+    return hashlib.sha256(llave.encode()).hexdigest()
+
+SESIONES = {huella("llave-leo"): {"nombre": "Leo", "rol": "alumno"},
+            huella("llave-eva"): {"nombre": "Eva", "rol": "profe"}}
+NOTAS = {1: {"alumno": "Mia", "nota": 8}}
+
+def quien_es(cabeceras):
+    valor = (cabeceras or {}).get("___", "")
+    if not valor.startswith("Bearer "):
+        return None
+    return SESIONES.get(___(valor[len("Bearer "):]))
+
+def puede_leer(usuario, ficha):
+    return usuario["rol"] == "profe" ___ ficha["alumno"] == usuario["nombre"]
+
+def ver(numero, cabeceras=None):
+    usuario = quien_es(cabeceras)
+    if usuario is None:
+        return ___, {}
+    ficha = NOTAS.get(numero)
+    if ficha is None:
+        return 404, {}
+    if not puede_leer(usuario, ficha):
+        return ___, {}
+    return 200, ficha`,
+      huecos: [
+        { ok: ['Authorization'], pista: 'El nombre de la cabecera donde viaja el token.' },
+        { ok: ['huella'], pista: 'No se busca el token, sino su...' },
+        { ok: ['or'], pista: 'Basta con que se cumpla una de las dos.' },
+        { ok: ['401'], pista: '"No sé quién eres".' },
+        { ok: ['403'], pista: '"Sé quién eres, pero no es tuyo".' },
+      ],
+      comprueba: 'ver(1)[0] == 401 and ver(1, {"Authorization": "Bearer llave-leo"})[0] == 403 and ver(1, {"Authorization": "Bearer llave-eva"})[0] == 200 and ver(7, {"Authorization": "Bearer llave-eva"})[0] == 404',
+    },
+  },
+
+  'antojo-8': {
+    corto: 'Errores y páginas',
+    min: 14,
+    ejemplos: ['paginar(list(range(1, 8)), pagina=3, tam=3)', 'atender(lambda: 1 / 0, [])', 'listar_pedidos([1, 2, 3], "pagina=2&tam=2")'],
+    video: [
+      {
+        titulo: 'La idea: un solo mostrador de quejas',
+        codigo: `TABLA = {FotoNoExiste: (404, "no_existe"),
+         SinEspacio: (413, "sin_espacio")}
+
+for clase, (numero, nombre) in TABLA.items():
+    if isinstance(error, clase):
+        return numero, {"error": {"codigo": nombre, "mensaje": str(error)}}`,
+        subtitulos: [
+          'Una tabla dice qué código le toca a cada error conocido.',
+          'Así todas las respuestas de error tienen la misma forma.',
+          'items() recorre la tabla; isinstance busca la que encaja.',
+        ],
+      },
+      {
+        titulo: 'Lo inesperado',
+        codigo: `diario.append(repr(error))     # el detalle, para el equipo
+return 500, {"error": {"codigo": "interno", "mensaje": "Algo falló"}}
+
+def con_red(tarea):
+    try:
+        return tarea()
+    except Exception as error:
+        return responder(error)`,
+        subtitulos: [
+          'Un error que no está en la tabla es culpa nuestra: 500.',
+          'repr guarda el tipo y el mensaje en el registro.',
+          'Al cliente no se le enseñan detalles internos.',
+          'La tarea se pasa sin llamarla y se ejecuta dentro del try.',
+        ],
+      },
+      {
+        titulo: 'Repartir en páginas',
+        codigo: `inicio = (pagina - 1) * tam
+trozo = fotos[inicio:inicio + tam]
+paginas = (len(fotos) + tam - 1) // tam      # hacia arriba
+tam = min(tam, 20)                           # un tope
+datos = dict(parse_qsl("pagina=2&tam=5"))    # {"pagina": "2", "tam": "5"}`,
+        subtitulos: [
+          'La página 1 empieza en el 0, la 2 después de tam elementos.',
+          'Cortar una lista fuera de rango no falla: da lo que haya.',
+          'El tope se aplica antes de cortar. Una página o tamaño menor que 1 se rechaza.',
+          'Lo que viene en la dirección es texto: hay que pasarlo con int.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `int("dos")       # ValueError
+
+try:
+    pagina = int(datos.get("pagina", 1))
+except ValueError:
+    raise DatoRaro("la página es un número")`,
+        subtitulos: [
+          'Convertir sin cuidado un texto del usuario revienta con un 500.',
+          'Atrapa el ValueError y lánzalo como un error tuyo, que es un 400.',
+          'Y no olvides el tope: sin él, alguien pide un millón de filas.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `fotos = ["a", "b", "c", "d", "e"]
+pagina = 3
+por_pagina = 2
+inicio = (pagina - 1) * por_pagina
+trozo = fotos[inicio:inicio + por_pagina]
+paginas = (len(fotos) + por_pagina - 1) // por_pagina
+print(trozo, paginas)`,
+      notas: {
+        1: 'Cinco fotos.',
+        2: 'Piden la tercera página.',
+        3: 'De dos en dos.',
+        4: 'Antes de la página 3 van 4 fotos: se empieza en la posición 4.',
+        5: 'Se corta desde ahí; solo queda una.',
+        6: '5 fotos de 2 en 2 son 3 páginas.',
+        7: 'La última página va incompleta.',
+        fin: 'Esto es paginar: calcular dónde empezar y cortar.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Qué hay en trozo?',
+      expr: 'trozo',
+      opciones: ['["e"]', '["c", "d"]', '[]'],
+      correcta: 0,
+      porque: [
+        'Sí: la tercera página solo tiene la quinta foto.',
+        'No: esa es la página 2.',
+        'No: todavía queda una foto.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Un álbum en línea: errores desde un solo sitio y fotos por hojas, como mucho 20.',
+      codigo: `from urllib.parse import parse_qsl
+
+class SinEspacio(Exception):
+    pass
+
+TABLA = {SinEspacio: (413, "sin_espacio")}
+
+def responder(error, diario):
+    for clase, (numero, nombre) in TABLA.___():
+        if isinstance(error, ___):
+            return numero, nombre
+    diario.append(___(error))
+    return ___, "interno"
+
+def hoja(fotos, direccion):
+    datos = dict(parse_qsl(direccion))
+    pagina = int(datos.get("pagina", 1))
+    tam = ___(int(datos.get("tam", 2)), 20)
+    inicio = (pagina - 1) * tam
+    return fotos[inicio:inicio + tam]`,
+      huecos: [
+        { ok: ['items'], pista: 'Da cada pareja de llave y valor.' },
+        { ok: ['clase'], pista: 'La llave de la tabla en esta vuelta.' },
+        { ok: ['repr'], pista: 'La función que muestra el tipo y el mensaje.' },
+        { ok: ['500'], pista: 'Fallo del servidor.' },
+        { ok: ['min'], pista: 'El más pequeño de los dos pone el tope.' },
+      ],
+      comprueba: 'responder(SinEspacio(), []) == (413, "sin_espacio") and (lambda d: responder(KeyError("x"), d) == (500, "interno") and "KeyError" in d[0])([]) and hoja(list(range(30)), "tam=99") == list(range(20)) and hoja([1, 2, 3], "pagina=2") == [3]',
+    },
+  },
+
+  'antojo-9': {
+    corto: 'Puertos y adaptadores',
+    min: 12,
+    ejemplos: [
+      'ServicioCobro(AdaptadorBancoBarrio(BancoBarrioSDK())).pagar({"id": 7, "total": 12500, "estado": "nuevo"})',
+      'ServicioCobro(AdaptadorPagoRapido(PagoRapidoSDK())).pagar({"id": 8, "total": 12500, "estado": "nuevo"})',
+      'ServicioCobro(AdaptadorPagoRapido(PagoRapidoSDK())).pagar({"id": 9, "total": 150000, "estado": "nuevo"})',
+    ],
+    video: [
+      {
+        titulo: 'La idea: el adaptador de enchufe',
+        codigo: `negocio ──▶ avisar(destino, texto) ──┬──▶ AdaptadorSMS    ──▶ SDK de SMS
+             (el puerto)            └──▶ AdaptadorCorreo ──▶ SDK de correo`,
+        subtitulos: [
+          'De viaje no cambias tu cargador: usas un adaptador.',
+          'El negocio define el enchufe que quiere: eso es el puerto.',
+          'Cada proveedor tiene un adaptador que traduce.',
+          'Cambiar de proveedor es cambiar una pieza.',
+        ],
+      },
+      {
+        titulo: 'Traducir en el adaptador',
+        codigo: `class AdaptadorSMS:
+    def __init__(self, sdk):
+        self.sdk = sdk
+
+    def avisar(self, destino, texto):
+        r = self.sdk.send(destino, texto)
+        return {"ok": r["result"] == "SENT", "id": r["ref"]}`,
+        subtitulos: [
+          'El adaptador llama al proveedor con sus nombres y sus unidades.',
+          'Aquí se convierte lo que haga falta: minutos a segundos, centavos a pesos.',
+          'Si devuelve dos cosas: estado, folio = sdk.mandar(...).',
+          'Todos los adaptadores responden con la misma forma.',
+        ],
+      },
+      {
+        titulo: 'El negocio solo conoce el puerto',
+        codigo: `class Recordatorios:
+    def __init__(self, canal):
+        self.canal = canal
+
+    def recordar(self, socio):
+        r = self.canal.avisar(socio["contacto"], "Hoy hay clase")
+        if not r["ok"]:
+            raise NoSeEnvio("El canal lo rechazó")
+        return {**socio, "aviso": r["id"]}`,
+        subtitulos: [
+          'El servicio recibe un canal y no sabe cuál es.',
+          'Si el proveedor dice que no, se lanza un error propio del negocio.',
+          'Se devuelve una copia con los datos nuevos: el original no cambia.',
+          'Para probar, le pasas un canal falso que no envía nada.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `# mal: el negocio llama al SDK
+self.sdk.send(destino, texto)
+
+# bien: llama al puerto
+self.canal.avisar(destino, texto)`,
+        subtitulos: [
+          'Si el SDK aparece en el negocio, cambiar de proveedor toca todo.',
+          'Otro clásico: dar por bueno el envío sin mirar la respuesta.',
+          'Y olvidar convertir las unidades que pide cada proveedor.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `class AvisoFalso:
+    def __init__(self):
+        self.enviados = []
+
+    def avisar(self, quien, texto):
+        self.enviados.append((quien, texto))
+        return True
+
+def recordar(canal):
+    return canal.avisar("Leo", "Hoy hay clase")
+
+aviso = AvisoFalso()
+ok = recordar(aviso)
+print(ok, aviso.enviados)`,
+      notas: {
+        12: 'Creamos un canal de mentira.',
+        3: 'Empieza sin envíos.',
+        13: 'El negocio recibe el canal.',
+        10: 'Solo usa avisar: no sabe qué hay detrás.',
+        6: 'El falso apunta lo que le piden.',
+        7: 'Dice que salió bien.',
+        14: 'Podemos comprobar qué se habría enviado.',
+        fin: 'Probado sin mandar ningún mensaje real.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Cuántos envíos apuntó el canal falso?',
+      expr: 'len(aviso.enviados)',
+      opciones: ['0', '1', '2'],
+      correcta: 1,
+      porque: [
+        'No: recordar llamó a avisar.',
+        'Sí: una llamada, un apunte.',
+        'No: solo se llamó una vez.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Dos proveedores de avisos distintos detrás del mismo puerto: avisar(destino, texto, minutos).',
+      codigo: `class CorreoSDK:          # de otra empresa: mandar devuelve (estado, folio); 200 es éxito
+    def mandar(self, buzon, mensaje, horas):
+        return (200, "C-1") if "@" in buzon else (550, "")
+
+class SMSSDK:             # de otra empresa: quiere segundos
+    def send(self, phone, text, seconds):
+        return {"result": "SENT", "ref": "S-" + str(seconds)}
+
+class AdaptadorCorreo:
+    def __init__(self, sdk):
+        self.sdk = sdk
+
+    def avisar(self, destino, texto, minutos):
+        estado, folio = self.sdk.___(destino, texto, minutos / 60)
+        return {"ok": estado == ___, "id": folio or None}
+
+class AdaptadorSMS:
+    def __init__(self, sdk):
+        self.sdk = sdk
+
+    def avisar(self, destino, texto, minutos):
+        r = self.sdk.send(destino, texto, minutos ___ 60)
+        return {"ok": r["result"] == "SENT", "id": r["___"]}
+
+class Recordatorios:
+    def __init__(self, canal):
+        self.canal = canal
+
+    def recordar(self, socio):
+        r = self.canal.___(socio["contacto"], "Hoy hay clase", 30)
+        return {**socio, "aviso": r["id"]}`,
+      huecos: [
+        { ok: ['mandar'], pista: 'El nombre que usa el SDK de correo.' },
+        { ok: ['200'], pista: 'El estado de éxito de ese proveedor.' },
+        { ok: ['*'], pista: 'De minutos a segundos.' },
+        { ok: ['ref'], pista: 'La llave donde SMS pone su referencia.' },
+        { ok: ['avisar'], pista: 'El método del puerto, no el de un SDK.' },
+      ],
+      comprueba: 'Recordatorios(AdaptadorCorreo(CorreoSDK())).recordar({"contacto": "a@b.com"})["aviso"] == "C-1" and AdaptadorSMS(SMSSDK()).avisar("555", "x", 2) == {"ok": True, "id": "S-120"} and AdaptadorCorreo(CorreoSDK()).avisar("mal", "x", 2) == {"ok": False, "id": None}',
+    },
+  },
 };
