@@ -1173,4 +1173,410 @@ class Recordatorios:
       comprueba: 'Recordatorios(AdaptadorCorreo(CorreoSDK())).recordar({"contacto": "a@b.com"})["aviso"] == "C-1" and AdaptadorSMS(SMSSDK()).avisar("555", "x", 2) == {"ok": True, "id": "S-120"} and AdaptadorCorreo(CorreoSDK()).avisar("mal", "x", 2) == {"ok": False, "id": None}',
     },
   },
+
+  'antojo-10': {
+    corto: 'Cobrar una sola vez',
+    min: 15,
+    ejemplos: [
+      'CobradorIdempotente(sqlite3.connect(":memory:"), PasarelaFalsa()).pagar("k-1", 7, 9000)',
+      '[c := CobradorIdempotente(sqlite3.connect(":memory:"), PasarelaFalsa()), c.pagar("k-1", 7, 9000), c.pagar("k-1", 7, 9000), c.pasarela.cargos][1:]',
+    ],
+    video: [
+      {
+        titulo: 'La idea: repetir sin repetir el efecto',
+        codigo: `enviar regalo (clave "abc")   ──▶ se envía
+enviar regalo (clave "abc")   ──▶ "ya está": la misma respuesta`,
+        subtitulos: [
+          'La señal se corta y la app vuelve a mandar lo mismo.',
+          'Como el botón del ascensor: pulsarlo dos veces no llama a dos.',
+          'La app manda una clave única por cada intención.',
+          'Con la misma clave, se devuelve lo de antes sin volver a hacerlo.',
+        ],
+      },
+      {
+        titulo: 'Reservar la clave',
+        codigo: `con.execute("CREATE TABLE usados (codigo TEXT PRIMARY KEY)")
+
+try:
+    with con:
+        con.execute("INSERT INTO usados VALUES (?)", (codigo,))
+except sqlite3.IntegrityError:
+    ...   # ya existía`,
+        subtitulos: [
+          'PRIMARY KEY no deja entrar dos veces el mismo valor.',
+          'El segundo intento lanza sqlite3.IntegrityError.',
+          'Se reserva antes de hacer la acción: así dos a la vez no la hacen dos veces.',
+        ],
+      },
+      {
+        titulo: 'Firma, respuesta y fallos',
+        codigo: `firma = para + ":" + regalo                 # qué se pidió
+texto = json.dumps({"numero": 4})            # guardar
+json.loads(texto)                            # recuperar
+
+try:
+    enviar()
+except Exception:
+    con.execute("DELETE FROM envios WHERE clave = ?", (clave,))
+    raise`,
+        subtitulos: [
+          'Misma clave con otra firma: alguien la está usando mal, es un error.',
+          'Reservada pero sin respuesta: otro intento sigue en marcha.',
+          'La respuesta se guarda como texto para repetirla igual.',
+          'Si la acción revienta, se borra la reserva y raise relanza el error.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `cobrar()                 # mal: primero cobra...
+guardar_clave()          # ...y después apunta
+
+guardar_clave()          # bien: primero reserva
+cobrar()`,
+        subtitulos: [
+          'Si cobras antes de apuntar, dos peticiones a la vez cobran dos veces.',
+          'Reserva primero y completa la respuesta después.',
+          'Otro clásico: no liberar la clave cuando el cobro falla.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `import sqlite3
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE usados (codigo TEXT PRIMARY KEY)")
+veces = []
+for codigo in ["A1", "A1"]:
+    try:
+        con.execute("INSERT INTO usados VALUES (?)", (codigo,))
+        veces.append("entra")
+    except sqlite3.IntegrityError:
+        veces.append("repetido")
+print(veces)`,
+      notas: {
+        1: 'Se carga sqlite3.',
+        2: 'Base en memoria.',
+        3: 'El código es la llave principal: no admite repetidos.',
+        4: 'Apuntaremos lo que pasa.',
+        5: 'El mismo código llega dos veces.',
+        6: 'Intentamos reservarlo.',
+        7: 'La primera vez entra; la segunda lanza IntegrityError.',
+        8: 'Solo se llega aquí si se pudo insertar.',
+        9: 'La base avisa de que ya existía.',
+        10: 'Lo tratamos como repetido.',
+        11: 'Se ve el resultado de las dos vueltas.',
+        fin: 'La base de datos hace de portero contra los repetidos.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Qué hay en veces?',
+      expr: 'veces',
+      opciones: ['["entra", "entra"]', '["entra", "repetido"]', '["repetido", "repetido"]'],
+      correcta: 1,
+      porque: [
+        'No: la llave principal no deja entrar dos iguales.',
+        'Sí: la segunda vez saltó el IntegrityError.',
+        'No: la primera vez el código no existía.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Una tienda de regalos: con la misma clave, el regalo se envía una sola vez.',
+      codigo: `import json
+import sqlite3
+
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE envios (clave TEXT ___, firma TEXT, respuesta TEXT)")
+enviados = []
+
+def enviar_regalo(clave, para):
+    try:
+        with con:
+            con.execute("INSERT INTO envios (clave, firma) VALUES (?, ?)", (clave, para))
+    except sqlite3.___:
+        firma, respuesta = con.execute(
+            "SELECT firma, respuesta FROM envios WHERE clave = ?", (clave,)).fetchone()
+        if firma != para:
+            return "esa clave era de otro regalo"
+        return json.___(respuesta)
+    enviados.append(para)
+    respuesta = {"numero": len(enviados)}
+    with con:
+        con.execute("UPDATE envios SET respuesta = ? WHERE clave = ?", (json.___(respuesta), clave))
+    return respuesta`,
+      huecos: [
+        { ok: ['PRIMARY KEY'], pista: 'Dos palabras: la llave principal.' },
+        { ok: ['IntegrityError'], pista: 'El error de una regla de la base incumplida.' },
+        { ok: ['loads'], pista: 'De texto a diccionario.' },
+        { ok: ['dumps'], pista: 'De diccionario a texto.' },
+      ],
+      comprueba: 'enviar_regalo("k1", "Leo") == {"numero": 1} and enviar_regalo("k1", "Leo") == {"numero": 1} and enviados == ["Leo"] and enviar_regalo("k1", "Eva") == "esa clave era de otro regalo"',
+    },
+  },
+
+  'antojo-11': {
+    corto: 'Colas y eventos',
+    min: 14,
+    ejemplos: [
+      'Cola().procesar()',
+      '[c := Cola(), c.suscribir("pedido_pagado", print), c.publicar("pedido_pagado", {"id": 7}), c.procesar()][-1]',
+    ],
+    video: [
+      {
+        titulo: 'La idea: la bandeja de pendientes',
+        codigo: `subir foto ──▶ anunciar "foto_subida" ──▶ responde ya
+                        │
+                        ▼
+                   [ pendientes ] ──▶ miniatura, correo...`,
+        subtitulos: [
+          'El cliente no espera a que se haga todo.',
+          'Se anuncia lo que pasó (un evento) y se atiende después.',
+          'Si el correo se cae, la foto se sube igual.',
+        ],
+      },
+      {
+        titulo: 'Apuntarse y anunciar',
+        codigo: `oyentes = {}
+oyentes.setdefault("foto_subida", []).append(miniatura)
+
+for funcion in oyentes.get("foto_subida", []):
+    pendientes.append((funcion, foto, 0))      # aún no se llama`,
+        subtitulos: [
+          'setdefault crea la lista la primera vez y la devuelve siempre.',
+          'Anunciar solo deja trabajos en la cola: no ejecuta nada.',
+          'Cada trabajo apunta cuántas veces se ha intentado.',
+          'Si nadie se apuntó, no pasa nada.',
+        ],
+      },
+      {
+        titulo: 'Atender en orden',
+        codigo: `from collections import deque
+
+turnos = deque(["a", "b"])
+turnos.append("c")        # entra por el final
+turnos.popleft()          # sale "a", el más antiguo
+
+while turnos:             # mientras quede algo
+    ...`,
+        subtitulos: [
+          'deque es una fila: se entra por detrás y se sale por delante.',
+          'Cada trabajo se hace dentro de un try, para que un fallo no pare la fila.',
+          'Si falla y quedan intentos, vuelve al final.',
+          'Si no quedan, se aparta a una lista con str(error), para revisarlo.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `except Exception:
+    turnos.append(trabajo)       # mal: si falla siempre, no termina nunca`,
+        subtitulos: [
+          'Reintentar sin límite deja la cola dando vueltas para siempre.',
+          'Cuenta los intentos y pon un máximo: 3 intentos son 3 llamadas en total.',
+          'Y recuerda: un mensaje puede llegar dos veces; atenderlo no debe duplicar nada.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `from collections import deque
+cola = deque([("foto1", 0), ("rota", 0)])
+apartadas = []
+while cola:
+    nombre, intentos = cola.popleft()
+    if nombre == "rota" and intentos < 1:
+        cola.append((nombre, intentos + 1))
+    elif nombre == "rota":
+        apartadas.append(nombre)
+print(apartadas)`,
+      notas: {
+        1: 'deque es la fila.',
+        2: 'Dos trabajos, con 0 intentos.',
+        3: 'Aquí irá lo que no se pueda hacer.',
+        4: 'Se repite mientras quede algo.',
+        5: 'Sale el primero de la fila.',
+        6: '¿Falló y le queda otra oportunidad?',
+        7: 'Vuelve al final, con un intento más.',
+        8: 'Si ya no le quedan...',
+        9: '...se aparta.',
+        10: 'La buena salió; la rota quedó apartada.',
+        fin: 'Ningún trabajo se pierde y la cola termina.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Qué queda en apartadas?',
+      expr: 'apartadas',
+      opciones: ['["rota"]', '["rota", "rota"]', '[]'],
+      correcta: 0,
+      porque: [
+        'Sí: se reintentó una vez y después se apartó una sola vez.',
+        'No: el primer fallo solo la devuelve a la fila.',
+        'No: la rota agotó sus intentos.',
+      ],
+    },
+    guiado: {
+      enunciado: 'La impresora del estudio: tres intentos por foto y las que no salen se apartan.',
+      codigo: `from collections import deque
+
+avisos = {}                       # aviso -> funciones apuntadas
+
+def apuntar(aviso, funcion):
+    avisos.___(aviso, []).append(funcion)
+
+impresora = deque(["boda", "rota", "perro"])
+impresas, apartadas, fallos = [], [], {}
+
+def imprimir(foto):
+    if foto == "rota":
+        raise ValueError("archivo dañado")
+    impresas.append(foto)
+
+while impresora:
+    foto = impresora.___()
+    try:
+        imprimir(foto)
+    except Exception as error:
+        fallos[foto] = fallos.get(foto, 0) + 1
+        if fallos[foto] < ___:
+            impresora.___(foto)
+        else:
+            apartadas.append((foto, ___(error)))
+
+apuntar("impresa", print)`,
+      huecos: [
+        { ok: ['setdefault'], pista: 'Crea la lista si no existía y la devuelve.' },
+        { ok: ['popleft'], pista: 'Saca el primero de la fila.' },
+        { ok: ['3'], pista: 'El máximo de intentos.' },
+        { ok: ['append'], pista: 'Vuelve al final de la fila.' },
+        { ok: ['str'], pista: 'El texto del error.' },
+      ],
+      comprueba: 'impresas == ["boda", "perro"] and apartadas == [("rota", "archivo dañado")] and fallos["rota"] == 3 and len(avisos["impresa"]) == 1',
+    },
+  },
+
+  'antojo-12': {
+    corto: 'Caché y límites',
+    min: 14,
+    ejemplos: [
+      'CacheTTL(30, Reloj()).obtener("menu", lambda: "tacos")',
+      '[li := Limitador(2, 60, Reloj()), li.permitir("ana"), li.permitir("ana"), li.permitir("ana")][1:]',
+      'ver_menu("ana", Limitador(2, 60, Reloj()), CacheTTL(30, Reloj()), lambda: ["taco"])',
+    ],
+    video: [
+      {
+        titulo: 'La idea: no repetir trabajo ni dejar abusar',
+        codigo: `500 personas preguntan el tiempo en Lima
+la 1.ª ──▶ se consulta y se apunta
+las 499 ──▶ se lee el apunte`,
+        subtitulos: [
+          'Una caché es un apunte para no calcular lo mismo otra vez.',
+          'El límite de peticiones frena a quien pide sin parar.',
+          'Los dos protegen a lo que hay detrás.',
+        ],
+      },
+      {
+        titulo: 'Caché con caducidad',
+        codigo: `guardado[ciudad] = (dato, reloj() + 600)     # dato y hora en que caduca
+
+dato, caduca = guardado[ciudad]
+if reloj() < caduca:
+    return dato                    # sigue fresco
+
+guardado.pop(ciudad, None)         # olvidarlo, exista o no`,
+        subtitulos: [
+          'TTL es el tiempo de vida: pasado ese tiempo, se vuelve a consultar.',
+          'La consulta es una función: se llama solo si hace falta.',
+          'Si el dato cambia antes, se invalida (se olvida).',
+          'El reloj se pasa desde fuera: en las pruebas se mueve a mano.',
+        ],
+      },
+      {
+        titulo: 'Ventana deslizante',
+        codigo: `horas = marcas.setdefault(usuario, deque())
+while horas and ahora - horas[0] >= 30:
+    horas.popleft()               # estas ya no cuentan
+if len(horas) >= 2:
+    return False                  # se pasó
+horas.append(ahora)`,
+        subtitulos: [
+          'Se guarda la hora de cada petición, por persona.',
+          'Primero se tiran las que salieron de la ventana.',
+          'Si aún quedan demasiadas, se rechaza con un 429.',
+          'Las rechazadas no se apuntan.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `obtener("lima", consultar())     # mal: consulta siempre
+obtener("lima", consultar)       # bien: la caché decide`,
+        subtitulos: [
+          'Con paréntesis, la consulta se hace antes de mirar la caché.',
+          'Se pasa la función y la llama la caché solo cuando toca.',
+          'No pongas en caché lo que debe ser exacto al instante, como un saldo.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `from collections import deque
+horas = deque([0, 3, 9])
+ahora = 12
+ventana = 10
+while horas and ahora - horas[0] >= ventana:
+    horas.popleft()
+puede = len(horas) < 3
+print(list(horas), puede)`,
+      notas: {
+        1: 'deque permite sacar por delante.',
+        2: 'Tres peticiones: en los segundos 0, 3 y 9.',
+        3: 'Ahora es el segundo 12.',
+        4: 'Solo cuentan los últimos 10 segundos.',
+        5: '¿La más antigua tiene 10 segundos o más?',
+        6: 'La del segundo 0 sale de la ventana.',
+        7: 'Quedan 2, menos que el máximo de 3.',
+        8: 'Puede pedir.',
+        fin: 'La ventana se mueve con el tiempo.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Qué peticiones siguen contando?',
+      expr: 'list(horas)',
+      opciones: ['[9]', '[3, 9]', '[0, 3, 9]'],
+      correcta: 1,
+      porque: [
+        'No: la del 3 tiene 9 segundos, menos que 10.',
+        'Sí: solo salió la del segundo 0.',
+        'No: la del 0 ya tiene 12 segundos.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Una caché del tiempo por ciudad y un timbre que solo suena 2 veces cada 30 segundos.',
+      codigo: `apuntes = {}            # ciudad -> (dato, hora en que caduca)
+
+def tiempo_en(ciudad, consultar, ahora):
+    if ciudad in apuntes:
+        dato, caduca = apuntes[ciudad]
+        if ahora ___ caduca:
+            return dato
+    dato = ___
+    apuntes[ciudad] = (dato, ahora + ___)      # dura 600 segundos
+    return dato
+
+def borrar(ciudad):
+    apuntes.___(ciudad, None)
+
+timbres = []
+
+def tocar(ahora):
+    while timbres and ahora - timbres[0] >= 30:
+        timbres.pop(0)
+    if len(timbres) >= 2:
+        return ___
+    timbres.append(ahora)
+    return 200`,
+      huecos: [
+        { ok: ['<'], pista: 'Sirve mientras no haya llegado la hora de caducar.' },
+        { ok: ['consultar()'], pista: 'Ahora sí hay que llamar a la función.' },
+        { ok: ['600'], pista: 'Cuántos segundos dura.' },
+        { ok: ['pop'], pista: 'Quita una llave del diccionario sin fallar si no está.' },
+        { ok: ['429'], pista: '"Demasiadas peticiones".' },
+      ],
+      comprueba: 'tiempo_en("Lima", lambda: "sol", 0) == "sol" and tiempo_en("Lima", lambda: "lluvia", 599) == "sol" and tiempo_en("Lima", lambda: "lluvia", 600) == "lluvia" and borrar("Lima") is None and "Lima" not in apuntes and [tocar(0), tocar(1), tocar(2), tocar(30)] == [200, 200, 429, 200]',
+    },
+  },
 };
