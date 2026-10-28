@@ -1855,4 +1855,147 @@ abrir("comedor", comedor)`,
       comprueba: 'entrada("/secretaria/1", {"Authorization": "Bearer pase-leo", "x-alumno": "Directora"}) == (200, {"hola": "Leo"}) and entrada("/comedor", {"Authorization": "Bearer pase-leo"})[0] == 503 and entrada("/x", {"Authorization": "Bearer pase-leo"})[0] == 404 and entrada("/secretaria")[0] == 401',
     },
   },
+
+  'antojo-15': {
+    corto: 'Orquestarlo todo',
+    min: 20,
+    ejemplos: [
+      'hacer_pedido(Antojo(PasarelaFalsa()), "tok-ana", PEDIDO_DEMO, "k1")',
+      'hacer_pedido(Antojo(PasarelaFalsa()), "robado", PEDIDO_DEMO, "k2")',
+    ],
+    video: [
+      {
+        titulo: 'La idea: el director de orquesta',
+        codigo: `reservar una habitación:
+  ¿quién es?  ¿abusa?  ¿repetida?
+  validar y calcular ──▶ apuntar "pendiente" ──▶ cobrar ──▶ avisar`,
+        subtitulos: [
+          'El director no toca ningún instrumento: marca el orden.',
+          'Cada pieza ya sabe hacer lo suyo.',
+          'La función decide el orden y qué pasa cuando algo falla.',
+          'Lo barato se comprueba primero.',
+        ],
+      },
+      {
+        titulo: 'La clave repetida',
+        codigo: `llave = (huesped, clave)
+firma = repr(datos)
+previo = claves.get(llave)
+
+if previo and previo["firma"] != firma:
+    return 409, {"error": "Esa clave era de otra reserva"}
+if previo and previo["respuesta"]:
+    return previo["respuesta"]`,
+        subtitulos: [
+          'La llave lleva a la persona: nadie lee la respuesta de otro.',
+          '409 significa conflicto: la misma clave para otra cosa.',
+          'Si ya hay respuesta, se devuelve tal cual.',
+          'Si hay apunte sin respuesta, no se crea otra reserva: solo se vuelve a cobrar.',
+        ],
+      },
+      {
+        titulo: 'Cobrar con protección',
+        codigo: `try:
+    pago = guardia.llamar(lambda: insistir(
+        lambda: banco.cobrar(referencia, total), 3, esperar))
+except (SinRespuesta, Cortado):
+    return 503, {"error": "Reintenta en un momento", "reserva": numero}`,
+        subtitulos: [
+          'lambda crea una función sin ejecutarla: se entrega la acción.',
+          'Primero el cortacircuitos, dentro los reintentos, dentro el cobro.',
+          'Entre paréntesis se pueden atrapar dos errores a la vez.',
+          'Si no se pudo cobrar, no se guarda respuesta: se podrá reintentar.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `cobrar()                       # mal: si se corta aquí,
+guardar_reserva()              # cobraste sin dejar rastro
+
+guardar_reserva("pendiente")   # bien: primero queda apuntada
+cobrar()`,
+        subtitulos: [
+          'Se guarda como pendiente antes de hablar con el banco.',
+          'Después se cambia a pagada o rechazada y se guarda el cambio.',
+          'El aviso a los demás se publica solo si se pagó.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `guardadas = {}
+pasos = []
+for intento in ["primero", "repetido"]:
+    clave = "k1"
+    if clave in guardadas:
+        pasos.append("respuesta guardada")
+    else:
+        pasos.append("cobrar")
+        guardadas[clave] = (201, "reserva 1")
+print(pasos)`,
+      notas: {
+        1: 'Las respuestas que ya dimos, por clave.',
+        2: 'Apuntaremos lo que se hace.',
+        3: 'La misma petición llega dos veces.',
+        4: 'Las dos con la misma clave.',
+        5: '¿Ya se atendió?',
+        6: 'Sí: se repite la respuesta.',
+        8: 'No: se hace el trabajo.',
+        9: 'Y se guarda la respuesta.',
+        10: 'Solo se cobró una vez.',
+        fin: 'La orquestación también cuida las repeticiones.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Qué hay en pasos?',
+      expr: 'pasos',
+      opciones: ['["cobrar", "cobrar"]', '["cobrar", "respuesta guardada"]', '["respuesta guardada"]'],
+      correcta: 1,
+      porque: [
+        'No: la segunda vez la clave ya estaba.',
+        'Sí: se cobra una vez y luego se repite la respuesta.',
+        'No: la primera vez no había nada guardado.',
+      ],
+    },
+    guiado: {
+      enunciado: 'El hotel: si el banco no contesta, la reserva queda pendiente y al reintentar es la misma.',
+      codigo: `class SinBanco(Exception):
+    pass
+
+SESIONES = {"pase-eva": "Eva"}
+reservas = {}       # número -> reserva
+claves = {}         # (huésped, clave) -> {"numero": ..., "respuesta": ...}
+
+def reservar(pase, noches, clave, cobrar):
+    huesped = SESIONES.get(pase)
+    if huesped is None:
+        return ___, None
+    llave = (huesped, ___)
+    previo = claves.get(llave)
+    if previo and previo["respuesta"]:
+        return previo["___"]
+    if previo is None:
+        numero = len(reservas) + 1
+        reservas[numero] = {"huesped": huesped, "noches": noches, "estado": "___"}
+        previo = claves[llave] = {"numero": numero, "respuesta": None}
+    reserva = reservas[previo["numero"]]
+    try:
+        pagado = cobrar(noches * 5000)
+    except SinBanco:
+        return ___, reserva
+    reserva["estado"] = "pagada" if pagado else "rechazada"
+    previo["respuesta"] = (201 if pagado else 402), reserva
+    return previo["respuesta"]
+
+def banco_caido(centavos):
+    raise SinBanco()`,
+      huecos: [
+        { ok: ['401'], pista: 'No se sabe quién es.' },
+        { ok: ['clave'], pista: 'La llave es la pareja de persona y...' },
+        { ok: ['respuesta'], pista: 'Lo que se guardó la primera vez.' },
+        { ok: ['pendiente'], pista: 'El estado antes de cobrar.' },
+        { ok: ['503'], pista: '"Ahora no se puede".' },
+      ],
+      comprueba: 'reservar("pase-eva", 2, "k1", banco_caido)[0] == 503 and reservar("pase-eva", 2, "k1", lambda c: True)[0] == 201 and len(reservas) == 1 and reservar("pase-eva", 2, "k1", banco_caido)[0] == 201 and reservar("nadie", 1, "k2", banco_caido)[0] == 401',
+    },
+  },
 };
