@@ -1579,4 +1579,280 @@ def tocar(ahora):
       comprueba: 'tiempo_en("Lima", lambda: "sol", 0) == "sol" and tiempo_en("Lima", lambda: "lluvia", 599) == "sol" and tiempo_en("Lima", lambda: "lluvia", 600) == "lluvia" and borrar("Lima") is None and "Lima" not in apuntes and [tocar(0), tocar(1), tocar(2), tocar(30)] == [200, 200, 429, 200]',
     },
   },
+
+  'antojo-13': {
+    corto: 'Reintentar y cortar',
+    min: 15,
+    ejemplos: ['reintentar(lambda: "ok", 3, print)', 'reintentar(proveedor_caido, 3, print)', 'Circuito(2, 30, Reloj()).llamar(lambda: "ok")'],
+    video: [
+      {
+        titulo: 'La idea: insistir con educación',
+        codigo: `llamas y no contestan
+  esperas 1 s, vuelves a llamar
+  esperas 2 s, vuelves a llamar
+  esperas 4 s... y lo dejas`,
+        subtitulos: [
+          'Un fallo temporal puede arreglarse solo: vale la pena repetir.',
+          'Cada espera es el doble: así no ahogas al otro.',
+          'Un "no" definitivo no se reintenta.',
+        ],
+      },
+      {
+        titulo: 'Reintentar',
+        codigo: `for n in range(3):            # n = 0, 1, 2
+    try:
+        return imprimir()
+    except SinPapel:
+        if n == 2:
+            raise             # era el último
+        esperar(5 * 2 ** n)   # 5, 10`,
+        subtitulos: [
+          'return sale de la función en cuanto algo va bien.',
+          '2 ** n es 1, 2, 4... y se multiplica por la espera inicial.',
+          'raise a secas vuelve a lanzar el error. En el último intento no se espera.',
+          'Solo se atrapa el error temporal: los demás salen a la primera.',
+        ],
+      },
+      {
+        titulo: 'El cortacircuitos',
+        codigo: `CERRADO ── 3 fallos seguidos ──▶ ABIERTO (falla al instante)
+ABIERTO ── pasa la pausa ──▶ una prueba
+     bien ──▶ CERRADO        mal ──▶ ABIERTO otra vez
+
+if abierto_desde is not None and reloj() - abierto_desde < pausa:
+    raise Cortado("ni lo intento")`,
+        subtitulos: [
+          'Si el proveedor está caído, dejar de llamarlo protege a los dos.',
+          'Se apunta cuántos fallos van seguidos y desde cuándo está abierto.',
+          'None significa cerrado: todo normal.',
+          'Si la prueba tras la pausa falla, se apunta la hora de nuevo. El error siempre se relanza.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `fallos += 1            # al fallar
+# ...y nunca volver a cero
+
+fallos = 0             # al salir bien
+abierto_desde = None`,
+        subtitulos: [
+          'Si un éxito no pone los fallos a cero, se abre con fallos sueltos.',
+          'Se cuentan fallos seguidos, no totales.',
+          'Y nunca reintentes un cobro sin clave de idempotencia.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `espera = 1
+total = 0
+for intento in range(4):
+    print("intento", intento + 1)
+    if intento < 3:
+        total = total + espera * 2 ** intento
+print(total)`,
+      notas: {
+        1: 'La primera espera será de 1 segundo.',
+        2: 'Sumaremos el tiempo esperado.',
+        3: 'Cuatro intentos: 0, 1, 2 y 3.',
+        4: 'Se prueba (aquí suponemos que falla).',
+        5: 'Tras el último intento ya no se espera.',
+        6: 'Se suma 1, luego 2, luego 4.',
+        7: 'Segundos esperados en total.',
+        fin: 'Cuatro intentos, tres esperas.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Cuántos segundos se esperó en total?',
+      expr: 'total',
+      opciones: ['3', '7', '15'],
+      correcta: 1,
+      porque: [
+        'No: cada espera es el doble de la anterior, no siempre 1.',
+        'Sí: 1 + 2 + 4.',
+        'No: tras el cuarto intento no se espera.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Una impresora en red: insiste doblando la pausa y, al tercer fallo seguido, se corta 60 segundos.',
+      codigo: `class SinRed(Exception):
+    pass
+
+def con_paciencia(pedir, veces, dormir):
+    pausa = 2
+    while True:
+        try:
+            return ___
+        except ___:
+            veces -= 1
+            if veces == 0:
+                ___
+            dormir(pausa)
+            pausa = pausa * ___
+
+estado = {"fallos": 0, "cortado_desde": None}
+
+def imprimir(accion, ahora):
+    desde = estado["cortado_desde"]
+    if desde is not None and ahora - desde < 60:
+        return "cortado"
+    try:
+        accion()
+    except SinRed:
+        estado["fallos"] += 1
+        if estado["fallos"] >= ___:
+            estado["cortado_desde"] = ahora
+        return "fallo"
+    estado["fallos"] = 0
+    estado["cortado_desde"] = None
+    return "bien"
+
+def rota():
+    raise SinRed("sin red")
+
+def pausas_de_prueba():
+    pausas = []
+    try:
+        con_paciencia(rota, 3, pausas.append)
+    except SinRed:
+        pass
+    return pausas`,
+      huecos: [
+        { ok: ['pedir()'], pista: 'Ejecuta la acción y devuelve lo que dé.' },
+        { ok: ['SinRed'], pista: 'Solo el error temporal.' },
+        { ok: ['raise'], pista: 'Relanza el error sin escribir nada más.' },
+        { ok: ['2'], pista: 'Cada pausa es el doble.' },
+        { ok: ['3'], pista: 'Con cuántos fallos seguidos se corta.' },
+      ],
+      comprueba: 'pausas_de_prueba() == [2, 4] and [imprimir(rota, 0), imprimir(rota, 1), imprimir(rota, 2), imprimir(rota, 3)] == ["fallo", "fallo", "fallo", "cortado"] and imprimir(lambda: None, 70) == "bien" and estado["fallos"] == 0',
+    },
+  },
+
+  'antojo-14': {
+    corto: 'Una sola puerta',
+    min: 12,
+    ejemplos: [
+      'montar().manejar("GET", "/menu", cabeceras={"Authorization": "Bearer tok-ana"})',
+      'montar().manejar("GET", "/menu")',
+      'montar().manejar("GET", "/facturas", cabeceras={"Authorization": "Bearer tok-ana"})',
+    ],
+    video: [
+      {
+        titulo: 'La idea: la recepción del edificio',
+        codigo: `cliente ──▶ RECEPCIÓN ──┬──▶ /secretaria
+                        └──▶ /comedor`,
+        subtitulos: [
+          'Con varios servicios, el cliente no debe saber dónde vive cada uno.',
+          'El gateway es la única puerta: comprueba y reparte.',
+          'Con un equipo pequeño, un solo programa bien ordenado suele ser mejor.',
+        ],
+      },
+      {
+        titulo: 'Identificar, limitar y elegir',
+        codigo: `puertas["comedor"] = comedor                  # registrar
+
+tipo, _, pase = texto.partition(" ")          # "Bearer", " ", "abc"
+nombre = PASES.get(pase) if tipo == "Bearer" else None
+
+prefijo = "/comedor/7".strip("/").split("/")[0]   # "comedor"
+servicio = puertas.get(prefijo)                   # None: 404`,
+        subtitulos: [
+          'Se apunta cada servicio bajo su prefijo.',
+          'partition separa la palabra del token y no falla con un texto vacío.',
+          'El orden: quién eres (401), si te pasaste (429), a quién va (404).',
+          'El primer trozo de la ruta decide el servicio.',
+        ],
+      },
+      {
+        titulo: 'Reenviar con cuidado',
+        codigo: `internas = {"x-alumno": nombre}        # nuevas, hechas por la puerta
+try:
+    return servicio.atender(ruta, internas)
+except Exception:
+    return 503, {"error": "No disponible"}`,
+        subtitulos: [
+          'Los servicios se fían de lo que les dice la puerta.',
+          'Por eso las cabeceras internas se crean de cero.',
+          'Si un servicio revienta, se responde 503.',
+          'Los demás siguen funcionando.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `internas = {**cabeceras, "x-alumno": nombre}   # arriesgado: cuela lo del cliente
+internas = {"x-alumno": nombre}                # bien`,
+        subtitulos: [
+          'Copiar las cabeceras del cliente deja pasar datos inventados.',
+          'Alguien podría hacerse pasar por otro.',
+          'Pasa solo lo que la puerta ha comprobado.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `rutas = {"fotos": "galería", "videos": "cine"}
+ruta = "/fotos/7"
+prefijo = ruta.strip("/").split("/")[0]
+servicio = rutas.get(prefijo)
+tipo, _, llave = "Bearer abc".partition(" ")
+print(servicio, tipo, llave)`,
+      notas: {
+        1: 'Cada prefijo apunta a un servicio.',
+        2: 'Llega una ruta.',
+        3: 'Nos quedamos con el primer trozo.',
+        4: 'Buscamos quién atiende eso.',
+        5: 'Separamos la palabra Bearer del token.',
+        6: 'La puerta ya sabe a quién mandar y qué token revisar.',
+        fin: 'Enrutar es buscar el prefijo en un diccionario.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Qué vale prefijo?',
+      expr: 'prefijo',
+      opciones: ['"fotos/7"', '"fotos"', '"7"'],
+      correcta: 1,
+      porque: [
+        'No: split separa por las barras.',
+        'Sí: es el primer trozo.',
+        'No: ese es el segundo trozo.',
+      ],
+    },
+    guiado: {
+      enunciado: 'La puerta de un colegio: identifica, reparte entre secretaría y comedor, y aguanta si uno se rompe.',
+      codigo: `def secretaria(cabeceras):
+    return 200, {"hola": cabeceras["x-alumno"]}
+
+def comedor(cabeceras):
+    raise RuntimeError("se quemó la cocina")
+
+PASES = {"pase-leo": "Leo"}
+puertas = {}
+
+def abrir(nombre, servicio):
+    puertas[nombre] = ___
+
+def entrada(ruta, cabeceras=None):
+    tipo, _, pase = (cabeceras or {}).get("Authorization", "").partition(" ")
+    alumno = PASES.get(pase) if tipo == "___" else None
+    if alumno is None:
+        return 401, {}
+    servicio = puertas.get(ruta.strip("/").split("/")[___])
+    if servicio is None:
+        return ___, {}
+    try:
+        return servicio({"x-alumno": ___})
+    except Exception:
+        return ___, {}
+
+abrir("secretaria", secretaria)
+abrir("comedor", comedor)`,
+      huecos: [
+        { ok: ['servicio'], pista: 'Lo que se registra bajo ese nombre.' },
+        { ok: ['Bearer'], pista: 'La palabra que va delante del token.' },
+        { ok: ['0'], pista: 'La posición del primer trozo.' },
+        { ok: ['404'], pista: 'Nadie atiende esa ruta.' },
+        { ok: ['alumno'], pista: 'El nombre que la puerta comprobó.' },
+        { ok: ['503'], pista: '"Servicio no disponible".' },
+      ],
+      comprueba: 'entrada("/secretaria/1", {"Authorization": "Bearer pase-leo", "x-alumno": "Directora"}) == (200, {"hola": "Leo"}) and entrada("/comedor", {"Authorization": "Bearer pase-leo"})[0] == 503 and entrada("/x", {"Authorization": "Bearer pase-leo"})[0] == 404 and entrada("/secretaria")[0] == 401',
+    },
+  },
 };
