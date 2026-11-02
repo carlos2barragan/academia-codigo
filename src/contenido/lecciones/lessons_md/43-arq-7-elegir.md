@@ -71,3 +71,45 @@ return "a pie"
 - "Netflix lo usa". Tú no tienes su tamaño ni sus equipos.
 - "Por si algún día somos millones". Diseña para cambiar, no para adivinar.
 - "Quiero aprenderlo". Muy bien, en un proyecto tuyo.
+
+## ADR: anotar la decisión
+Un **ADR** (*Architecture Decision Record*) es un archivo corto por cada decisión importante. Se guarda con el código (`docs/adr/0001-base-de-datos.md`) y se revisa en un pull request, como cualquier cambio.
+
+~~~
+# ADR 007: Guardar las sesiones en Redis
+
+## Estado
+Aceptado
+
+## Contexto
+Vamos a pasar de 1 a 3 servidores y hoy las sesiones viven en memoria:
+los usuarios tendrían que volver a entrar según el servidor que les toque.
+
+## Decisión
+Guardaremos las sesiones en Redis, con caducidad de 24 horas.
+
+## Alternativas
+- Sesiones pegajosas en el balanceador: al caer un servidor se pierden.
+- Tokens JWT: revocar un acceso antes de que caduque es más complicado.
+
+## Consecuencias
+- A favor: cualquier servidor atiende a cualquier usuario.
+- En contra: una pieza más que mantener y vigilar.
+- Revisaremos la decisión si Redis supera el coste previsto.
+~~~
+
+Las cinco partes importan:
+
+- **Estado**: Propuesto, Aceptado, Rechazado o Sustituido por el ADR N.
+- **Contexto**: los hechos y las limitaciones, con números si los hay. Sin la solución dentro.
+- **Decisión**: en voz activa, "usaremos...".
+- **Alternativas**: al menos dos, y por qué no.
+- **Consecuencias**: lo bueno **y** lo malo. Una decisión sin coste es sospechosa.
+
+Dentro de un año alguien preguntará "¿por qué demonios hicieron esto?". El ADR es la respuesta.
+
+## Cómo se decide en un equipo
+- Alguien escribe la propuesta (ADR o documento de diseño) antes de programar.
+- El equipo comenta en el pull request.
+- Si hay una duda técnica, se hace una **prueba de concepto** de uno o dos días.
+- Se decide, se anota y se sigue. Si los hechos cambian, se escribe otro ADR.
