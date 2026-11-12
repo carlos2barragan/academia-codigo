@@ -731,4 +731,373 @@ for clave in ["A7", "B2", "A7"]:
       comprueba: '[r := Reservas(), r.reservar("a", 1), r.reservar("a", 1), r.reservar("a", 2), r.reservar("", 1)][1:] == [201, 201, 422, 400]',
     },
   },
+
+  'arq-7': {
+    corto: 'API Gateway',
+    min: 10,
+    ejemplos: [
+      'Gateway({"/bicis": lambda resto, usuario: resto}, {"t-ana": "ana"}, 5).manejar("t-ana", "/bicis/7")',
+      'Gateway({}, {"t-ana": "ana"}, 5).manejar("malo", "/bicis")',
+    ],
+    video: [
+      {
+        titulo: 'La idea: la recepción',
+        codigo: `visita ──▶ RECEPCIÓN ──▶ /medicos   → consulta
+            1. ¿quién eres?
+            2. ¿vienes demasiado?
+            3. ¿a qué puerta vas?`,
+        subtitulos: [
+          'En un hospital todos pasan por recepción, no buscan la puerta solos.',
+          'El gateway es la recepción de tus servicios.',
+          'Comprueba quién eres, te frena si abusas y te manda al servicio correcto.',
+        ],
+      },
+      {
+        titulo: 'Quién eres y cuántas veces',
+        codigo: `carnets = {"x9": "eva"}
+visitas = {}
+
+carnets.get("nada")          # None: no te conozco
+n = visitas.get("eva", 0)    # 0 la primera vez
+if n < 3:
+    visitas["eva"] = n + 1`,
+        subtitulos: [
+          '.get da None si el carnet no existe: eso es un 401.',
+          'Con .get(nombre, 0) cuentas visitas sin preparar nada antes.',
+          'Al llegar al máximo se responde 429: demasiadas peticiones.',
+        ],
+      },
+      {
+        titulo: 'Elegir puerta por el principio',
+        codigo: `ruta = "/fotos/7"
+prefijo = "/fotos"
+
+ruta == prefijo or ruta.startswith(prefijo + "/")   # True
+ruta[len(prefijo):] or "/"                          # "/7"
+"/fotosviejas".startswith("/fotos/")                # False`,
+        subtitulos: [
+          'Se compara el principio de la ruta, con la barra incluida.',
+          'ruta[len(prefijo):] corta el prefijo y deja el resto.',
+          'Si no queda nada, or "/" pone una barra.',
+          'Si el servicio de detrás revienta, try / except y se responde 502.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `ruta.startswith("/fotos")          # mal: también "/fotosrotas"
+ruta.startswith("/fotos/")         # bien (y además ruta == "/fotos")
+
+except Exception as e:
+    return 502, str(e)             # mal: enseña tus tripas
+except Exception:
+    return 502, "no responde"      # bien`,
+        subtitulos: [
+          'El error más común: un prefijo sin barra que atrapa rutas parecidas.',
+          'Otro: mandar al cliente el mensaje interno del error, que puede llevar secretos.',
+          'Y revisa en orden: primero quién eres, después todo lo demás.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `puertas = {"/medicos": "consulta", "/analisis": "laboratorio"}
+ruta = "/analisis/sangre"
+destino = "404"
+for prefijo, sala in puertas.items():
+    if ruta.startswith(prefijo + "/"):
+        destino = sala
+        resto = ruta[len(prefijo):]
+print(destino, resto)`,
+      notas: {
+        1: 'Cada principio de ruta lleva a una sala.',
+        2: 'La ruta que pidieron.',
+        3: 'Si nada encaja, la respuesta será 404.',
+        4: 'Revisa las puertas una a una.',
+        5: '¿La ruta empieza por esta puerta y una barra?',
+        6: 'Sí: ya sabemos a dónde va.',
+        7: 'Quita el prefijo y se queda con lo que sobra.',
+        8: 'El servicio recibe solo su parte de la ruta.',
+        fin: 'Fin. Eso es enrutar.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Qué queda en "/fotos"[len("/fotos"):] or "/"?',
+      expr: '"/fotos"[len("/fotos"):] or "/"',
+      opciones: ['""', '"/"', '"/fotos"'],
+      correcta: 1,
+      porque: [
+        'El corte da "", pero "" cuenta como falso y entra el or.',
+        'Eso es: no queda nada, así que se pone "/".',
+        'Al cortar tantas letras como tiene el prefijo, no queda nada de él.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa la recepción de un gimnasio: carnet, límite y servicio que puede fallar.',
+      codigo: `def entrar(carnet, carnets, visitas, sala):
+    socio = carnets.___(carnet)
+    if socio is None:
+        return 401
+    if visitas.get(socio, 0) >= 2:
+        return ___
+    visitas[socio] = visitas.get(socio, 0) ___ 1
+    try:
+        sala()
+    ___ Exception:
+        return ___
+    return 200
+
+def rota():
+    raise RuntimeError("sin luz")`,
+      huecos: [
+        { ok: ['get'], pista: 'Busca en un diccionario y da None si no está.' },
+        { ok: ['429'], pista: 'Demasiadas peticiones.' },
+        { ok: ['+'], pista: 'Una visita más.' },
+        { ok: ['except'], pista: 'La pareja de try.' },
+        { ok: ['502'], pista: 'Falló el servicio de detrás.' },
+      ],
+      comprueba: 'entrar("x", {}, {}, rota) == 401 and entrar("a", {"a": "eva"}, {"eva": 2}, rota) == 429 and entrar("a", {"a": "eva"}, {}, rota) == 502 and entrar("a", {"a": "eva"}, {}, list) == 200',
+    },
+  },
+
+  'arq-8': {
+    corto: 'Eventos y colas',
+    min: 10,
+    ejemplos: ['[bus := Bus(), bus.suscribir("viaje_terminado", print), bus.publicar({"id": "e1", "tipo": "viaje_terminado"}), bus.procesar()][-1]'],
+    video: [
+      {
+        titulo: 'La idea: el pincho de comandas',
+        codigo: `camarero ──"nueva comanda"──▶ [ cola ] ──▶ cocina
+   (sigue atendiendo)                    ──▶ barra`,
+        subtitulos: [
+          'El camarero cuelga la comanda y sigue: no espera a que se cocine.',
+          'Publicar un evento es eso: apuntarlo y seguir.',
+          'Todos los interesados reaccionan después.',
+        ],
+      },
+      {
+        titulo: 'Cola y suscriptores',
+        codigo: `from collections import deque
+
+cola = deque()
+cola.append("a")           # apuntar al final
+cola.append("b")
+cola.popleft()             # "a": sale el primero que llegó
+
+oyentes = {}
+oyentes.setdefault("alta", []).append(print)`,
+        subtitulos: [
+          'deque es una cola: se añade al final y se saca por delante.',
+          'while cola: sigue mientras quede algo, incluso lo que se añada por el camino.',
+          'Los oyentes se guardan por tipo de evento, en una lista.',
+          'setdefault crea la lista vacía la primera vez.',
+        ],
+      },
+      {
+        titulo: 'Reintentar y apartar',
+        codigo: `for intento in range(3):
+    try:
+        regar(planta)
+        break                       # salió bien
+    except Exception as error:
+        if intento == 2:            # era el último
+            averias.append(str(error))`,
+        subtitulos: [
+          'range(3) da tres intentos: 0, 1 y 2.',
+          'Si sale bien, break (o return) corta y no repite.',
+          'Si el último también falla, se aparta en la lista de muertos y se sigue.',
+          'Además se apuntan los id ya vistos en un set: los mensajes llegan repetidos.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `def publicar(self, aviso):
+    for oyente in self.oyentes:     # mal: hace el trabajo ya
+        oyente(aviso)
+
+def publicar(self, aviso):
+    self.cola.append(aviso)         # bien: solo apunta`,
+        subtitulos: [
+          'El error más común: llamar a los oyentes al publicar.',
+          'Entonces el usuario vuelve a esperar y un fallo rompe la petición.',
+          'Otro: un solo try para todos, y el fallo de uno deja sin aviso al resto.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `from collections import deque
+cola = deque(["A", "B", "A"])
+vistos = set()
+while cola:
+    aviso = cola.popleft()
+    if aviso in vistos:
+        continue
+    vistos.add(aviso)
+    print("atiendo", aviso)`,
+      notas: {
+        1: 'Trae la cola de Python.',
+        2: 'Tres avisos esperando; "A" llegó repetido.',
+        3: 'Aquí se apuntan los ya atendidos.',
+        4: 'Mientras quede alguno en la cola...',
+        5: 'Saca el primero que llegó.',
+        6: '¿Ya lo atendimos antes?',
+        7: 'Sí: se ignora y se pasa al siguiente.',
+        8: 'Es nuevo: lo apunta como visto.',
+        9: 'Y hace el trabajo.',
+        fin: 'Fin. "A" se atendió una sola vez.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Cuántos avisos distintos quedan apuntados en vistos?',
+      expr: 'len(vistos)',
+      opciones: ['2', '3', '0'],
+      correcta: 0,
+      porque: [
+        'Eso es: A y B. El segundo A se ignoró.',
+        'Llegaron 3, pero uno era repetido.',
+        'Cada aviso nuevo se añadió con vistos.add.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el reparto de avisos de un huerto: en orden, con reintentos y lista de averías.',
+      codigo: `from collections import deque
+
+def repartir(avisos, hacer, intentos):
+    cola, averias = deque(avisos), []
+    while cola:
+        aviso = cola.___()
+        for i in range(___):
+            try:
+                hacer(aviso)
+                ___
+            except Exception as error:
+                if i == intentos - ___:
+                    averias.___((aviso, str(error)))
+    return averias
+
+def regar(planta):
+    if planta == "cactus":
+        raise ValueError("no")`,
+      huecos: [
+        { ok: ['popleft'], pista: 'Sacar por delante de la cola.' },
+        { ok: ['intentos'], pista: 'Cuántas veces probar.' },
+        { ok: ['break'], pista: 'La palabra que sale del bucle.' },
+        { ok: ['1'], pista: 'El último intento es uno menos que el total.' },
+        { ok: ['append'], pista: 'Añadir a una lista.' },
+      ],
+      comprueba: 'repartir(["rosa", "cactus", "menta"], regar, 3) == [("cactus", "no")]',
+    },
+  },
+
+  'arq-9': {
+    corto: 'Caché con caducidad',
+    min: 10,
+    ejemplos: ['[c := Cache({"plaza": 4}.get, print, 30), c.obtener("plaza"), c.obtener("plaza"), (c.aciertos, c.fallos)][-1]'],
+    video: [
+      {
+        titulo: 'La idea: la nota en la nevera',
+        codigo: `¿tengo la nota y aún vale?   sí → la leo              (acierto)
+                             no → voy a la tienda,    (fallo)
+                                  apunto una nota nueva`,
+        subtitulos: [
+          'Mirar la nota es más rápido que ir a la tienda a preguntar el precio.',
+          'Una caché guarda a mano un resultado que cuesta conseguir.',
+          'Se llama cache-aside: miras la caché y, si no está, vas al original.',
+        ],
+      },
+      {
+        titulo: 'Que caduque',
+        codigo: `ahora = [0]
+reloj = lambda: ahora[0]
+
+notas = {"pan": (2, reloj() + 60)}   # (valor, cuándo caduca)
+
+valor, caduca = notas["pan"]
+reloj() < caduca        # True: aún vale
+ahora[0] = 60
+reloj() < caduca        # False: caducó`,
+        subtitulos: [
+          'Junto al valor se guarda la hora a la que deja de valer.',
+          'Ese tiempo de vida se llama TTL.',
+          'El reloj se recibe como función: en las pruebas lo adelantas a mano.',
+          'Vale mientras la hora sea menor que la de caducidad.',
+        ],
+      },
+      {
+        titulo: 'Cuando el original cambia',
+        codigo: `precios["pan"] = 3          # cambia el original
+notas.pop("pan", None)      # y se tira la nota vieja`,
+        subtitulos: [
+          'Si cambia el dato y no haces nada, se sigue viendo el viejo.',
+          'Al guardar, borra esa clave de la caché. Se llama invalidar.',
+          'pop(clave, None) borra y no falla si no estaba.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `valor = notas.get("stock")
+if not valor:            # mal: 0 parece "no está"
+    ir_a_la_tienda()
+
+if "stock" not in notas:  # bien
+    ir_a_la_tienda()`,
+        subtitulos: [
+          'El error más común: tratar un 0 guardado como si no estuviera.',
+          'Pregunta si la clave está, no si el valor es "verdadero".',
+          'Otro clásico: no renovar la hora de caducidad al volver a cargar.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `notas = {}
+hora = 0
+for paso in [0, 5, 20]:
+    hora = paso
+    if "pan" in notas and hora < notas["pan"]:
+        print("de la nota")
+    else:
+        print("a la tienda")
+        notas["pan"] = hora + 10`,
+      notas: {
+        1: 'La caché empieza vacía. Aquí guarda cuándo caduca cada cosa.',
+        2: 'Nuestro reloj de mentira.',
+        3: 'Preguntamos por el pan en tres momentos.',
+        4: 'Adelanta el reloj.',
+        5: '¿Está la nota y aún no caducó?',
+        6: 'Sí: acierto, sin ir a la tienda.',
+        8: 'No está o caducó: fallo, toca ir a la tienda.',
+        9: 'Apunta que esta nota vale 10 unidades de tiempo más.',
+        fin: 'Fin. Tres preguntas y solo dos viajes.',
+      },
+    },
+    quiz: {
+      pregunta: 'La nota caduca en la hora 30. ¿Vale todavía si la hora es 30?',
+      expr: '30 < notas["pan"]',
+      opciones: ['True', 'False', 'None'],
+      correcta: 1,
+      porque: [
+        'En la hora exacta de caducidad ya no vale: 30 no es menor que 30.',
+        'Eso es. Se pide "menor que", así que a la hora justa ya caducó.',
+        'Una comparación siempre da True o False.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa una caché de precios con caducidad e invalidación.',
+      codigo: `def leer(cache, tienda, clave, hora):
+    if clave ___ cache and hora ___ cache[clave][1]:
+        return cache[clave][0]
+    valor = tienda[clave]
+    cache[clave] = (valor, hora ___ 60)
+    return valor
+
+def cambiar(cache, tienda, clave, valor):
+    tienda[clave] = valor
+    cache.___(clave, None)`,
+      huecos: [
+        { ok: ['in'], pista: '¿Está la clave dentro?' },
+        { ok: ['<'], pista: 'Aún no llegó la hora de caducar.' },
+        { ok: ['+'], pista: 'La hora de ahora más lo que dura.' },
+        { ok: ['pop'], pista: 'El método que saca una clave de un diccionario.' },
+      ],
+      comprueba: '[c := {}, t := {"pan": 2}, [leer(c, t, "pan", 0), t.update(pan=5), leer(c, t, "pan", 59), leer(c, t, "pan", 60), cambiar(c, t, "pan", 9), leer(c, t, "pan", 61)]][-1] == [2, None, 2, 5, None, 9]',
+    },
+  },
 };
