@@ -1100,4 +1100,367 @@ def cambiar(cache, tienda, clave, valor):
       comprueba: '[c := {}, t := {"pan": 2}, [leer(c, t, "pan", 0), t.update(pan=5), leer(c, t, "pan", 59), leer(c, t, "pan", 60), cambiar(c, t, "pan", 9), leer(c, t, "pan", 61)]][-1] == [2, None, 2, 5, None, 9]',
     },
   },
+
+  'arq-10': {
+    corto: 'Circuit breaker',
+    min: 10,
+    ejemplos: [
+      'Disyuntor(3, 10).llamar(lambda: "mapa", lambda: "sin mapa")',
+      '[d := Disyuntor(1, 10), d.llamar(lambda: 1 / 0, lambda: "sin mapa"), d.estado()][-1]',
+    ],
+    video: [
+      {
+        titulo: 'La idea: el interruptor de casa',
+        codigo: `          muchos fallos seguidos
+CERRADO ───────────────────────▶ ABIERTO
+(se llama)                       (no se llama: plan B)
+   ▲                                │ pasa un rato
+   └── sale bien ── SEMIABIERTO ◀───┘`,
+        subtitulos: [
+          'Si hay un cortocircuito, salta el interruptor y protege la casa.',
+          'Aquí igual: si un servicio falla mucho, dejas de llamarlo un rato.',
+          'Pasado el rato dejas pasar una prueba. Si sale bien, vuelve a lo normal.',
+        ],
+      },
+      {
+        titulo: 'Contar fallos seguidos',
+        codigo: `fallos = 0
+try:
+    llamar_al_banco()
+    fallos = 0               # salió bien: se borra la cuenta
+except Exception:
+    fallos += 1
+    respuesta = plan_b()`,
+        subtitulos: [
+          'Cuenta los fallos y vuelve a cero en cuanto algo sale bien.',
+          'El plan B (respaldo) es una respuesta honesta o un dato viejo.',
+          'Si falla, el usuario recibe el plan B, no un error.',
+        ],
+      },
+      {
+        titulo: 'El estado se calcula',
+        codigo: `cortado_en = None      # None: nunca se cortó
+
+def luz(hora):
+    if cortado_en is None:
+        return "encendida"
+    if hora - cortado_en >= 5:
+        return "probando"
+    return "apagada"`,
+        subtitulos: [
+          'Basta guardar a qué hora saltó.',
+          'La resta de horas dice cuánto tiempo lleva así.',
+          'Usa el reloj que te pasan, para no tener que esperar al probar.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `if estado == "abierto":
+    llamar_al_banco()      # mal: insistir a quien está caído
+
+if estado == "abierto":
+    return plan_b()        # bien: ni se le llama`,
+        subtitulos: [
+          'El error más común: seguir llamando cuando está abierto.',
+          'Otro: no apuntar la hora nueva cuando la prueba falla, y ya no se vuelve a cortar.',
+          'Y olvidar poner los fallos a cero cuando algo sale bien.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `fallos = 0
+abierto = False
+for respuesta in ["mal", "bien", "mal", "mal", "bien"]:
+    if abierto:
+        print("no llamo")
+    elif respuesta == "mal":
+        fallos += 1
+        abierto = fallos >= 2
+    else:
+        fallos = 0`,
+      notas: {
+        1: 'Aún no hay fallos.',
+        2: 'El disyuntor está cerrado: se puede llamar.',
+        3: 'Cinco intentos, con lo que respondería el servicio.',
+        4: '¿Está abierto?',
+        5: 'Abierto: ni se intenta, aunque el servicio ya fuera bien.',
+        6: '¿Esta vez falló?',
+        7: 'Suma un fallo seguido.',
+        8: 'Con 2 seguidos se abre.',
+        10: 'Salió bien: la cuenta vuelve a cero.',
+        fin: 'Fin. Falta una cosa: pasado un tiempo, probar otra vez.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Cómo queda abierto al final?',
+      expr: 'abierto',
+      opciones: ['False', 'True', '0'],
+      correcta: 1,
+      porque: [
+        'Hubo dos fallos seguidos (el tercero y el cuarto), así que se abrió.',
+        'Eso es: se abrió y este ejemplo no tiene forma de volver a cerrar.',
+        'abierto guarda True o False.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa la protección de una impresora: tras 2 fallos no se la llama hasta pasados 5 segundos.',
+      codigo: `class Fusible:
+    def __init__(self):
+        self.fallos = 0
+        self.saltado = None
+
+    def usar(self, accion, hora):
+        if self.saltado is not None and hora - self.saltado ___ 5:
+            return "plan B"
+        ___:
+            r = accion()
+        except Exception:
+            self.fallos ___ 1
+            if self.fallos >= 2:
+                self.saltado = ___
+            return "plan B"
+        self.fallos, self.saltado = 0, ___
+        return r`,
+      huecos: [
+        { ok: ['<'], pista: 'Todavía no han pasado los 5 segundos.' },
+        { ok: ['try'], pista: 'La pareja de except.' },
+        { ok: ['+='], pista: 'Sumar uno a lo que había.' },
+        { ok: ['hora'], pista: 'Cuándo saltó: ahora.' },
+        { ok: ['None'], pista: 'Como si nunca hubiera saltado.' },
+      ],
+      comprueba: '[f := Fusible(), f.usar(lambda: 1 / 0, 0), f.usar(lambda: 1 / 0, 1), f.usar(lambda: "ok", 5), f.usar(lambda: "ok", 6), f.saltado][1:] == ["plan B", "plan B", "plan B", "ok", None]',
+    },
+  },
+
+  'arq-11': {
+    corto: 'Elegir con reglas',
+    min: 8,
+    ejemplos: ['elegir_arquitectura(1, False, True)', 'elegir_api({"trabajo_lento"})', 'elegir_api(set())'],
+    video: [
+      {
+        titulo: 'La idea: primero la necesidad',
+        codigo: `¿Quién llama?  ¿Cuántos equipos?  ¿Hace falta respuesta ya?
+                        │
+                        ▼
+               ahora sí: la tecnología`,
+        subtitulos: [
+          'Antes de comprar un coche preguntas para qué lo quieres.',
+          'Con la arquitectura igual: primero las necesidades.',
+          '"Lo usa una empresa famosa" no es una necesidad.',
+        ],
+      },
+      {
+        titulo: 'Preguntas en orden',
+        codigo: `def transporte(km, llueve):
+    if km >= 300:
+        return "tren"
+    if km >= 10 or llueve:
+        return "autobús"
+    return "a pie"`,
+        subtitulos: [
+          'Los if se miran de arriba abajo y return sale en el primero que se cumple.',
+          'Por eso las condiciones más exigentes van antes.',
+          'or: basta con que una de las dos se cumpla.',
+          'La última línea es el caso simple, cuando nada más aplica.',
+        ],
+      },
+      {
+        titulo: 'Reglas en una lista',
+        codigo: `REGLAS = [("alergia", "sin gluten"), ("prisa", "bocadillo")]
+
+def menu(deseos):
+    for deseo, plato in REGLAS:
+        if deseo in deseos:
+            return plato
+    return "menú del día"`,
+        subtitulos: [
+          'La lista guarda parejas: qué se pide y qué se responde.',
+          'El orden de la lista es la prioridad.',
+          'Cambiar una regla es cambiar una línea.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `if km >= 10:        # mal: se traga los 500 km
+    return "autobús"
+if km >= 300:
+    return "tren"
+
+if km >= 300:       # bien
+    return "tren"
+if km >= 10:
+    return "autobús"`,
+        subtitulos: [
+          'El error más común: poner primero la condición más amplia.',
+          'La de después no se alcanza nunca.',
+          'Otro: recorrer las necesidades en vez de las reglas, y manda el azar.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `reglas = [("alergia", "sin gluten"), ("prisa", "bocadillo")]
+deseos = {"prisa", "alergia"}
+plato = "menú del día"
+for deseo, opcion in reglas:
+    if deseo in deseos:
+        plato = opcion
+        break
+print(plato)`,
+      notas: {
+        1: 'Las reglas, de la más importante a la menos.',
+        2: 'El cliente tiene dos necesidades a la vez.',
+        3: 'La respuesta si ninguna regla se cumple.',
+        4: 'Recorre las reglas en su orden.',
+        5: '¿El cliente tiene esta necesidad?',
+        6: 'Sí: esta es la respuesta.',
+        7: 'break corta: las reglas de abajo ya no cuentan.',
+        8: 'Ganó la alergia porque está primero en la lista.',
+        fin: 'Fin. La prioridad la decide la lista.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Qué plato sale si deseos es {"prisa"}?',
+      expr: 'next((o for d, o in reglas if d in {"prisa"}), "menú del día")',
+      opciones: ['"sin gluten"', '"menú del día"', '"bocadillo"'],
+      correcta: 2,
+      porque: [
+        'Eso es para quien tiene alergia.',
+        'Ese sale cuando ninguna regla se cumple.',
+        'Eso es: la regla de la prisa es la primera que se cumple.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el asistente que elige cómo mandar un regalo.',
+      codigo: `REGLAS = [("urgente", "mensajero"), ("fragil", "en mano")]
+
+def envio(peso, necesidades):
+    if peso ___ 30:
+        return "camión"
+    for necesidad, forma ___ REGLAS:
+        if necesidad ___ necesidades:
+            ___ forma
+    return "correo"`,
+      huecos: [
+        { ok: ['>='], pista: '30 kilos o más.' },
+        { ok: ['in'], pista: 'Recorrer la lista de reglas.' },
+        { ok: ['in'], pista: '¿Está dentro de lo que se necesita?' },
+        { ok: ['return'], pista: 'Entrega la respuesta y sale.' },
+      ],
+      comprueba: 'envio(30, set()) == "camión" and envio(1, {"fragil", "urgente"}) == "mensajero" and envio(1, {"fragil"}) == "en mano" and envio(1, set()) == "correo"',
+    },
+  },
+
+  'arq-12': {
+    corto: 'Escribir un ADR',
+    min: 9,
+    ejemplos: [
+      'nombre_adr(7, "Usar una cola")',
+      'print(escribir_adr(7, "Usar una cola", "El correo tarda.", "Usaremos una cola.", ["Esperar", "Un hilo"], ["Responde rápido"], ["Una pieza más"]))',
+    ],
+    video: [
+      {
+        titulo: 'La idea: el cuaderno de decisiones',
+        codigo: `docs/adr/
+    0001-elegir-base-de-datos.md
+    0002-guardar-sesiones.md`,
+        subtitulos: [
+          'Dentro de un año nadie se acordará de por qué se hizo algo.',
+          'Un ADR es una nota corta por cada decisión importante.',
+          'Se guarda junto al código, numerada y en orden.',
+        ],
+      },
+      {
+        titulo: 'Qué lleva dentro',
+        codigo: `# ADR 2: Comprar un horno nuevo
+## Contexto        los hechos: hacemos cola los viernes
+## Decisión        "compraremos..."
+## Alternativas    al menos dos, además de la elegida
+## Consecuencias   lo bueno Y lo malo`,
+        subtitulos: [
+          'El contexto cuenta los hechos, sin la solución.',
+          'Las alternativas demuestran que se pensó.',
+          'Toda decisión tiene un coste: escríbelo.',
+          'También lleva el estado: propuesto, aceptado o rechazado.',
+        ],
+      },
+      {
+        titulo: 'Armar el texto por líneas',
+        codigo: `f"{5:03d}"                        # "005"
+"-".join("Mi Horno".lower().split())   # "mi-horno"
+
+lineas = ["# Menú", ""]
+lineas += [f"- {p}" for p in ["pan", "té"]]
+"\\n".join(lineas)
+
+"   ".strip()                     # ""`,
+        subtitulos: [
+          ':03d rellena con ceros hasta 3 cifras. Cambia el 3 por las que necesites.',
+          'split parte en palabras y join las une con lo que pongas delante.',
+          'Mete las líneas en una lista y únelas al final. "" es una línea en blanco.',
+          'strip quita espacios: así un texto de solo espacios cuenta como vacío.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `Decisión: compraremos el horno.
+Consecuencias: todo será mejor.      # mal: sin coste
+
+Consecuencias:
+- A favor: no habrá cola
+- En contra: gasta más luz           # bien`,
+        subtitulos: [
+          'El error más común: escribir solo lo bueno.',
+          'Una decisión sin alternativas ni contras es solo una opinión.',
+          'En el código: valida todo antes de montar el texto.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `titulo = "Comprar Un Horno"
+trozos = titulo.lower().split()
+nombre = f"{2:03d}-" + "_".join(trozos)
+lineas = ["# " + titulo, ""]
+lineas += [f"* {o}" for o in ["gas", "leña"]]
+texto = "\\n".join(lineas)
+print(texto)`,
+      notas: {
+        1: 'El título de la decisión.',
+        2: 'En minúsculas y partido en palabras.',
+        3: 'Número con 3 cifras y las palabras unidas con guion bajo.',
+        4: 'La primera línea del documento y una en blanco.',
+        5: 'Añade una línea por cada opción de la lista.',
+        6: 'Une todas las líneas con saltos de línea.',
+        7: 'Y así queda el documento.',
+        fin: 'Fin. Tu ADR usa otro formato de nombre y más secciones: mira la tabla del reto.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Qué vale nombre?',
+      expr: 'nombre',
+      opciones: ['"2-Comprar_Un_Horno"', '"002-comprar_un_horno"', '"002-comprar un horno"'],
+      correcta: 1,
+      porque: [
+        ':03d rellena hasta 3 cifras y lower() quita las mayúsculas.',
+        'Eso es: tres cifras, minúsculas y las palabras unidas.',
+        'join puso un guion bajo entre las palabras.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el acta de una reunión: valida y arma el texto.',
+      codigo: `def acta(numero, tema, opciones):
+    if ___(opciones) < 2:
+        ___ ValueError("Faltan opciones")
+    lineas = [f"Acta {numero:___}: {tema}", ""]
+    lineas += [f"- {o}" ___ o in opciones]
+    return "\\n".___(lineas)`,
+      huecos: [
+        { ok: ['len'], pista: 'La función que cuenta elementos.' },
+        { ok: ['raise'], pista: 'Lanzar un error.' },
+        { ok: ['03d'], pista: 'Tres cifras rellenando con ceros.' },
+        { ok: ['for'], pista: 'Una línea por cada opción.' },
+        { ok: ['join'], pista: 'Une las líneas.' },
+      ],
+      comprueba: 'acta(4, "Fiesta", ["sí", "no"]) == "Acta 004: Fiesta\\n\\n- sí\\n- no"',
+    },
+  },
 };
