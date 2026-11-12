@@ -374,4 +374,361 @@ def sacar_ticket(impresora, total):
       comprueba: 'sacar_ticket(AdaptadorImpresora(LibreriaVieja()), 5) == "listo"',
     },
   },
+
+  'arq-4': {
+    corto: 'Router REST',
+    min: 9,
+    ejemplos: ['encajar("/bicis/{id}", "/bicis/7")', 'enrutar(RUTAS, "GET", "/bicis/7")', 'enrutar(RUTAS, "PUT", "/bicis")'],
+    video: [
+      {
+        titulo: 'La idea: direcciones y verbos',
+        codigo: `GET    /libros      ver la lista    → 200
+POST   /libros      crear uno       → 201
+DELETE /libros/7    borrar el 7     → 204`,
+        subtitulos: [
+          'En REST la dirección nombra una cosa: libros.',
+          'El verbo dice qué hacer con ella: GET ver, POST crear, DELETE borrar.',
+          'El número de respuesta dice cómo fue.',
+        ],
+      },
+      {
+        titulo: 'Comparar trozo a trozo',
+        codigo: `"/libros/7/".strip("/")     # "libros/7"
+"libros/7".split("/")       # ["libros", "7"]
+
+for a, b in zip(["libros", "{isbn}"], ["libros", "7"]):
+    print(a, b)             # libros libros / {isbn} 7
+
+"{isbn}"[1:-1]              # "isbn"`,
+        subtitulos: [
+          'strip("/") quita las barras de los extremos y split("/") parte en trozos.',
+          'zip recorre dos listas a la vez, de pareja en pareja.',
+          'Un trozo entre llaves es un hueco: guarda lo que venga, como texto.',
+          '[1:-1] quita la primera y la última letra: las llaves.',
+        ],
+      },
+      {
+        titulo: '404 no es 405',
+        codigo: `rutas: GET /libros
+
+GET  /discos    → 404  (esa dirección no existe)
+POST /libros    → 405  (existe, pero no con POST)`,
+        subtitulos: [
+          '404: no hay nada en esa dirección.',
+          '405: la dirección está, pero no admite ese verbo.',
+          'Para saberlo, recorre todas las rutas y recuerda si alguna dirección encajó.',
+          'Un diccionario con .get(clave, 200) sirve para elegir el código según el verbo.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `huecos = {}            # encajó, pero no había huecos
+if not huecos:         # mal: {} cuenta como "falso"
+    print("no encaja")
+
+if huecos is None:     # bien: solo None es "no encaja"
+    print("no encaja")`,
+        subtitulos: [
+          'El error más común: confundir un diccionario vacío con "no encajó".',
+          'Usa is None para preguntar si no encajó.',
+          'Otro clásico: devolver 404 antes de mirar las demás rutas.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `patron = "/libros/{isbn}"
+direccion = "/libros/42"
+a = patron.strip("/").split("/")
+b = direccion.strip("/").split("/")
+datos = {}
+for esperado, real in zip(a, b):
+    if esperado.startswith("{"):
+        datos[esperado[1:-1]] = real
+print(datos)`,
+      notas: {
+        1: 'El patrón de la ruta, con un hueco.',
+        2: 'La dirección que pidió el cliente.',
+        3: 'Parte el patrón en trozos.',
+        4: 'Parte la dirección en trozos.',
+        5: 'Aquí se irán guardando los huecos.',
+        6: 'Toma una pareja de trozos cada vez.',
+        7: '¿Este trozo del patrón es un hueco?',
+        8: 'Sí: guarda el valor con el nombre de dentro de las llaves.',
+        9: 'Capturó isbn, y es el texto "42", no un número.',
+        fin: 'Fin. Un router de verdad hace esto con cada petición.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Cuántos trozos salen de "/libros/42/autor/"?',
+      expr: 'len("/libros/42/autor/".strip("/").split("/"))',
+      opciones: ['5', '3', '4'],
+      correcta: 1,
+      porque: [
+        'Serían 5 sin strip: habría dos trozos vacíos en los extremos.',
+        'Eso es: libros, 42 y autor.',
+        'Las barras de los extremos se quitan antes de partir.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa la función que dice qué código dar en una biblioteca con una sola dirección.',
+      codigo: `VERBOS = ["GET", "POST"]
+
+def codigo(verbo, direccion):
+    trozos = direccion.strip("/").___("/")
+    if trozos != ["libros"]:
+        return ___
+    if verbo not in VERBOS:
+        return ___
+    return {"POST": 201}.___(verbo, 200)`,
+      huecos: [
+        { ok: ['split'], pista: 'El método que parte un texto.' },
+        { ok: ['404'], pista: 'La dirección no existe.' },
+        { ok: ['405'], pista: 'Existe, pero ese verbo no vale.' },
+        { ok: ['get'], pista: 'Busca en un diccionario y da un valor por defecto.' },
+      ],
+      comprueba: 'codigo("GET", "/libros") == 200 and codigo("POST", "/libros/") == 201 and codigo("PUT", "/libros") == 405 and codigo("GET", "/x") == 404',
+    },
+  },
+
+  'arq-5': {
+    corto: 'Estilo GraphQL',
+    min: 9,
+    ejemplos: ['consultar(ESQUEMA, "Usuario", {"id": 1, "nombre": "Ana", "correo": "ana@pedalea.com"}, {"nombre": True, "viajes": {"minutos": True}})'],
+    video: [
+      {
+        titulo: 'La idea: pides a la carta',
+        codigo: `PIDES                          RECIBES
+{ titulo }                     { "titulo": "Dune" }
+{ titulo, autor { pais } }     { "titulo": "Dune",
+                                 "autor": { "pais": "EE. UU." } }`,
+        subtitulos: [
+          'En REST te sirven el menú completo de esa dirección.',
+          'En GraphQL el cliente escribe qué campos quiere y recibe solo esos.',
+          'Un campo puede tener dentro más campos.',
+        ],
+      },
+      {
+        titulo: 'Un resolver por campo',
+        codigo: `CAMPOS = {
+    "titulo": (lambda libro: libro["t"], None),
+    "autor": (lambda libro: libro["a"], "Autor"),
+}
+
+resolver, subtipo = CAMPOS["titulo"]
+resolver({"t": "Dune", "a": {}})     # "Dune"`,
+        subtitulos: [
+          'El resolver es la función que consigue un campo.',
+          'lambda libro: ... es una función corta sin nombre.',
+          'El subtipo dice si dentro hay otro objeto con sus propios campos.',
+          'Solo llamas al resolver si pidieron su campo.',
+        ],
+      },
+      {
+        titulo: 'Una función que se llama a sí misma',
+        codigo: `def sumar(caja):
+    total = 0
+    for cosa in caja:
+        if isinstance(cosa, list):
+            total += sumar(cosa)      # una caja dentro de otra
+        else:
+            total += cosa
+    return total
+
+sumar([1, [2, [3]]])    # 6`,
+        subtitulos: [
+          'Si dentro hay lo mismo que fuera, la función se vuelve a llamar.',
+          'Eso se llama recursión.',
+          'isinstance(cosa, list) pregunta si algo es una lista.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `# mal: calcula todos los campos y luego borra los que sobran
+for campo in CAMPOS:
+    valores[campo] = CAMPOS[campo][0](libro)
+
+# bien: recorre solo lo pedido
+for campo in pedidos:
+    valores[campo] = CAMPOS[campo][0](libro)`,
+        subtitulos: [
+          'El error más común: recorrer el esquema en vez de lo pedido.',
+          'Cada resolver puede ser una consulta a la base de datos: se gastaría de más.',
+          'Y un campo que no existe debe dar error, no desaparecer en silencio.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `CAMPOS = {"titulo": lambda l: l["t"], "paginas": lambda l: l["p"]}
+libro = {"t": "Dune", "p": 600}
+pedidos = ["titulo"]
+respuesta = {}
+for campo in pedidos:
+    resolver = CAMPOS[campo]
+    respuesta[campo] = resolver(libro)
+print(respuesta)`,
+      notas: {
+        1: 'Cada campo tiene su función para conseguirlo.',
+        2: 'El libro guardado, con sus nombres internos.',
+        3: 'El cliente solo quiere el título.',
+        4: 'La respuesta empieza vacía.',
+        5: 'Recorre lo pedido, no todo el esquema.',
+        6: 'Busca la función de ese campo.',
+        7: 'La llama y apunta el resultado.',
+        8: 'Solo salió el título. La función de páginas nunca se llamó.',
+        fin: 'Fin. Pedir menos también es trabajar menos.',
+      },
+    },
+    quiz: {
+      pregunta: 'Si pedidos fuera ["titulo", "paginas"], ¿cuántos resolvers se llaman?',
+      expr: 'len(["titulo", "paginas"])',
+      opciones: ['1', '2', '0'],
+      correcta: 1,
+      porque: [
+        'Eso pasaba cuando solo se pedía el título.',
+        'Eso es: uno por cada campo pedido.',
+        'Cada campo pedido necesita su resolver para conseguir el valor.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa la función que pone solo los campos pedidos de una película, también los anidados.',
+      codigo: `def recortar(datos, pedido):
+    salida = {}
+    for campo, dentro in pedido.___():
+        if campo not in datos:
+            raise ___("No existe " + campo)
+        valor = datos[campo]
+        if ___(valor, dict):
+            valor = ___(valor, dentro)
+        salida[campo] = valor
+    return salida`,
+      huecos: [
+        { ok: ['items'], pista: 'El método que da parejas de clave y valor.' },
+        { ok: ['ValueError', 'KeyError'], pista: 'El error de un valor que no vale.' },
+        { ok: ['isinstance'], pista: 'La función que pregunta de qué tipo es algo.' },
+        { ok: ['recortar'], pista: 'La función se llama a sí misma.' },
+      ],
+      comprueba: 'recortar({"t": "Up", "d": {"n": "Pete", "x": 1}, "a": 2009}, {"t": True, "d": {"n": True}}) == {"t": "Up", "d": {"n": "Pete"}}',
+    },
+  },
+
+  'arq-6': {
+    corto: 'Idempotencia',
+    min: 9,
+    ejemplos: [
+      'ApiPagos(lambda c, i: None).pagar("k1", {"cliente": "ana", "importe": 3.5})',
+      'ApiPagos(lambda c, i: None).pagar("", {"cliente": "ana", "importe": 3.5})',
+    ],
+    video: [
+      {
+        titulo: 'La idea: el número de pedido',
+        codigo: `app ──"pizza, pedido nº A7"──▶ servidor   la hornea
+app ◀────── se corta la señal ──────
+app ──"pizza, pedido nº A7"──▶ servidor   "A7 ya está hecho"`,
+        subtitulos: [
+          'Si se corta la señal, la app no sabe si llegó y vuelve a intentarlo.',
+          'Por eso manda una clave única por cada intención.',
+          'El servidor la recuerda y no repite el trabajo.',
+        ],
+      },
+      {
+        titulo: 'Recordar lo respondido',
+        codigo: `hechos = {}
+
+def reservar(clave, mesa):
+    if clave in hechos:
+        return hechos[clave]
+    respuesta = "Mesa " + str(mesa) + " reservada"
+    hechos[clave] = respuesta
+    return respuesta`,
+        subtitulos: [
+          'hechos es la memoria: clave y lo que se respondió.',
+          'Si la clave ya está, se devuelve lo guardado sin repetir nada.',
+          'Si es nueva, se hace el trabajo y se apunta.',
+        ],
+      },
+      {
+        titulo: 'Misma clave, otra cosa',
+        codigo: `vistas = {"k1": ({"mesa": 4}, "ok")}
+
+antes, respuesta = vistas["k1"]
+antes != {"mesa": 9}     # True: esa clave era de otro pedido
+
+isinstance("5", (int, float))   # False: es texto
+isinstance(5, (int, float))     # True`,
+        subtitulos: [
+          'Guarda también los datos, no solo la respuesta.',
+          'Si llega la misma clave con datos distintos, es un error: se responde 422.',
+          'Los datos que no valen se rechazan con 400 antes de hacer nada.',
+          'isinstance comprueba que algo sea un número de verdad.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `hornear(pedido)              # mal: primero hace el trabajo
+if clave in hechos:
+    return hechos[clave]
+
+if clave in hechos:          # bien: primero mira
+    return hechos[clave]
+hornear(pedido)`,
+        subtitulos: [
+          'El error más común: hacer el trabajo antes de mirar la clave.',
+          'La respuesta repetida parece correcta, pero ya cobraste dos veces.',
+          'Guarda una copia de los datos con dict(), por si quien llama los cambia.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `hechos = {}
+for clave in ["A7", "B2", "A7"]:
+    if clave in hechos:
+        print("repetido", hechos[clave])
+        continue
+    hechos[clave] = len(hechos) + 1
+    print("nuevo", hechos[clave])`,
+      notas: {
+        1: 'La memoria de claves empieza vacía.',
+        2: 'Llegan tres peticiones; la tercera repite la primera.',
+        3: '¿Esta clave ya la vimos?',
+        4: 'Sí: contesta con el número de la primera vez.',
+        5: 'continue salta a la siguiente, sin hacer el trabajo otra vez.',
+        6: 'Es nueva: le da el siguiente número y lo apunta.',
+        7: 'Y avisa de que se hizo.',
+        fin: 'Fin. Tres peticiones, pero solo dos trabajos.',
+      },
+    },
+    quiz: {
+      pregunta: '¿Cuántas claves quedan en hechos?',
+      expr: 'len(hechos)',
+      opciones: ['3', '1', '2'],
+      correcta: 2,
+      porque: [
+        'La tercera petición repetía A7: no se apuntó otra vez.',
+        'Hay dos claves distintas: A7 y B2.',
+        'Eso es: A7 y B2.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el reservador de mesas: repetir no reserva dos veces y reutilizar la clave da 422.',
+      codigo: `class Reservas:
+    def __init__(self):
+        self.vistas = {}
+
+    def reservar(self, clave, mesa):
+        if not ___:
+            return 400
+        if clave ___ self.vistas:
+            anterior = self.vistas[clave]
+            return 201 if anterior == mesa else ___
+        self.vistas[___] = mesa
+        return 201`,
+      huecos: [
+        { ok: ['clave'], pista: 'Lo que no puede venir vacío.' },
+        { ok: ['in'], pista: 'La palabra que pregunta si algo está dentro.' },
+        { ok: ['422'], pista: 'El código de "se entiende, pero no se puede".' },
+        { ok: ['clave'], pista: 'Con qué se apunta en la memoria.' },
+      ],
+      comprueba: '[r := Reservas(), r.reservar("a", 1), r.reservar("a", 1), r.reservar("a", 2), r.reservar("", 1)][1:] == [201, 201, 422, 400]',
+    },
+  },
 };
