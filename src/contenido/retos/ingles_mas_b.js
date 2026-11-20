@@ -1,3 +1,320 @@
 // Módulos nuevos de inglés (b). D(id, track, nivel, título, lección, intro, items, opciones): ver challenges_ingles.js.
+// Tres rutas: escritura (ing-escritura), palabras (ing-palabras) y entrevista (ing-entrevista). El reto 6 de cada
+// una es el proyecto del módulo. Las pistas en español entre paréntesis o con "usa ..." cierran la respuesta.
 module.exports = (D) => {
+
+// ───────────── ESCRITURA ─────────────
+D('ing-escritura-1', 'ing-escritura', 1, 'El chat del equipo: avisar y pedir', 'l-en-escritura-1',
+  'Primer día en un equipo que habla inglés. Todo pasa por el chat: avisas en qué estás, pides ayuda y das las gracias. Primero completas huecos, luego **ordenas palabras** y al final **traduces**.',
+  [
+    ['Good morning! I ___ working on the payment page today. (am / is)', 'am'],
+    ['I have a quick question ___ the new API. (sobre)', 'about || regarding || on'],
+    ['I will be away ___ 30 minutes. (durante)', 'for'],
+    ['Can you ___ me with this error? (ayudar)', 'help'],
+    ['Ordena las palabras: at / could / this / look / you', 'Could you look at this'],
+    ['Ordena las palabras: back / be / in an hour / I / will', 'I will be back in an hour || In an hour I will be back'],
+    ['Traduce (empieza con "I am running"): Voy un poco tarde.', 'I am running a bit late || I am running a little late || I am running a little bit late || I am running slightly late'],
+    ['Traduce: Gracias por tu ayuda.', 'Thank you for your help || Thanks for your help || Thank you for the help || Thanks for the help || Thank you for your support'],
+    ['Traduce (usa "let me know"): Avísame si necesitas algo.', 'Let me know if you need anything || Let me know if you need something || Let me know if there is anything you need'],
+    ['Traduce (empieza con "I am going to"): Voy a revisarlo ahora.', '~^i am going to (check|review|look at|take a look at|have a look at) (it|that|this)( out)?( right)? now$', 'I am going to check it now'],
+  ], { tip: 'El orden inglés es fijo: sujeto + verbo + lo demás. En las preguntas, el auxiliar o "can/could" va delante: "Could you...?".', learn: ['Avisar en qué estás con am + -ing', 'Pedir ayuda con Can you / Could you', 'Frases hechas del chat: I am running late, let me know'] });
+
+D('ing-escritura-2', 'ing-escritura', 1, 'Mensajes de commit', 'l-en-escritura-2',
+  'Un **commit** se escribe como una orden corta: tipo, dos puntos y un verbo en su forma base (add, fix, update). Escribe el verbo que falta y después commits enteros.',
+  [
+    ['feat: ___ a search bar to the home page (añadir)', 'add'],
+    ['fix: ___ the error when the cart is empty (controlar, gestionar)', 'handle || catch'],
+    ['chore: ___ unused files (eliminar)', 'remove || delete'],
+    ['docs: ___ the README with setup steps (actualizar)', 'update'],
+    ['refactor: ___ the date function to a helper file (mover)', 'move'],
+    ['En un commit no se escribe "Added", se escribe: ___ tests for the login', 'add'],
+    ['Ordena las palabras: bug / the / fix / login', 'Fix the login bug'],
+    ['Traduce (commit, empieza con el verbo): Renombrar la variable.', 'Rename the variable || Rename variable'],
+    ['Traduce (commit, usa "improve"): Mejorar el rendimiento de la búsqueda.', '~^improve (the )?(search performance|performance of (the )?search)$', 'Improve search performance'],
+    ['Traduce (commit, empieza con "fix:"): evitar usuarios duplicados.', 'fix prevent duplicate users || fix avoid duplicate users || fix prevent duplicated users || fix avoid duplicated users', 'fix: prevent duplicate users'],
+  ], { tip: 'Regla rápida: el commit completa la frase "If applied, this commit will ___". Por eso se dice "add", nunca "added" ni "adding".', learn: ['El imperativo: el verbo solo, sin sujeto', 'Los tipos feat, fix, docs, refactor, chore, test', 'Verbos de commit: add, fix, remove, update, rename, move'] });
+
+D('ing-escritura-3', 'ing-escritura', 2, 'Pedir ayuda y contar un error', 'l-en-escritura-1',
+  'Algo se rompió y escribes en el chat. Un buen mensaje dice **qué intentas**, **qué pasa**, **qué esperabas** y **qué ya probaste**.',
+  [
+    ['I ___ (try) to log in, but I get a 500 error.', 'am trying || have been trying'],
+    ['I have already ___ restarting the server. (try)', 'tried'],
+    ['The app crashes ___ I click the button. (cuando)', 'when || whenever || every time || each time'],
+    ['It worked fine ___ the last update. (antes de)', 'before'],
+    ['Ordena las palabras: reproduce / I / cannot / the bug', 'I cannot reproduce the bug'],
+    ['Traduce (empieza con "Do you have"): ¿Tienes un minuto?', 'Do you have a minute || Do you have a sec || Do you have a second || Do you have a moment || Do you have one minute'],
+    ['Traduce (usa "expected" y "got"): Esperaba una lista, pero recibí un error.', '~^i (expected|was expecting) a list but (i )?(got|received) an error( instead)?$', 'I expected a list, but I got an error'],
+    ['Traduce (usa "work"): El botón de guardar no funciona.', '~^the (save|saving) button (does not work|is not working)( anymore)?$', 'The save button does not work'],
+    ['Traduce (empieza con "Could you"): ¿Podrías compartir los logs?', '~^could you (please )?(share|send( me| us)?) the logs( with (me|us))?( please)?$', 'Could you share the logs?'],
+    ['Traduce (usa "any idea"): ¿Alguna idea de por qué pasa esto?', '~^(do you have )?any ideas? why (this|that|it) (happens|is happening)$', 'Any idea why this happens?'],
+    ['Traduce (usa "fixed"): Ya lo he arreglado.', 'I have already fixed it || I have fixed it already || I already fixed it || I fixed it already'],
+  ], { tip: 'Plantilla: "I am trying to... / but I get... / I expected... / I have already tried... Any idea?". Con eso te responden a la primera.', learn: ['Describir un error: I get, it crashes, it does not work', 'Present perfect para lo ya probado', 'Pedir información con Could you...?'] });
+
+D('ing-escritura-4', 'ing-escritura', 2, 'La pull request y la revisión', 'l-en-escritura-2',
+  'Abres una **pull request**: explicas qué hace, cómo probarla y contestas a los comentarios con educación.',
+  [
+    ['This PR ___ a dark mode to the settings page. (add)', 'adds'],
+    ['It also ___ the bug that logged users out. (fix)', 'fixes'],
+    ['I have also ___ some tests. (add)', 'added'],
+    ['(Revisión) nit: ___ is a typo in line 12. (hay)', 'there'],
+    ['Ordena las palabras: ready / review / for / this / is', 'This is ready for review || Is this ready for review'],
+    ['Traduce (título de una sección, empieza con "How to"): Cómo probarlo.', 'How to test it || How to test || How to try it || How to test this'],
+    ['Traduce (empieza con "Could we"): ¿Podríamos renombrar esta función?', '~^could we (please )?rename this function( please)?$', 'Could we rename this function?'],
+    ['Traduce (usa "catch" o "point"): Buena observación, lo cambiaré.', '~^(good|great|nice) (catch|point|spot|call|observation) i will (change|fix|update) (it|that|this)$', 'Good catch, I will change it'],
+    ['Traduce (usa "break"): Este cambio no rompe nada.', 'This change does not break anything || This change breaks nothing || This change will not break anything'],
+    ['Traduce (empieza con "Please take a look"): Por favor, echen un vistazo cuando puedan.', '~^please take a look when(ever)? you (can|get a chance|have a chance|have time|have a moment|have a minute|get a moment)$', 'Please take a look when you can'],
+  ], { tip: 'La descripción de la PR va en presente con -s ("This PR adds..."), pero el título y el commit van en imperativo ("Add...").', learn: ['This PR adds / fixes / removes', 'Secciones What, Why, How to test', 'Comentar y responder una revisión sin sonar brusco'] });
+
+D('ing-escritura-5', 'ing-escritura', 3, 'Emails formales', 'l-en-escritura-3',
+  'Un email tiene saludo, motivo, petición y despedida. Aquí el tono es más cuidado que en el chat: **Could**, **would** y frases hechas.',
+  [
+    ['I am writing ___ ask about the project deadline. (para)', 'to'],
+    ['Please find the report ___. (adjunto)', 'attached'],
+    ['I look forward to ___ from you. (hear)', 'hearing'],
+    ['Sorry ___ the late reply. (por)', 'for || about'],
+    ['I would appreciate it if you ___ send it by Friday. (podría)', 'could || would'],
+    ['Ordena las palabras: with / I / follow up / wanted / to / you', 'I wanted to follow up with you'],
+    ['Traduce (empieza con "Would it be possible"): ¿Sería posible mover la reunión al jueves?', '~^would it be possible to (move|reschedule|push|postpone) the meeting (to|until|till) thursday$', 'Would it be possible to move the meeting to Thursday?'],
+    ['Traduce (empieza con "I am afraid"): Me temo que no estará listo a tiempo.', '~^i am afraid (that )?it (will not be|is not going to be) (ready|done|finished) (on|in) time$', 'I am afraid it will not be ready on time'],
+    ['Traduce (usa "let you know"): Te aviso en cuanto tenga novedades.', '~^i will let you know (as soon as|once|when) i (have|get|hear) (any |some )?(news|updates|an update|more information|something new|anything new)$', 'I will let you know as soon as I have news'],
+    ['Traduce: Gracias de antemano.', 'Thank you in advance || Thanks in advance'],
+    ['Traduce (la despedida formal): Un cordial saludo,', 'Best regards || Kind regards || Regards || Warm regards || Best wishes'],
+    ['Traduce (usa "hesitate"): No dude en contactarme si tiene preguntas.', '~^(please )?do not hesitate to (contact|reach out to|email|ask) me (if you have (any )?questions?|with (any )?questions)$', 'Please do not hesitate to contact me if you have any questions'],
+  ], { tip: 'Cuanto más formal, más "rodeo": "Send me the file" pasa a "Could you please send me the file?".', learn: ['Abrir, pedir y cerrar un email', 'Could / would para pedir con educación', 'Frases hechas: please find attached, I look forward to'] });
+
+D('ing-escritura-6', 'ing-escritura', 3, 'Proyecto del módulo: una semana de trabajo', 'l-en-escritura-3',
+  '**Proyecto del módulo.** Te toca hacer el formulario de registro de una web. Escribe todo lo de la semana en inglés: el aviso del **lunes**, los commits del **martes**, la ayuda del **miércoles**, la PR del **jueves** y la revisión y el email al cliente del **viernes**.',
+  [
+    ['(Lunes) Traduce (empieza con "This week"): Esta semana voy a trabajar en el formulario de registro.', '~^this week i (am going to work|will work|will be working|am working) on the (sign-up|signup|sign up|registration) form$', 'This week I am going to work on the signup form'],
+    ['(Lunes) I have a question ___ the design. (sobre)', 'about || regarding || on'],
+    ['(Martes, commit) feat: ___ email validation to the form (añadir)', 'add'],
+    ['(Martes, commit) Traduce (empieza con "fix:"): mostrar un error cuando falta la contraseña.', '~^fix (show|display) (an |a |the )?error( message)? when (the )?password is (missing|empty|blank)$', 'fix: show an error when the password is missing'],
+    ['(Miércoles) I am ___ on the test database. (atascado)', 'stuck || blocked'],
+    ['(Miércoles) Traduce (empieza con "Could you"): ¿Podrías ayudarme cuando tengas un momento?', '~^could you (please )?help me( out)? when(ever)? you (have|get) (a )?(moment|minute|sec|second|chance|time)$', 'Could you help me when you have a moment?'],
+    ['(Miércoles) Ordena las palabras: now / works / it / thanks', 'It works now thanks || Thanks it works now || Now it works thanks || Thanks now it works'],
+    ['(Jueves, título de la PR) Add ___ form with validation (de registro)', 'signup || sign-up || registration || sign up || a signup || a sign-up || a registration || a sign up'],
+    ['(Jueves, descripción) This PR ___ a page for new users. (add)', 'adds'],
+    ['(Jueves) I have ___ it on mobile and desktop. (test)', 'tested'],
+    ['(Jueves) Traduce (empieza con "It does not"): No cambia la página de inicio.', 'It does not change the home page || It does not change the homepage || It does not change the start page'],
+    ['(Jueves) Traduce (empieza con "Please"): Por favor, revisen la validación del correo.', '~^please (review|check|look at|take a look at|have a look at) the e-?mail validation$', 'Please review the email validation'],
+    ['(Viernes, respuesta a la revisión) Traduce (usa "changed"): Buena idea, ya lo cambié.', '~^(good|great|nice) (idea|point|catch|call) i (have )?(already )?changed (it|that)( already)?$', 'Good idea, I already changed it'],
+    ['(Viernes) Ordena las palabras: merge / can / we / it / now', 'We can merge it now || Now we can merge it || Can we merge it now'],
+    ['(Viernes, email al cliente) I am happy to tell you that the new form is ___. (publicado, en línea)', 'live || online || published'],
+    ['(Email) Traduce (empieza con "Please let me know"): Por favor, avíseme si tiene alguna pregunta.', '~^please let me know if you have (any )?(questions?|doubts)$', 'Please let me know if you have any questions'],
+    ['(Email) Traduce: Que tenga un buen fin de semana.', 'Have a nice weekend || Have a good weekend || Have a great weekend || Have a lovely weekend'],
+    ['(Email, despedida) ___ regards, (cordial)', 'best || kind || warm'],
+  ], { tip: 'Antes de escribir cada línea pregúntate: ¿es chat (cercano), commit (orden corta), PR (This PR adds) o email (could, please)?', learn: ['Cambiar de tono según dónde escribes', 'Unir commits, PR, revisión y email', 'Escribir una semana completa sin traducir palabra por palabra'] });
+
+// ───────────── PALABRAS ─────────────
+D('ing-palabras-1', 'ing-palabras', 1, 'Los verbos que más vas a usar', 'l-en-palabras-1',
+  'Con unos pocos verbos (be, have, get, make, take, go, give...) se dice casi todo. Completa con el verbo y traduce usando el que se indica.',
+  [
+    ['I ___ coffee every morning. (beber, tomar)', 'drink || have'],
+    ['Can you ___ me your phone number? (dar)', 'give'],
+    ['We ___ lunch at one. (comer, tener)', 'have || eat'],
+    ['She ___ home at six. (llegar)', 'gets || arrives || comes'],
+    ['I need to ___ a new laptop. (comprar)', 'buy || get || purchase'],
+    ['Please ___ the door. (cerrar)', 'close || shut'],
+    ['(Pasado) Yesterday I ___ a great movie. (ver)', 'saw || watched'],
+    ['(Pasado) He ___ me the whole story. (contar)', 'told'],
+    ['Traduce (usa "keep"): Sigue intentándolo.', 'Keep trying || Keep on trying || Keep trying it'],
+    ['Traduce (usa "look for"): Estoy buscando mis llaves.', 'I am looking for my keys'],
+    ['Traduce (usa "find out"): Quiero averiguar la respuesta.', 'I want to find out the answer || I want to find the answer out || I would like to find out the answer'],
+    ['Traduce (usa "pay"): No necesitas pagar.', 'You do not need to pay || You do not have to pay || You need not pay'],
+  ], { tip: 'Aprende cada verbo con su pasado y una frase: "get, got: I got a new job". Una palabra suelta se olvida; una frase se queda.', learn: ['Los verbos de cada día y sus pasados', 'get, make, take y have en frases hechas', 'Phrasal verbs básicos: look for, find out'] });
+
+D('ing-palabras-2', 'ing-palabras', 1, 'Adjetivos y sus contrarios', 'l-en-palabras-1',
+  'Los adjetivos describen todo. Se aprenden **en parejas de contrarios**. Recuerda: el adjetivo va delante del nombre y no tiene plural.',
+  [
+    ['The opposite of cheap is ___.', 'expensive'],
+    ['The opposite of early is ___.', 'late'],
+    ['The opposite of easy is ___.', 'hard || difficult'],
+    ['The opposite of full is ___.', 'empty'],
+    ['The opposite of noisy is ___.', 'quiet || silent'],
+    ['I am so ___ that I need to sleep. (cansado)', 'tired || sleepy || exhausted'],
+    ['This task is really ___. (aburrida)', 'boring || dull'],
+    ['I am ___ about the trip. (ilusionado)', 'excited'],
+    ['Traduce (usa "busy"): Hoy estoy muy ocupado.', '~^(i am (very|really|so) busy today|today i am (very|really|so) busy)$', 'I am very busy today'],
+    ['Traduce (usa "than"): Mi casa es más pequeña que la tuya.', 'My house is smaller than yours || My home is smaller than yours || My house is smaller than your house'],
+    ['Traduce (usa "the best"): Es el mejor restaurante de la ciudad.', '~^(it|this) is the best restaurant in (the city|the town|town)$', 'It is the best restaurant in the city'],
+  ], { tip: 'Corto: small, smaller, the smallest. Largo: expensive, more expensive, the most expensive. Nunca "more small".', learn: ['Parejas de contrarios', 'Comparativos y superlativos', 'bored o boring, excited o exciting'] });
+
+D('ing-palabras-3', 'ing-palabras', 2, 'El trabajo y la tecnología', 'l-en-palabras-2',
+  'Las palabras de la oficina y del ordenador, siempre dentro de una frase.',
+  [
+    ['I forgot my ___, so I cannot log in. (contraseña)', 'password'],
+    ['Save the ___ before you close the program. (archivo)', 'file'],
+    ['The meeting is on my ___. (calendario, agenda)', 'calendar || schedule || agenda'],
+    ['The ___ is on Friday, so we must finish. (fecha límite)', 'deadline'],
+    ['Click the ___ to open the website. (enlace)', 'link'],
+    ['My ___ is very friendly. (jefe)', 'boss || manager'],
+    ['I need to ___ my phone because the battery is low. (cargar)', 'charge || recharge'],
+    ['Traduce (usa "download"): Tienes que descargar la aplicación.', '~^you (have to|need to|must|have got to) download the (app|application)$', 'You have to download the app'],
+    ['Traduce (usa "screen"): ¿Puedes compartir tu pantalla?', '~^(can|could) you (please )?share your screen( please)?$', 'Can you share your screen?'],
+    ['Traduce (usa "update"): Hay una actualización nueva.', 'There is a new update || There is a new update available'],
+    ['Traduce (usa "raise"): Quiero pedir un aumento de sueldo.', '~^i (want|would like) to ask for a (pay |salary )?(raise|rise|increase)$', 'I want to ask for a raise'],
+  ], { tip: 'Ojo: "library" es biblioteca (también de código) y "actually" es "en realidad", no "actualmente" (eso es "currently").', learn: ['Vocabulario de oficina', 'Verbos del ordenador: save, click, download, upload, log in', 'Falsos amigos del trabajo'] });
+
+D('ing-palabras-4', 'ing-palabras', 2, 'El tiempo, la casa, los viajes y las compras', 'l-en-palabras-2',
+  'Lo que aparece en cualquier conversación fuera del trabajo: días, horas, la casa, el transporte y pagar.',
+  [
+    ['The day after Monday is ___.', 'Tuesday'],
+    ['I will see you ___ Monday. (el)', 'on'],
+    ['My birthday is ___ July. (en)', 'in'],
+    ['I keep the milk in the ___. (nevera)', 'fridge || refrigerator'],
+    ['The ___ to the airport takes an hour. (trayecto, viaje)', 'trip || journey || ride || drive'],
+    ['Can I pay by ___? (tarjeta)', 'card || credit card || debit card'],
+    ['Traduce: ¿Qué hora es?', 'What time is it || What is the time'],
+    ['Traduce (usa "half past"): Son las tres y media.', 'It is half past three || It is half past 3'],
+    ['Traduce: ¿Dónde está la estación de tren?', 'Where is the train station || Where is the railway station'],
+    ['Traduce (usa "how much"): ¿Cuánto cuesta el billete?', '~^how much (is the (ticket|fare)|does the (ticket|fare) cost)$', 'How much is the ticket?'],
+    ['Traduce (usa "yesterday"): Llegué anteayer.', 'I arrived the day before yesterday || I got here the day before yesterday || The day before yesterday I arrived'],
+    ['Traduce (usa "ago"): Me mudé hace dos años.', 'I moved two years ago || I moved 2 years ago || I moved house two years ago || I moved home two years ago'],
+  ], { tip: 'at para la hora (at five), on para el día (on Friday), in para el mes, el año y las partes del día (in May, in the morning).', learn: ['in, on, at con el tiempo', 'Decir la hora', 'Casa, transporte y compras'] });
+
+D('ing-palabras-5', 'ing-palabras', 3, 'Conectores y palabras que se confunden', 'l-en-palabras-3',
+  'Los conectores unen ideas (so, because, although). Y hay parejas que se confunden: make y do, say y tell, borrow y lend.',
+  [
+    ['I was tired, ___ I went to bed. (así que)', 'so'],
+    ['___ it was raining, we went for a walk. (aunque)', 'although || though || even though'],
+    ['I will call you ___ I arrive. (en cuanto)', 'as soon as || when || once'],
+    ['I stayed at home ___ I was sick. (porque)', 'because || as || since'],
+    ['I need to ___ my homework. (make / do)', 'do'],
+    ['Everyone can ___ a mistake. (make / do)', 'make'],
+    ['Can you ___ me ten dollars? (borrow / lend)', 'lend'],
+    ['She ___ me she was busy. (said / told)', 'told'],
+    ['Traduce (usa "however"): El plan es bueno. Sin embargo, es caro.', '~^(the|this) plan is good however it is (very |too )?expensive$', 'The plan is good. However, it is expensive.'],
+    ['Traduce (usa "actually"): En realidad, no lo sé.', 'Actually I do not know || I actually do not know || I do not actually know || I do not know actually'],
+    ['Traduce (usa "both"): Me gustan los dos.', 'I like both || I like both of them || I like them both'],
+    ['Traduce (usa "instead of"): Voy en bici en vez de en coche.', '~^i (go|am going|travel) by (bike|bicycle) instead of (by )?car$|^i (go|am going|travel) by (bike|bicycle) instead of driving$|^i (ride (a|my) bike|cycle) instead of (driving|taking the car|going by car)$', 'I go by bike instead of by car'],
+  ], { tip: 'say no lleva persona detrás (she said that...); tell sí (she told me that...).', learn: ['Conectores de causa, consecuencia y contraste', 'make y do', 'say y tell, borrow y lend'] });
+
+D('ing-palabras-6', 'ing-palabras', 3, 'Proyecto del módulo: un día entero en inglés', 'l-en-palabras-3',
+  '**Proyecto del módulo.** Cuenta un día completo, desde que te despiertas hasta que te acuestas. Usa el vocabulario de las tres lecciones: casa, transporte, oficina, comida y conectores.',
+  [
+    ['(Mañana) I ___ up at seven. (despertarse, levantarse)', 'wake || get'],
+    ['(Mañana) I ___ a shower. (tomar, darse)', 'take || have'],
+    ['(Desayuno) I usually have bread and ___. (huevos)', 'eggs'],
+    ['(Calle) I ___ the bus at eight. (tomar)', 'take || catch || get'],
+    ['(Calle) Traduce (usa "traffic"): Hay mucho tráfico hoy.', '~^(there is (a lot of|lots of|so much|heavy) traffic today|today there is (a lot of|lots of|so much|heavy) traffic|the traffic is (very |really )?(heavy|bad) today)$', 'There is a lot of traffic today'],
+    ['(Oficina) I ___ my computer. (encender)', 'turn on || switch on || start || start up || boot up || power on'],
+    ['(Oficina) Traduce (usa "emails"): Respondo los correos.', '~^i (reply to|answer|respond to) (the |my )?e-?mails$', 'I reply to the emails'],
+    ['(Reunión) Our team has a short ___ at ten. (reunión)', 'meeting || call || standup || stand-up'],
+    ['(Reunión) Traduce (usa "agree"): Estoy de acuerdo, pero necesitamos más datos.', '~^i agree( with you)? but we need more (data|information)$', 'I agree, but we need more data'],
+    ['(Almuerzo) Traduce (usa "hungry" y "let us"): Tengo hambre, vamos a comer.', '~^i am (very |really |so )?hungry let us (eat|go eat|go and eat|have lunch|get lunch|get something to eat|go to lunch|go for lunch)$', 'I am hungry, let us eat'],
+    ['(Almuerzo) Can I have the ___, please? (la cuenta)', 'bill || check'],
+    ['(Tarde) I have to ___ this report before five. (terminar)', 'finish || complete'],
+    ['(Tarde) The computer is very ___ today. (lenta)', 'slow'],
+    ['(Salida) Traduce (usa "on my way"): Voy de camino a casa.', 'I am on my way home || I am on my way back home || I am on my way to my house'],
+    ['(Casa) I cook ___ for my family. (la cena)', 'dinner || supper'],
+    ['(Noche) Traduce (usa "before"): Leo un poco antes de dormir.', '~^i read (a little|a bit|a little bit|for a while) before (i go to sleep|i sleep|i go to bed|going to sleep|going to bed|sleeping|sleep|bed)$', 'I read a little before going to sleep'],
+    ['(Noche) Traduce (usa "although"): Aunque estaba cansado, fue un buen día.', '~^(although|though|even though) i was tired it was a (good|great|nice) day$|^it was a (good|great|nice) day (although|though|even though) i was tired$', 'Although I was tired, it was a good day'],
+    ['(Noche) Good ___! See you tomorrow. (noches)', 'night'],
+  ], { tip: 'Narra en presente simple porque es una rutina. Para unir momentos usa then, after that y before.', learn: ['Contar una rutina completa', 'Vocabulario de casa, calle y oficina', 'Unir frases con conectores'] });
+
+// ───────────── ENTREVISTA Y TRABAJO REMOTO ─────────────
+D('ing-entrevista-1', 'ing-entrevista', 1, 'Tell me about yourself', 'l-en-entrevista-1',
+  'La primera pregunta de casi toda entrevista. Orden que funciona: **ahora** (qué eres), **antes** (qué hiciste) y **después** (qué buscas).',
+  [
+    ['I ___ a software developer. (to be)', 'am'],
+    ['I work ___ a small company. (para, en)', 'for || at || in'],
+    ['I have been programming ___ two years. (durante)', 'for'],
+    ['I am good ___ solving problems. (se me da bien)', 'at'],
+    ['I am interested ___ backend development. (en)', 'in'],
+    ['Ordena las palabras: myself / me / let / introduce', 'Let me introduce myself'],
+    ['Traduce: Vivo en Colombia.', 'I live in Colombia'],
+    ['Traduce (usa "studied"): Estudié sistemas en la universidad.', '~^i studied (systems|systems engineering|computer science|computing|software engineering|information systems) (at|in) (the )?(university|college)$', 'I studied systems engineering at university'],
+    ['Traduce (usa "currently"): Actualmente trabajo como desarrollador web.', '~^(currently i (work|am working)|i (currently work|am currently working)|i (work|am working)) as a web developer( currently| at the moment)?$', 'I currently work as a web developer'],
+    ['Traduce (usa "love"): Me encanta aprender cosas nuevas.', 'I love learning new things || I love to learn new things'],
+    ['Traduce (usa "looking for"): Estoy buscando mi primer trabajo como programador.', '~^i am looking for my first (job|position|role) as a (programmer|developer|software developer)$', 'I am looking for my first job as a developer'],
+  ], { tip: 'good AT, interested IN, responsible FOR, experience WITH: la preposición se aprende pegada a la palabra.', learn: ['Presentarte en un minuto', 'Presente, pasado y futuro en orden', 'Preposiciones fijas de la entrevista'] });
+
+D('ing-entrevista-2', 'ing-entrevista', 1, 'Contar tu experiencia', 'l-en-entrevista-1',
+  'Si dices **cuándo** pasó, usa pasado simple (last year I built). Si cuentas experiencia sin fecha, usa present perfect (I have built).',
+  [
+    ['Last year I ___ a web app for a local shop. (build)', 'built'],
+    ['I have ___ with React and Node. (work)', 'worked'],
+    ['In my last job, I ___ the payment system. (maintain)', 'maintained'],
+    ['I have never ___ Kubernetes in production. (use)', 'used'],
+    ['We ___ the loading time by half. (reduce)', 'reduced'],
+    ['Ordena las palabras: of / I / the database / was / in charge', 'I was in charge of the database'],
+    ['Traduce: Tengo tres años de experiencia con Java.', 'I have three years of experience with Java || I have three years of experience in Java || I have 3 years of experience with Java || I have 3 years of experience in Java || I have three years experience with Java || I have three years experience in Java'],
+    ['Traduce (usa "responsible for"): Era responsable de las pruebas.', 'I was responsible for testing || I was responsible for the tests || I was responsible for the testing'],
+    ['Traduce (usa "learned" y "team"): Aprendí mucho trabajando en equipo.', '~^i learn(ed|t) (a lot|so much) (by |from |while )?working (in a team|as a team|on a team|with a team|in teams)$', 'I learned a lot working in a team'],
+    ['Traduce (usa "give you"): ¿Puedo darle un ejemplo?', 'Can I give you an example || May I give you an example || Could I give you an example'],
+    ['Traduce (usa "yet"): Todavía no he trabajado con la nube.', '~^i have not (yet )?worked (with|on|in) (the )?cloud( yet)?$', 'I have not worked with the cloud yet'],
+  ], { tip: 'Con "last year", "in 2023" o "in my last job" nunca uses have: "I built it", no "I have built it last year".', learn: ['Pasado simple o present perfect', 'Verbos de logro: build, maintain, reduce, improve', 'Hablar de lo que aún no sabes'] });
+
+D('ing-entrevista-3', 'ing-entrevista', 2, 'Historias con STAR', 'l-en-entrevista-2',
+  'A "Tell me about a time when..." se responde con una historia: **S**ituación, **T**area, **A**cción y **R**esultado. Casi todo va en pasado.',
+  [
+    ['(Situation) We ___ a serious bug in production. (have)', 'had'],
+    ['(Task) My task ___ to find the cause. (to be)', 'was'],
+    ['(Action) First, I ___ the logs. (check)', 'checked'],
+    ['(Action) Then I ___ a test to reproduce it. (write)', 'wrote'],
+    ['(Result) As a ___, the errors disappeared. (resultado)', 'result'],
+    ['Ordena las palabras: help / I / my teammate / for / asked', 'I asked my teammate for help'],
+    ['Traduce (usa "disagreed"): No estaba de acuerdo con mi compañero.', '~^i disagreed with my (teammate|coworker|co-worker|colleague|partner)$', 'I disagreed with my teammate'],
+    ['Traduce (usa "decided"): Decidimos probar las dos opciones.', '~^we decided to (try|test) (both|the two) (options|solutions|ideas|of them)$|^we decided to (try|test) both of the (options|solutions|ideas)$', 'We decided to test both options'],
+    ['Traduce (usa "strength"): Mi mayor fortaleza es que aprendo rápido.', '~^my (biggest|greatest|main) strength is that i (learn (quickly|fast)|am a (quick|fast) learner)$', 'My biggest strength is that I learn quickly'],
+    ['Traduce (usa "used to struggle"): Antes me costaba pedir ayuda.', '~^i used to struggle (to ask|with asking) for help$|^(before |in the past )?i used to struggle (to ask|with asking) for help$', 'I used to struggle to ask for help'],
+    ['Traduce (usa "working on"): Estoy trabajando en mejorar mi inglés.', 'I am working on improving my English'],
+  ], { tip: 'La acción es la parte más larga y se cuenta con "I", no con "we": quieren saber qué hiciste tú.', learn: ['El método STAR', 'Pasados regulares e irregulares de una historia', 'Hablar de fortalezas y debilidades'] });
+
+D('ing-entrevista-4', 'ing-entrevista', 2, 'La entrevista técnica: pensar en voz alta', 'l-en-entrevista-2',
+  'En la prueba técnica te escuchan razonar. Pregunta antes de programar, explica tu idea y di las ventajas y desventajas.',
+  [
+    ['Let me ___ out loud. (pensar)', 'think'],
+    ['Can I ___ a clarifying question? (hacer)', 'ask'],
+    ['What happens ___ the list is empty? (si)', 'if || when'],
+    ['The first solution is simple, ___ it is slow. (pero)', 'but'],
+    ['We can use a hash map to make it ___. (más rápido)', 'faster || quicker'],
+    ['Ordena las palabras: trade-off / there / a / is / here', 'There is a trade-off here || Here there is a trade-off || Is there a trade-off here'],
+    ['Traduce (usa "make sure"): Quiero asegurarme de que entiendo el problema.', '~^i (want|would like) to make sure (that )?i understand the (problem|question)( correctly)?$', 'I want to make sure I understand the problem'],
+    ['Traduce (empieza con "Could you"): ¿Podría repetir la pregunta?', '~^could you (please )?repeat the question( please)?$', 'Could you repeat the question?'],
+    ['Traduce (usa "not sure" y "would use"): No estoy seguro, pero creo que usaría una cola.', '~^i am not (sure|100 sure|completely sure) but i (think|believe|guess) (that )?i would use a queue$', 'I am not sure, but I think I would use a queue'],
+    ['Traduce (usa "edge cases"): Déjeme revisar los casos límite.', '~^let me (check|review|go over|look at|think about) (the )?edge cases$', 'Let me check the edge cases'],
+    ['Traduce (usa "would" y "documentation"): No lo sé, pero lo buscaría en la documentación.', '~^i do not know( that| it)? but i would (look( (it|that) up)?|check( it| that)?|search( for it| for that)?|look for (it|that)) in the (documentation|docs)$', 'I do not know, but I would look it up in the documentation'],
+  ], { tip: 'Callado, no puntúas. Frases puente para ganar tiempo: "Good question", "Let me think", "Let me start with...".', learn: ['Preguntas para aclarar el problema', 'Explicar ventajas y desventajas', 'Decir "no lo sé" con profesionalidad'] });
+
+D('ing-entrevista-5', 'ing-entrevista', 3, 'Trabajo remoto: videollamada y daily', 'l-en-entrevista-3',
+  'En remoto el inglés se oye peor y se usa mucho: problemas de audio, la reunión diaria y los horarios.',
+  [
+    ['(Videollamada) Sorry, you are ___ mute. (silenciado)', 'on'],
+    ['(Videollamada) Can you see my ___? (pantalla)', 'screen'],
+    ['(Daily) Yesterday I ___ the login bug. (fix)', 'fixed'],
+    ['(Daily) Today I ___ going to write the tests. (to be)', 'am'],
+    ['(Daily) I am blocked ___ a missing password. (por)', 'by || on'],
+    ['Ordena las palabras: breaking up / you / are / I think', 'I think you are breaking up || You are breaking up I think'],
+    ['Traduce (usa "catch"): Perdona, no entendí la última parte.', '~^(sorry|excuse me) i (did not|could not) catch the last (part|bit)$', 'Sorry, I did not catch the last part'],
+    ['Traduce (empieza con "Could you"): ¿Puede hablar un poco más despacio?', '~^(can|could) you (please )?(speak|talk) a (little|bit|little bit) (slower|more slowly)( please)?$', 'Could you speak a bit slower?'],
+    ['Traduce (usa "time zone"): ¿En qué zona horaria estás?', '~^(what|which) time ?zone are you in$|^in (what|which) time ?zone are you$', 'What time zone are you in?'],
+    ['Traduce (usa "catch up"): Podemos ponernos al día mañana.', '~^(we (can|could)|let us) catch up tomorrow$|^tomorrow we (can|could) catch up$', 'We can catch up tomorrow'],
+    ['Traduce (usa "get back to"): Lo reviso y te respondo.', '~^(i will )?(check( it| that| on it| on that)?|look into (it|that)) and (i will )?get back to you$|^let me (check( it| that| on it)?|look into (it|that)) and (i will )?get back to you$', 'I will check and get back to you'],
+    ['Traduce (usa "signing off"): Me desconecto por hoy, hasta mañana.', '~^i am signing off for (today|the day|the night) see you tomorrow$', 'I am signing off for today, see you tomorrow'],
+  ], { tip: 'Pedir que repitan es normal y se agradece: "Sorry, could you say that again?". Fingir que entendiste cuesta mucho más.', learn: ['Problemas de audio y vídeo', 'La estructura de la daily: yesterday, today, blockers', 'Horarios y seguimiento'] });
+
+D('ing-entrevista-6', 'ing-entrevista', 3, 'Proyecto del módulo: la entrevista entera', 'l-en-entrevista-3',
+  '**Proyecto del módulo.** Una entrevista completa por videollamada, de "Hello" a "Goodbye": saludo, tu presentación, un proyecto, el equipo, una debilidad, la parte técnica, el salario, tus preguntas y el cierre.',
+  [
+    ['(Saludo) Nice to ___ you. (conocer)', 'meet'],
+    ['(Saludo) Traduce (usa "having"): Gracias por recibirme.', 'Thank you for having me || Thanks for having me'],
+    ['(About you) I am a developer ___ two years of experience. (con)', 'with'],
+    ['(About you) Traduce (usa "have been working"): Llevo seis meses trabajando con Python.', '~^i have been working with python for (6|six) months$|^for (6|six) months i have been working with python$', 'I have been working with Python for six months'],
+    ['(Project) Last month I ___ a small online store. (build)', 'built'],
+    ['(Project) Traduce (usa "the hardest part"): La parte más difícil fueron los pagos.', '~^the hardest part was (the )?payments$', 'The hardest part was the payments'],
+    ['(Team) Traduce (usa "feedback"): Me gusta recibir comentarios sobre mi código.', '~^i (like|enjoy|love) (getting|receiving|to get|to receive) feedback (on|about) my code$', 'I like getting feedback on my code'],
+    ['(Weakness) Sometimes I spend too ___ time on details. (demasiado)', 'much'],
+    ['(Weakness) Ordena las palabras: working / I / on / am / it', 'I am working on it'],
+    ['(Technical) ___ me start with a simple solution. (déjeme)', 'let'],
+    ['(Technical) Traduce (empieza con "Then we can"): Después podemos mejorar el rendimiento.', 'Then we can improve performance || Then we can improve the performance'],
+    ['(Why us) Traduce (empieza con "I want to work here"): Quiero trabajar aquí porque quiero crecer.', '~^i want to work here because i want to grow( professionally| as a developer)?$', 'I want to work here because I want to grow'],
+    ['(Salary) What are your salary ___? (expectativas)', 'expectations'],
+    ['(Salary) Traduce (usa "range"): ¿Cuál es el rango para este puesto?', '~^what is the (salary |pay )?range for (this|the) (position|role|job)$', 'What is the salary range for this position?'],
+    ['(Your questions) Traduce (usa "typical day"): ¿Cómo es un día normal en el equipo?', '~^what (does a typical day (look like|involve)|is a typical day like) (on|in|for) (the|your) team$', 'What does a typical day look like on the team?'],
+    ['(Your questions) What are the next ___? (pasos)', 'steps'],
+    ['(Closing) Traduce (usa "enjoyed"): Disfruté mucho la conversación.', '~^i (really )?enjoyed (the|our|this) (conversation|chat|talk)( very much| a lot)?$', 'I really enjoyed our conversation'],
+    ['(Closing) I look forward to hearing from ___. (ustedes)', 'you'],
+  ], { tip: 'Prepara y di en voz alta estas frases varias veces: en la entrevista real salen solas.', learn: ['El recorrido completo de una entrevista', 'Preguntar tú también: salario, equipo y próximos pasos', 'Cerrar con una buena impresión'] });
+
 };
