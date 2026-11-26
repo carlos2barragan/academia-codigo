@@ -859,4 +859,441 @@ I like these boots. Can I try them ___ ? (probármelos)`,
       ],
     },
   },
+
+  'ing-conversa-3': {
+    corto: 'Orientarte y pedir ayuda',
+    min: 9,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: preguntar el camino',
+        codigo: `Excuse me, how can I get to the museum?   # ¿cómo llego al museo?
+Turn right at the traffic lights.         # gira a la derecha
+Walk straight on.                         # sigue recto
+It is on your left.                       # está a tu izquierda
+The bakery is next to the library.        # al lado de la biblioteca
+Where's the nearest cash machine?         # el cajero más cercano`,
+        subtitulos: [
+          'Empieza con Excuse me para parar a alguien con educación.',
+          'get to significa «llegar a».',
+          'right es derecha y left es izquierda.',
+          'the nearest o the closest es «el más cercano».',
+        ],
+      },
+      {
+        titulo: 'Cuando no entiendes',
+        codigo: `Sorry, I didn't catch your name.          # no pillé tu nombre
+Could you repeat the number, please?      # ¿puede repetirlo?
+Could you walk more slowly? You are fast. # ¿más despacio?
+Could you speak a bit louder?             # ¿un poco más alto?
+What does "queue" mean?                   # ¿qué significa?
+How do you say "mechero" in English?      # ¿cómo se dice?`,
+        subtitulos: [
+          'catch es «pillar» lo que alguien dice.',
+          'Could you…? pide algo con educación.',
+          'speak es hablar; slowly es despacio; more slowly, más despacio.',
+          'mean es significar; say es decir.',
+        ],
+      },
+      {
+        titulo: 'Explica tu problema',
+        codigo: `My German is not very good yet.           # todavía no es muy bueno
+My cooking still isn't very good.         # sigue sin serlo
+I've lost my keys. Can you help me?       # he perdido las llaves
+I have left my bag on the train.          # me he dejado el bolso`,
+        subtitulos: [
+          'yet va al final de la negación y significa «todavía».',
+          'still significa «todavía, aún» y va antes del verbo negado.',
+          'Para un problema de ahora: I have + participio.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `# mal: How do you call this in English?
+How do you say this in English?           # bien
+
+# mal: What means this word?
+What does this word mean?                 # bien
+
+# mal: Can you explain me the way?
+Can you explain the way to me?            # bien`,
+        subtitulos: [
+          'El error más común: calcar el orden del español en las preguntas.',
+          '«¿Cómo se dice?» usa say, no call.',
+          'La pregunta por el significado lleva does y termina en mean.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Excuse me, where is the closest chemist's?
+Take the second street on the right.
+Sorry, could you repeat that slowly?
+It is next to the post office.`,
+      pasos: [
+        { l: 1, m: [['llamar', 'Excuse me'], ['más cercano', 'the closest']], nota: 'Así se para a alguien y se pregunta.' },
+        { l: 2, m: [['calle', 'the second street'], ['lado', 'on the right']], nota: 'Take es «coge» y right «derecha».' },
+        { l: 3, m: [['petición', 'could you repeat'], ['modo', 'slowly']], nota: 'Mejor pedirlo que asentir sin entender.' },
+        { l: 4, m: [['posición', 'next to'], ['referencia', 'the post office']], nota: 'next to = al lado de.' },
+        { l: null, m: [['pedir', 'Could you…?'], ['situar', 'next to']], s: 'Perdone, ¿la farmacia más cercana?\nCoja la segunda calle a la derecha.\nPerdón, ¿puede repetirlo despacio?\nEstá al lado de correos.', nota: 'Preguntar, entender y confirmar.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'No sabes qué significa una palabra. ¿Qué preguntas?',
+      opciones: ['What means this word?', 'What does this word mean?', 'How do you say this word?'],
+      correcta: 1,
+      porque: [
+        'Falta el auxiliar does; es el orden del español.',
+        'Eso es: What does… mean?',
+        'Eso pregunta cómo se dice o pronuncia, no qué significa.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa para orientarte y salir del apuro.',
+      codigo: `How can I ___ to the park? (llegar)
+Turn ___ at the church. (derecha)
+The cinema is next ___ the hotel.
+I did not ___ your address. (pillar)
+What ___ "exit" mean?
+Where is the ___ metro station? (más cercana)
+My French is not very good ___ . (todavía)`,
+      huecos: [
+        { ok: ['get'], pista: 'get to = llegar a.' },
+        { ok: ['right'], pista: 'Lo contrario de left.' },
+        { ok: ['to'], pista: 'next … = al lado de.' },
+        { ok: ['catch', 'get', 'understand', 'hear'], pista: 'El verbo de «pillar» lo que oyes.' },
+        { ok: ['does'], pista: '"exit" es como it.' },
+        { ok: ['nearest', 'closest'], pista: 'near o close con -est.' },
+        { ok: ['yet'], pista: 'Va al final de una frase negativa.' },
+      ],
+    },
+  },
+
+  'ing-conversa-4': {
+    corto: 'Opinar y reaccionar',
+    min: 9,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: pide y da tu opinión',
+        codigo: `What do you think of my haircut?        # ¿qué te parece?
+I think it suits you.                   # creo que te sienta bien
+In my opinion, the queue is too long.
+I'm not so sure.                        # no lo tengo tan claro
+The answer depends on the day.          # depende del día`,
+        subtitulos: [
+          'What do you think of…? pide una opinión.',
+          'Para opinar: I think… o In my opinion…',
+          'sure y certain significan «seguro».',
+          'depend es depender; lleva -s con it o that.',
+        ],
+      },
+      {
+        titulo: 'Estar de acuerdo o no',
+        codigo: `I agree with my sister.                 # estoy de acuerdo
+I don't agree.                          # no estoy de acuerdo
+She is right about the price.           # tiene razón
+I think they are wrong.                 # se equivocan
+I can swim. So can I.                   # yo también
+He wants to go too.                     # él también quiere ir`,
+        subtitulos: [
+          'agree es un verbo: I agree, sin am. Y se acuerda with alguien.',
+          '«Tener razón» es be right; equivocarse, be wrong.',
+          'too al final significa «también».',
+          'So + auxiliar + I también dice «yo también».',
+        ],
+      },
+      {
+        titulo: 'Reaccionar a las noticias',
+        codigo: `I got the job! Well done! Congratulations!
+# ¡me han cogido! ¡enhorabuena!
+We lost the match. I'm sorry to hear that.
+# lo siento
+How about a picnic? That sounds fun.    # suena divertido
+This restaurant is too noisy.           # demasiado ruidoso`,
+        subtitulos: [
+          'Buena noticia: Congratulations, en plural.',
+          'Mala noticia: I am sorry to hear that.',
+          'sounds + adjetivo: «suena…».',
+          'too delante de un adjetivo es «demasiado»; very es «muy».',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `# mal: I am agree.
+I agree.                                # bien
+
+# mal: She has reason.
+She is right.                           # bien (ser + right)
+
+# mal: It's too good! (para «muy bueno»)
+It's very good!                         # bien`,
+        subtitulos: [
+          'El error más común: I am agree. agree ya es el verbo.',
+          '«Tener razón» no usa have: usa el verbo be.',
+          'too suena a exceso; para elogiar se usa very.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `What do you think of the new sofa?
+In my opinion, it is very comfortable.
+I agree with you, but it is too big.
+That depends on the room.`,
+      pasos: [
+        { l: 1, m: [['pedir opinión', 'What do you think of']], nota: 'La pregunta de siempre para saber qué opina alguien.' },
+        { l: 2, m: [['opinión', 'In my opinion'], ['grado', 'very']], nota: 'very = muy.' },
+        { l: 3, m: [['acuerdo', 'I agree with you'], ['exceso', 'too big']], nota: 'too = demasiado: es una pega.' },
+        { l: 4, m: [['verbo', 'depends'], ['de', 'on']], nota: 'depender de = depend on.' },
+        { l: null, m: [['acuerdo', 'I agree'], ['reaccionar', 'That sounds…']], s: '¿Qué te parece el sofá nuevo?\nEn mi opinión, es muy cómodo.\nEstoy de acuerdo, pero es demasiado grande.\nDepende de la habitación.', nota: 'Escucha, opina y añade un motivo.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Una amiga dice: «I passed my exam!». ¿Qué respondes?',
+      opciones: ['I am so sorry.', 'Congratulations!', 'Congratulation!'],
+      correcta: 1,
+      porque: [
+        'Eso es para malas noticias.',
+        'Eso es: enhorabuena, siempre en plural.',
+        'Le falta la -s: se dice en plural.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa las reacciones.',
+      codigo: `What do you think ___ this painting?
+I ___ with my father. (estoy de acuerdo)
+Are you ___ about that? (¿seguro?)
+My grandma is in hospital. I'm so ___ .
+A day at the lake? That ___ lovely!
+Your friend is ___ : the shop is closed. (tiene razón)
+This box is ___ heavy to carry. (demasiado)`,
+      huecos: [
+        { ok: ['of', 'about'], pista: 'La preposición de What do you think … ?' },
+        { ok: ['agree'], pista: 'Es un verbo: no lleva am.' },
+        { ok: ['sure', 'certain'], pista: '«Seguro».' },
+        { ok: ['sorry'], pista: 'La palabra para «lo siento».' },
+        { ok: ['sounds'], pista: '«Suena», con -s porque va con that.' },
+        { ok: ['right', 'correct'], pista: 'be + la palabra de «razón».' },
+        { ok: ['too'], pista: 'Exceso: delante del adjetivo.' },
+      ],
+    },
+  },
+
+  'ing-conversa-5': {
+    corto: 'Quedar con alguien',
+    min: 9,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: invitar y proponer',
+        codigo: `Would you like to have lunch with us?     # ¿te gustaría comer?
+How about playing cards after dinner?     # ¿y si jugamos?
+How about Monday?                         # ¿qué tal el lunes?
+Why don't we take the bus?                # ¿por qué no…?
+Does Sunday work for you?                 # ¿te viene bien?`,
+        subtitulos: [
+          'Would you like to + verbo: la invitación educada.',
+          'How about + verbo con -ing, o + un día: proponer.',
+          'Why don’t we + verbo: «¿y si…?».',
+          'Las tres son sugerencias, no órdenes.',
+        ],
+      },
+      {
+        titulo: 'Día y hora',
+        codigo: `Are you free on Tuesday morning?          # ¿estás libre?
+The party is on the tenth of May.         # el 10 de mayo
+Let's meet at quarter past six.           # a las seis y cuarto
+We train in the evening.                  # por la tarde
+I was born in July.                       # en julio`,
+        subtitulos: [
+          'on con días y fechas.',
+          'at con las horas.',
+          'in con meses y partes del día: in July, in the evening.',
+        ],
+      },
+      {
+        titulo: 'Decir sí, decir no y avisar',
+        codigo: `I'd love to join you.                     # me encantaría ir con vosotros
+I'm afraid I'm busy.                      # me temo que estoy ocupado
+Sorry, I can't make it this morning. Maybe another day?
+# no llego esta mañana, ¿otro día?
+I'm running five minutes late.            # llego cinco minutos tarde`,
+        subtitulos: [
+          'would love = me encantaría.',
+          'I am afraid suaviza un «no».',
+          'Orden para rechazar: perdón, no puedo y otra opción.',
+          'Para avisar de un retraso: I am running… late.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `# mal: How about to swim?
+How about swimming?                       # bien
+
+# mal: See you in Friday at the 5.
+See you on Friday at five.                # bien
+
+# mal: I arrive late ten minutes.
+I will be ten minutes late.               # bien`,
+        subtitulos: [
+          'El error más común: poner to detrás de How about.',
+          'on para el día, at para la hora.',
+          'El tiempo del retraso va delante de late.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Would you like to visit the market on Sunday?
+I'm afraid I can't on Sunday.
+How about going on Monday?
+Great, see you at eleven.`,
+      pasos: [
+        { l: 1, m: [['invitación', 'Would you like to'], ['día', 'on Sunday']], nota: 'Verbo con to, y on con el día.' },
+        { l: 2, m: [['suavizar', "I'm afraid"], ['no puedo', "I can't"]], nota: 'Así el «no» no suena seco.' },
+        { l: 3, m: [['propuesta', 'How about'], ['verbo', 'going']], nota: 'Tras How about va -ing.' },
+        { l: 4, m: [['hora', 'at eleven']], nota: 'at con las horas.' },
+        { l: null, m: [['invitar', 'Would you like to'], ['proponer', 'How about']], s: '¿Te gustaría ir al mercado el domingo?\nMe temo que el domingo no puedo.\n¿Y si vamos el lunes?\nGenial, nos vemos a las once.', nota: 'Si dices que no, ofrece otra opción.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Cuál está bien dicha?',
+      opciones: ['How about to eat out?', 'How about eating out?', 'How about we eating out?'],
+      correcta: 1,
+      porque: [
+        'Detrás de How about no va to.',
+        'Eso es: How about + -ing.',
+        'Con we haría falta el verbo sin -ing; no se mezclan las dos formas.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa los mensajes para quedar.',
+      codigo: `___ you like to see our new house? (¿te gustaría?)
+How about ___ (walk) to the beach?
+Why ___ we order a pizza? (¿y si…?)
+Are you busy ___ Thursday?
+The match starts ___ nine.
+I'd love to, but I'm ___ I have an exam. (me temo)
+Sorry, I'm ___ twenty minutes late. (voy)`,
+      huecos: [
+        { ok: ['Would'], pista: 'La palabra de la invitación educada.' },
+        { ok: ['walking'], pista: 'Tras How about, -ing.' },
+        { ok: ["don't", 'do not'], pista: 'Why + negación con we.' },
+        { ok: ['on'], pista: 'Delante de un día.' },
+        { ok: ['at'], pista: 'Delante de una hora.' },
+        { ok: ['afraid'], pista: 'Literalmente «tengo miedo»: suaviza el no.' },
+        { ok: ['running'], pista: 'El verbo «correr» con -ing.' },
+      ],
+    },
+  },
+
+  'ing-conversa-6': {
+    corto: 'Una tarde entera en inglés',
+    min: 12,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: la charla va por bloques',
+        codigo: `Hi, I'm Lucia. Great to meet you.          # hola, soy Lucía
+Where is your family from?                 # ¿de dónde es tu familia?
+I have been in Madrid for a month.         # llevo un mes
+At the moment I am learning to cook.       # ahora mismo estoy aprendiendo
+Do you like your new job?                  # ¿te gusta?`,
+        subtitulos: [
+          'Bloques: saludo, nombre y «encantado».',
+          'Luego preguntas, respondes con un detalle y preguntas otra vez.',
+          'Lo que empezó y sigue: I have been…',
+          'Lo temporal de ahora: am / is / are + -ing.',
+        ],
+      },
+      {
+        titulo: 'En la barra e invitando',
+        codigo: `Would you like something to eat?           # ¿quieres comer algo?
+Can I have three teas, please?             # tres tés
+Could you say your surname again?          # ¿puede repetirlo?
+Eat here, or to go?                        # ¿aquí o para llevar?
+The music is too loud.                     # demasiado alta
+Would you like to go to the beach on Sunday?`,
+        subtitulos: [
+          'Ofrecer: Would you like + cosa, o + to + verbo.',
+          'Pedir: Can I have + cantidad + please.',
+          'say… again pide que repitan.',
+          'too + adjetivo es «demasiado».',
+        ],
+      },
+      {
+        titulo: 'Quedar y despedirse',
+        codigo: `Let's meet at nine outside the cinema.     # quedamos a las nueve
+I have to catch my bus.                    # tengo que coger el bus
+I enjoy talking to my neighbours.          # me gusta charlar
+It was great seeing you.                   # me alegró verte
+Have a good weekend!                       # buen fin de semana
+Good evening!                              # buenas tardes-noches`,
+        subtitulos: [
+          'Let us meet: propone hora (at) y lugar.',
+          'have to + verbo: «tengo que». go es irse.',
+          'Después de It was nice o It was great va el verbo con -ing.',
+          'evening es la última parte del día, antes de dormir.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `# mal: I live here since one year.
+I have lived here for one year.            # bien
+
+# mal: I have that go.
+I have to leave.                           # bien
+
+# mal: It was a pleasure to talking.
+It was a pleasure talking.                 # bien`,
+        subtitulos: [
+          'El error más común: contar «llevo» con el presente.',
+          '«Tengo que» es have to, no have that.',
+          'No mezcles to con -ing en la despedida.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Hello, my name is Pablo. Pleased to meet you.
+I have been studying music since March.
+Do you fancy coming to a play on Friday?
+I must head off. It was lovely chatting with you.`,
+      pasos: [
+        { l: 1, m: [['saludo', 'Hello'], ['presentación', 'my name is']], nota: 'Pleased to meet you es «encantado».' },
+        { l: 2, m: [['llevo', 'have been studying'], ['desde', 'since March']], nota: 'Detalle que anima a preguntar más.' },
+        { l: 3, m: [['invitar', 'Do you fancy'], ['verbo', 'coming']], nota: 'fancy va con -ing y es muy británico.' },
+        { l: 4, m: [['irse', 'I must head off'], ['despedida', 'lovely chatting']], nota: 'Avisas, agradeces el rato y te despides.' },
+        { l: null, m: [['bloques', 'saludo, preguntas, plan, adiós']], s: 'Hola, me llamo Pablo. Encantado.\nEstudio música desde marzo.\n¿Te apetece venir al teatro el viernes?\nTengo que irme. Ha sido un gusto charlar.', nota: 'Una conversación completa en cuatro turnos.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Quieres irte sin cortar de golpe. ¿Qué dices?',
+      opciones: ['I go now. Bye.', 'I have to go. It was nice talking.', 'I have that go.'],
+      correcta: 1,
+      porque: [
+        'Se entiende, pero suena seco y el tiempo no es el natural.',
+        'Eso es: avisas y dices que te gustó la charla.',
+        '«Tengo que» no es have that.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa tu tarde en el intercambio de idiomas.',
+      codigo: `Hello, ___ name is Irene. (mi)
+I have been in this city ___ two weeks.
+Would you ___ a glass of water? (quieres)
+Could I have three juices, ___ ?
+Sorry, could you say the price ___ ? (otra vez)
+This soup is ___ hot. I can't eat it. (demasiado)
+I'm sorry, I have ___ go.
+It was great ___ (meet) you.`,
+      huecos: [
+        { ok: ['my'], pista: 'El posesivo de I.' },
+        { ok: ['for'], pista: 'two weeks es cuánto tiempo.' },
+        { ok: ['like'], pista: 'El verbo de Would you …' },
+        { ok: ['please'], pista: 'La palabra de «por favor».' },
+        { ok: ['again'], pista: '«Otra vez».' },
+        { ok: ['too'], pista: 'Exceso delante de un adjetivo.' },
+        { ok: ['to'], pista: 'have … + verbo.' },
+        { ok: ['meeting'], pista: 'Tras It was great, -ing.' },
+      ],
+    },
+  },
 };
