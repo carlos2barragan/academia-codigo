@@ -429,4 +429,434 @@ She did not eat because she ___ (cook) nothing.`,
       ],
     },
   },
+
+  'ing-tiempos-5': {
+    corto: 'Los futuros',
+    min: 11,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: la intención elige el futuro',
+        codigo: `The phone is ringing. I will answer it.   # lo decido ahora
+I am going to learn to swim.              # plan ya pensado
+Look at that sky. It is going to snow.    # se ve venir
+The shop opens at nine tomorrow.          # horario oficial
+We are meeting Sam on Monday.             # cita ya acordada`,
+        subtitulos: [
+          'Decisión del momento, oferta o promesa: will + verbo.',
+          'Plan pensado o algo que se ve venir: be going to + verbo.',
+          'Horarios de trenes, tiendas o clases: presente simple.',
+          'Cita ya organizada: presente continuo.',
+        ],
+      },
+      {
+        titulo: 'will be + -ing y will have + participio',
+        codigo: `At ten tonight I will be working.
+# a las diez estaré trabajando (a mitad de ello)
+
+By June I will have saved enough money.
+# para junio ya habré ahorrado bastante`,
+        subtitulos: [
+          'will be + -ing: en ese momento estarás a mitad de la acción.',
+          'will have + participio: antes de ese momento ya estará hecho.',
+          'by significa «para antes de»: pide will have.',
+        ],
+      },
+      {
+        titulo: 'Después de when e if, presente',
+        codigo: `I will call you when the film ends.
+# te llamaré cuando acabe la película
+
+If she has time, she will help us.
+# si tiene tiempo, nos ayudará
+
+I think he will love the present.         # creo que le va a encantar
+I will not invite anyone.                 # no invitaré a nadie`,
+        subtitulos: [
+          'Detrás de when o if no se pone will, aunque hables del futuro.',
+          'El will va en la otra parte de la frase.',
+          'Para predicciones con I think, will o going to.',
+          'Con una negación, «nadie» se dice anyone.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `# mal: When I will arrive, I will eat.
+When I arrive, I will eat.                # bien
+
+# mal: Tonight I go to dance.
+Tonight I am going to dance.              # bien
+
+# mal: I will to help you.
+I will help you.                          # bien`,
+        subtitulos: [
+          'El error más común: meter will después de when o if.',
+          'Otro: traducir «voy a» con el verbo go y olvidar going to.',
+          'Después de will va el verbo solo, sin to.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Nora is going to move house in May.
+Her new lease starts on the first.
+When she gets the keys, she will paint.
+By July she will have unpacked everything.`,
+      pasos: [
+        { l: 1, m: [['intención', 'plan'], ['forma', 'is going to move']], nota: 'Ya lo tiene pensado: going to.' },
+        { l: 2, m: [['intención', 'fecha fijada'], ['forma', 'starts']], nota: 'Lo marca un contrato, como un horario: presente simple.' },
+        { l: 3, m: [['tras when', 'gets'], ['resultado', 'will paint']], nota: 'Presente detrás de when; will en la otra parte.' },
+        { l: 4, m: [['límite', 'By July'], ['forma', 'will have unpacked']], nota: 'Antes de julio ya estará hecho.' },
+        { l: null, m: [['pista', 'la intención'], ['when / if', 'presente']], s: 'Nora se va a mudar en mayo.\nSu contrato empieza el día uno.\nCuando tenga las llaves, pintará.\nPara julio ya habrá desempaquetado todo.', nota: 'Cuatro futuros, cuatro motivos.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Un amigo carga muchas cajas y decides ayudar en ese momento. ¿Qué dices?',
+      opciones: ['I am helping you on Friday.', 'I will help you.', 'I help you.'],
+      correcta: 1,
+      porque: [
+        'Eso es una cita ya acordada, no una decisión de ahora.',
+        'Eso es: decisión u oferta del momento, will.',
+        'El presente simple no sirve para ofrecer ayuda.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Elige el futuro según la pista.',
+      codigo: `The doorbell! I ___ (open) the door. (decides ahora)
+He has bought paint: he ___ (paint) his room. (plan)
+The class ___ (begin) at five on Tuesday. (horario)
+If it ___ (snow), we will stay in.
+At nine tomorrow I ___ (take) an exam. (estarás a mitad)
+By Sunday she ___ (read) the whole book. (ya estará leído)`,
+      huecos: [
+        { ok: ['will open', "'ll open"], pista: 'Decisión del momento: will + verbo.' },
+        { ok: ['is going to paint', "'s going to paint"], pista: 'Plan con prueba a la vista: is going to.' },
+        { ok: ['begins'], pista: 'Horario: presente simple con -s.' },
+        { ok: ['snows'], pista: 'Detrás de if no va will.' },
+        { ok: ['will be taking', "'ll be taking"], pista: 'will be + -ing; take pierde la e.' },
+        { ok: ['will have read', "'ll have read"], pista: 'will have + participio de read.' },
+      ],
+    },
+  },
+
+  'ing-tiempos-6': {
+    corto: 'Un día con todos los tiempos',
+    min: 12,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: cada línea trae su pista',
+        codigo: `Omar opens his bakery at five every day.     # every day: simple
+Yesterday he opened late.                    # yesterday: pasado
+Right now he is kneading bread.              # now: continuo
+While he was cleaning, a client came in.     # while: a medias`,
+        subtitulos: [
+          'No adivines el tiempo: busca la pista en la frase.',
+          'every day es rutina; yesterday es terminado; now es continuo.',
+          'while y when cuentan algo a medias y algo que lo interrumpe.',
+        ],
+      },
+      {
+        titulo: 'Lo que conecta dos momentos',
+        codigo: `Have you called the supplier?                # ¿has llamado?
+I have been baking since six.                # llevo desde las seis
+The queue had already formed when he arrived.
+# la cola ya se había formado
+They were still arguing at noon.             # seguían discutiendo`,
+        subtitulos: [
+          'Sin fecha y con efecto hoy: have / has + participio.',
+          'since o «llevar»: have been + -ing.',
+          'Antes de otro momento del pasado: had + participio.',
+          'still (todavía) va entre was / were y el verbo con -ing.',
+        ],
+      },
+      {
+        titulo: 'Mirando hacia delante',
+        codigo: `I will carry that for you.                   # me ofrezco ahora
+I am going to see my aunt on Sunday.         # plan
+If the shop closes early, he will go home.
+By noon he will have sold all the bread.
+I have never seen such a big dog.            # un perro tan grande
+begin, began, begun                          # empezar
+get up later                                 # levantarse más tarde`,
+        subtitulos: [
+          'Ofrecerse o decidir en el momento: will.',
+          'Plan: going to. Tras if, presente.',
+          'by + hora: will have + participio.',
+          '«Nunca he visto algo tan…» = I have never + participio + such a…',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `# mal: This morning at six she wakes up.
+This morning at six she woke up.             # bien
+
+# mal: If she will have time, she will swim.
+If she has time, she will swim.              # bien
+
+# mal: I never had a so long trip.
+I have never had such a long trip.           # bien`,
+        subtitulos: [
+          'El error más común: quedarse en presente al contar lo que ya pasó.',
+          'Otro: poner will después de if.',
+          '«Un viaje tan largo» se dice such a long trip.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Omar usually closes at two.
+Today the oven broke at noon.
+He has been repairing it since then.
+It is nearly four: by six he will have fixed it.`,
+      pasos: [
+        { l: 1, m: [['pista', 'usually'], ['verbo', 'closes']], nota: 'Rutina: presente simple con -s.' },
+        { l: 2, m: [['pista', 'at noon'], ['verbo', 'broke']], nota: 'Un momento terminado: pasado simple.' },
+        { l: 3, m: [['pista', 'since then'], ['verbo', 'has been repairing']], nota: 'Empezó y sigue.' },
+        { l: 4, m: [['pista', 'by six'], ['verbo', 'will have fixed']], nota: 'Antes de las seis estará arreglado.' },
+        { l: null, m: [['truco', 'pista primero'], ['luego', 'forma del verbo']], s: 'Omar suele cerrar a las dos.\nHoy el horno se rompió a mediodía.\nLleva arreglándolo desde entonces.\nPara las seis lo habrá arreglado.', nota: 'Léelo seguido: es una sola historia.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Cómo se dice «Cuando llegué, el tren ya había salido»?',
+      opciones: ['When I arrived, the train has already left.', 'When I arrived, the train had already left.', 'When I arrive, the train already left.'],
+      correcta: 1,
+      porque: [
+        'has already left mira desde hoy; aquí se mira desde tu llegada.',
+        'Eso es: salió antes de llegar tú, had + participio.',
+        'arrive está en presente y la historia es pasada.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa la tarde de Omar: en cada línea, busca la pista.',
+      codigo: `Omar ___ (read) the news every evening.
+Last night he ___ (go) to bed early.
+Look! He ___ (water) the plants.
+He ___ (not / eat) anything since lunch.
+While he ___ (cook), the lights went off.
+"That bag looks heavy. I ___ (hold) it," he said. (se ofrece)
+By nine he ___ (finish) dinner. (ya estará hecho)`,
+      huecos: [
+        { ok: ['reads'], pista: 'every evening: presente simple con -s.' },
+        { ok: ['went'], pista: 'Pasado irregular de go.' },
+        { ok: ['is watering', "'s watering"], pista: 'Look!: está pasando ahora.' },
+        { ok: ['has not eaten', "hasn't eaten"], pista: 'since: has not + participio.' },
+        { ok: ['was cooking'], pista: 'Acción a medias: was + -ing.' },
+        { ok: ['will hold', "'ll hold"], pista: 'Oferta del momento: will.' },
+        { ok: ['will have finished', "'ll have finished"], pista: 'by nine: will have + participio.' },
+      ],
+    },
+  },
+
+  // ───────────── CONVERSACIÓN DE CADA DÍA ─────────────
+  'ing-conversa-1': {
+    corto: 'Romper el hielo',
+    min: 8,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: contesta corto y devuelve',
+        codigo: `Hello, how are you today?             # hola, ¿qué tal hoy?
+I am very well, thank you.            # muy bien, gracias
+Good, thanks.                         # bien, gracias
+How is work going?                    # ¿qué tal va el trabajo?
+Pretty good. What about your week?    # bastante bien. ¿Y tu semana?`,
+        subtitulos: [
+          'A un saludo se contesta corto y se dan las gracias.',
+          'Después se devuelve la pregunta para que la charla siga.',
+          'How is + algo + going? pregunta cómo va ese algo.',
+          'What about…? sirve para devolver la pregunta.',
+        ],
+      },
+      {
+        titulo: 'Preguntas para conocer a alguien',
+        codigo: `Who is your teacher?                  # who = quién
+What is your job?                     # what = qué, cuál
+Where is your family from?            # where = dónde
+I am from Chile. I am a dentist.
+How long have you been working at the bank?
+# ¿cuánto llevas trabajando en el banco?`,
+        subtitulos: [
+          'La pregunta empieza por what, where, who o how, y luego el verbo.',
+          'Con you se usa are; con una cosa o persona, is.',
+          'En presente, las demás preguntas usan do: Where do you live?',
+          '«¿Cuánto tiempo llevas…?» = How long have you been + -ing?',
+        ],
+      },
+      {
+        titulo: 'Presentar y despedirse',
+        codigo: `This is my brother Marco.             # este es mi hermano Marco
+Have a good weekend. You too!         # igualmente
+I am from Quito as well.              # yo también soy de Quito
+It was great seeing you. See you soon!
+# me alegró verte, hasta pronto`,
+        subtitulos: [
+          'Para presentar a alguien: This is…, no He is…',
+          'too y as well significan «también» y van al final.',
+          'Para decir hasta luego: See you + cuándo.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `# mal: What is your work? (para preguntar a qué se dedica)
+What do you do?                       # bien
+
+# mal: She is my friend, I present you.
+This is my friend.                    # bien
+
+# mal: How much time do you live here?
+How long have you lived here?         # bien`,
+        subtitulos: [
+          'El error más común: traducir palabra por palabra.',
+          'El primer do es auxiliar; el segundo es «hacer»: dedicarse.',
+          '«Cuánto tiempo» sobre una duración se dice How long.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `This is my neighbour Tom.
+Where is he from?
+How long has he been living in your building?
+It was good to see you both.`,
+      pasos: [
+        { l: 1, m: [['fórmula', 'This is'], ['quién', 'my neighbour Tom']], nota: 'Así se presenta a una persona.' },
+        { l: 2, m: [['pregunta', 'Where'], ['verbo', 'is'], ['final', 'from']], nota: 'from se queda al final de la pregunta.' },
+        { l: 3, m: [['cuánto', 'How long'], ['forma', 'has he been living']], nota: 'Empezó antes y sigue: have o has + been + -ing.' },
+        { l: 4, m: [['despedida', 'It was good to see you']], nota: 'Una despedida amable dice que te gustó el rato.' },
+        { l: null, m: [['presentar', 'This is'], ['devolver', 'What about…?']], s: 'Este es mi vecino Tom.\n¿De dónde es?\n¿Cuánto lleva viviendo en tu edificio?\nMe alegró veros a los dos.', nota: 'Saludo, preguntas y despedida: ya tienes una charla.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Te preguntan «What do you do?». ¿Qué contestas?',
+      opciones: ['I am a cook.', 'I am doing fine.', 'I do well, thanks.'],
+      correcta: 0,
+      porque: [
+        'Eso es: preguntan a qué te dedicas.',
+        'Eso contestaría a «¿cómo estás?».',
+        'No preguntan cómo haces las cosas, sino en qué trabajas.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa la conversación.',
+      codigo: `___ is that man? He is my uncle. (¿quién?)
+Where ___ your parents from?
+What ___ your sister do? She is a pilot.
+Have a nice day! You ___ . (igualmente)
+___ is my colleague Ana. (para presentar)
+How ___ have you been learning to dance? (cuánto tiempo)`,
+      huecos: [
+        { ok: ['who'], pista: 'La palabra para preguntar «quién».' },
+        { ok: ['are'], pista: 'your parents son varios.' },
+        { ok: ['does'], pista: 'your sister es como she.' },
+        { ok: ['too'], pista: 'Significa «también».' },
+        { ok: ['This'], pista: 'La palabra para «esta es».' },
+        { ok: ['long'], pista: 'How + la palabra de duración.' },
+      ],
+    },
+  },
+
+  'ing-conversa-2': {
+    corto: 'Cafetería y tienda',
+    min: 9,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: pide preguntando',
+        codigo: `Can I get an orange juice, please?      # ¿me pones un zumo?
+Could I have the menu, please?          # ¿me trae la carta?
+I would like a slice of cake.           # me gustaría un trozo de tarta
+I'd like three cans of lemonade, please.
+# quisiera tres latas de limonada`,
+        subtitulos: [
+          'En inglés no se pide con órdenes: se pregunta o se usa «would like».',
+          'Can I have…? y Can I get…? son las dos fórmulas de cada día.',
+          'would like es más educado que want.',
+          'please va al final.',
+        ],
+      },
+      {
+        titulo: 'En la barra y en la caja',
+        codigo: `Would you like something else?          # ¿quieres algo más?
+Eat in, or a pizza to go?               # ¿para aquí o para llevar?
+How much are these socks?               # ¿cuánto cuestan?
+I usually pay in cash.                  # en efectivo
+He pays by phone.                       # con el móvil
+She paid with a gift card.              # con una tarjeta regalo`,
+        subtitulos: [
+          'else significa «más» o «además».',
+          'to go es «para llevar»; en Reino Unido se dice take away.',
+          'How much is…? para una cosa; How much are…? para varias.',
+          'Con el modo de pago: by phone, with a card, in cash.',
+        ],
+      },
+      {
+        titulo: 'En la tienda de ropa',
+        codigo: `Do you have these shoes in a size thirty-eight?
+# ¿tiene estos zapatos en el 38?
+Have you got this jacket in blue?       # ¿la tiene en azul?
+I'm just checking the price.            # solo estoy mirando el precio
+These trousers look nice. Can I try them on?
+# ¿puedo probármelos?`,
+        subtitulos: [
+          'Para tallas y colores: in + talla o color.',
+          'I am just + -ing significa «solo estoy…».',
+          'try on es probarse; it o them van en medio: try them on.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `# mal: I want a tea. (suena brusco)
+I would like a tea, please.             # bien
+
+# mal: How much it costs?
+How much does it cost?                  # bien
+
+# mal: Can I try on them?
+Can I try them on?                      # bien`,
+        subtitulos: [
+          'El error más común: pedir con I want, que suena a exigencia.',
+          'En las preguntas el verbo va antes del sujeto, o se usa does.',
+          'Con it o them, la palabra on va detrás.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Could I get a bowl of soup, please?
+How much is that scarf?
+Have you got it in green?
+I would like to try it on.`,
+      pasos: [
+        { l: 1, m: [['pedir', 'Could I get'], ['cortesía', 'please']], nota: 'Pregunta educada para pedir comida.' },
+        { l: 2, m: [['precio', 'How much'], ['verbo', 'is']], nota: 'Una sola bufanda: is.' },
+        { l: 3, m: [['tienes', 'Have you got'], ['color', 'in green']], nota: 'Have you got es como Do you have.' },
+        { l: 4, m: [['quiero', 'I would like to'], ['probarse', 'try it on']], nota: 'would like + to + verbo.' },
+        { l: null, m: [['pedir', 'Can I have / get'], ['educado', 'would like']], s: '¿Me pone un bol de sopa?\n¿Cuánto cuesta esa bufanda?\n¿La tiene en verde?\nMe gustaría probármela.', nota: 'Con cuatro fórmulas te mueves por cualquier tienda.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Cuál es la forma educada de pedir un té?',
+      opciones: ['Give me a tea.', 'Could I have a tea, please?', 'I want tea now.'],
+      correcta: 1,
+      porque: [
+        'Es una orden: suena brusco.',
+        'Eso es: pregunta educada y please.',
+        'I want y now suenan a exigencia.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa lo que dices en la cafetería y en la tienda.',
+      codigo: `Could I ___ the bill, please? (traer, tener)
+I would ___ to sit by the window. (me gustaría)
+Is there anything ___ on the menu? (algo más)
+How much ___ those boots?
+Can I pay ___ phone? (con el móvil)
+I like these boots. Can I try them ___ ? (probármelos)`,
+      huecos: [
+        { ok: ['have', 'get'], pista: 'El verbo de Can I … a coffee.' },
+        { ok: ['like', 'love'], pista: 'would + este verbo.' },
+        { ok: ['else'], pista: 'La palabra para «más, además».' },
+        { ok: ['are'], pista: 'boots son dos.' },
+        { ok: ['by', 'with'], pista: 'Como «by phone».' },
+        { ok: ['on'], pista: 'try … = probarse.' },
+      ],
+    },
+  },
 };
