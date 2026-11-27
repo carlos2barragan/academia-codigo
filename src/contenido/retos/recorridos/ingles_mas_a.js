@@ -1296,4 +1296,424 @@ It was great ___ (meet) you.`,
       ],
     },
   },
+
+  // ───────────── LECTURA Y COMPRENSIÓN ─────────────
+  'ing-lectura-1': {
+    corto: 'Leer un perfil',
+    min: 8,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: la pregunta te dice qué buscar',
+        codigo: `What?         # qué, cuál
+Where?        # dónde
+Who?          # quién
+How old?      # qué edad
+How?          # cómo
+What time?    # a qué hora
+Which day?    # qué día`,
+        subtitulos: [
+          'No traduzcas todo: lee primero la pregunta.',
+          'La palabra de pregunta dice qué dato buscas.',
+          'Where pide un lugar; What time, una hora; Which day, un día.',
+        ],
+      },
+      {
+        titulo: 'Busca la palabra clave',
+        codigo: `Paul is 41 and he lives in Bilbao.
+# tiene 41 años y vive en Bilbao
+He has a cat called Nube.         # un gato que se llama Nube
+He is a taxi driver.              # es taxista
+He starts work at ten at night.   # empieza a las diez
+He goes to work by bike.          # va en bici`,
+        subtitulos: [
+          'La edad se dice con be: he is 41.',
+          'called significa «que se llama».',
+          'Para trabajos: be a + profesión.',
+          'go by bike es ir en bici; on foot, a pie.',
+        ],
+      },
+      {
+        titulo: 'Sí, no, gustos y odios',
+        codigo: `His flat is far from the centre.  # lejos
+The park is near his flat.        # cerca
+He doesn't work on Sundays.       # no trabaja los domingos
+He likes reading and running.     # le gusta
+He hates ironing.                 # odia planchar`,
+        subtitulos: [
+          'near es cerca y far es lejos: son contrarios.',
+          'doesn’t work: no trabaja. Fíjate siempre en el not.',
+          'like y hate van con verbos en -ing.',
+          'Puedes contestar con las mismas palabras del texto.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `Is the station far from his house?
+No, it is near.                   # fíjate: la pregunta usa lo contrario
+
+# mal: leer «doesn't like» como «like»
+She doesn't like coffee, but she likes tea.`,
+        subtitulos: [
+          'El error más común: ver una palabra conocida y no leer la frase.',
+          'La pregunta puede usar far y el texto near: la respuesta es no.',
+          'Un not cambia todo el sentido.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Rosa is a vet and she works in a small village.
+She usually drives to the farms.
+On Mondays she stays at home.
+She loves gardening but she can't stand shopping.`,
+      pasos: [
+        { l: 1, m: [['What is her job?', 'a vet'], ['Where?', 'a small village']], nota: 'vet es veterinaria. Dos datos en una línea.' },
+        { l: 2, m: [['How?', 'drives']], nota: 'usually = normalmente. drives: va en coche.' },
+        { l: 3, m: [['Which day?', 'Mondays'], ['qué hace', 'stays at home']], nota: 'El lunes no va a las granjas.' },
+        { l: 4, m: [['le gusta', 'gardening'], ['no soporta', 'shopping']], nota: 'but anuncia el contraste.' },
+        { l: null, m: [['paso 1', 'leer la pregunta'], ['paso 2', 'buscar el dato']], s: 'Rosa es veterinaria y trabaja en un pueblo pequeño.\nSuele ir en coche a las granjas.\nLos lunes se queda en casa.\nLe encanta la jardinería, pero no soporta ir de compras.', nota: 'Leer para sacar datos, no para traducir.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'El texto dice: «The school is near my house.» ¿Es verdad que «The school is far»?',
+      opciones: ['Yes', 'No', 'El texto no lo dice'],
+      correcta: 1,
+      porque: [
+        'near significa cerca, justo lo contrario de far.',
+        'Eso es: está cerca, así que no está lejos.',
+        'Sí lo dice, con la palabra near.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Lee «Eva, a chef from Cádiz, is 35. She goes to work on foot. She doesn’t work on Tuesdays. She likes dancing.» y completa.',
+      codigo: `Eva is a ___ . (su trabajo)
+She is ___ years old.
+She goes to work on ___ . (a pie)
+___ day does she not work? Tuesdays.
+___ is she from? From Cádiz.
+She likes ___ .`,
+      huecos: [
+        { ok: ['chef'], pista: 'La palabra que sigue a «Eva, a».' },
+        { ok: ['35', 'thirty-five', 'thirty five'], pista: 'El número del texto.' },
+        { ok: ['foot'], pista: 'on …: la parte del cuerpo con la que andas.' },
+        { ok: ['Which', 'What'], pista: 'La palabra para preguntar «qué» día.' },
+        { ok: ['Where'], pista: 'La respuesta es un lugar.' },
+        { ok: ['dancing'], pista: 'La actividad con -ing.' },
+      ],
+    },
+  },
+
+  'ing-lectura-2': {
+    corto: 'Avisos y chats',
+    min: 8,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: leer un cartel',
+        codigo: `PRINTER
+The printer is out of order.             # está averiada
+Please use the one on the second floor.  # use la de la 2.ª planta
+Do not leave paper on the tray.          # no deje papel
+
+Please switch off the lights.            # apague las luces
+Wash your plate before you go.           # friega tu plato`,
+        subtitulos: [
+          'Please + verbo: algo que tienes que hacer.',
+          'Do not + verbo: algo prohibido.',
+          'out of order significa averiado, que no funciona.',
+        ],
+      },
+      {
+        titulo: 'Cuándo pasará algo',
+        codigo: `The door will be repaired next week.     # la arreglarán
+Old boxes will be thrown out on Monday.  # las tirarán
+Anything left here will be removed.      # lo que quede se retirará
+over the weekend                         # durante el finde
+until three                              # hasta las tres`,
+        subtitulos: [
+          'will be + participio: algo que le harán a la cosa.',
+          'throw away o throw out es tirar a la basura.',
+          'until significa «hasta».',
+        ],
+      },
+      {
+        titulo: 'Un chat informal',
+        codigo: `Mia: Anyone up for coffee at ten?        # ¿alguien se apunta?
+Joe: I can't, I've got a call.           # no puedo, tengo llamada
+Sam: Count me in!                        # cuenta conmigo
+Zoe: I'm in. See you by the lift.        # me apunto, junto al ascensor`,
+        subtitulos: [
+          'Anyone…? pregunta si alguien quiere.',
+          'I am in y Count me in significan «me apunto».',
+          'I have got = I have: «tengo».',
+          'Mira el nombre delante de cada mensaje para saber quién habla.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `Do not park here at weekends.            # NO aparques
+
+Bea: Fancy a pizza tonight?
+Max: Not tonight, sorry. But enjoy it!   # no va
+Pia: Sounds good!                        # sí va`,
+        subtitulos: [
+          'El error más común: saltarse el not y entender lo contrario.',
+          'En un chat, mira quién dice sí y quién dice no.',
+          'Pregunta quién propone y quién acepta: no son la misma persona.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Please do not use the back door.
+It will be painted this afternoon.
+Rob: Anyone for a walk at two?
+Ivy: Sorry, I'm on a call until three.
+Kim: I'm in!`,
+      pasos: [
+        { l: 1, m: [['prohibido', 'use the back door']], nota: 'Please do not: no lo hagas.' },
+        { l: 2, m: [['forma', 'will be painted'], ['cuándo', 'this afternoon']], nota: 'La van a pintar.' },
+        { l: 3, m: [['propone', 'Rob'], ['plan', 'a walk at two']], nota: 'Anyone for…? es una invitación.' },
+        { l: 4, m: [['no va', 'Ivy'], ['motivo', 'on a call']], nota: 'until three: hasta las tres.' },
+        { l: 5, m: [['sí va', 'Kim']], nota: 'I am in = me apunto.' },
+        { l: null, m: [['avisos', 'qué hacer o no'], ['chat', 'quién y por qué']], s: 'No use la puerta trasera.\nLa pintarán esta tarde.\n¿Alguien para pasear a las dos?\nPerdón, estoy en una llamada hasta las tres.\n¡Me apunto!', nota: 'El sentido sale de la línea de antes y la de después.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Alguien pregunta por un plan y otro escribe «I’m in!». ¿Qué quiere decir?',
+      opciones: ['Que está dentro de la oficina', 'Que se apunta', 'Que no puede'],
+      correcta: 1,
+      porque: [
+        'Es el significado literal; en un chat de planes no es eso.',
+        'Eso es: me apunto.',
+        'Para eso diría Sorry o I can’t.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa los avisos y el chat.',
+      codigo: `The coffee machine is out of ___ . (averiada)
+Please use the ___ , not the lift. (escaleras)
+___ not open this window. (prohibido)
+The car park will be ___ (close) on Sunday.
+Count me ___ ! (me apunto)
+I'm busy ___ five. (hasta)`,
+      huecos: [
+        { ok: ['order'], pista: 'out of …: la palabra de «orden».' },
+        { ok: ['stairs'], pista: 'Por donde se sube andando.' },
+        { ok: ['Do'], pista: '… not + verbo.' },
+        { ok: ['closed'], pista: 'will be + participio.' },
+        { ok: ['in'], pista: 'La misma palabra de I am … !' },
+        { ok: ['until', 'till'], pista: '«Hasta» una hora.' },
+      ],
+    },
+  },
+
+  'ing-lectura-3': {
+    corto: 'Seguir una historia',
+    min: 10,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: quién hizo qué y en qué orden',
+        codigo: `Last Friday the booking app stopped working.   # dejó de funcionar
+At first, Ivan thought it was the network.     # al principio
+After a while, he found the cause.             # al cabo de un rato
+The disk had filled up the night before.       # se había llenado antes
+Since then, they have checked it every day.    # desde entonces`,
+        subtitulos: [
+          'Una historia se cuenta en pasado simple.',
+          'had + participio marca lo que había pasado antes.',
+          'At first, After y Since then ordenan los hechos.',
+        ],
+      },
+      {
+        titulo: 'Los conectores',
+        codigo: `but, however            # pero, sin embargo
+because                 # porque
+so                      # así que
+so that                 # para que
+
+The site was slow. However, nobody complained.
+She added an alarm so that they would know.`,
+        subtitulos: [
+          'but y however anuncian un giro.',
+          'because da la causa; so, la consecuencia.',
+          'so that dice el objetivo: para que.',
+        ],
+      },
+      {
+        titulo: 'A quién señala el pronombre',
+        codigo: `Lucy checked the printer. She restarted it.
+# she = Lucy, it = la impresora
+
+The password had expired, so Omar changed it.
+# it = la contraseña
+
+The shop is back online.     # vuelve a funcionar
+The server is down.          # está caído`,
+        subtitulos: [
+          'she, he, it y they señalan algo dicho justo antes.',
+          'Busca hacia atrás y prueba a sustituirlo.',
+          'down es caído; back online, funcionando otra vez.',
+          'expired significa caducado.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `Ana thought the cable was broken, but it was fine.
+# «thought» = creía; no era verdad
+
+Tom found a bug. It was in the login page.
+# it = el bug, no Tom ni la página`,
+        subtitulos: [
+          'El error más común: tomar como un hecho lo que alguien solo creyó.',
+          'Después de thought suele venir un but con la verdad.',
+          'it nunca es una persona.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `On Wednesday the emails stopped going out.
+Carla thought the code was wrong. However, it was fine.
+The account had reached its limit.
+She raised it so that it would not happen again.`,
+      pasos: [
+        { l: 1, m: [['cuándo', 'On Wednesday'], ['problema', 'emails stopped']], nota: 'Primero: cuándo y qué falló.' },
+        { l: 2, m: [['creencia', 'code was wrong'], ['giro', 'However']], nota: 'it = the code: estaba bien.' },
+        { l: 3, m: [['causa real', 'limit'], ['antes', 'had reached']], nota: 'had: ya había pasado.' },
+        { l: 4, m: [['she', 'Carla'], ['it', 'el límite'], ['objetivo', 'so that']], nota: 'raise it = subirlo.' },
+        { l: null, m: [['orden', 'problema, duda, causa, arreglo']], s: 'El miércoles dejaron de salir los correos.\nCarla creyó que el código fallaba. Sin embargo, estaba bien.\nLa cuenta había llegado a su límite.\nLo subió para que no volviera a pasar.', nota: 'Casi todos los informes de fallos siguen este orden.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'En «Sam opened the file and read it», ¿qué es «it»?',
+      opciones: ['Sam', 'the file', 'the book'],
+      correcta: 1,
+      porque: [
+        'Sam es una persona: sería he.',
+        'Eso es: it señala el archivo, nombrado justo antes.',
+        'No aparece ningún libro en la frase.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa con el conector o la palabra que falta.',
+      codigo: `The app was slow. ___ , users did not leave. (sin embargo)
+We waited ___ the update was running. (porque)
+He wrote a note ___ that nobody would forget. (para que)
+___ first, I thought it was my laptop.
+The licence ___ (expire) the week before. (ya había pasado)
+After the fix, the site was ___ online. (de nuevo)`,
+      huecos: [
+        { ok: ['However'], pista: 'El conector de giro formal.' },
+        { ok: ['because'], pista: 'Da la causa.' },
+        { ok: ['so'], pista: '… that = para que.' },
+        { ok: ['At'], pista: '«Al principio».' },
+        { ok: ['had expired', "'d expired"], pista: 'had + participio.' },
+        { ok: ['back'], pista: 'La palabra de «de vuelta».' },
+      ],
+    },
+  },
+
+  'ing-lectura-4': {
+    corto: 'Leer documentación',
+    min: 10,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: requisitos y pasos',
+        codigo: `PhotoBox: Getting started
+Requirements: Python 3.11 or later.   # versión mínima
+A paid plan is not required.          # no hace falta pagar
+1. Install:  pip install photobox     # instalar
+2. Log in:   photobox login           # entrar
+3. New album: photobox new holidays   # crear un álbum`,
+        subtitulos: [
+          'Requirements es lo que necesitas antes de empezar.',
+          '«or later» significa «o posterior»: es la versión mínima.',
+          'required es obligatorio.',
+          'Los pasos numerados dicen qué comando hace cada cosa.',
+        ],
+      },
+      {
+        titulo: 'Las opciones de configuración',
+        codigo: `quality (optional): image quality. Default: 80.
+# opcional; si no la pones, vale 80
+Maximum: 100. Minimum: 10.            # máximo y mínimo
+folder (required): where to save.     # obligatoria`,
+        subtitulos: [
+          'optional: puedes no ponerla.',
+          'default es el valor que se usa si no configuras nada.',
+          'maximum es el tope: no se puede pasar.',
+        ],
+      },
+      {
+        titulo: 'Advertencias y cosas antiguas',
+        codigo: `Warning: "photobox wipe" removes every album.
+It cannot be undone.                  # no se puede deshacer
+"photobox sync" is deprecated.        # antiguo: evítalo
+Use "photobox push" instead.          # usa este en su lugar`,
+        subtitulos: [
+          'Warning avisa de algo peligroso.',
+          'cannot be undone: no hay vuelta atrás.',
+          'deprecated: todavía existe, pero es antiguo y no se debe usar.',
+          'instead señala el sustituto recomendado.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `Default: 5. Maximum: 20.
+# mal: pensar que se usan 20 si no pones nada
+# bien: se usan 5; 20 es solo el tope
+
+The "old" command is deprecated; use "new" instead.
+# se usa "new"`,
+        subtitulos: [
+          'El error más común: confundir default con maximum.',
+          'Otro: copiar el comando antiguo porque se lee primero.',
+          'Lee la frase de aviso entera antes de ejecutar nada.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Requirements: Git 2.40 or later.
+timeout (optional). Default: 30. Maximum: 90.
+Warning: "mytool purge" deletes the cache.
+"mytool up" is deprecated; use "mytool serve" instead.`,
+      pasos: [
+        { l: 1, m: [['necesitas', 'Git'], ['mínimo', '2.40']], nota: 'Una versión más nueva también vale.' },
+        { l: 2, m: [['obligatorio', 'no'], ['si no pones nada', '30'], ['tope', '90']], nota: 'Tres datos en una línea.' },
+        { l: 3, m: [['peligro', 'borra la caché'], ['comando', 'mytool purge']], nota: 'delete es borrar.' },
+        { l: 4, m: [['evitar', 'mytool up'], ['usar', 'mytool serve']], nota: 'instead indica el bueno.' },
+        { l: null, m: [['claves', 'required, default, maximum, deprecated']], s: 'Requisito: Git 2.40 o posterior.\ntimeout es opcional: por defecto 30, máximo 90.\nAviso: «mytool purge» borra la caché.\n«mytool up» está obsoleto; usa «mytool serve».', nota: 'Con estas palabras se lee casi cualquier guía.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Ves «size (optional). Default: 10. Maximum: 50». No configuras nada. ¿Qué valor se usa?',
+      opciones: ['50', '10', 'Ninguno: da error'],
+      correcta: 1,
+      porque: [
+        '50 es el tope que puedes pedir, no lo que se usa solo.',
+        'Eso es: default es el valor por defecto.',
+        'Es optional, así que no hace falta ponerlo.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa las palabras típicas de una guía.',
+      codigo: `Node.js 18 or ___ . (o posterior)
+An email address is ___ . (obligatoria)
+theme (___): light or dark. (opcional)
+___ : "light". (valor por defecto)
+Warning: this action cannot be ___ . (deshacer)
+This flag is ___ ; do not use it in new code. (obsoleta)
+Use the new one ___ . (en su lugar)`,
+      huecos: [
+        { ok: ['later', 'higher', 'newer'], pista: 'La palabra de «más tarde».' },
+        { ok: ['required'], pista: 'La de los Requirements.' },
+        { ok: ['optional'], pista: 'Puedes ponerlo o no.' },
+        { ok: ['Default'], pista: 'Lo que vale si no dices nada.' },
+        { ok: ['undone'], pista: 'do, did, done… con un- delante.' },
+        { ok: ['deprecated'], pista: 'Existe, pero se va a quitar.' },
+        { ok: ['instead'], pista: '«En su lugar».' },
+      ],
+    },
+  },
 };
