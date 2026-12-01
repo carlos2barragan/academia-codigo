@@ -1716,4 +1716,217 @@ Use the new one ___ . (en su lugar)`,
       ],
     },
   },
+
+  'ing-lectura-5': {
+    corto: 'Leer un correo de cliente',
+    min: 10,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: qué pide, para cuándo y a quién',
+        codigo: `Subject: Login screen (urgent)        # asunto
+Hi Sofia,                             # para quién
+Could you check it before the 5th?    # qué pide y plazo
+Best wishes,
+Mark                                  # quién escribe`,
+        subtitulos: [
+          'Arriba, después de Hi, está quien recibe el correo.',
+          'Abajo, en la firma, está quien lo escribe.',
+          'Could you…? es la petición.',
+          'before o by marcan el plazo.',
+        ],
+      },
+      {
+        titulo: 'El tono: lo bueno y el «pero»',
+        codigo: `Overall, we are pleased with the design.   # en general, contentos
+That said, the search is really slow.      # dicho esto…
+It takes about thirty seconds.             # tarda
+It is driving us a bit mad.                # nos está desesperando
+It's not urgent.                           # no corre prisa`,
+        subtitulos: [
+          'Overall resume la opinión general.',
+          'That said avisa de que ahora viene la queja.',
+          'Un adverbio como painfully o really sube el enfado.',
+          'take se usa para lo que algo tarda.',
+        ],
+      },
+      {
+        titulo: 'Plan B y cambios de tema',
+        codigo: `If it turns out to be complicated, let me know.   # si resulta que…
+We could use a workaround for now.                # un apaño
+Incidentally, I'm on holiday next week.           # un tema aparte
+On another note, thanks for the call.             # cambiando de tema
+Meanwhile, ask Leo.                               # mientras tanto`,
+        subtitulos: [
+          'turns out es «resulta que».',
+          'workaround: una solución provisional.',
+          'Para decir «por cierto», el inglés abre el párrafo con una expresión corta.',
+          'Cuando veas que cambia el asunto, fíjate en cómo empieza.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `Subject: Invoices (not urgent)
+Thanks, it all works. That said, the PDF looks odd.
+Could you fix it by the 15th?
+# no es para hoy, pero sí hay fecha`,
+        subtitulos: [
+          'El error más común: quedarse con los elogios y perder la queja.',
+          'No urgente no significa sin plazo.',
+          'Lee hasta el final: allí suele estar a quién preguntar.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Hi Grace,
+We love the new menu, but the photos load very slowly.
+Could you have a look before the 10th?
+I'm away on Monday, so please email Raj.
+Thanks, Nina`,
+      pasos: [
+        { l: 1, m: [['para', 'Grace']], nota: 'El saludo dice quién lo recibe.' },
+        { l: 2, m: [['bien', 'the new menu'], ['mal', 'photos load slowly']], nota: 'but separa el elogio del problema.' },
+        { l: 3, m: [['petición', 'have a look'], ['plazo', 'before the 10th']], nota: 'have a look = echar un vistazo.' },
+        { l: 4, m: [['ausente', 'Monday'], ['contacto', 'Raj']], nota: 'away = fuera. so = así que.' },
+        { l: 5, m: [['de', 'Nina']], nota: 'La firma dice quién escribe.' },
+        { l: null, m: [['qué', 'las fotos'], ['cuándo', 'antes del 10'], ['quién', 'Raj']], s: 'Hola Grace:\nNos encanta el menú nuevo, pero las fotos cargan muy lento.\n¿Puedes mirarlo antes del 10?\nEl lunes no estoy; escribe a Raj.\nGracias, Nina', nota: 'Con esas tres cosas ya puedes actuar.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Qué anuncia «That said» después de un elogio?',
+      opciones: ['Más elogios', 'Un pero: viene un problema', 'La despedida'],
+      correcta: 1,
+      porque: [
+        'Significa «dicho esto», y gira hacia otra cosa.',
+        'Eso es: prepara la queja o la pega.',
+        'La despedida usa Best regards o Thanks.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el correo.',
+      codigo: `___ , we are happy with the work. (en general)
+That ___ , the video is very slow. (dicho esto)
+It ___ (take) a minute to load.
+Could you look ___ it? (investigarlo)
+Please send it ___ Friday. (como muy tarde)
+I'll be out of ___ tomorrow. (fuera de la oficina)`,
+      huecos: [
+        { ok: ['Overall'], pista: 'La palabra que resume: over + all.' },
+        { ok: ['said'], pista: 'El pasado de say.' },
+        { ok: ['takes'], pista: 'it: verbo con -s.' },
+        { ok: ['into', 'at'], pista: 'look … = investigar o mirar.' },
+        { ok: ['by', 'before'], pista: 'La preposición del plazo.' },
+        { ok: ['office'], pista: 'out of …: donde trabajas.' },
+      ],
+    },
+  },
+
+  'ing-lectura-6': {
+    corto: 'Tu primer día: README, error y correo',
+    min: 12,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: leer un README',
+        codigo: `=== README ===
+ShopAPI helps bakeries take orders.        # ayuda a panaderías
+You need Node.js to run it locally.        # para ejecutarlo en tu equipo
+Copy the file config.sample to config and fill in your key.
+The server listens on port 3000.           # puerto
+Never share your secret key.               # nunca
+Tests must pass before you push.           # antes de subir`,
+        subtitulos: [
+          'La primera línea dice qué es y a quién ayuda.',
+          'run it locally es ejecutarlo en tu ordenador.',
+          'fill in es rellenar; commit y push, guardar y subir código.',
+          'Never y must son órdenes: léelas dos veces.',
+        ],
+      },
+      {
+        titulo: 'Leer un error de la terminal',
+        codigo: `Error: Cannot find module 'express'
+    at loadApp (src/app.js:3)
+Hint: did you run "npm install"?
+
+# 1. la primera línea dice QUÉ falló
+# 2. "at ... (archivo:línea)" dice DÓNDE
+# 3. "Hint" es una pista para arreglarlo`,
+        subtitulos: [
+          'Empieza por la línea que dice Error.',
+          'Entre paréntesis van el archivo y, tras los dos puntos, la línea.',
+          'ECONNREFUSED significa que nadie contesta en esa dirección.',
+        ],
+      },
+      {
+        titulo: 'El encargo y la respuesta',
+        codigo: `From: Dana (team lead)
+The welcome page shows the wrong price.    # precio equivocado
+It should say 10 euros, but it says 12.    # debería poner
+Please fix it by Monday.                   # arréglalo
+If you get stuck, ask Hugo.                # si te atascas
+Thanks, Dana. I'll send it before lunch.   # respuesta corta`,
+        subtitulos: [
+          'It should say es lo que debe poner; it says, lo que pone ahora.',
+          'by Monday es el plazo.',
+          'get stuck es atascarse; stand-up, la reunión corta de cada día.',
+          'Contesta: gracias, qué harás y para cuándo.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `It should say 6, but it says 7.
+# hay que dejar 6, no 7
+
+You don't need to change the design.       # NO hace falta
+Never delete the database.                 # nunca`,
+        subtitulos: [
+          'El error más común: confundir lo que pone con lo que debe poner.',
+          'don’t need to significa que no hace falta.',
+          'No leas los tres textos de golpe: ve al que toca.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `You need Python to run the project.
+Error: port 3000 is already in use
+    at startServer (src/server.py:27)
+Please fix the broken link by Wednesday.
+Thanks, Dana. I'll do it before Wednesday.`,
+      pasos: [
+        { l: 1, m: [['texto', 'README'], ['herramienta', 'Python']], nota: 'You need = necesitas.' },
+        { l: 2, m: [['qué falló', 'port in use']], nota: 'El puerto ya está ocupado.' },
+        { l: 3, m: [['archivo', 'src/server.py'], ['línea', '27']], nota: 'Después de los dos puntos va la línea.' },
+        { l: 4, m: [['tarea', 'fix the link'], ['plazo', 'Wednesday']], nota: 'broken = roto.' },
+        { l: 5, m: [['gracias', 'Thanks'], ['promesa', "I'll do it"], ['antes de', 'before']], nota: 'Respuesta corta: I will + verbo + plazo.' },
+        { l: null, m: [['README', 'cómo se ejecuta'], ['error', 'qué y dónde'], ['correo', 'qué y cuándo']], s: 'Necesitas Python.\nEl puerto 3000 ya está en uso, en la línea 27.\nArregla el enlace roto para el miércoles.\nGracias, Dana. Lo haré antes del miércoles.', nota: 'Así es un primer día real.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'En «at getUser (src/users.js:42)», ¿qué es 42?',
+      opciones: ['El puerto', 'La línea del archivo', 'El número de errores'],
+      correcta: 1,
+      porque: [
+        'El puerto se anuncia con la palabra port.',
+        'Eso es: archivo, dos puntos y línea.',
+        'Es la posición en el código, no una cantidad.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa el README, el correo y tu respuesta.',
+      codigo: `___ commit your passwords. (nunca)
+The app ___ on port 5000. (escucha)
+It ___ say 8 pm, but it says 7 pm. (debería)
+Please fix it ___ Tuesday. (para)
+If you get ___ , ask a teammate. (atascado)
+Thanks. I will send the change ___ lunch. (antes de)`,
+      huecos: [
+        { ok: ['Never'], pista: '«Nunca», delante del verbo.' },
+        { ok: ['listens'], pista: 'listen con -s.' },
+        { ok: ['should'], pista: 'El modal de «debería».' },
+        { ok: ['by', 'before'], pista: 'La preposición del plazo.' },
+        { ok: ['stuck'], pista: 'La palabra de «get …».' },
+        { ok: ['before'], pista: 'Lo contrario de after.' },
+      ],
+    },
+  },
 };
