@@ -594,4 +594,403 @@ ___ regards, Marta`,
       ],
     },
   },
+
+  // ───────────── PALABRAS ─────────────
+  'ing-palabras-1': {
+    corto: 'Verbos de cada día',
+    min: 10,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: pocos verbos, muchas frases',
+        codigo: `I drink water at night.                 # Bebo agua por la noche.
+We have tea in the afternoon.           # Tomamos té por la tarde.
+They have dinner at nine.               # Cenan a las nueve.
+He eats lunch at his desk.              # Él almuerza en su mesa.
+Can you give me the address?            # ¿Me das la dirección?
+I want to buy a chair.                  # Quiero comprar una silla.`,
+        subtitulos: [
+          'have vale para tomar bebidas y para comer: have tea, have dinner.',
+          'drink es beber y eat es comer.',
+          'give es dar: give me + la cosa.',
+          'buy o get sirven para comprar.',
+        ],
+      },
+      {
+        titulo: 'Moverse, cerrar y el pasado',
+        codigo: `My brother gets home late.              # Mi hermano llega tarde a casa.
+She arrives at work at eight.           # Ella llega al trabajo a las ocho.
+Close the window, please.               # Cierra la ventana, por favor.
+We saw a concert on Friday.             # Vimos un concierto el viernes.
+I watched a series last night.          # Anoche vi una serie.
+My grandma told me a secret.            # Mi abuela me contó un secreto.`,
+        subtitulos: [
+          '"Llegar" es get o arrive. Con home se dice get home, sin to.',
+          'Con he o she el verbo en presente lleva -s: gets, arrives, comes.',
+          'close o shut es cerrar.',
+          'Pasados: see es saw, watch es watched, tell es told.',
+        ],
+      },
+      {
+        titulo: 'Verbos con compañía',
+        codigo: `Keep walking.                                # Sigue caminando.
+She is looking for her phone.                # Está buscando su teléfono.
+We need to find out the price.               # Necesitamos averiguar el precio.
+You do not need to wait.                     # No necesitas esperar.
+You have to pay at the entrance.             # Tienes que pagar en la entrada.`,
+        subtitulos: [
+          'keep + verbo en -ing es "seguir haciendo".',
+          'look for es buscar y find out es averiguar. Son dos palabras que van juntas.',
+          'need to + verbo: necesitar. Para negar: do not need to o do not have to.',
+          '"Mis llaves" es my keys y "la respuesta" es the answer.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `I am looking for a job.         # Bien. Mal: "I am looking a job."
+He told me the truth.           # Bien. Mal: "He said me the truth."
+I have breakfast early.         # Bien. Mal: "I take breakfast early."`,
+        subtitulos: [
+          'El error más común: traducir el verbo palabra por palabra.',
+          'look for no se separa del for: sin él, look no significa buscar.',
+          'Aprende el verbo dentro de una frase, con su pasado.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Yesterday I got home at ten.
+I had soup and saw the news.
+Then I looked for my charger.`,
+      pasos: [
+        { l: 1, m: [['verbo', 'got (get)'], ['qué', 'home']], nota: 'get en pasado es got: "llegué".' },
+        { l: 2, m: [['verbo', 'had (have)'], ['verbo', 'saw (see)']], nota: 'Dos pasados irregulares: had y saw.' },
+        { l: 3, m: [['verbo', 'looked for'], ['significa', 'busqué']], nota: 'look for en pasado: looked for.' },
+        { l: null, m: [['truco', 'verbo + pasado + frase']], nota: 'Apréndelos de tres en tres y se quedan.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Cómo dices "Estoy buscando un banco"?',
+      opciones: ['I am looking a bank.', 'I am looking for a bank.', 'I am finding out a bank.'],
+      correcta: 1,
+      porque: [
+        'Falta for: look for es buscar.',
+        'Eso es: am looking for + la cosa.',
+        'find out es averiguar un dato, no buscar un lugar.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa: das tu correo, compras pan, cuentas lo que viste ayer y sigues estudiando.',
+      codigo: `I can ___ you my email.
+I need to ___ some bread.
+Yesterday we ___ a great match. (see)
+Dad ___ us a story. (tell)
+Keep ___.  (study)
+I want to find ___ the time.`,
+      huecos: [
+        { ok: ['give'], pista: '"Dar".' },
+        { ok: ['buy', 'get', 'purchase'], pista: '"Comprar".' },
+        { ok: ['saw'], pista: 'Pasado irregular de see.' },
+        { ok: ['told'], pista: 'Pasado irregular de tell.' },
+        { ok: ['studying'], pista: 'Después de keep, el verbo en -ing.' },
+        { ok: ['out'], pista: '"Averiguar": find y una palabra corta que significa "fuera".' },
+      ],
+    },
+  },
+
+  'ing-palabras-2': {
+    corto: 'Adjetivos',
+    min: 9,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: en parejas de contrarios',
+        codigo: `This hotel is expensive, but that one is cheap.   # caro y barato
+I arrived early, but the bus was late.            # temprano y tarde
+The first level is easy; the last one is hard.    # fácil y difícil
+My glass is full and yours is empty.              # lleno y vacío
+The street is noisy, but my room is quiet.        # ruidoso y tranquilo`,
+        subtitulos: [
+          'Aprende cada adjetivo junto a su contrario.',
+          'Para "difícil" valen hard y difficult.',
+          'quiet es tranquilo, sin ruido; silent es en silencio.',
+          'El contrario de... se dice The opposite of...',
+        ],
+      },
+      {
+        titulo: 'Cómo te sientes y cómo son las cosas',
+        codigo: `After the match I was exhausted.           # Acabé agotado.
+At night the baby gets sleepy.             # Al bebé le entra sueño.
+The speech was long and boring.            # El discurso fue largo y aburrido.
+She is excited about her new job.          # Está ilusionada con su trabajo nuevo.
+My boss is busy on Mondays.                # Mi jefe está ocupado los lunes.`,
+        subtitulos: [
+          'tired es cansado, sleepy con sueño y exhausted agotado.',
+          'boring es lo que aburre; bored es cómo te sientes tú.',
+          'excited about es "ilusionado con".',
+          'busy es ocupado. "Muy" es very o really; so es "tan" o "muy" con énfasis.',
+        ],
+      },
+      {
+        titulo: 'Comparar',
+        codigo: `Your car is bigger than mine.                 # Tu coche es más grande que el mío.
+My bag is smaller than yours.                 # Mi bolso es más pequeño que el tuyo.
+Trains are more comfortable than buses.       # Los trenes son más cómodos.
+She is the best doctor in the hospital.       # Es la mejor médica del hospital.
+There are good restaurants in this town.      # Hay buenos restaurantes en este pueblo.`,
+        subtitulos: [
+          'Adjetivo corto: + -er y than (que).',
+          'Adjetivo largo: more + adjetivo + than.',
+          'yours es "el tuyo / la tuya" y mine "el mío".',
+          '"El mejor de la ciudad": the best + cosa + in + lugar. city es ciudad.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `This phone is smaller.           # Bien. Mal: "more small"
+We have two new chairs.          # Bien. Mal: "two news chairs"
+I am bored in this class.        # Bien. Mal: "I am boring." (significa "soy aburrido")`,
+        subtitulos: [
+          'El error más común: poner more delante de un adjetivo corto.',
+          'El adjetivo va delante del nombre y no tiene plural.',
+          'No confundas -ed (cómo te sientes) con -ing (lo que causa).',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `The new office is quieter than the old one.
+Today I am really tired.
+It is the cheapest cafe in the neighborhood.`,
+      pasos: [
+        { l: 1, m: [['adjetivo', 'quiet'], ['comparar', 'quieter than']], nota: 'Corto: se le añade -er y than.' },
+        { l: 2, m: [['cuánto', 'really'], ['estado', 'tired'], ['cuándo', 'today']], nota: 'La palabra de intensidad va antes del adjetivo.' },
+        { l: 3, m: [['superlativo', 'the cheapest'], ['dónde', 'in the neighborhood']], nota: '"El más..." de un lugar lleva the y después in.' },
+        { l: null, m: [['orden', 'adjetivo delante del nombre']], nota: 'cheap, cheaper, the cheapest.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Cómo dices "Mi mesa es más grande que la tuya"?',
+      opciones: ['My desk is more big than yours.', 'My desk is bigger than yours.', 'My desk is bigger that yours.'],
+      correcta: 1,
+      porque: [
+        'big es corto: se dice bigger, no more big.',
+        'Eso es: bigger than yours.',
+        '"Que" en comparaciones es than, no that.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa los contrarios y la comparación.',
+      codigo: `The shop is not cheap, it is ___.
+The box is not full, it is ___.
+Do not be late, be ___.
+The film was not funny, it was ___.
+A bike is slower ___ a car.
+It is the ___ day of my life. (good)`,
+      huecos: [
+        { ok: ['expensive'], pista: 'El contrario de cheap.' },
+        { ok: ['empty'], pista: 'El contrario de full.' },
+        { ok: ['early'], pista: 'El contrario de late.' },
+        { ok: ['boring', 'dull'], pista: '"Aburrida", lo que causa aburrimiento.' },
+        { ok: ['than'], pista: '"Que" al comparar.' },
+        { ok: ['best'], pista: 'El superlativo de good.' },
+      ],
+    },
+  },
+
+  'ing-palabras-3': {
+    corto: 'Oficina y tecnología',
+    min: 9,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: la oficina en frases',
+        codigo: `Change your password every month.          # Cambia tu contraseña cada mes.
+I sent you the file yesterday.             # Te envié el archivo ayer.
+I added the event to my calendar.          # Añadí el evento a mi calendario.
+We missed the deadline.                    # No llegamos a la fecha límite.
+Send me the link to the video.             # Mándame el enlace del vídeo.
+Our manager is on holiday.                 # Nuestro jefe está de vacaciones.`,
+        subtitulos: [
+          'password es contraseña y file es archivo.',
+          'calendar, schedule y agenda sirven para la agenda.',
+          'deadline es la fecha límite y link es el enlace.',
+          'boss o manager es el jefe.',
+        ],
+      },
+      {
+        titulo: 'Aparatos y programas',
+        codigo: `My headphones need to charge.              # Mis auriculares necesitan cargarse.
+Download the new version.                  # Descarga la versión nueva.
+This application is free.                  # Esta aplicación es gratis.
+The screen is too bright.                  # La pantalla brilla demasiado.
+I can share my notes.                      # Puedo compartir mis apuntes.
+There is a new message.                    # Hay un mensaje nuevo.`,
+        subtitulos: [
+          'charge o recharge es cargar la batería.',
+          'download es descargar; app es la forma corta de application.',
+          'share es compartir y screen es pantalla. Para pedirlo: Can you + verbo...?',
+          '"Hay un... nuevo": There is a new + cosa. update es actualización.',
+        ],
+      },
+      {
+        titulo: 'Hablar con el jefe',
+        codigo: `You have to restart the computer.          # Tienes que reiniciar el ordenador.
+I would like to ask for a day off.         # Quiero pedir un día libre.
+She got a raise last month.                # Le subieron el sueldo el mes pasado.
+The update takes ten minutes.              # La actualización tarda diez minutos.`,
+        subtitulos: [
+          '"Tienes que": you have to o you need to + verbo.',
+          'ask for es pedir algo. "Quiero": I want to o I would like to.',
+          'raise es un aumento de sueldo.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `Actually, I work from home.             # actually: "en realidad"
+I currently work from home.             # currently: "actualmente"
+The library is closed.                  # library: "biblioteca", no librería`,
+        subtitulos: [
+          'El error más común: los falsos amigos.',
+          'actually no es "actualmente".',
+          'library no es la tienda de libros: eso es bookshop o bookstore.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `I forgot the link to the meeting.
+Can you open your camera?
+You need to install the update.`,
+      pasos: [
+        { l: 1, m: [['verbo', 'forgot'], ['qué', 'the link']], nota: 'forgot es el pasado de forget (olvidar).' },
+        { l: 2, m: [['petición', 'Can you'], ['verbo', 'open']], nota: 'Pides con Can you + verbo.' },
+        { l: 3, m: [['obligación', 'need to'], ['qué', 'the update']], nota: '"Tienes que" también se dice you need to.' },
+        { l: null, m: [['truco', 'palabra + verbo']], nota: 'Guarda cada palabra con el verbo que la acompaña.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Qué significa "actually"?',
+      opciones: ['Actualmente', 'En realidad', 'Activamente'],
+      correcta: 1,
+      porque: [
+        'Eso es currently.',
+        'Eso es: actually es "en realidad".',
+        'Eso sería actively.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa: entras con tu clave, guardas el archivo, miras la fecha límite y avisas de una actualización.',
+      codigo: `Type your ___ to log in.
+Please save the ___.
+The ___ for this task is Monday.
+My ___ approved my holidays.
+I installed the latest ___ of this program.
+You can ___ the game from the store.`,
+      huecos: [
+        { ok: ['password'], pista: '"Contraseña".' },
+        { ok: ['file'], pista: '"Archivo".' },
+        { ok: ['deadline'], pista: '"Fecha límite".' },
+        { ok: ['boss', 'manager'], pista: '"Jefe".' },
+        { ok: ['update', 'version'], pista: '"Actualización".' },
+        { ok: ['download', 'get', 'install'], pista: '"Descargar".' },
+      ],
+    },
+  },
+
+  'ing-palabras-4': {
+    corto: 'Tiempo, casa y viajes',
+    min: 10,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: días y horas',
+        codigo: `Monday, Tuesday, Wednesday, Thursday.     # lunes, martes, miércoles, jueves
+Friday, Saturday, Sunday.                 # viernes, sábado, domingo
+We have class on Friday.                  # Tenemos clase el viernes.
+Our holidays are in July.                 # Nuestras vacaciones son en julio.
+The shop opens at nine.                   # La tienda abre a las nueve.
+It is half past eight.                    # Son las ocho y media.`,
+        subtitulos: [
+          'Días y meses van con mayúscula.',
+          'on para el día, in para el mes y at para la hora.',
+          '"Y media" es half past + la hora.',
+          'Para preguntar la hora se usa What time...?',
+        ],
+      },
+      {
+        titulo: 'La casa, las compras y el camino',
+        codigo: `Put the juice in the fridge.               # Pon el zumo en la nevera.
+The bus ride is very short.                # El viaje en autobús es muy corto.
+The trip to the beach takes two hours.     # El viaje a la playa tarda dos horas.
+I paid by card, not in cash.               # Pagué con tarjeta, no en efectivo.
+Where is the bus stop?                     # ¿Dónde está la parada del autobús?
+How much is the coffee?                    # ¿Cuánto cuesta el café?`,
+        subtitulos: [
+          'fridge es nevera. trip, journey o ride es un trayecto.',
+          '"Con tarjeta": by card. "En efectivo": in cash.',
+          '¿Dónde está...?: Where is + lugar. station es estación y train es tren.',
+          '¿Cuánto cuesta...?: How much is + cosa. ticket es billete.',
+        ],
+      },
+      {
+        titulo: 'Cuándo pasó',
+        codigo: `I arrived yesterday.                          # Llegué ayer.
+She called the day before yesterday.          # Llamó anteayer.
+I started this course three months ago.       # Empecé este curso hace tres meses.
+They moved to a new flat last week.           # Se mudaron la semana pasada.`,
+        subtitulos: [
+          'yesterday es ayer; anteayer es "el día antes de ayer": the day before yesterday.',
+          '"Hace" tres meses: three months ago. ago va al final.',
+          'move es mudarse; en pasado, moved.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `I met him two weeks ago.            # Bien. Mal: "ago two weeks"
+The party is on Saturday.           # Bien. Mal: "in Saturday"
+What time does it start?            # Bien. Mal: "What hour is it start?"`,
+        subtitulos: [
+          'El error más común: confundir in, on y at.',
+          'ago va después de la cantidad de tiempo.',
+          'La hora se pregunta con time, no con hour.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `My exam is on Thursday at ten.
+I will go by taxi because the trip is long.
+I bought the tickets two days ago.`,
+      pasos: [
+        { l: 1, m: [['día', 'on Thursday'], ['hora', 'at ten']], nota: 'on con el día, at con la hora.' },
+        { l: 2, m: [['cómo', 'by taxi'], ['qué', 'the trip']], nota: 'by + transporte, sin the ni a.' },
+        { l: 3, m: [['pasado', 'bought'], ['hace', 'two days ago']], nota: 'ago cierra la frase.' },
+        { l: null, m: [['regla', 'at hora, on día, in mes']], nota: 'Con esas tres ya sitúas cualquier cosa.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Cómo dices "Hace una semana"?',
+      opciones: ['ago a week', 'a week ago', 'since a week'],
+      correcta: 1,
+      porque: [
+        'ago va detrás de la cantidad de tiempo.',
+        'Eso es: cantidad + ago.',
+        'since marca desde cuándo, no "hace".',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa: la cita es el miércoles, el curso en mayo, guardas la fruta y pagas.',
+      codigo: `The appointment is ___ Wednesday.
+The course starts ___ May.
+The fruit is in the ___.
+The day after Thursday is ___.
+It is ___ past two. (y media)
+I moved here a year ___.`,
+      huecos: [
+        { ok: ['on'], pista: 'La palabra para los días.' },
+        { ok: ['in'], pista: 'La palabra para los meses.' },
+        { ok: ['fridge', 'refrigerator'], pista: '"Nevera".' },
+        { ok: ['Friday'], pista: 'El día que sigue al jueves.' },
+        { ok: ['half'], pista: '"Media".' },
+        { ok: ['ago'], pista: 'La palabra de "hace".' },
+      ],
+    },
+  },
 };
