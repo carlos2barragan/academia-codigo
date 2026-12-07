@@ -993,4 +993,405 @@ I moved here a year ___.`,
       ],
     },
   },
+
+  'ing-palabras-5': {
+    corto: 'Conectores',
+    min: 10,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: unir ideas',
+        codigo: `It was late, so we took a taxi.                 # así que
+Although he was nervous, he spoke well.         # aunque
+Text me as soon as you get home.                # en cuanto
+I did not go because I had a cold.              # porque
+The flat is nice. However, it is far.           # sin embargo`,
+        subtitulos: [
+          'so es "así que" y because es "porque".',
+          'although, though y even though significan "aunque".',
+          'as soon as es "en cuanto"; después va en presente.',
+          'however es "sin embargo": empieza frase y lleva coma después.',
+        ],
+      },
+      {
+        titulo: 'make, do, say, tell, lend',
+        codigo: `I do the dishes after dinner.           # do: tareas
+We all make mistakes.                   # make: crear o provocar algo
+He said he was hungry.                  # say: sin persona detrás
+He told us a joke.                      # tell: con persona detrás
+Can I borrow your pen?                  # borrow: yo recibo prestado
+My aunt lent me her bike.               # lend: alguien presta`,
+        subtitulos: [
+          'do se usa con tareas y trabajos; make cuando produces algo.',
+          'say no lleva persona detrás; tell sí: told me, told us.',
+          'lend es prestar y borrow es pedir prestado.',
+          '"Los deberes" son homework y van con do.',
+        ],
+      },
+      {
+        titulo: 'En realidad, los dos, en vez de',
+        codigo: `He looks young, but actually he is forty.        # en realidad
+I have two cats and I love both.                 # los dos
+Both of them sleep a lot.                        # los dos duermen mucho
+I drink tea instead of coffee.                   # en vez de
+She goes to work by bus.                         # en autobús
+We stayed home instead of going out.             # en vez de salir`,
+        subtitulos: [
+          'actually es "en realidad" y suele ir al principio o antes del verbo.',
+          'both es "los dos"; también both of them.',
+          'instead of + cosa o + verbo en -ing.',
+          'Los transportes llevan by: by bus, by car, by bike.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `She told me the news.                  # Bien. Mal: "She said me the news."
+Although it is small, I like it.       # Bien. Mal: "Although it is small, but I like it."
+I made a cake and I did the shopping.  # Cada uno con su verbo.`,
+        subtitulos: [
+          'El error más común: usar say con una persona detrás.',
+          'Con although no se añade but.',
+          'En español todo es "hacer"; en inglés eliges make o do.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Although the test was hard, I passed it.
+I was happy, so I called my parents.
+They both said they were proud.`,
+      pasos: [
+        { l: 1, m: [['conector', 'Although'], ['idea', 'contraste']], nota: 'Aunque algo era difícil, salió bien.' },
+        { l: 2, m: [['conector', 'so'], ['idea', 'consecuencia']], nota: 'so introduce lo que pasó por eso.' },
+        { l: 3, m: [['quiénes', 'They both'], ['verbo', 'said']], nota: 'said sin persona detrás.' },
+        { l: null, m: [['conectores', 'although, so, because']], nota: 'Con ellos tus frases dejan de sonar sueltas.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Cuál está bien?',
+      opciones: ['Can you borrow me your charger?', 'Can you lend me your charger?', 'Can you lend to me of your charger?'],
+      correcta: 1,
+      porque: [
+        'borrow es pedir prestado; "préstame" es lend.',
+        'Eso es: lend me + la cosa.',
+        'lend me va sin to ni of.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa con el conector o el verbo correcto.',
+      codigo: `I was thirsty, ___ I drank some water.
+She is happy ___ she passed.
+He ___ me the truth. (said / told)
+Please ___ me a favor. (make / do)
+Do not ___ noise. (make / do)
+I walk ___ of taking the bus.`,
+      huecos: [
+        { ok: ['so'], pista: '"Así que".' },
+        { ok: ['because', 'as', 'since'], pista: '"Porque".' },
+        { ok: ['told'], pista: 'Hay persona detrás (me).' },
+        { ok: ['do'], pista: '"Un favor" va con el verbo de las tareas.' },
+        { ok: ['make'], pista: '"Ruido": algo que produces.' },
+        { ok: ['instead'], pista: 'La primera palabra de "en vez de".' },
+      ],
+    },
+  },
+
+  'ing-palabras-6': {
+    corto: 'Un día entero',
+    min: 12,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: la mañana',
+        codigo: `She wakes up at six.                       # Se despierta a las seis.
+He takes a bath at night.                  # Se da un baño por la noche.
+The shower is broken.                      # La ducha está rota.
+We need eggs and milk.                     # Necesitamos huevos y leche.
+I catch the train near my house.           # Tomo el tren cerca de casa.
+There is a lot of noise today.             # Hoy hay mucho ruido.
+Turn on the light, please.                 # Enciende la luz, por favor.`,
+        subtitulos: [
+          'wake up es despertarse y get up es levantarse.',
+          '"Darse una ducha o un baño": take (o have) a shower, a bath.',
+          'El transporte se toma con take, catch o get. "Mucho tráfico": a lot of traffic.',
+          'turn on o switch on es encender.',
+        ],
+      },
+      {
+        titulo: 'Oficina y comida',
+        codigo: `I reply to messages quickly.                 # Respondo los mensajes rápido.
+We have a meeting on Fridays.                # Tenemos reunión los viernes.
+I agree with you.                            # Estoy de acuerdo contigo.
+We need more time.                           # Necesitamos más tiempo.
+I am thirsty, let us get a drink.            # Tengo sed, vamos a tomar algo.
+The waiter brought the bill.                 # El camarero trajo la cuenta.`,
+        subtitulos: [
+          'reply to (o answer) es responder. "Correos" son emails.',
+          '"Estoy de acuerdo" es I agree, sin am. "Datos" son data.',
+          '"Tengo hambre" es I am hungry, con am. "Vamos a...": let us + verbo.',
+          'bill o check es la cuenta.',
+        ],
+      },
+      {
+        titulo: 'La tarde y la noche',
+        codigo: `I finish work at five.                          # Termino de trabajar a las cinco.
+My internet is slow.                            # Mi internet va lento.
+I am on my way to the office.                   # Voy de camino a la oficina.
+What is for dinner?                             # ¿Qué hay de cena?
+I listen to music before sleeping.              # Escucho música antes de dormir.
+Although it was cold, we had a nice time.       # Aunque hacía frío, lo pasamos bien.`,
+        subtitulos: [
+          'finish es terminar; slow es lento.',
+          'on my way es "de camino". "A casa" es home, sin to.',
+          'read es leer. "Un poco": a little. before + verbo en -ing.',
+          'night es noche: para despedirte al ir a dormir se dice good + night.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `I am very hungry.                    # Bien. Mal: "I have hunger."
+I agree with the idea.               # Bien. Mal: "I am agree."
+I go home early.                     # Bien. Mal: "I go to home."`,
+        subtitulos: [
+          'El error más común: copiar "tengo" o "estoy" del español.',
+          'agree ya es un verbo: no lleva am.',
+          'home va sin to con go, get y on my way.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `I get up early and take the metro.
+At noon I am hungry, so I eat a salad.
+At night I read before sleeping.`,
+      pasos: [
+        { l: 1, m: [['momento', 'mañana'], ['verbos', 'get up, take']], nota: 'Una rutina se cuenta en presente.' },
+        { l: 2, m: [['momento', 'mediodía'], ['unión', 'so']], nota: 'so une el hambre con lo que haces.' },
+        { l: 3, m: [['momento', 'noche'], ['orden', 'read before sleeping']], nota: 'Después de before, el verbo en -ing.' },
+        { l: null, m: [['rutina', 'mañana, trabajo, casa']], nota: 'Presente simple y conectores: ese es tu día.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Cómo dices "Estoy de acuerdo"?',
+      opciones: ['I am agree.', 'I agree.', 'I have agreement.'],
+      correcta: 1,
+      porque: [
+        'agree es un verbo; no se pone am.',
+        'Eso es: sujeto + agree.',
+        'Nadie lo dice así: se usa el verbo agree.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa este día: despertar, encender, reunión, cuenta, camino a casa y noche.',
+      codigo: `I ___ up at eight.
+I ___ on the printer.
+I have a ___ with my team.
+We asked for the ___ after lunch.
+I am on my ___ to the gym.
+I make ___ at nine in the evening.
+Good ___, sleep well.`,
+      huecos: [
+        { ok: ['wake', 'get'], pista: '"Despertarse" o "levantarse".' },
+        { ok: ['turn', 'switch'], pista: '"Encender": un verbo que acompaña a on.' },
+        { ok: ['meeting', 'call'], pista: '"Reunión".' },
+        { ok: ['bill', 'check'], pista: '"La cuenta".' },
+        { ok: ['way'], pista: '"De camino".' },
+        { ok: ['dinner', 'supper'], pista: '"La cena".' },
+        { ok: ['night'], pista: '"Noche".' },
+      ],
+    },
+  },
+
+  // ───────────── ENTREVISTA Y TRABAJO REMOTO ─────────────
+  'ing-entrevista-1': {
+    corto: 'Tell me about yourself',
+    min: 9,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: ahora, antes y después',
+        codigo: `I am a graphic designer.                   # Soy diseñadora gráfica.
+I work for a bank.                         # Trabajo para un banco.
+I have been drawing for ten years.         # Dibujo desde hace diez años.
+I studied marketing at college.            # Estudié marketing en la universidad.
+I am looking for a new challenge.          # Busco un reto nuevo.`,
+        subtitulos: [
+          'Presente (qué eres), pasado (qué hiciste) y futuro (qué buscas).',
+          'Delante de una profesión va a o an. work for o work at una empresa.',
+          '"Desde hace": have been + -ing + for + cuánto tiempo.',
+          'look for es buscar: I am looking for + lo que quieres.',
+        ],
+      },
+      {
+        titulo: 'Preposiciones pegadas',
+        codigo: `She is good at teamwork.                  # Se le da bien trabajar en equipo.
+I am interested in data.                  # Me interesan los datos.
+He works in a hospital.                   # Trabaja en un hospital.
+We live in Peru.                          # Vivimos en Perú.
+I want to introduce my team.              # Quiero presentar a mi equipo.`,
+        subtitulos: [
+          'good at: se me da bien. interested in: me interesa.',
+          'live in + ciudad o país. work in + sitio.',
+          'introduce es presentar. "Presentarme" es introduce myself.',
+          '"Permítame" se dice let me + verbo.',
+        ],
+      },
+      {
+        titulo: 'Detalles que te hacen destacar',
+        codigo: `I currently live with my parents.              # Actualmente vivo con mis padres.
+I love cooking.                                # Me encanta cocinar.
+I work as a cook.                              # Trabajo como cocinero.
+This is my first week as a tester.             # Es mi primera semana como probador.
+She knows a lot about computer systems.        # Sabe mucho de sistemas.`,
+        subtitulos: [
+          'currently es "actualmente" y va antes del verbo.',
+          'love + verbo en -ing (o love to + verbo).',
+          '"Como" un puesto: as a + puesto. developer es desarrollador.',
+          'job es empleo; systems son sistemas y university es universidad.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `I am a nurse.                      # Bien. Mal: "I am nurse."
+I am good at cooking.              # Bien. Mal: "I am good in cook."
+I have been here for a month.      # Bien. Mal: "since a month"`,
+        subtitulos: [
+          'El error más común: elegir la preposición como en español.',
+          'Después de una preposición, el verbo va en -ing.',
+          'for + duración; since + momento en que empezó.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `I am a teacher and I work at a school.
+I studied history at university.
+Now I am interested in programming.`,
+      pasos: [
+        { l: 1, m: [['ahora', 'I am a teacher'], ['dónde', 'at a school']], nota: 'Presente: lo que eres y dónde trabajas.' },
+        { l: 2, m: [['antes', 'studied'], ['qué', 'history']], nota: 'Pasado simple para los estudios.' },
+        { l: 3, m: [['después', 'am interested in'], ['qué', 'programming']], nota: 'Cierras con lo que buscas.' },
+        { l: null, m: [['orden', 'presente, pasado, futuro']], nota: 'Un minuto, frases cortas.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Cómo dices "Se me dan bien los números"?',
+      opciones: ['I am good in numbers.', 'I am good at numbers.', 'I am good with at numbers.'],
+      correcta: 1,
+      porque: [
+        'La expresión fija es good at.',
+        'Eso es: good at + cosa.',
+        'Sobra with: basta con at.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa la presentación de Sofía, enfermera que quiere programar.',
+      codigo: `I ___ a nurse.
+I work ___ a clinic.
+I have lived here ___ three years.
+I am good ___ listening.
+I am interested ___ technology.
+I want to ___ my sister to you.`,
+      huecos: [
+        { ok: ['am'], pista: 'to be con I.' },
+        { ok: ['at', 'in', 'for'], pista: '"En" o "para" un lugar de trabajo.' },
+        { ok: ['for'], pista: '"Durante" una cantidad de tiempo.' },
+        { ok: ['at'], pista: '"Se me da bien".' },
+        { ok: ['in'], pista: '"Me interesa".' },
+        { ok: ['introduce'], pista: 'El verbo "presentar".' },
+      ],
+    },
+  },
+
+  'ing-entrevista-2': {
+    corto: 'Tu experiencia',
+    min: 10,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: con fecha o sin fecha',
+        codigo: `Last month I built a landing page.           # El mes pasado construí una página.
+I have built several landing pages.          # He construido varias.
+In 2023 I maintained a school website.       # En 2023 mantuve la web de un colegio.
+I have worked with Python.                   # He trabajado con Python.
+I have never used Docker.                    # Nunca he usado Docker.`,
+        subtitulos: [
+          'Si dices cuándo: pasado simple (built).',
+          'Si es experiencia sin fecha: have + participio.',
+          'build es built, maintain es maintained, use es used.',
+          'never va entre have y el participio.',
+        ],
+      },
+      {
+        titulo: 'Logros y responsabilidades',
+        codigo: `We reduced the costs by ten percent.             # Bajamos los costes un diez por ciento.
+She was in charge of the design.                 # Estaba a cargo del diseño.
+He was responsible for support.                  # Era responsable del soporte.
+I have one year of experience with SQL.          # Tengo un año de experiencia con SQL.
+I learned a lot working with senior people.      # Aprendí mucho trabajando con veteranos.`,
+        subtitulos: [
+          '"Por la mitad" es by half. reduce es reducir.',
+          'in charge of y responsible for: a cargo de, responsable de.',
+          '"Experiencia con": experience with (o in).',
+          'learned a lot + working: aprendí mucho trabajando. "En equipo": in a team.',
+        ],
+      },
+      {
+        titulo: 'Ejemplos y lo que te falta',
+        codigo: `Can I give you some advice?               # ¿Puedo darle un consejo?
+She works in testing.                     # Trabaja en pruebas.
+Our data is in the cloud.                 # Nuestros datos están en la nube.
+I have not tried that framework yet.      # Todavía no he probado ese framework.`,
+        subtitulos: [
+          '"¿Puedo...?": Can I (May I) + verbo. give you es darle.',
+          'testing son las pruebas y cloud es la nube.',
+          '"Todavía no": have not + participio... yet, y yet al final.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `I visited Quito last year.             # Bien. Mal: "I have visited Quito last year."
+I have two years of experience.        # Bien. Mal: "I have two years experiencing."
+I have not finished yet.               # Bien. Mal: "I yet not finished."`,
+        subtitulos: [
+          'El error más común: usar have con una fecha pasada.',
+          'La experiencia es experience, y se tiene con have.',
+          'yet va al final de la frase negativa.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `At my previous job, I designed the mobile app.
+I have worked with small and big teams.
+I have not led a project yet.`,
+      pasos: [
+        { l: 1, m: [['cuándo', 'At my previous job'], ['tiempo', 'pasado simple']], nota: 'Hay un momento concreto: designed.' },
+        { l: 2, m: [['cuándo', 'sin fecha'], ['tiempo', 'have worked']], nota: 'Experiencia en general.' },
+        { l: 3, m: [['aún no', 'have not led'], ['final', 'yet']], nota: 'Dices lo que falta, sin esconderlo.' },
+        { l: null, m: [['pregunta clave', '¿digo cuándo?']], nota: 'Si sí, pasado simple. Si no, have.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Cuál está bien?',
+      opciones: ['In 2022 I have joined a startup.', 'In 2022 I joined a startup.', 'In 2022 I join a startup.'],
+      correcta: 1,
+      porque: [
+        'Con una fecha pasada no se usa have.',
+        'Eso es: fecha + pasado simple.',
+        'join está en presente y 2022 ya pasó.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa la experiencia de Pablo.',
+      codigo: `Last year I ___ a booking system. (build)
+I have ___ with databases. (work)
+I was ___ for the reports.
+I have two years ___ experience with Excel.
+I have not used Linux ___.`,
+      huecos: [
+        { ok: ['built'], pista: 'Pasado irregular de build.' },
+        { ok: ['worked'], pista: 'Participio de work.' },
+        { ok: ['responsible'], pista: '"Responsable".' },
+        { ok: ['of'], pista: '"De": years ... experience.' },
+        { ok: ['yet', 'before'], pista: '"Todavía", al final.' },
+      ],
+    },
+  },
 };
