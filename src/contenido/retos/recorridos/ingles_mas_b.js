@@ -1394,4 +1394,410 @@ I have not used Linux ___.`,
       ],
     },
   },
+
+  'ing-entrevista-3': {
+    corto: 'Historias STAR',
+    min: 10,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: situación, tarea, acción, resultado',
+        codigo: `We had a problem with the server.         # Situación: tuvimos un problema.
+My job was to find a fix.                 # Tarea: me tocaba arreglarlo.
+First, I checked the database.            # Acción: revisé la base de datos.
+Then I wrote a short script.              # Acción: escribí un script.
+As a result, the app was faster.          # Resultado: la app fue más rápida.`,
+        subtitulos: [
+          'STAR: Situation, Task, Action y Result.',
+          'Pasados: have es had, is es was, check es checked, write es wrote.',
+          'As a result significa "como resultado".',
+          'En la acción habla con I: lo que hiciste tú.',
+        ],
+      },
+      {
+        titulo: 'Con otras personas',
+        codigo: `I asked my boss for more time.              # Le pedí más tiempo a mi jefe.
+My manager disagreed with the plan.         # Mi jefa no estaba de acuerdo con el plan.
+We decided to rewrite the module.           # Decidimos reescribir el módulo.
+We compared both options.                   # Comparamos las dos opciones.`,
+        subtitulos: [
+          '"Pedir algo a alguien": ask + persona + for + cosa.',
+          'disagree with es no estar de acuerdo con; en pasado, disagreed.',
+          'decided to + verbo. try o test es probar.',
+          'teammate, coworker o colleague es un compañero.',
+        ],
+      },
+      {
+        titulo: 'Fortalezas y mejoras',
+        codigo: `My main strength is that I am organized.     # Mi principal fortaleza es que soy ordenado.
+Children learn quickly.                      # Los niños aprenden rápido.
+I used to struggle with public speaking.     # Antes me costaba hablar en público.
+I am working on my accent.                   # Estoy trabajando en mi acento.
+I want to improve my writing.                # Quiero mejorar mi escritura.`,
+        subtitulos: [
+          'strength es fortaleza; "mi mayor" es my biggest.',
+          '"Antes me costaba": I used to struggle, y después with + -ing o to + verbo.',
+          '"Estoy trabajando en": I am working on + cosa o verbo en -ing.',
+          'ask for help es pedir ayuda e improve es mejorar.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `I agreed with the team.             # Bien. Mal: "I was agree."
+I wrote the report.                 # Bien. Mal: "I writed the report."
+I asked her for advice.             # Bien. Mal: "I asked to her advice."`,
+        subtitulos: [
+          'El error más común: olvidar que muchos pasados son irregulares.',
+          'agree y disagree son verbos: no llevan was delante.',
+          'ask no lleva to delante de la persona.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Last year our team had many delays.
+I was in charge of the schedule.
+I made a simple board and shared it.
+As a result, we delivered on time.`,
+      pasos: [
+        { l: 1, m: [['letra', 'S'], ['verbo', 'had']], nota: 'Situation: el contexto en una frase.' },
+        { l: 2, m: [['letra', 'T'], ['verbo', 'was']], nota: 'Task: lo que te tocaba.' },
+        { l: 3, m: [['letra', 'A'], ['verbos', 'made, shared']], nota: 'Action: tus pasos concretos.' },
+        { l: 4, m: [['letra', 'R'], ['unión', 'As a result']], nota: 'Result: cómo acabó.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Cómo dices "Le pedí un consejo a mi profesor"?',
+      opciones: ['I asked to my teacher advice.', 'I asked my teacher for advice.', 'I asked for my teacher advice.'],
+      correcta: 1,
+      porque: [
+        'ask no lleva to delante de la persona.',
+        'Eso es: ask + persona + for + cosa.',
+        'for va delante de la cosa, no de la persona.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa la historia de un fallo en una web.',
+      codigo: `We ___ an urgent error on the website. (have)
+My task ___ to repair it. (to be)
+First, I ___ the settings. (check)
+Then I ___ a note for the team. (write)
+As a ___, everything worked again.
+I asked a friend ___ ideas.`,
+      huecos: [
+        { ok: ['had'], pista: 'Pasado de have.' },
+        { ok: ['was'], pista: 'Pasado de is.' },
+        { ok: ['checked'], pista: 'Pasado regular: + -ed.' },
+        { ok: ['wrote'], pista: 'Pasado irregular de write.' },
+        { ok: ['result'], pista: '"Resultado".' },
+        { ok: ['for'], pista: 'La palabra que va delante de lo que pides.' },
+      ],
+    },
+  },
+
+  'ing-entrevista-4': {
+    corto: 'Entrevista técnica',
+    min: 10,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: piensa en voz alta',
+        codigo: `Let me explain it step by step.              # Déjeme explicarlo paso a paso.
+I like to think before I type.               # Me gusta pensar antes de teclear.
+Read it out loud.                            # Léelo en voz alta.
+Students ask many questions.                 # Los alumnos hacen muchas preguntas.
+What happens if the file does not exist?     # ¿Qué pasa si el archivo no existe?`,
+        subtitulos: [
+          '"Déjeme...": let me + verbo.',
+          'think es pensar y out loud es en voz alta.',
+          '"Hacer una pregunta" es ask a question. clarifying es "para aclarar".',
+          '¿Qué pasa si...?: What happens if...?',
+        ],
+      },
+      {
+        titulo: 'Ventajas, desventajas y dudas',
+        codigo: `It works, but it uses a lot of memory.       # Funciona, pero usa mucha memoria.
+The second version is faster.                # La segunda versión es más rápida.
+Every option has a trade-off.                # Cada opción tiene un coste y una ventaja.
+I want to make sure the data is correct.     # Quiero asegurarme de que los datos están bien.
+I am not sure, but I think it is a bug.      # No estoy seguro, pero creo que es un fallo.
+I would use a dictionary here.               # Yo usaría un diccionario aquí.`,
+        subtitulos: [
+          'but es "pero". fast es faster: más rápido.',
+          'there is a trade-off: ganas algo y pierdes algo.',
+          'make sure es asegurarse. understand the problem es entender el problema.',
+          '"Usaría": would + verbo. queue es cola.',
+        ],
+      },
+      {
+        titulo: 'Pedir que repitan y no saber',
+        codigo: `Could you give me an example?            # ¿Podría darme un ejemplo?
+Please repeat the last word.             # Repita la última palabra, por favor.
+Let me check the output.                 # Déjeme revisar la salida.
+An empty list is an edge case.           # Una lista vacía es un caso límite.
+I would look up that word.               # Yo buscaría esa palabra.
+The documentation is very clear.         # La documentación está muy clara.`,
+        subtitulos: [
+          'Could you + verbo...? pide con educación. repeat es repetir y question es pregunta.',
+          'edge cases son los casos límite: vacío, cero, algo enorme.',
+          'look up es buscar información: "buscarlo" es look it up.',
+          'in the documentation: en la documentación.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `What happens if we remove it?       # Bien. Mal: "What happens if we will remove it?"
+I do not know that tool.            # Bien. Mal: "I no know."
+I would try a loop.                 # Bien. Mal: "I would to try a loop."`,
+        subtitulos: [
+          'El error más común: callarse o negar sin do.',
+          'Después de if no va will.',
+          'Después de would el verbo va solo.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Let me read the task again.
+Can I assume the list is sorted?
+This is simple, but it is not efficient.`,
+      pasos: [
+        { l: 1, m: [['frase puente', 'Let me'], ['verbo', 'read']], nota: 'Ganas tiempo y muestras orden.' },
+        { l: 2, m: [['pregunta', 'Can I assume']], nota: 'Aclaras antes de programar.' },
+        { l: 3, m: [['ventaja', 'simple'], ['desventaja', 'not efficient']], nota: 'but une las dos caras de la idea.' },
+        { l: null, m: [['pasos', 'pregunta, idea, desventaja']], nota: 'Hablar así puntúa aunque no termines.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Qué haces si no sabes la respuesta?',
+      opciones: ['Me quedo callado.', 'Digo cómo lo buscaría.', 'Invento una respuesta.'],
+      correcta: 1,
+      porque: [
+        'Callado no ven cómo piensas.',
+        'Eso es: decir cómo lo averiguarías es profesional.',
+        'Inventar se nota y resta confianza.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa lo que dirías antes y durante una prueba.',
+      codigo: `Let me ___ about it for a moment.
+Can I ___ one question?
+What happens ___ the number is zero?
+My code is short, ___ it is not clear.
+I want to make ___ the input is valid.
+I ___ start with a loop.`,
+      huecos: [
+        { ok: ['think'], pista: '"Pensar".' },
+        { ok: ['ask'], pista: 'El verbo que va con question.' },
+        { ok: ['if', 'when'], pista: '"Si".' },
+        { ok: ['but'], pista: '"Pero".' },
+        { ok: ['sure'], pista: '"Asegurarse": make y esta palabra.' },
+        { ok: ['would', 'will'], pista: 'La palabra de "empezaría".' },
+      ],
+    },
+  },
+
+  'ing-entrevista-5': {
+    corto: 'Remoto y daily',
+    min: 10,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: oír y que te oigan',
+        codigo: `My mic is on mute.                      # Tengo el micrófono apagado.
+I can see your slides on my screen.     # Veo tus diapositivas en mi pantalla.
+I think the audio is breaking up.       # Creo que el audio se corta.
+I did not catch your name.              # No entendí su nombre.
+The sound is a bit low.                 # El sonido está un poco bajo.`,
+        subtitulos: [
+          '"Silenciado" es on mute.',
+          'screen es pantalla y breaking up es "se corta".',
+          'catch aquí significa pillar o entender lo que dicen. En pasado: did not catch.',
+          '"La última parte" es the last part y "un poco" es a bit.',
+        ],
+      },
+      {
+        titulo: 'La daily: ayer, hoy y bloqueos',
+        codigo: `Yesterday I finished the profile page.        # Ayer terminé el perfil.
+Yesterday she fixed two tests.                # Ayer arregló dos pruebas.
+Today we are going to update the docs.        # Hoy vamos a actualizar la documentación.
+I am blocked by a slow review.                # Me bloquea una revisión lenta.`,
+        subtitulos: [
+          'Ayer: pasado simple (fixed, finished).',
+          'Hoy: to be + going to + verbo.',
+          'Bloqueo: I am blocked by (u on) + lo que te frena.',
+        ],
+      },
+      {
+        titulo: 'Horarios y seguimiento',
+        codigo: `Could you speak louder?                      # ¿Puede hablar más alto?
+Type more slowly, please.                    # Escribe más despacio, por favor.
+We are in different time zones.              # Estamos en zonas horarias distintas.
+We can catch up on Friday.                   # Podemos ponernos al día el viernes.
+I will get back to you this afternoon.       # Te respondo esta tarde.
+I am signing off now. See you on Monday.     # Me desconecto. Hasta el lunes.`,
+        subtitulos: [
+          '"Más despacio" es slower o more slowly. speak o talk es hablar.',
+          'time zone es zona horaria. Se pregunta What time zone...?',
+          'catch up es ponerse al día y get back to someone es responderle.',
+          'sign off es desconectarse. "Por hoy": for today.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `Could you say that again?             # Bien. Mal: asentir sin entender
+I did not hear the question.          # Bien. Mal: "I did not heard."
+What city are you in?                 # La preposición queda al final.`,
+        subtitulos: [
+          'El error más común: fingir que entendiste.',
+          'Después de did not el verbo va en forma base.',
+          'En las preguntas, in suele quedarse al final.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `Sorry, I was on mute.
+Yesterday I reviewed the design.
+Today I am going to deploy it.`,
+      pasos: [
+        { l: 1, m: [['problema', 'on mute']], nota: 'Aclaras qué pasó y sigues.' },
+        { l: 2, m: [['cuándo', 'Yesterday'], ['verbo', 'reviewed']], nota: 'Lo de ayer, en pasado.' },
+        { l: 3, m: [['cuándo', 'Today'], ['plan', 'am going to deploy']], nota: 'Lo de hoy, con going to.' },
+        { l: null, m: [['daily', 'ayer, hoy, bloqueos']], nota: 'Tres frases y listo.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Cómo dices "Me desconecto" al final del día?',
+      opciones: ['I am signing off.', 'I am disconnecting me.', 'I am signing up.'],
+      correcta: 0,
+      porque: [
+        'Eso es: sign off es terminar la jornada.',
+        'Es una traducción literal que no se usa.',
+        'sign up es registrarse.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa una videollamada con su daily.',
+      codigo: `Anna, you are ___ mute.
+Yesterday I ___ the menu bug. (fix)
+Today I ___ going to test it.
+I am blocked ___ a missing key.
+I will get ___ to you soon.
+I am signing ___ for today.`,
+      huecos: [
+        { ok: ['on'], pista: 'La palabra corta que va delante de mute.' },
+        { ok: ['fixed'], pista: 'Pasado de fix.' },
+        { ok: ['am'], pista: 'to be con I.' },
+        { ok: ['by', 'on'], pista: '"Por".' },
+        { ok: ['back'], pista: '"Responder": get ... to.' },
+        { ok: ['off'], pista: '"Desconectarse": sign y esta palabra.' },
+      ],
+    },
+  },
+
+  'ing-entrevista-6': {
+    corto: 'La entrevista entera',
+    min: 12,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: saludo, tú y tu proyecto',
+        codigo: `I want to meet your team.                       # Quiero conocer a su equipo.
+Thank you for inviting me.                      # Gracias por invitarme.
+We are happy to have you here.                  # Nos alegra recibirle.
+I am a tester with experience in mobile apps.   # Soy probador con experiencia en apps.
+I have been working with SQL for a year.        # Llevo un año trabajando con SQL.
+Last year we built a booking system.            # El año pasado hicimos un sistema de reservas.
+She has an online store.                        # Ella tiene una tienda en línea.`,
+        subtitulos: [
+          'meet es conocer a alguien. Gracias por + -ing: Thank you for...',
+          'have you es "recibirle", "tenerle aquí".',
+          '"Con experiencia": with. "Llevo... trabajando": have been working... for.',
+          'build en pasado es built. small es pequeño y online store es tienda en línea.',
+        ],
+      },
+      {
+        titulo: 'El equipo, la debilidad y la técnica',
+        codigo: `The hardest part was the login.              # Lo más difícil fue el acceso.
+She gave me feedback on my design.           # Me dio comentarios sobre mi diseño.
+I drink too much coffee.                     # Bebo demasiado café.
+I am learning to plan better.                # Estoy aprendiendo a planificar mejor.
+Let us start with a clear example.           # Empecemos con un ejemplo claro.
+Then we can add more tests.                  # Después podemos añadir más pruebas.
+This app has good performance.               # Esta app rinde bien.`,
+        subtitulos: [
+          '"Lo más difícil": the hardest part. payments son los pagos.',
+          '"Recibir comentarios": get o receive feedback. too much: demasiado.',
+          '"Estoy en ello": am + working on + it. "Déjeme empezar": let me + verbo.',
+          'Then we can + verbo: después podemos. performance es rendimiento.',
+        ],
+      },
+      {
+        titulo: 'Salario, preguntas y cierre',
+        codigo: `Plants grow in spring.                            # Las plantas crecen en primavera.
+The result was above my expectations.             # Superó mis expectativas.
+This role has a wide salary range.                # Este puesto tiene un rango amplio.
+On a typical day, I start at eight.               # Un día normal empiezo a las ocho.
+We need three steps to finish.                    # Faltan tres pasos para terminar.
+I enjoyed the interview.                          # Disfruté la entrevista.
+I look forward to hearing from the company.       # Quedo a la espera de la empresa.`,
+        subtitulos: [
+          'grow es crecer. "Quiero... porque": I want to... because I want to...',
+          'expectations: expectativas. range: rango. position, role o job: puesto.',
+          '¿Cómo es...?: What does... look like? o What is... like?',
+          'next steps son los próximos pasos y conversation es conversación.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `I look forward to hearing the result.      # Bien. Mal: "to hear the result"
+I have been here for an hour.              # Bien. Mal: "I am here since an hour."
+How is the office?                         # ¿Cómo es o está? Con el verbo to be.`,
+        subtitulos: [
+          'El error más común: ensayar solo en la cabeza y traducir al vuelo.',
+          'Dilo en voz alta: así salen las preposiciones y el -ing.',
+          'Lleva siempre tus propias preguntas para el entrevistador.',
+        ],
+      },
+    ],
+    traza: {
+      codigo: `It is a pleasure to be here.
+I have been learning React for a year.
+What tools does your team use?
+Thank you for your time.`,
+      pasos: [
+        { l: 1, m: [['momento', 'saludo']], nota: 'Empiezas con cortesía.' },
+        { l: 2, m: [['momento', 'sobre ti'], ['tiempo', 'have been learning']], nota: 'Algo que empezó y sigue.' },
+        { l: 3, m: [['momento', 'tus preguntas'], ['auxiliar', 'does']], nota: 'your team es "él": la pregunta lleva does.' },
+        { l: 4, m: [['momento', 'cierre']], nota: 'Agradeces el tiempo y te despides.' },
+      ],
+    },
+    quiz: {
+      pregunta: '¿Cómo dices "Llevo dos años estudiando"?',
+      opciones: ['I am studying since two years.', 'I have been studying for two years.', 'I study for two years ago.'],
+      correcta: 1,
+      porque: [
+        'No se usa am con since para una duración.',
+        'Eso es: have been + -ing + for + tiempo.',
+        'for y ago no van juntos así.',
+      ],
+    },
+    guiado: {
+      enunciado: 'Completa trozos de una entrevista, del saludo al cierre.',
+      codigo: `Great to ___ you.
+I am a designer ___ five years of experience.
+Last week I ___ a small game. (build)
+I spend too ___ time on colors.
+___ me show you an example.
+My salary ___ are flexible.
+It was nice talking to ___.`,
+      huecos: [
+        { ok: ['meet', 'see'], pista: '"Conocer".' },
+        { ok: ['with'], pista: '"Con".' },
+        { ok: ['built'], pista: 'Pasado de build.' },
+        { ok: ['much'], pista: '"Demasiado" con algo que no se cuenta, como time.' },
+        { ok: ['let'], pista: '"Déjeme".' },
+        { ok: ['expectations'], pista: '"Expectativas".' },
+        { ok: ['you'], pista: '"Ustedes".' },
+      ],
+    },
+  },
 };
