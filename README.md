@@ -1,6 +1,6 @@
 # Forja de código
 
-Academia de programación que corre en tu computadora como una app, con tu cuenta y tu racha diaria: retos con editor, pruebas reales, lecciones y una guía de experto. Incluye rutas de Python paso a paso, lógica, Git, Java, Python, estructuras de datos, Docker, la nube (AWS, Azure y Google Cloud), Kubernetes, Terraform, infraestructura, SQL, backend, IA y automatizaciones, agentes de IA y 9 proyectos para GitHub, además de una Parte 2 (Senior) y una Parte 3 (Inglés).
+Academia de programación que corre en tu computadora como una app, con tu cuenta y tu racha diaria: retos con editor, pruebas reales, lecciones y una guía de experto. Incluye rutas de Python paso a paso, lógica, Git, Java, Python, estructuras de datos, Docker, la nube (AWS, Azure y Google Cloud), Kubernetes, Terraform, infraestructura, SQL, backend, IA y automatizaciones, agentes de IA y 9 proyectos para GitHub, además de una Parte 2 (Senior), una Parte 3 (Inglés, con módulos de tiempos verbales, conversación, lectura, escritura, palabras más usadas y entrevista) y una Parte 4 (Arquitectura y APIs, y el gran proyecto Antojo). Todos los retos tienen su video: una animación dentro de la app, hecha para Forja, sin archivos de video ni enlaces externos.
 
 El servidor no tiene dependencias de npm: solo necesitas Node.js para arrancarlo.
 
@@ -162,11 +162,13 @@ data/progreso/<usuario>.json   El progreso de cada cuenta
 
 Para que una cuenta empiece de cero, detén el servidor y borra su archivo de `data/progreso/`. Haz copia de seguridad de `data/` si no quieres perder tu racha.
 
-## Cómo se aprende en Python paso a paso
+## Cómo se aprende cada reto
 
 Cada reto tiene cuatro pasos: **Mira** (una animación por capítulos), **Entiende** (el código paso a paso con la memoria a la vista y una pregunta), **Practica guiado** (un problema parecido con huecos) y **Misión** (el reto). En la misión, **Ejecutar** prueba tu código sin gastar un intento y **Corregir** le pone nota. Cada módulo termina con un proyecto.
 
-El contenido de los pasos está en `src/contenido/retos/recorrido_pybase_*.js`. Si cambias un ejemplo de "Míralo funcionar", ejecuta `npm run trazas` (necesita Python): los pasos y la memoria salen de ejecutarlo de verdad, y las pruebas fallan si quedan desfasados.
+El contenido de los pasos está en `src/contenido/retos/recorridos/*.js`; el formato se explica en `recorridos/FORMATO.md` y se comprueba con `npm run revisa:recorrido -- <archivo>`. Un reto nuevo necesita su recorrido o las pruebas fallan.
+
+En Python, si cambias un ejemplo de "Míralo funcionar", ejecuta `npm run trazas` (necesita Python): los pasos y la memoria salen de ejecutarlo de verdad, y las pruebas fallan si quedan desfasados.
 
 ## Revisar el proyecto
 
