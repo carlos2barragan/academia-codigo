@@ -220,6 +220,7 @@ function nav(name) {
 }
 
 // ── Inicio: el fuego y las misiones de hoy ────────────────
+const hrefMision = (m) => (m.tipo === 'palabras' ? '#/ninos/repaso' : m.tipo === 'leccion' ? `#/leccion/${m.id}` : `#/reto/${m.id}`);
 function todayHtml() {
   const { racha, hoyHecho, semana, misiones } = state.hoy;
   const titulo = racha ? `${dias(racha)} de racha` : 'Tu fuego está apagado';
@@ -230,11 +231,11 @@ function todayHtml() {
   // Un solo botón grande para empezar ya: la primera misión que te falta.
   const pendiente = misiones.find((m) => !m.done);
   const botonYa = pendiente
-    ? `<a class="btn primary ya" href="${pendiente.tipo === 'leccion' ? '#/leccion/' : '#/reto/'}${pendiente.id}">${hechas ? 'Seguir con la siguiente misión' : racha ? 'Empezar la misión de hoy' : 'Empezar mi primera misión'} <span aria-hidden="true">→</span></a><small class="ya-nota">${pendiente.tipo === 'leccion' ? `Lección de ${pendiente.min} min.` : 'Te enseño cómo se hace antes de que escribas nada.'}</small>`
+    ? `<a class="btn primary ya" href="${hrefMision(pendiente)}">${hechas ? 'Seguir con la siguiente misión' : racha ? 'Empezar la misión de hoy' : 'Empezar mi primera misión'} <span aria-hidden="true">→</span></a><small class="ya-nota">${pendiente.tipo === 'palabras' ? 'Un juego corto.' : pendiente.tipo === 'leccion' ? `Lección de ${pendiente.min} min.` : 'Te enseño cómo se hace antes de que escribas nada.'}</small>`
     : '';
   const mision = (m) => {
-    const href = m.tipo === 'leccion' ? `#/leccion/${m.id}` : `#/reto/${m.id}`;
-    const tipo = m.tipo === 'leccion' ? 'Lee la lección' : m.repaso ? `Repaso de ${m.ruta}` : `Reto de ${m.ruta}`;
+    const href = hrefMision(m);
+    const tipo = m.tipo === 'palabras' ? 'Inglés para niños' : m.tipo === 'leccion' ? 'Lee la lección' : m.repaso ? `Repaso de ${m.ruta}` : `Reto de ${m.ruta}`;
     const go = m.done ? '¡Hecha!' : m.tipo === 'leccion' ? `${m.min} min` : m.repaso ? 'Repasar' : 'Jugar';
     const ico = m.done ? icons.check : m.tipo === 'leccion' ? icons.book : icons.code;
     const c = m.tipo === 'reto' ? `style="--c:${m.color}"` : '';
@@ -328,6 +329,7 @@ function home() {
       <h2>Parte 3: Inglés</h2>
       <p>Va aparte: no cierra nada ni suma a tu rango. Llevas ${p3done} de ${p3all.length}. Empieza por <a href="#/leccion/l-en-metodo">el método</a> y pulsa los ejemplos de cada lección para oírlos.</p>
     </header>
+    <a class="nrepaso" href="#/ninos"><span class="ndib" aria-hidden="true">🗺️</span><span><b>Inglés para niños</b><small>Mapa, cuentos animados y minijuegos</small></span></a>
     <div class="map">${p3.map(trailHtml).join('')}</div>`;
 }
 
@@ -747,6 +749,7 @@ async function route() {
     if (h.startsWith('reto/')) await challengePage(h.slice(5));
     else if (h.startsWith('aprende/')) await aprendePage(h.slice(8));
     else if (h.startsWith('practica/')) await practicaPage(h.slice(9));
+    else if (h === 'ninos' || h.startsWith('ninos/')) await ninosPage(h.split('/').slice(1));
     else if (h === 'guia') await guidePage();
     else if (h === 'aprender') await lessonsPage();
     else if (h.startsWith('leccion/')) await lessonPage(h.slice(8));

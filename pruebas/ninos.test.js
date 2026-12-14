@@ -55,3 +55,14 @@ test('niños: se rechazan mundos, juegos y palabras que no existen, sin tocar el
   ]) assert.equal(anotar(db, mala, HOY), null, JSON.stringify(mala));
   assert.deepEqual(db, {});
 });
+
+test('misiones: el inglés solo aparece a quien ya lo practica', () => {
+  const { ensureDaily, dailyView } = require('../src/servidor/progreso');
+  const misiones = (db) => { ensureDaily(db); return dailyView(db).misiones; };
+  const esIngles = (m) => m.tipo === 'palabras' || m.track?.startsWith('ing-');
+  assert.ok(!misiones({ attempts: {} }).some(esIngles));
+  const palabras = misiones({ attempts: {}, ninos: { palabras: { 'animales:cat': { caja: 0, toca: '2000-01-01' } } } });
+  assert.deepEqual(palabras.filter(esIngles).map((m) => m.tipo), ['palabras']);
+  const reto = misiones({ attempts: { 'ing-base-1': { best: 4, count: 1 } } }).filter(esIngles);
+  assert.deepEqual(reto.map((m) => m.id), ['ing-base-1']);
+});

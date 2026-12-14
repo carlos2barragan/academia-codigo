@@ -6,6 +6,7 @@ const { RECORRIDO, TRAZAS, METAS } = require('../contenido/retos/recorrido');
 const { hasTests } = require('../ejecutores/runner');
 const { PASS } = require('./rubrica');
 const { guiaDe } = require('./guia_reto');
+const ninos = require('./ninos');
 
 const byTrack = (t) => CHALLENGES.filter((c) => c.track === t);
 const best = (db, id) => db.attempts[id]?.best || 0;
@@ -93,7 +94,20 @@ function pickDaily(db, hoy) {
     const repasos = seeded(CODE_CHALLENGES.filter((c) => statusOf(db, c) === 'done' && best(db, c.id) < 10), hoy);
     misiones.push(...repasos.slice(0, 2 - misiones.length).map((c) => ({ tipo: 'reto', id: c.id, repaso: true })));
   }
-  return [...items, ...misiones];
+  const ingles = misionIngles(db, hoy);
+  return [...items, ...misiones, ...(ingles ? [ingles] : [])];
+}
+
+// Una misión más de inglés, solo para quien ya lo practica: primero las palabras que tocan repasar;
+// si no hay, el reto abierto de una ruta empezada o uno superado sin el 10.
+function misionIngles(db, hoy) {
+  if (ninos.pendientes(db, hoy).length) return { tipo: 'palabras', id: 'repaso-palabras' };
+  const ingles = TRACKS.filter((t) => partOf(t.id) === 3 && byTrack(t.id).some((c) => db.attempts[c.id]));
+  const abiertos = ingles.map((t) => byTrack(t.id).find((c) => statusOf(db, c) === 'open')).filter(Boolean);
+  const reto = seeded(abiertos, hoy)[0];
+  if (reto) return { tipo: 'reto', id: reto.id };
+  const repaso = seeded(ingles.flatMap((t) => byTrack(t.id)).filter((c) => statusOf(db, c) === 'done' && best(db, c.id) < 10), hoy)[0];
+  return repaso ? { tipo: 'reto', id: repaso.id, repaso: true } : null;
 }
 
 // Devuelve true si ha creado las misiones de hoy (hay que guardar).
@@ -126,6 +140,7 @@ function dailyView(db) {
       const l = lessonById(x.id);
       return l && { tipo: 'leccion', id: l.id, titulo: l.titulo, min: l.min, done };
     }
+    if (x.tipo === 'palabras') return { tipo: 'palabras', id: x.id, titulo: 'Repasa tus palabras en inglés', done };
     const c = CHALLENGES.find((y) => y.id === x.id);
     const t = c && TRACKS.find((y) => y.id === c.track);
     return c && { tipo: 'reto', id: c.id, titulo: c.title, ruta: t.name, track: t.id, color: t.color, repaso: Boolean(x.repaso), done };

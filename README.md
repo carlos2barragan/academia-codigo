@@ -162,6 +162,19 @@ data/progreso/<usuario>.json   El progreso de cada cuenta
 
 Para que una cuenta empiece de cero, detén el servidor y borra su archivo de `data/progreso/`. Haz copia de seguridad de `data/` si no quieres perder tu racha.
 
+## Inglés para niños
+
+En **Niños** hay un mapa con diez mundos (animales, colores, números, familia, comida, casa, escuela, cuerpo, ropa y acciones), con diez palabras cada uno:
+
+- **Tarjetas** con dibujo, significado y voz.
+- **Un cuento animado** por mundo, narrado por la voz del navegador. No usa archivos de video ni enlaces externos.
+- **Cuatro juegos** con estrellas: Escucha y toca, Parejas, Arma la palabra y Dilo tú.
+- **Repaso:** la palabra fallada vuelve el mismo día; la acertada, pasados 1, 3, 7, 14 y 30 días. Aparece también en las misiones del día.
+
+"Dilo tú" necesita Chrome o Edge y permiso de micrófono. El audio lo procesa el servicio de voz del navegador, así que conviene que un adulto lo autorice. El juego mira qué palabra entendió el navegador; no califica la pronunciación.
+
+El contenido está en `src/contenido/ninos/mundos.js`.
+
 ## Cómo se aprende cada reto
 
 Cada reto tiene cuatro pasos: **Mira** (una animación por capítulos), **Entiende** (el código paso a paso con la memoria a la vista y una pregunta), **Practica guiado** (un problema parecido con huecos) y **Misión** (el reto). En la misión, **Ejecutar** prueba tu código sin gastar un intento y **Corregir** le pone nota. Cada módulo termina con un proyecto.
