@@ -11,6 +11,7 @@ const { CHALLENGES, langOf } = require('./catalogo');
 const GUIDE = require('../contenido/lecciones/guide');
 const { RECORRIDO } = require('../contenido/retos/recorrido');
 const progreso = require('./progreso');
+const ninos = require('./ninos');
 const { grade } = require('./calificar');
 const { ejecutar, limpiarTemporales } = require('../ejecutores/runner');
 const { PASS } = require('./rubrica');
@@ -124,6 +125,17 @@ async function probar(res, usuario, { id, code }) {
   try { return send(res, 200, await ejecutar(code, c.ejemplos || [])); } finally { ejecuciones.soltar(usuario); }
 }
 
+// Partida de un minijuego de niños: guarda estrellas y palabras para repasar.
+async function partida(res, usuario, cuerpo) {
+  const db = readDb(usuario);
+  progreso.ensureDaily(db); // antes de anotar: las misiones de hoy no cambian por lo que se acaba de jugar
+  const estrellas = ninos.anotar(db, cuerpo);
+  if (estrellas === null) return send(res, 400, { error: 'Datos inválidos' });
+  progreso.markActivity(db, cuerpo.mundo === 'repaso' ? 'repaso-palabras' : null);
+  writeDb(usuario, db);
+  return send(res, 200, { estrellas, ...ninos.vista(db) });
+}
+
 async function corregir(res, usuario, { id, code }) {
   const c = CHALLENGES.find((x) => x.id === id);
   if (!c || typeof code !== 'string') return send(res, 400, { error: 'Datos inválidos' });
@@ -229,6 +241,9 @@ async function manejar(req, res) {
       if (progreso.statusOf(db, c) === 'locked') return send(res, 403, { error: 'Completa el reto anterior para abrir este.' });
       return send(res, 200, progreso.recorridoView(db, c));
     }
+
+    if (url.pathname === '/api/ninos') return send(res, 200, ninos.vista(readDb(usuario)));
+    if (url.pathname === '/api/ninos/partida' && req.method === 'POST') return await partida(res, usuario, await readBody(req, res));
 
     if (url.pathname === '/api/run' && req.method === 'POST') return await probar(res, usuario, await readBody(req, res));
 

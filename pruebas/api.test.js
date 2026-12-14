@@ -51,6 +51,21 @@ test('registro, entrada y nombres que chocan con JavaScript', async () => {
   });
 });
 
+test('niños: hace falta cuenta, y una partida válida se guarda', async () => {
+  await conServidor({}, async ({ base }) => {
+    assert.equal((await fetch(`${base}/api/ninos`)).status, 401);
+    const cookie = cookieDe(await registrar(base, 'nina'));
+    const partida = { mundo: 'animales', juego: 'toca', aciertos: ['animales:dog'], fallos: ['animales:cat'] };
+    const res = await post(base, '/api/ninos/partida', partida, cookie);
+    assert.equal(res.status, 200);
+    assert.equal((await res.json()).estrellas, 2);
+    const vista = await (await fetch(`${base}/api/ninos`, { headers: { cookie } })).json();
+    assert.equal(vista.mundos[0].estrellas.toca, 2);
+    assert.deepEqual(vista.repaso, ['animales:cat']);
+    assert.equal((await post(base, '/api/ninos/partida', { ...partida, mundo: 'marte' }, cookie)).status, 400);
+  });
+});
+
 test('en red y sin invitación, los registros simultáneos solo crean una cuenta', async () => {
   await conServidor({ HOST: '127.0.0.1' }, async ({ base }) => {
     const res = await Promise.all(['uno', 'dos', 'tres', 'cuatro'].map((u) => registrar(base, u)));
