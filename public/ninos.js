@@ -17,7 +17,7 @@ const barajar = (lista) => {
 const dib = (d, cls = '') => `<span class="ndib ${cls}" aria-hidden="true">${d}</span>`;
 const pintaEstrellas = (n, de = 3) => `<span class="nestrellas" role="img" aria-label="${n} de ${de} estrellas">${'★'.repeat(n)}<i>${'★'.repeat(de - n)}</i></span>`;
 const totalEstrellas = (m) => Object.values(m.estrellas).reduce((s, n) => s + n, 0);
-const oir = (texto, rate = 0.8) => speak(texto, rate);
+const oir = (texto, rate = 0.9) => speak(texto, rate);
 const temblar = (el) => { el.classList.remove('temblor'); void el.offsetWidth; el.classList.add('temblor'); };
 
 async function ninosPage([id, juego]) {
@@ -93,7 +93,7 @@ function mundoNinos(m) {
     const b = e.target.closest('button');
     if (!b) return;
     const p = m.palabras[b.dataset.i];
-    oir(`${p.en}. ${p.frase}`, 0.75);
+    oir(`${p.en}. ${p.frase}`, 0.85);
     $('.nfrase').innerHTML = `${p.dibujo} <span lang="en">${esc(p.frase)}</span>`;
   });
 }
@@ -121,7 +121,7 @@ function cuentoNinos(m) {
       <p class="nen" lang="en">${e.en.split(' ').map((w, n) => `<span style="animation-delay:${0.3 + n * 0.18}s">${esc(w)}</span>`).join(' ')}</p>
       <p class="nes">${esc(e.es)}</p>
       <p class="npaso">${i + 1} de ${m.cuento.length}</p>`;
-    if (voz) oir(e.en, 0.75);
+    if (voz) oir(e.en, 0.85);
   };
   const para = () => { clearTimeout(reloj); reloj = null; $('[data-a="ver"]', caja).textContent = '▶ Ver el cuento'; };
   const avanza = () => {
@@ -139,7 +139,7 @@ function cuentoNinos(m) {
       if (i === m.cuento.length - 1) i = 0;
       pinta(); reloj = setTimeout(avanza, 4800);
       $('[data-a="ver"]', caja).textContent = '⏸ Pausa';
-    } else if (a === 'oir') oir(m.cuento[i].en, 0.6);
+    } else if (a === 'oir') oir(m.cuento[i].en, 0.7);
     else if (a === 'es') { const si = caja.classList.toggle('con-es'); ev.target.closest('button').setAttribute('aria-pressed', String(si)); }
     else { para(); i = Math.max(0, Math.min(m.cuento.length - 1, i + (a === 'antes' ? -1 : 1))); pinta(); }
   });

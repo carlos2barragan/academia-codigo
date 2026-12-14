@@ -175,6 +175,8 @@ En **Niños** hay un mapa con diez mundos (animales, colores, números, familia,
 
 El contenido está en `src/contenido/ninos/mundos.js`.
 
+**Voces:** Forja elige la más natural que tenga el navegador (`public/voz.js`). En Edge son las "Online (Natural)", que necesitan internet y envían el texto que se lee a Microsoft; sin conexión usa las voces instaladas.
+
 ## Cómo se aprende cada reto
 
 Cada reto tiene cuatro pasos: **Mira** (una animación por capítulos), **Entiende** (el código paso a paso con la memoria a la vista y una pregunta), **Practica guiado** (un problema parecido con huecos) y **Misión** (el reto). En la misión, **Ejecutar** prueba tu código sin gastar un intento y **Corregir** le pone nota. Cada módulo termina con un proyecto.

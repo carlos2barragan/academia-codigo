@@ -100,8 +100,8 @@ function reproductor(caja, video, lang) {
     if (sub.textContent !== frase) sub.textContent = frase;
     sub.hidden = !cc;
     if (voz && andando && frase !== dicho) {
-      dicho = frase; speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(frase); u.lang = 'es-ES'; u.rate = VELOCIDADES[vel]; speechSynthesis.speak(u);
+      dicho = frase;
+      decir(frase, 'es', VELOCIDADES[vel]);
     }
     barra.value = t; q('.reloj').textContent = mmss(t);
     caja.querySelectorAll('[data-cap]').forEach((b, k) => b.setAttribute('aria-current', String(k === i)));

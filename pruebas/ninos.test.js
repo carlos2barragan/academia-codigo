@@ -66,3 +66,19 @@ test('misiones: el inglés solo aparece a quien ya lo practica', () => {
   const reto = misiones({ attempts: { 'ing-base-1': { best: 4, count: 1 } } }).filter(esIngles);
   assert.deepEqual(reto.map((m) => m.id), ['ing-base-1']);
 });
+
+test('voz: se prefiere la natural, con respaldo en una local', () => {
+  const { elegirVoz } = require('../public/voz');
+  const v = (name, lang, localService = false) => ({ name, lang, localService });
+  const voces = [
+    v('Microsoft David - English (United States)', 'en-US', true), v('Microsoft Zira - English (United States)', 'en-US', true),
+    v('Microsoft Helena - Spanish (Spain)', 'es-ES', true), v('Microsoft Sabina - Spanish (Mexico)', 'es-MX', true),
+    v('Microsoft Sonia Online (Natural) - English (United Kingdom)', 'en-GB'), v('Microsoft Ava Online (Natural) - English (United States)', 'en-US'),
+    v('Microsoft Salome Online (Natural) - Spanish (Colombia)', 'es-CO'),
+  ];
+  assert.match(elegirVoz(voces, 'en').name, /Ava Online/);
+  assert.match(elegirVoz(voces, 'es').name, /Salome/);
+  assert.match(elegirVoz(voces, 'en', true).name, /Zira/); // sin internet
+  assert.match(elegirVoz(voces, 'es', true).name, /Sabina/);
+  assert.equal(elegirVoz([], 'en'), null);
+});

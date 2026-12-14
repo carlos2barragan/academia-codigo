@@ -51,10 +51,7 @@ const retoLink = (r) => `<a class="retolink ${r.status}" href="#/reto/${r.id}"><
 // rate: 0.9 es la velocidad normal de práctica; 0.6 es "lento" para dictados y frases largas.
 function speak(text, rate = 0.9) {
   if (!('speechSynthesis' in window)) { toast('Tu navegador no puede leer en voz alta'); return; }
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'en-US'; u.rate = rate;
-  speechSynthesis.speak(u);
+  decir(text, 'en', rate);
 }
 
 // Hablar: el navegador escucha una frase y devuelve lo que entendió (Chrome y Edge; Firefox aún no).
