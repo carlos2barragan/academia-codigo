@@ -70,6 +70,9 @@ function reproductor(caja, video, lang) {
   const total = largos.reduce((s, x) => s + x, 0);
   const VELOCIDADES = [1, 1.5, 0.75];
   let t = 0, andando = false, vel = 0, cc = true, voz = false, antes = 0, dicho = '';
+  // Con voz, el reloj no pasa al siguiente subtítulo hasta que ella termina: hablar tarda más de lo calculado.
+  // `turno` descarta el aviso de una frase que ya se cortó; `limite` evita quedarse parado si nunca avisa.
+  let hablando = false, turno = 0, limite = 0, arrastrando = false;
   caja.innerHTML = `
     <div class="escena">
       <pre><code class="codigo-anim"></code></pre>
@@ -90,6 +93,23 @@ function reproductor(caja, video, lang) {
   const q = (s) => caja.querySelector(s);
   const barra = q('input[type="range"]'), sub = q('.subtitulo'), codigo = q('.codigo-anim');
 
+  function callar() {
+    turno++; hablando = false; dicho = '';
+    if (voz) speechSynthesis.cancel();
+  }
+  function narrar(frase) {
+    const mio = ++turno;
+    dicho = frase; hablando = true;
+    limite = performance.now() + ((lectura(frase) * 3) / VELOCIDADES[vel] + 3) * 1000;
+    decir(frase, 'es', VELOCIDADES[vel], false, () => { if (mio === turno) hablando = false; });
+  }
+  // El segundo en que cambia el subtítulo que se está mostrando en `t`.
+  function finSubtitulo() {
+    const i = Math.max(0, inicios.findLastIndex((x) => t >= x)), subs = video[i].subtitulos;
+    let fin = inicios[i];
+    for (let k = 0; k < subs.length - 1; k++) { fin += lectura(subs[k]); if (t < fin) return fin; }
+    return inicios[i] + largos[i];
+  }
   function pinta() {
     const i = Math.max(0, inicios.findLastIndex((x) => t >= x));
     const cap = video[i], local = t - inicios[i];
@@ -99,18 +119,17 @@ function reproductor(caja, video, lang) {
     for (const s of cap.subtitulos) { acumulado += lectura(s); if (local < acumulado) { frase = s; break; } }
     if (sub.textContent !== frase) sub.textContent = frase;
     sub.hidden = !cc;
-    if (voz && andando && frase !== dicho) {
-      dicho = frase;
-      decir(frase, 'es', VELOCIDADES[vel]);
-    }
+    if (voz && andando && !arrastrando && frase !== dicho) narrar(frase);
     barra.value = t; q('.reloj').textContent = mmss(t);
     caja.querySelectorAll('[data-cap]').forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
   }
-  function para() { andando = false; q('[data-m="play"]').textContent = '▶'; q('.play-grande').hidden = false; if (voz) speechSynthesis.cancel(); }
+  function para() { andando = false; q('[data-m="play"]').textContent = '▶'; q('.play-grande').hidden = false; callar(); }
   function cuadro(ahora) {
     if (!andando) return;
     if (!caja.isConnected) { para(); return; }
-    t = Math.min(total, t + ((ahora - antes) / 1000) * VELOCIDADES[vel]); antes = ahora;
+    let nuevo = Math.min(total, t + ((ahora - antes) / 1000) * VELOCIDADES[vel]); antes = ahora;
+    if (hablando && ahora < limite) nuevo = Math.min(nuevo, finSubtitulo() - 0.01);
+    t = Math.max(t, nuevo);
     pinta();
     if (t >= total) para(); else requestAnimationFrame(cuadro);
   }
@@ -124,14 +143,15 @@ function reproductor(caja, video, lang) {
   q('.play-grande').addEventListener('click', sigue);
   q('[data-m="play"]').addEventListener('click', alternar);
   q('[data-m="cc"]').addEventListener('click', (e) => { cc = !cc; e.currentTarget.setAttribute('aria-pressed', String(cc)); pinta(); });
-  q('[data-m="voz"]')?.addEventListener('click', (e) => { voz = !voz; dicho = ''; e.currentTarget.setAttribute('aria-pressed', String(voz)); if (!voz) speechSynthesis.cancel(); pinta(); });
-  q('[data-m="vel"]').addEventListener('click', (e) => { vel = (vel + 1) % VELOCIDADES.length; e.currentTarget.textContent = `${VELOCIDADES[vel]}x`; });
+  q('[data-m="voz"]')?.addEventListener('click', (e) => { callar(); voz = !voz; e.currentTarget.setAttribute('aria-pressed', String(voz)); pinta(); });
+  q('[data-m="vel"]').addEventListener('click', (e) => { vel = (vel + 1) % VELOCIDADES.length; e.currentTarget.textContent = `${VELOCIDADES[vel]}x`; callar(); pinta(); });
   q('[data-m="oir"]')?.addEventListener('click', () => {
     para();
-    speak(frasesDe(video[Math.max(0, inicios.findLastIndex((x) => t >= x))].codigo), VELOCIDADES[vel] < 1 ? 0.6 : 0.9);
+    speak(frasesDe(video[Math.max(0, inicios.findLastIndex((x) => t >= x))].codigo), 0.9 * VELOCIDADES[vel]);
   });
-  barra.addEventListener('input', () => { t = Number(barra.value); pinta(); });
-  caja.querySelectorAll('[data-cap]').forEach((b) => b.addEventListener('click', () => { t = inicios[Number(b.dataset.cap)]; dicho = ''; pinta(); if (!andando) sigue(); }));
+  barra.addEventListener('input', () => { arrastrando = true; callar(); t = Number(barra.value); pinta(); });
+  barra.addEventListener('change', () => { arrastrando = false; pinta(); });
+  caja.querySelectorAll('[data-cap]').forEach((b) => b.addEventListener('click', () => { callar(); t = inicios[Number(b.dataset.cap)]; pinta(); if (!andando) sigue(); }));
   addEventListener('hashchange', para, { once: true });
   pinta();
   return { desdeElPrincipio: () => { t = 0; pinta(); sigue(); } };

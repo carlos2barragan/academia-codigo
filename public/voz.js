@@ -18,7 +18,9 @@ function elegirVoz(voces, idioma, soloLocales = false) {
     .sort((a, b) => puesto(a) - puesto(b))[0] || null;
 }
 
-function decir(texto, idioma = 'en', rate = 0.9, soloLocales = false) {
+// `alTerminar` se llama cuando la frase acaba de sonar (o no se pudo decir); no cuando se corta con otra.
+let ultima = null;
+function decir(texto, idioma = 'en', rate = 0.9, soloLocales = false, alTerminar = () => {}) {
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(texto);
   const voz = elegirVoz(speechSynthesis.getVoices(), idioma, soloLocales);
@@ -26,7 +28,13 @@ function decir(texto, idioma = 'en', rate = 0.9, soloLocales = false) {
   u.lang = voz?.lang || (idioma === 'es' ? 'es-ES' : 'en-US');
   u.rate = rate;
   // Sin internet la voz natural falla: se repite con una de las instaladas.
-  u.onerror = (e) => { if (!soloLocales && !['canceled', 'interrupted', 'not-allowed'].includes(e.error)) decir(texto, idioma, rate, true); };
+  u.onerror = (e) => {
+    if (u !== ultima || ['canceled', 'interrupted'].includes(e.error)) return;
+    if (!soloLocales && e.error !== 'not-allowed') decir(texto, idioma, rate, true, alTerminar);
+    else alTerminar();
+  };
+  u.onend = () => { if (u === ultima) alTerminar(); };
+  ultima = u; // guardarla también evita que Chrome la descarte antes de avisar que terminó
   speechSynthesis.speak(u);
 }
 
