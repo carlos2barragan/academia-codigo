@@ -10,13 +10,14 @@ Branch: ingles-ninos (from main) · Delivery: ask-on-risk (chain choice asked on
 - S5. "todo lo que seas apara aprender": failed words come back for review; English shows up in the daily missions once the user has practiced it. Assumption: users who never touched English see the same missions as before.
 
 ## Tasks
-- T1 grader `'d` + test (S1) · inline · pending
-- T2 world content, progress and API + tests (S2, S4, S5) · inline · pending
-- T3 map, word cards and stories (S2, S3) · inline · pending
-- T4 minigames and review (S4, S5) · inline · pending
-- T5 daily mission, README (S5) · inline · pending
-- T6 full test run and walk in a headless browser (S1-S5) · inline · pending
+- T1 grader `'d` + test (S1) · inline · done 8c54a27
+- T2 world content, progress and API + tests (S2, S4, S5) · inline · done af2c7cc
+- T3 map, word cards and stories (S2, S3) · inline · done 9eac0e9
+- T4 minigames and review (S4, S5) · inline · done 9eac0e9
+- T5 daily mission, README (S5) · inline · done 9eac0e9
+- T6 full test run and walk in a headless browser (S1-S5) · inline · done
 
 ## Log
 - L1 (2026-12-13): "arreglalo quiero salir con un ingles muy bueno arreglalo y todo lo que quieras para que un niño cualquiera aprenda dibujitos mapas videos minijuegos todo lo que seas apara aprender"
 - L2: no delegation: one behavior chain sharing app.js, server.js and progreso.js.
+- L3 (2026-12-13): T1-T6 done, not pushed. Observed: RED then GREEN for S1; npm test 52/52; all 69 official English solutions still pass; pre-commit OK. Headless Chrome with temporary data: 10 islands, 10 cards and 5 story scenes per world, toca/arma/parejas finished and saved, no console errors, no horizontal overflow at 390px. Not checked: audio output, microphone recognition, a real child using it. Risk: none (new saved records and endpoints behind the existing session; daily missions unchanged for users without English activity).
