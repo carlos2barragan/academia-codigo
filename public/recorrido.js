@@ -95,13 +95,15 @@ function reproductor(caja, video, lang) {
 
   function callar() {
     turno++; hablando = false; dicho = '';
-    if (voz) speechSynthesis.cancel();
+    if (voz) silenciar();
   }
   function narrar(frase) {
     const mio = ++turno;
     dicho = frase; hablando = true;
-    limite = performance.now() + ((lectura(frase) * 3) / VELOCIDADES[vel] + 3) * 1000;
-    decir(frase, 'es', VELOCIDADES[vel], false, () => { if (mio === turno) hablando = false; });
+    limite = performance.now() + ((lectura(frase) * 4) / VELOCIDADES[vel] + 5) * 1000;
+    const listo = () => { if (mio === turno) hablando = false; };
+    if (ingles) decirMezclado(frase, VELOCIDADES[vel], listo);
+    else decir(frase, 'es', VELOCIDADES[vel], false, listo);
   }
   // El segundo en que cambia el subtítulo que se está mostrando en `t`.
   function finSubtitulo() {

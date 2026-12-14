@@ -34,6 +34,8 @@ function montar() {
     speechSynthesis: { cancel: () => { voz.cortes++; voz.terminar = null; } },
     decir: (texto, idioma, rate, _locales, alTerminar) => { ctx.speechSynthesis.cancel(); voz.dichas.push({ texto, idioma, rate }); voz.terminar = alTerminar; },
     speak: (texto, rate) => ingles.push({ texto, rate }),
+    decirMezclado: (texto, rate, alTerminar) => ctx.decir(texto, 'es', rate, false, alTerminar),
+    silenciar: () => ctx.speechSynthesis.cancel(),
     performance: { now: () => ahora },
     requestAnimationFrame: (f) => { cuadro = f; },
     reduceMotion: () => false, pintaCodigo: (c) => c, esc: (s) => s, addEventListener() {},
@@ -110,6 +112,6 @@ test('reproductor: la velocidad se aplica a la voz al momento, y también a "Oí
 
 test('reproductor: si la voz nunca avisa de que terminó, el video no se queda parado', () => {
   const r = montar();
-  r.pulsa('voz'); r.pulsa('play'); r.pasan(30);
+  r.pulsa('voz'); r.pulsa('play'); r.pasan(40);
   assert.notEqual(r.subtitulo(), 'primera frase');
 });
