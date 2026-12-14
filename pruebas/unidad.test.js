@@ -337,3 +337,13 @@ test('bk-1: las cinco familias valen con cualquier comilla y en cualquier orden'
   assert.ok(regex.test(familias.map((f) => `return '${f}'`).join('\n')));
   assert.ok(!regex.test(familias.slice(1).map((f) => `return "${f}"`).join('\n')), 'falta una familia');
 });
+
+test("inglés: 'd antes de un participio es 'had'; antes de un verbo en forma base es 'would'", () => {
+  const { normEn } = require('../src/ejecutores/runner_ingles');
+  for (const [corta, larga] of [
+    ["If I'd known about the bug I would have fixed it", 'If I had known about the bug I would have fixed it'],
+    ["I'd finished", 'I had finished'], ["She'd gone home", 'She had gone home'], ["I'd never seen it", 'I had never seen it'],
+    ["You'd better rest", 'You had better rest'], ["I'd like a coffee", 'I would like a coffee'],
+    ["I'd need a ticket", 'I would need a ticket'], ["I'd never go", 'I would never go'], ["I'd come tomorrow", 'I would come tomorrow'],
+  ]) assert.equal(normEn(corta), normEn(larga), corta);
+});
