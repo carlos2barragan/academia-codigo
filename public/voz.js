@@ -18,11 +18,28 @@ function elegirVoz(voces, idioma, soloLocales = false) {
     .sort((a, b) => puesto(a) - puesto(b))[0] || null;
 }
 
+// Solo en el audio: conservar el código original para los subtítulos y el reintento local.
+const LECTURA_TECNICA = {
+  'C#': 'ce sharp', 'C++': 'ce más más', SQL: 'ese cu ele', AWS: 'a doble u ese',
+  HTML: 'hache te eme ele', CSS: 'ce ese ese', HTTP: 'hache te te pe',
+  HTTPS: 'hache te te pe ese', URL: 'u erre ele', CPU: 'ce pe u', JS: 'jota ese',
+  '>=': 'mayor o igual que', '<=': 'menor o igual que', '!=': 'distinto de',
+  '==': 'igual a', '===': 'estrictamente igual a', '!==': 'estrictamente distinto de',
+};
+
+function lecturaTecnica(texto) {
+  return texto
+    .replace(/(?<![\p{L}\p{N}_])(?:C#|C\+\+|[A-Z]{2,5})(?![\p{L}\p{N}_])/gu,
+      (sigla) => LECTURA_TECNICA[sigla] ?? sigla)
+    .replace(/(?<![!<>=])[ \t]*(===|!==|>=|<=|!=|==)(?![=>])[ \t]*/g,
+      (_, signo) => ' ' + LECTURA_TECNICA[signo] + ' ');
+}
+
 // `alTerminar` se llama cuando la frase acaba de sonar (o no se pudo decir); no cuando se corta con otra.
 let ultima = null;
 function decir(texto, idioma = 'en', rate = 0.9, soloLocales = false, alTerminar = () => {}) {
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(texto);
+  const u = new SpeechSynthesisUtterance(idioma === 'es' ? lecturaTecnica(texto) : texto);
   const voz = elegirVoz(speechSynthesis.getVoices(), idioma, soloLocales);
   if (voz) u.voice = voz;
   u.lang = voz?.lang || (idioma === 'es' ? 'es-ES' : 'en-US');
