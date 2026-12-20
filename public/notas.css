@@ -1,0 +1,58 @@
+#abrir-notas {
+  background: transparent;
+  color: #fbbf24;
+  border: 0;
+  border-radius: 12px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+#abrir-notas:hover, #abrir-notas[aria-expanded="true"] { background: #fbbf2420; }
+#bloc-forja {
+  position: fixed;
+  z-index: 100;
+  width: min(350px, 96vw);
+  height: min(370px, 80dvh);
+  background: #fffef8;
+  color: #302918;
+  color-scheme: light;
+  border-radius: 22px;
+  box-shadow: 0 14px 54px #06121c66;
+  overflow: hidden;
+  font-family: system-ui, sans-serif;
+}
+#bloc-forja:not([hidden]) { display: flex; flex-direction: column; }
+#bloc-forja .notas-barra { display: flex; align-items: center; background: #ffda71; }
+#bloc-forja .notas-mover {
+  flex: 1;
+  padding: 14px 18px;
+  font-weight: 700;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+#bloc-forja .notas-mover:active { cursor: grabbing; }
+#bloc-forja button {
+  background: transparent;
+  border: none;
+  color: inherit;
+  width: 48px;
+  height: 44px;
+  font-size: 24px;
+  cursor: pointer;
+}
+#bloc-forja textarea {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: 14px 18px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 400 16px/1.55 system-ui, sans-serif;
+  resize: none;
+  tab-size: 2;
+}
+#bloc-forja small { color: #695c41; padding: 10px 18px; font-size: 12px; }
+#bloc-forja :focus-visible { outline: 2px solid #855c00; outline-offset: -4px; }
