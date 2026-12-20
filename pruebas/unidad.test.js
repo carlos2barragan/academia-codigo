@@ -347,3 +347,21 @@ test("inglés: 'd antes de un participio es 'had'; antes de un verbo en forma ba
     ["I'd need a ticket", 'I would need a ticket'], ["I'd never go", 'I would never go'], ["I'd come tomorrow", 'I would come tomorrow'],
   ]) assert.equal(normEn(corta), normEn(larga), corta);
 });
+
+test('Cajos adapts to checks and grading without disclosing drafts', () => {
+  const { plan, link } = require('../public/tutor');
+  const c = {title:'A & B', brief:'¿Cuál? #1', code:'SECRET', solution:'ANSWER'};
+  const step = plan(['Sumar'], null, 7);
+  assert.match(step, /Sumar/);
+  assert.match(plan([], {runError:true,score:0}, 7), /ejecutar/);
+  assert.match(plan([], {score:3,tests:[{ok:false}]}, 7), /prueba/);
+  assert.match(plan([], {score:9}, 7), /variante/);
+  for (const mode of ['pista','ejemplo','práctica']) {
+    const url = new URL(link(c, step, mode));
+    assert.equal(url.origin, 'http://127.0.0.1:7860');
+    const text = new URLSearchParams(url.hash.slice(1)).get('forja');
+    assert.ok(text.startsWith('/forja ' + mode + '\n'));
+    assert.ok(text.includes(c.brief) && text.includes(step));
+    assert.doesNotMatch(text, /SECRET|ANSWER/);
+  }
+});
