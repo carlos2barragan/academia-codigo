@@ -59,7 +59,9 @@ El servidor en reposo gasta muy poco (unos 50 MB de memoria). Para quitarlo, vue
 
 > **¿Y Docker?** No sirve para esto: Docker en Windows ejecuta Linux, y la jaula que aísla los retos de Python y SQL solo funciona en Windows (ver [Seguridad](#seguridad)). Además, Docker Desktop tendría que estar siempre abierto.
 
-Si prefieres instalarla desde dentro, el botón **Instalar app** de la barra superior la instala con el sistema de apps de Edge o Chrome. Esa versión necesita que el servidor esté encendido: ábrela antes con el acceso directo o con `iniciar.bat`.
+En una pestaña de Edge o Chrome, si el navegador permite instalar la aplicación, encontrarás la opción en **Tu nombre → Ajustes → Instalar app en el navegador**. La ventana del acceso directo de Windows y la aplicación instalada ocultan esta opción. La versión del navegador necesita que el servidor esté encendido. Inícialo con el acceso directo o con `iniciar.bat`.
+
+Pulsa el avatar o tu nombre para abrir **Ajustes**, **Mis notas**, **Guía de Forja** o **Cerrar sesión**. Puedes ampliar el texto y reducir las animaciones. Las preferencias se guardan por cuenta en este navegador. Pulsa Escape para cerrar el menú.
 
 ### Con la consola visible
 
@@ -278,3 +280,25 @@ pruebas/             Pruebas de Forja (npm test)
 ## Tutor Cajos
 
 En cada reto, Tu siguiente paso usa la lista de comprobación y la corrección. Al editar se descarta el diagnóstico anterior. Elige pista, ejemplo o práctica. Inicia python -m cajos.chat.web desde llm-cajos en el puerto 7860 y abre el borrador. Solo incluye el modo, título, paso y hasta 700 caracteres del enunciado. Si el chat está apagado, el paso y la vista previa siguen disponibles.
+
+## Inglés y arquitectura
+
+En **Inglés**, elige uno de los 18 videos animados. Cada video tiene cuatro frases. Puedes volver a una frase por su número, escucharla a velocidad lenta y ocultar la traducción. La voz depende del sintetizador del navegador. Si no está disponible, sigue los subtítulos. Desde una lección de inglés, **Ver video y jugar** abre su episodio.
+
+Practica esas frases en **Traduce**, **Ordena** y **Dictado**. El marcador de la partida cuenta aciertos al primer intento. Puedes consultar la solución y volver a practicar.
+
+En **Arquitectura**, empieza por el monolito modular. Sigue el pedido de dos cafés con **Siguiente paso** y **Anterior**. Compara después el mismo pedido por capas, con puertos y adaptadores, entre microservicios y mediante eventos. Intenta responder la pregunta de cada recorrido antes de abrir la solución.
+
+## Software y desarrollo web
+
+En **Aprender**, sigue los cinco pasos para construir un contador de pedidos. Prueba los botones, lee el código y guarda el ejemplo completo como `index.html` para abrirlo en tu navegador.
+
+## Preparación laboral
+
+Tras iniciar sesión, abre **Trabajo** en la barra principal.
+
+- **Lenguajes** incluye ejemplos de Go, Rust y Kotlin. Selecciona un paso del diagrama para seguir los datos. Puedes copiar el código al editor externo de cada lenguaje.
+- **Pruebas técnicas** reúne 40 preguntas de 12 temas. Filtra por nivel y tema, o elige una ronda mixta de hasta 5, hasta 10 o todas las preguntas. Los botones por tema abren todas sus preguntas. Al terminar puedes repetir solo los errores. Al salir de la sección se reinicia el simulacro.
+- **Publicación y costos** enseña a desplegar un sitio Vite en Cloudflare Pages, Vercel o AWS Amplify. La calculadora estima solo compilación y transferencia de Amplify.
+
+Abre **Notas** y arrastra la barra superior o selecciónala con Tab y usa las flechas. Esc minimiza el bloc. El texto queda en el navegador local bajo el nombre del perfil. Evita guardar claves o datos sensibles.
