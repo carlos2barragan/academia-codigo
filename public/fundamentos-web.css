@@ -1,0 +1,29 @@
+.guide .fw { margin-top: 2rem; }
+.guide .fw > p { color: var(--azul-texto); }
+.fw strong, .fw summary, .fw a { color: var(--amarillo-2); }
+.fw summary { cursor: pointer; margin: 1rem 0; }
+.fw-mapa { padding: 1rem; border: 2px solid #425679; border-radius: 16px; background: var(--papel); }
+.fw-mapa div, .fw-taller { display: grid; gap: 1rem; margin-top: .75rem; }
+.fw-mapa div { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.fw-mapa span, .fw-mapa b { padding-left: .75rem; border-left: 3px solid var(--gris); }
+.fw-mapa b { color: var(--azul); border-color: currentColor; }
+.fw-taller { grid-template-columns: minmax(15rem, 1fr) 2fr; align-items: center; }
+.fw-ejemplo {
+  padding: 1.4rem .75rem; text-align: center; color: #142441;
+  background: #fff1cb; border-block: 3px dashed #bd8435;
+}
+.fw-ejemplo h3 { margin: 0; color: inherit; font-size: 1.1rem; }
+.fw-ejemplo output { display: block; font: 700 3rem/1.5 var(--mono); overflow-wrap: anywhere; }
+.fw-ejemplo button {
+  color: white; background: #142441; border: 0; padding: .65rem;
+  border-radius: 10px; cursor: pointer; min-height: 44px; margin-block: .15rem;
+}
+.fw-ejemplo button:focus-visible { outline: 3px solid #803500; outline-offset: 2px; }
+.fw-guia small { color: var(--azul); }
+.fw-guia h4 { margin: .3rem 0; font: 700 1.3rem var(--display); }
+.fw-mandos { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .75rem; }
+.fw pre { overflow: auto; padding: 1rem; border-radius: 12px; background: var(--pizarra); }
+.fw [hidden] { display: none; }
+@media (max-width: 685px) {
+  .fw-taller { grid-template-columns: minmax(0,1fr); }
+}
