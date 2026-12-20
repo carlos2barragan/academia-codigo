@@ -1,0 +1,154 @@
+/* La cuenta queda junto al progreso y el menú tiene su propia fila. */
+header.top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "marca progreso cuenta" "menu menu menu";
+  gap: 8px 24px;
+  padding: 12px max(var(--gutter), calc((100% - 1380px) / 2)) 8px;
+  background: #0b1425;
+  border-bottom: 1px solid #26364f;
+}
+.top .brand { grid-area: marca; }
+.top .rank { grid-area: progreso; justify-self: end; min-width: 0; }
+.top .rank .who { min-width: 0; }
+.top .xpbar { height: 5px; background: #32435b; border: 0; }
+.top .flamita { border: none; padding: 7px 10px; }
+header.top .nav {
+  grid-area: menu;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  border-top: 1px solid #223249;
+  padding-top: 7px;
+  gap: 3px;
+}
+.top .nav a { font-size: .94rem; padding: 7px 12px; border-radius: 10px; }
+.top .nav #abrir-notas { margin-left: auto; }
+.cuenta-forja {
+  position: relative;
+  grid-area: cuenta;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+.cuenta-forja button.user {
+  gap: 9px;
+  background: #16243b;
+  padding: 4px 12px 4px 5px;
+  border: 1px solid #2b405d;
+  border-radius: 24px;
+  min-width: 0;
+}
+.cuenta-forja .who-name { font-size: .94rem; }
+.avatar-forja {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #b9afff;
+  color: #161831;
+  font: 700 1.06rem var(--display);
+  flex: none;
+}
+.cuenta-forja button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 22px;
+  border: 1px solid transparent;
+  font: 600 .9rem var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cuenta-forja svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cuenta-forja .user:is(:hover,[aria-expanded=true]) { border-color: var(--amarillo); }
+.user[aria-expanded=true] svg { transform: rotate(180deg); }
+#panel-perfil {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  z-index: 10;
+  width: min(19rem, calc(100vw - 32px));
+  max-height: calc(100dvh - 90px);
+  overflow: auto;
+  padding: .6rem;
+  border: 1px solid #344964;
+  border-radius: 20px;
+  background: #111e33;
+  box-shadow: 0 16px 44px #02081799;
+  font-size: .95rem;
+}
+#panel-perfil strong { display: block; padding: .5rem .75rem; color: #aabed9; }
+#panel-perfil :is(summary,button,a) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 44px;
+  gap: .75rem;
+  padding: .6rem .75rem;
+  font: 600 .95rem var(--font);
+  text-decoration: none;
+  color: #e6edf7;
+  white-space: normal;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+#panel-perfil summary::-webkit-details-marker { display: none; }
+#panel-perfil summary::after { content: '+'; margin-left: auto; }
+#panel-perfil details[open] summary::after { content: '−'; }
+#panel-perfil :is(summary,button,a):hover { background: #213754; }
+.opciones-perfil { display: grid; gap: .7rem; padding: .75rem; background: #0b1527; border-radius: 12px; }
+.opciones-perfil select { display: block; width: 100%; padding: .5rem; margin-top: .4rem; border-radius: 8px; font: inherit; }
+.opciones-perfil input { accent-color: var(--amarillo); }
+.opciones-perfil small:empty { display: none; }
+#panel-perfil #instalar { background: #113449; color: #95efff; }
+#panel-perfil #salir { color: #ffabab; }
+#salir:hover { color: #ffc5c5; background: #462433; }
+.cuenta-forja button:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+body.sin-sesion header.top { grid-template-areas: "marca . cuenta"; padding-block: 12px; }
+@media (max-width: 930px) {
+  header.top { gap: 8px 12px; position: relative; }
+  .cuenta-forja { gap: 8px; }
+  .cuenta-forja button { min-width: 40px; padding: 0 9px; }
+  .top .nav a { padding: 6px 9px; }
+}
+@media (max-width: 760px) {
+  header.top { grid-template-areas: "marca . cuenta" "progreso progreso progreso" "menu menu menu"; }
+  .top .nav #abrir-notas { margin: 0; }
+  .top .rank .who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .top .rank .xpbar { flex: 1; min-width: 35px; }
+  .top .rank small { flex-basis: 100%; }
+  .cuenta-forja .who-name { max-width: 17vw; }
+}
+@media (max-width: 440px) {
+  header.top { padding-inline: 10px; column-gap: 4px; }
+  .top .brand { font-size: 1.22rem; gap: 4px; }
+  .top .brand-chispa { width: 22px; }
+  .cuenta-forja button.user { gap: 5px; }
+  .cuenta-forja .who-name { max-width: 14vw; }
+  .top .nav a, .top .nav #abrir-notas { font-size: .86rem; padding: 7px 6px; }
+}
+html[data-lectura="grande"] { font-size: 112.5%; }
+html[data-lectura="extra"] { font-size: 125%; }
+html.menos-movimiento *, html.menos-movimiento *::before, html.menos-movimiento *::after {
+  transition-duration: 1ms !important;
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+}
