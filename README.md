@@ -274,3 +274,7 @@ pruebas/             Pruebas de Forja (npm test)
 - **El acceso directo no abre nada**: abre `iniciar.bat` para ver el error en la consola.
 - **"Forja está apagada"** en la ventana de la app instalada: ábrela con el acceso directo o con `iniciar.bat` y pulsa Reintentar.
 - **Olvidé mi contraseña**: no se puede recuperar. Con el servidor detenido, borra tu usuario de `data/usuarios.json` y vuelve a crearlo con el mismo nombre: tu progreso de `data/progreso/` sigue ahí.
+
+## Tutor Cajos
+
+En cada reto, Tu siguiente paso usa la lista de comprobación y la corrección. Al editar se descarta el diagnóstico anterior. Elige pista, ejemplo o práctica. Inicia python -m cajos.chat.web desde llm-cajos en el puerto 7860 y abre el borrador. Solo incluye el modo, título, paso y hasta 700 caracteres del enunciado. Si el chat está apagado, el paso y la vista previa siguen disponibles.

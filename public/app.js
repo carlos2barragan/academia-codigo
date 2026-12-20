@@ -458,6 +458,20 @@ async function challengePage(id) {
         <div id="voz"></div>
         ${c.checks?.length ? `<ul class="lista-ok" aria-label="Tu código ya tiene">${c.checks.map((k) => `<li><span class="marca" aria-hidden="true"></span>${esc(k.label)}<span class="sr"></span></li>`).join('')}</ul>` : ''}
         ${guiaHtml(c)}
+        <section class="tutor-local" aria-label="Tutor Cajos">
+          <h2>Tu siguiente paso</h2>
+          <p></p>
+          <label>Quiero
+            <select>
+              <option value="pista">una pista</option>
+              <option value="ejemplo">un ejemplo parecido</option>
+              <option value="práctica">practicar con otra pregunta</option>
+            </select>
+          </label>
+          <details><summary>Ver qué recibirá Cajos</summary><pre></pre></details>
+          <a class="btn" target="_blank" rel="noopener noreferrer">Abrir Cajos en otra pestaña</a>
+          <small>Inicia el chat local de Cajos en el puerto 7860. Revisa el borrador y pulsa Enviar. Tu código se queda aquí.</small>
+        </section>
       </div>
       <div class="work">
         <div class="editor">
@@ -495,6 +509,12 @@ async function challengePage(id) {
   // La lista de la izquierda se marca sola mientras escribes (las mismas comprobaciones que usa la corrección).
   const marcas = [...document.querySelectorAll('.lista-ok li')];
   const comprobaciones = (c.checks || []).map((k) => new RegExp(k.src, k.flags));
+  const updateTutor = ForjaTutor.mount($('.tutor-local'), c);
+  let lastGrade = c.last;
+  const updateStep = () => updateTutor(
+    (c.checks || []).filter((_, i) => !marcas[i].classList.contains('hecho')).map(k => k.label),
+    lastGrade, aprobado()
+  );
   const marca = () => {
     const limpio = sinComentarios(c.lang, ta.value);
     marcas.forEach((li, i) => {
@@ -504,7 +524,12 @@ async function challengePage(id) {
     });
   };
   marca();
-  ta.addEventListener('input', marca);
+  updateStep();
+  ta.addEventListener('input', () => {
+    lastGrade = null;
+    marca();
+    updateStep();
+  });
   // El código se pinta en una capa que va debajo del cuadro de texto transparente; los dos se desplazan juntos.
   const capa = $('#hl'), conColor = Boolean(hlLang(c.lang));
   if (conColor) $('.area').classList.add('con-color');
@@ -545,7 +570,7 @@ async function challengePage(id) {
   });
   $('#reset').addEventListener('click', () => {
     if (ta.value !== c.starter && !confirm('¿Empezar de nuevo? Se borra lo que escribiste en este reto.')) return;
-    ta.value = c.starter; borrador.borrar(); lines(); marca(); ta.focus();
+    ta.value = c.starter; borrador.borrar(); lines(); lastGrade = null; marca(); updateStep(); ta.focus();
   });
 
   // La solución es un botón pequeño: no ocupa sitio hasta que la pides.
@@ -571,6 +596,8 @@ async function challengePage(id) {
   if (c.last) renderResult(c.last, false);
 
   function renderResult(r, animate) {
+    lastGrade = r;
+    updateStep();
     const pass = aprobado();
     const col = r.score >= pass ? 'var(--azul)' : r.score >= 4 ? 'var(--racha)' : 'var(--rojo)';
     const verdict = r.score >= 9 ? '¡Como un profesional!' : r.score >= pass ? '¡Reto superado!' : r.score >= 4 ? 'Casi, sigue puliendo' : 'Todavía no';
