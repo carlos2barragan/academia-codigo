@@ -5,7 +5,7 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "start": "node src/servidor/server.js",
-    "test": "node --test pruebas/unidad.test.js pruebas/api.test.js pruebas/recorrido.test.js pruebas/ninos.test.js pruebas/reproductor.test.js pruebas/voz.test.js",
+    "test": "node --test pruebas/unidad.test.js pruebas/api.test.js pruebas/recorrido.test.js pruebas/ninos.test.js pruebas/reproductor.test.js pruebas/voz.test.js pruebas/trabajo.test.js pruebas/notas.test.js pruebas/ingles.test.js pruebas/juegos-ingles.test.js pruebas/arquitectura.test.js pruebas/banco.test.js pruebas/simulacro.test.js pruebas/fundamentos-web.test.js pruebas/perfil.test.js",
     "trazas": "node scripts/genera-trazas.js",
     "revisa:recorrido": "node scripts/revisa-recorrido.js",
     "copia": "node scripts/copia-datos.js",

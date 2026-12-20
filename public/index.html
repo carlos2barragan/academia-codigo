@@ -14,6 +14,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/ninos.css">
+<link rel="stylesheet" href="/trabajo.css">
+<link rel="stylesheet" href="/notas.css">
+<link rel="stylesheet" href="/ingles.css">
+<link rel="stylesheet" href="/juegos-ingles.css">
+<link rel="stylesheet" href="/arquitectura.css">
+<link rel="stylesheet" href="/fundamentos-web.css">
+<link rel="stylesheet" href="/cabecera.css">
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -25,22 +32,56 @@
   <nav class="nav" aria-label="Principal">
     <a href="#/" data-nav="home">Inicio</a>
     <a href="#/aprender" data-nav="aprender">Aprender</a>
+    <a href="#/ingles" data-nav="ingles">Inglés</a>
+    <a href="#/arquitectura" data-nav="arquitectura">Arquitectura</a>
+    <a href="#/trabajo" data-nav="trabajo">Trabajo</a>
     <a href="#/ninos" data-nav="ninos">Niños</a>
     <a href="#/guia" data-nav="guia">Guía</a>
+    <button type="button" class="btn small" id="abrir-notas">Notas</button>
   </nav>
   <div class="rank" id="rank"></div>
-  <button class="btn small" id="instalar" type="button" hidden>Instalar app</button>
-  <div class="user" id="user"></div>
+  <div class="cuenta-forja" hidden>
+    <button class="user" id="user" type="button" aria-expanded="false" aria-controls="panel-perfil">
+      <span class="avatar-forja" aria-hidden="true"></span>
+      <span class="who-name"></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <section id="panel-perfil" aria-label="Mi cuenta" hidden>
+      <strong>Mi cuenta</strong>
+      <details>
+        <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Ajustes</summary>
+        <div class="opciones-perfil">
+          <label>Tamaño del texto
+            <select id="tamano-perfil"><option value="normal">Normal</option><option value="grande">Grande</option><option value="extra">Muy grande</option></select>
+          </label>
+          <label><input type="checkbox" id="movimiento-perfil"> Reducir animaciones</label>
+          <button id="instalar" type="button" hidden>Instalar app en el navegador</button>
+          <small role="status"></small>
+        </div>
+      </details>
+      <button type="button" id="notas-perfil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v12l-6 6H4ZM14 21v-6h6M8 8h8M8 12h5"/></svg>Mis notas</button>
+      <a href="#/guia"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.01"/></svg>Guía de Forja</a>
+      <button id="salir" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M8 12h13m-5-5 5 5-5 5"/></svg>Cerrar sesión</button>
+    </section>
+  </div>
 </header>
 <main id="main" tabindex="-1"></main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="/vendor/highlight.min.js"></script>
 <script src="/vendor/dockerfile.min.js"></script>
 <script src="/voz.js"></script>
+<script src="/fundamentos-web.js"></script>
 <script src="/lessons-ui.js"></script>
 <script src="/recorrido.js"></script>
 <script src="/ninos.js"></script>
 <script src="/tutor.js"></script>
+<script src="/banco.js"></script>
+<script src="/trabajo.js"></script>
+<script src="/juegos-ingles.js"></script>
+<script src="/ingles.js"></script>
+<script src="/arquitectura.js"></script>
+<script src="/perfil.js"></script>
 <script src="/app.js"></script>
+<script src="/notas.js"></script>
 </body>
 </html>

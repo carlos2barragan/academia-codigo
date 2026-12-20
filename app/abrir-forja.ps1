@@ -13,7 +13,7 @@ if (Test-Path $envFile) {
   $m = Select-String -Path $envFile -Pattern '^\s*PORT\s*=\s*["'']?(\d+)["'']?\s*$' | Select-Object -First 1
   if ($m) { $puerto = [int]$m.Matches[0].Groups[1].Value }
 }
-$url = "http://localhost:$puerto/"
+$url = "http://localhost:$puerto/?origen=escritorio"
 
 function Aviso($texto) {
   Add-Type -AssemblyName PresentationFramework

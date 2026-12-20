@@ -128,8 +128,7 @@ async function refresh() {
   if (rangoAntes !== undefined && state.rank.index > rangoAntes) toast(`¡Subes de rango! Ahora eres ${state.rank.name}.`);
   document.body.classList.remove('sin-sesion');
   renderRank();
-  $('#user').innerHTML = `<span class="who-name" title="Has entrado como ${esc(state.usuario)}">${esc(state.usuario)}</span><button class="btn small" id="salir" type="button">Salir</button>`;
-  $('#salir').addEventListener('click', salir);
+  mostrarPerfil(state.usuario);
 }
 
 // ── Cuenta: entrar, crear cuenta y salir ──────────────────
@@ -142,7 +141,8 @@ async function salir() {
 
 async function authPage(modo) {
   document.body.classList.add('sin-sesion');
-  $('#rank').innerHTML = ''; $('#user').innerHTML = '';
+  $('#rank').innerHTML = '';
+  mostrarPerfil('');
   $('#brandChispa').innerHTML = chispa(true);
   document.title = 'Entrar · Forja de código';
   let me = { hayCuentas: true, progresoAnterior: false };
@@ -193,21 +193,7 @@ async function authPage(modo) {
   });
 }
 
-// ── App: instalarla y avisar al servidor de que sigue abierta ──
-let instalar = null;
-addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  instalar = e;
-  $('#instalar').hidden = false;
-});
-$('#instalar').addEventListener('click', async () => {
-  if (!instalar) return;
-  instalar.prompt();
-  await instalar.userChoice;
-  instalar = null;
-  $('#instalar').hidden = true;
-});
-addEventListener('appinstalled', () => { $('#instalar').hidden = true; toast('Forja ya está instalada como app'); });
+const mostrarPerfil = window.iniciarPerfil(salir, toast);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 // Si Forja se abrió desde su acceso directo, el servidor se apaga solo cuando nadie lo usa: este latido lo mantiene encendido.
 // Sigue con la ventana minimizada (al consultar documentación, por ejemplo); al cerrarla, el latido se detiene solo.
@@ -778,6 +764,20 @@ async function route() {
     else if (h.startsWith('practica/')) await practicaPage(h.slice(9));
     else if (h === 'ninos' || h.startsWith('ninos/')) await ninosPage(h.split('/').slice(1));
     else if (h === 'guia') await guidePage();
+    else if (h === 'ingles' || h.startsWith('ingles/')) {
+      nav('ingles');
+      document.title = 'Inglés · Forja de código';
+      window.mostrarIngles(main, h.split('/')[1]);
+    }
+    else if (h === 'arquitectura' || h.startsWith('arquitectura/')) {
+      nav('arquitectura');
+      document.title = 'Arquitectura · Forja de código';
+      window.mostrarArquitectura(main, h.split('/')[1]);
+    }
+    else if (h === 'trabajo' || h.startsWith('trabajo/')) {
+      nav('trabajo');
+      window.mostrarTrabajo(document.getElementById('main'), h.split('/')[1]);
+    }
     else if (h === 'aprender') await lessonsPage();
     else if (h.startsWith('leccion/')) await lessonPage(h.slice(8));
     else home();

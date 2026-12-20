@@ -128,6 +128,7 @@ async function lessonsPage() {
   main.innerHTML = `<div class="guide">
     <h1>Aprende lo que necesitas antes de cada reto</h1>
     <p class="lead">Lecciones cortas, en orden. Si nunca has programado, empieza por Fundamentos. Al terminar una, márcala como leída y haz los retos que te propone. Llevas ${leidas} de ${data.lecciones.length}.</p>
+    <section class="fw"></section>
     <section>
       <h2>Cómo aprender aquí, paso a paso</h2>
       <ol class="steps plan">${METODO.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ol>
@@ -141,6 +142,7 @@ async function lessonsPage() {
         </li>`).join('')}</ol>
     </section>`).join('')}
   </div>`;
+  window.mostrarFundamentosWeb(main.querySelector('.fw'));
 }
 
 async function lessonPage(id) {
@@ -153,6 +155,8 @@ async function lessonPage(id) {
     <nav class="crumbs" aria-label="Ruta"><a href="#/aprender">Aprender</a><span aria-hidden="true">/</span><span>${l.min} min de lectura</span></nav>
     <h1>${esc(l.titulo)}</h1>
     <p class="lead">${esc(l.resumen)}</p>
+    ${l.grupo.startsWith('en-') ? `<a class="btn primary" href="#/ingles/${l.id}">Ver video y jugar</a>` : ''}
+    ${l.id.startsWith('l-arq') ? '<a class="btn primary" href="#/arquitectura">Explorar diagramas paso a paso</a>' : ''}
     ${l.objetivos?.length ? `<aside class="goals"><h2>Al terminar sabrás</h2><ul>${l.objetivos.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></aside>` : ''}
     <div class="lbody">${lessonBody(l.cuerpo)}</div>
     <aside class="keybox"><h2>Para recordar</h2><ul>${l.clave.map((k) => `<li>${esc(k)}</li>`).join('')}</ul></aside>
