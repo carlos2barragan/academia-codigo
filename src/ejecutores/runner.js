@@ -279,9 +279,10 @@ async function runGitAparte(id, code, dir) {
   try { return JSON.parse(r.stdout.trim().split(/\r?\n/).pop()); } catch { return { error: 'No se pudieron ejecutar las órdenes de git.' }; }
 }
 
-async function runTests(id, code) {
-  const t = TESTS[id];
-  if (!t) return null;
+const runTests = async (id, code) => (TESTS[id] ? correrPruebas(TESTS[id], code, id) : null);
+
+// `t` es { lang, code }: las pruebas de un reto o las de un ejercicio de entrevista.
+async function correrPruebas(t, code, id = '') {
   if (t.lang === 'english') return runEnglish(code, t);
   const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'forja-')));
   try {
@@ -307,4 +308,4 @@ function limpiarTemporales() {
   }
 }
 
-module.exports = { runTests, hasTests, ejecutar, limpiarTemporales };
+module.exports = { runTests, correrPruebas, hasTests, ejecutar, limpiarTemporales };
