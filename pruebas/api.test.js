@@ -66,6 +66,55 @@ test('niños: hace falta cuenta, y una partida válida se guarda', async () => {
   });
 });
 
+test('entrevistas: hace falta cuenta, se guarda al contestar y otra ventana no la pisa', async () => {
+  await conServidor({}, async ({ base }) => {
+    assert.equal((await fetch(`${base}/api/entrevistas`)).status, 401);
+    const cookie = cookieDe(await registrar(base, 'eva'));
+    const paso = async (ruta, cuerpo) => { const r = await post(base, `/api/entrevistas/${ruta}`, cuerpo, cookie); return { status: r.status, ...(await r.json()) }; };
+    const ver = async () => (await fetch(`${base}/api/entrevistas`, { headers: { cookie } })).json();
+    assert.equal((await ver()).iaDisponible, false);
+    for (const malo of [{ modo: 'constructor' }, { modo: 'real', tema: '__proto__' }, { modo: 'real', nivel: 9 }, { modo: 'real', nivel: 0, duracion: 999 }]) assert.equal((await paso('empezar', { nivel: 0, duracion: 4, ...malo })).status, 400);
+    const { sesion } = await paso('empezar', { modo: 'aprendizaje', tema: 'rendimiento', nivel: 0, duracion: 4, ia: true });
+    assert.equal(sesion.ia, false); // sin clave no se puede activar Claude
+    assert.equal((await paso('continuar', { sesion: sesion.id })).status, 400);
+    assert.equal((await paso('responder', { sesion: sesion.id, respuesta: '  ' })).status, 400);
+    assert.equal((await paso('responder', { sesion: sesion.id, respuesta: 'x'.repeat(4001) })).status, 413);
+    assert.equal((await paso('responder', { sesion: 'otra', respuesta: 'hola' })).status, 409);
+    assert.equal((await paso('pista', { sesion: sesion.id })).sesion.actual.pistas.length, 1);
+    const r = await paso('responder', { sesion: sesion.id, respuesta: 'Creo que el servidor está saturado por demasiadas solicitudes.' });
+    assert.equal(r.sesion.fase, 'evaluacion');
+    assert.equal((await paso('responder', { sesion: sesion.id, respuesta: 'otra vez' })).status, 409);
+    assert.match((await paso('continuar', { sesion: sesion.id })).sesion.actual.pregunta, /CPU está al 15 %/);
+    const v = await ver();
+    assert.equal(v.perfil.respuestas, 1);
+    assert.equal(v.sesion.hechas, 1); // se puede retomar
+    assert.equal((await paso('terminar', { sesion: sesion.id })).sesion.fase, 'fin');
+    assert.equal((await ver()).historial.length, 1);
+    assert.equal((await paso('cerrar', { sesion: sesion.id })).sesion, null);
+    assert.equal((await paso('pregunta', { titulo: 'Última venta', indice: 7 })).status, 400);
+    assert.equal((await paso('pregunta', { titulo: 'Última venta', indice: 1 })).status, 200);
+    assert.deepEqual((await ver()).perfil.preguntasFalladas, ['Última venta']);
+    await paso('pregunta', { titulo: 'Última venta', indice: 0 });
+    assert.deepEqual((await ver()).perfil.preguntasFalladas, []);
+    assert.equal((await paso('inventada', {})).status, 404);
+  });
+});
+
+test('entrevistas: la prueba técnica ejecuta el código de verdad', { skip: process.platform !== 'win32' }, async () => {
+  await conServidor({}, async ({ base }) => {
+    const cookie = cookieDe(await registrar(base, 'leo'));
+    const paso = async (ruta, cuerpo) => (await post(base, `/api/entrevistas/${ruta}`, cuerpo, cookie)).json();
+    const { sesion } = await paso('empezar', { modo: 'prueba', tema: 'datos', nivel: 0, duracion: 4 });
+    const mala = 'SELECT d.nombre, COUNT(*) AS n FROM deptos d JOIN empleados e ON e.depto_id = d.id GROUP BY d.id ORDER BY n DESC, d.nombre';
+    const probado = await paso('probar', { sesion: sesion.id, codigo: mala });
+    assert.deepEqual(probado.tests.map((t) => t.ok), [true]);
+    assert.equal(probado.ocultas, 4);
+    const { evaluacion } = (await paso('responder', { sesion: sesion.id, respuesta: mala })).sesion.conversacion[0];
+    assert.ok(evaluacion.puntaje > 0 && evaluacion.puntaje < 100);
+    assert.match(evaluacion.modelo.codigo, /LEFT JOIN/);
+  });
+});
+
 test('en red y sin invitación, los registros simultáneos solo crean una cuenta', async () => {
   await conServidor({ HOST: '127.0.0.1' }, async ({ base }) => {
     const res = await Promise.all(['uno', 'dos', 'tres', 'cuatro'].map((u) => registrar(base, u)));

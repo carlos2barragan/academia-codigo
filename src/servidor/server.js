@@ -13,7 +13,11 @@ const { RECORRIDO } = require('../contenido/retos/recorrido');
 const progreso = require('./progreso');
 const ninos = require('./ninos');
 const { grade } = require('./calificar');
-const { ejecutar, limpiarTemporales } = require('../ejecutores/runner');
+const entrevistas = require('./entrevistas');
+const perfilLaboral = require('./perfil_laboral');
+const { opinar } = require('./entrevista_ia');
+const { retos: PREGUNTAS } = require('../../public/trabajo');
+const { ejecutar, correrPruebas, limpiarTemporales } = require('../ejecutores/runner');
 const { PASS } = require('./rubrica');
 
 const MAX_CUERPO = 60_000;
@@ -162,6 +166,109 @@ async function corregir(res, usuario, { id, code }) {
   return send(res, 200, { result: a.last, challenge: progreso.challengeView(db, c), state: { ...progreso.stateView(db), usuario } });
 }
 
+// ── Entrevistas técnicas ──
+const sesionVista = (db) => ({ sesion: entrevistas.vistaSesion(entrevistas.activa(db)) });
+
+// Contesta la pregunta actual. Ejecutar código o preguntar a Claude tarda: al terminar se vuelve a leer el progreso
+// y se comprueba que la entrevista siga en la misma pregunta (pudo avanzar en otra pestaña).
+async function responderEntrevista(res, usuario, { respuesta, sesion }) {
+  const s = entrevistas.activa(readDb(usuario));
+  if (!s || s.id !== sesion || s.fase !== 'pregunta') return send(res, 409, { error: 'Esta entrevista cambió en otra ventana. Recarga la página.' });
+  if (typeof respuesta !== 'string' || !respuesta.trim()) return send(res, 400, { error: 'Escribe tu respuesta. Si no lo sabes, dilo y explica cómo lo averiguarías.' });
+  const p = s.actual;
+  const guion = entrevistas.guion(p);
+  const codigo = guion.tipo === 'codigo';
+  const maximo = codigo ? MAX_CODIGO : entrevistas.MAX_RESPUESTA;
+  if (respuesta.length > maximo) return send(res, 413, { error: `Tu respuesta es demasiado larga (el máximo son ${maximo} caracteres).` });
+  const lento = codigo || (s.ia && API_KEY);
+  if (lento && !correcciones.tomar(usuario)) return send(res, 429, { error: 'Todavía se está evaluando otra respuesta. Espera a que termine.' });
+  let ev;
+  try {
+    if (codigo) {
+      const t = entrevistas.turnoDe(p.caso, p.turno);
+      const run = await correrPruebas({ lang: t.lang, code: t.pruebas }, respuesta);
+      // Sin la herramienta no se inventa una nota: la pregunta sigue abierta.
+      if (run.unavailable) return send(res, 503, { error: run.unavailable });
+      ev = entrevistas.evaluarCodigo(run);
+    } else {
+      let opinion = null, avisoIa;
+      if (s.ia && API_KEY) {
+        try { opinion = await opinar(guion, p.caso, respuesta); } catch (e) {
+          console.warn('Claude falló, uso el evaluador local:', e.message);
+          avisoIa = 'Claude no respondió: esta respuesta se evaluó en local.';
+        }
+      }
+      ev = entrevistas.evaluarTexto(p, respuesta, s.nivel, opinion);
+      if (avisoIa) ev.avisoIa = avisoIa;
+    }
+  } finally { if (lento) correcciones.soltar(usuario); }
+  const db = readDb(usuario);
+  const ahora = entrevistas.activa(db);
+  if (!ahora || ahora.id !== s.id || ahora.fase !== 'pregunta' || ahora.hechas.length !== s.hechas.length || ahora.actual.intento !== p.intento) {
+    return send(res, 409, { error: 'Esta entrevista cambió en otra ventana. Recarga la página.' });
+  }
+  progreso.ensureDaily(db);
+  entrevistas.registrar(db, ahora, respuesta, ev);
+  progreso.markActivity(db, null);
+  writeDb(usuario, db);
+  return send(res, 200, sesionVista(db));
+}
+
+// "Probar" en la prueba técnica: ejecuta solo las primeras pruebas. No guarda ni puntúa.
+async function probarEntrevista(res, usuario, { codigo, sesion }) {
+  const s = entrevistas.activa(readDb(usuario));
+  const t = s?.fase === 'pregunta' && s.id === sesion && s.actual.tipo === 'base' ? entrevistas.turnoDe(s.actual.caso, s.actual.turno) : null;
+  if (t?.tipo !== 'codigo' || typeof codigo !== 'string') return send(res, 400, { error: 'Datos inválidos' });
+  if (codigo.length > MAX_CODIGO) return send(res, 413, { error: `Tu código es demasiado largo (el máximo son ${MAX_CODIGO} caracteres).` });
+  if (!ejecuciones.tomar(usuario)) return send(res, 429, { error: 'Todavía se está ejecutando lo anterior. Espera a que termine y vuelve a probar.' });
+  try {
+    const run = await correrPruebas({ lang: t.lang, code: t.pruebas }, codigo);
+    return send(res, 200, { error: run.unavailable || run.error, tests: run.tests?.slice(0, t.visibles), ocultas: Math.max(0, (run.tests?.length || 0) - t.visibles) });
+  } finally { ejecuciones.soltar(usuario); }
+}
+
+// Pasos rápidos de la sesión. Cada uno modifica `db` y devuelve un error o nada.
+const PASOS = {
+  empezar: (db, s, cuerpo) => entrevistas.empezar(db, { ...cuerpo, ia: cuerpo.ia === true && Boolean(API_KEY) }).error,
+  pista: (db, s) => {
+    const v = entrevistas.vistaSesion(s).actual;
+    if (!v?.quedanPistas) return 'No quedan pistas en esta pregunta.';
+    s.actual.pistas += 1;
+  },
+  continuar: (db, s) => { if (s.fase !== 'evaluacion') return 'Contesta antes la pregunta.'; entrevistas.avanzar(db, s); },
+  reintentar: (db, s) => { if (s.fase !== 'evaluacion') return 'Contesta antes la pregunta.'; entrevistas.reintentar(s); },
+  terminar: (db, s) => { if (s.fase !== 'fin') entrevistas.terminar(db, s); },
+  cerrar: (db, s) => { if (s.fase !== 'fin') return 'La entrevista sigue abierta.'; db.entrevistas.activa = null; },
+  reclamar: (db, s, { n, idea }) => {
+    if (s.modo === 'real' && s.fase !== 'fin') return 'Datos inválidos';
+    if (!Number.isInteger(n) || !entrevistas.reclamar(db, s, n, idea)) return 'Datos inválidos';
+  },
+};
+
+function pasoEntrevista(res, usuario, paso, cuerpo) {
+  const db = readDb(usuario);
+  const s = entrevistas.activa(db);
+  if (paso !== 'empezar' && (!s || s.id !== cuerpo.sesion)) return send(res, 409, { error: 'Esta entrevista cambió en otra ventana. Recarga la página.' });
+  const error = PASOS[paso](db, s, cuerpo);
+  if (error) return send(res, 400, { error });
+  writeDb(usuario, db);
+  return send(res, 200, sesionVista(db));
+}
+
+// Respuesta a una pregunta de opción del simulacro: se guarda para el progreso por tema.
+const TEMA_PREGUNTA = { Algoritmos: 'algoritmos', 'Estructuras de datos': 'algoritmos', SQL: 'datos', NoSQL: 'datos', 'Diseño de API': 'apis', Git: 'git', Pruebas: 'git', Docker: 'nube', Nube: 'nube', JavaScript: 'web', Python: 'algoritmos', 'Depuración': 'produccion' };
+function anotarPregunta(res, usuario, { titulo, indice }) {
+  const r = PREGUNTAS.find((x) => x.titulo === titulo);
+  if (!r || !Number.isInteger(indice) || !(indice in r.opciones)) return send(res, 400, { error: 'Datos inválidos' });
+  const db = readDb(usuario);
+  const puntaje = indice === r.correcta ? 100 : 0;
+  progreso.ensureDaily(db);
+  perfilLaboral.anotar(db, { tipo: 'opcion', titulo, fecha: new Date().toISOString(), tema: TEMA_PREGUNTA[r.tema], puntaje, dims: { tecnico: puntaje } });
+  progreso.markActivity(db, null);
+  writeDb(usuario, db);
+  return send(res, 200, { ok: true });
+}
+
 let ultimoUso = Date.now();
 
 async function manejar(req, res) {
@@ -244,6 +351,16 @@ async function manejar(req, res) {
 
     if (url.pathname === '/api/ninos') return send(res, 200, ninos.vista(readDb(usuario)));
     if (url.pathname === '/api/ninos/partida' && req.method === 'POST') return await partida(res, usuario, await readBody(req, res));
+
+    if (url.pathname === '/api/entrevistas') return send(res, 200, entrevistas.vista(readDb(usuario), Boolean(API_KEY)));
+    const en = req.method === 'POST' && url.pathname.match(/^\/api\/entrevistas\/([a-z]+)$/);
+    if (en) {
+      const cuerpo = await readBody(req, res);
+      if (en[1] === 'responder') return await responderEntrevista(res, usuario, cuerpo);
+      if (en[1] === 'probar') return await probarEntrevista(res, usuario, cuerpo);
+      if (en[1] === 'pregunta') return anotarPregunta(res, usuario, cuerpo);
+      if (Object.hasOwn(PASOS, en[1])) return pasoEntrevista(res, usuario, en[1], cuerpo);
+    }
 
     if (url.pathname === '/api/run' && req.method === 'POST') return await probar(res, usuario, await readBody(req, res));
 
