@@ -244,6 +244,11 @@ src/servidor/        El servidor
   catalogo.js          Rutas, retos y lecciones ya enlazados
   progreso.js          Reglas del progreso, misiones, racha y lo que ve el navegador
   calificar.js         Corrección de un intento: pruebas, rúbrica y Claude
+  claude.js            Llamada a la API de Claude (opcional)
+  entrevistas.js       Entrevistas técnicas: turnos, niveles y repreguntas
+  evaluador.js         Evaluación local de respuestas escritas
+  entrevista_ia.js     Lectura opcional de respuestas con Claude
+  perfil_laboral.js    Fortalezas, debilidades y refuerzo
   rubrica.js           Reglas de la rúbrica (las comparten calificar.js y la revisión)
 src/ejecutores/      Ejecutan el código del estudiante
   runner*.js           Python, Java, SQL, Git e inglés
@@ -297,8 +302,32 @@ En **Aprender**, sigue los cinco pasos para construir un contador de pedidos. Pr
 
 Tras iniciar sesión, abre **Trabajo** en la barra principal.
 
+- **Entrevistas** plantea problemas reales y sigue la conversación según lo que contestas. Lo explicamos abajo.
 - **Lenguajes** incluye ejemplos de Go, Rust y Kotlin. Selecciona un paso del diagrama para seguir los datos. Puedes copiar el código al editor externo de cada lenguaje.
-- **Pruebas técnicas** reúne 40 preguntas de 12 temas. Filtra por nivel y tema, o elige una ronda mixta de hasta 5, hasta 10 o todas las preguntas. Los botones por tema abren todas sus preguntas. Al terminar puedes repetir solo los errores. Al salir de la sección se reinicia el simulacro.
+- **Pruebas técnicas** reúne 40 preguntas de 12 temas. Filtra por nivel y tema, o elige una ronda mixta de hasta 5, hasta 10 o todas las preguntas. Los botones por tema abren todas sus preguntas. Contestas primero con tus palabras y luego ves las opciones; puedes desactivarlo. Hay dos pistas por pregunta y, al responder, la explicación de cada opción, un error común, un caso de empresa y un ejemplo. Tu texto libre no se puntúa ni se guarda; la opción elegida sí cuenta en tu progreso. Al terminar puedes repetir solo los errores. Al salir de la sección se reinicia el simulacro.
+- **Mi progreso** muestra competencias, temas, errores que se repiten y tu plan de refuerzo. Se calcula solo con tus respuestas.
 - **Publicación y costos** enseña a desplegar un sitio Vite en Cloudflare Pages, Vercel o AWS Amplify. La calculadora estima solo compilación y transferencia de Amplify.
+
+### Entrevistas técnicas
+
+Elige modo, tema, nivel y duración. Puedes escribir o dictar la respuesta.
+
+| Modo | Qué cambia |
+| --- | --- |
+| Aprendizaje | Evaluación tras cada respuesta, con pistas y reintentos |
+| Entrevista real | Sin ayuda ni notas hasta el informe final |
+| Prueba técnica | Escribes Python o SQL; se ejecuta de verdad |
+| Arquitectura | Diseñas y justificas lo que ganas y pierdes |
+| Depuración | Investigas fallos y corriges código roto |
+| Inglés | Preguntas y respuestas en inglés, explicaciones en español |
+
+- **Nivel.** Sube tras dos respuestas buenas seguidas y baja tras dos flojas.
+- **Nota.** Forja busca en tu texto las ideas clave del caso, dichas con términos técnicos o con palabras corrientes. No entiende todos los matices: si dijiste una idea y no la reconoció, pulsa «Sí lo dije, con otras palabras».
+- **Refuerzo.** Las ideas que fallas vuelven otros días hasta que las aciertas sin pistas en tres días distintos.
+- **Claude (opcional).** Solo aparece si pones `ANTHROPIC_API_KEY` en `.env`, y hay que activarlo en cada entrevista. Envía tus respuestas de texto a Anthropic y consume saldo. Si falla, se usa la evaluación local.
+- **Voz.** Funciona en Chrome y Edge. El navegador puede enviar el audio a su propio servicio. Forja solo guarda el texto que envías.
+- **Datos.** Se guardan en tu archivo de progreso, dentro de `data/`.
+
+Para añadir casos, lee [FORMATO.md](src/contenido/entrevistas/FORMATO.md).
 
 Abre **Notas** y arrastra la barra superior o selecciónala con Tab y usa las flechas. Esc minimiza el bloc. El texto queda en el navegador local bajo el nombre del perfil. Evita guardar claves o datos sensibles.
