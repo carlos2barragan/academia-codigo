@@ -12,7 +12,11 @@ const normalizar = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,
 // Las señales se escriben sin tildes y en minúsculas. Empiezan en límite de palabra: "log" no aparece en "catalogo".
 const memoria = new Map();
 function patron(senales) {
-  if (!memoria.has(senales)) memoria.set(senales, new RegExp(`(?<![a-z0-9])(?:${senales})`, 'g'));
+  if (!memoria.has(senales)) {
+    // En una entrevista se contesta en condicional: «guardar la copia» también vale como «guardaría la copia».
+    const conCondicional = senales.replace(/([a-z]{2}[aei]r) (?=\S)/g, '$1(?:ia|iamos)? ');
+    memoria.set(senales, new RegExp(`(?<![a-z0-9])(?:${conCondicional})`, 'g'));
+  }
   return memoria.get(senales);
 }
 
