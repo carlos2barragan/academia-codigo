@@ -16,6 +16,7 @@ const { grade } = require('./calificar');
 const entrevistas = require('./entrevistas');
 const perfilLaboral = require('./perfil_laboral');
 const { opinar } = require('./entrevista_ia');
+const { casoPorId } = require('../contenido/entrevistas');
 const { retos: PREGUNTAS } = require('../../public/trabajo');
 const { ejecutar, correrPruebas, limpiarTemporales } = require('../ejecutores/runner');
 const { PASS } = require('./rubrica');
@@ -167,13 +168,14 @@ async function corregir(res, usuario, { id, code }) {
 }
 
 // ── Entrevistas técnicas ──
+const contextoDe = (id) => { const c = casoPorId.get(id); return `${c.titulo}. ${c.contexto}`; };
 const sesionVista = (db) => ({ sesion: entrevistas.vistaSesion(entrevistas.activa(db)) });
 
 // Contesta la pregunta actual. Ejecutar código o preguntar a Claude tarda: al terminar se vuelve a leer el progreso
 // y se comprueba que la entrevista siga en la misma pregunta (pudo avanzar en otra pestaña).
-async function responderEntrevista(res, usuario, { respuesta, sesion }) {
+async function responderEntrevista(res, usuario, { respuesta, sesion, turno }) {
   const s = entrevistas.activa(readDb(usuario));
-  if (!s || s.id !== sesion || s.fase !== 'pregunta') return send(res, 409, { error: 'Esta entrevista cambió en otra ventana. Recarga la página.' });
+  if (!s || s.id !== sesion || s.fase !== 'pregunta' || entrevistas.turnoActual(s) !== turno) return send(res, 409, { error: 'Esta entrevista cambió en otra ventana. Recarga la página.' });
   if (typeof respuesta !== 'string' || !respuesta.trim()) return send(res, 400, { error: 'Escribe tu respuesta. Si no lo sabes, dilo y explica cómo lo averiguarías.' });
   const p = s.actual;
   const guion = entrevistas.guion(p);
@@ -193,7 +195,7 @@ async function responderEntrevista(res, usuario, { respuesta, sesion }) {
     } else {
       let opinion = null, avisoIa;
       if (s.ia && API_KEY) {
-        try { opinion = await opinar(guion, p.caso, respuesta); } catch (e) {
+        try { opinion = await opinar(guion, contextoDe(p.caso), respuesta); } catch (e) {
           console.warn('Claude falló, uso el evaluador local:', e.message);
           avisoIa = 'Claude no respondió: esta respuesta se evaluó en local.';
         }
@@ -204,7 +206,7 @@ async function responderEntrevista(res, usuario, { respuesta, sesion }) {
   } finally { if (lento) correcciones.soltar(usuario); }
   const db = readDb(usuario);
   const ahora = entrevistas.activa(db);
-  if (!ahora || ahora.id !== s.id || ahora.fase !== 'pregunta' || ahora.hechas.length !== s.hechas.length || ahora.actual.intento !== p.intento) {
+  if (!ahora || ahora.id !== s.id || entrevistas.turnoActual(ahora) !== turno) {
     return send(res, 409, { error: 'Esta entrevista cambió en otra ventana. Recarga la página.' });
   }
   progreso.ensureDaily(db);
@@ -215,9 +217,9 @@ async function responderEntrevista(res, usuario, { respuesta, sesion }) {
 }
 
 // "Probar" en la prueba técnica: ejecuta solo las primeras pruebas. No guarda ni puntúa.
-async function probarEntrevista(res, usuario, { codigo, sesion }) {
+async function probarEntrevista(res, usuario, { codigo, sesion, turno }) {
   const s = entrevistas.activa(readDb(usuario));
-  const t = s?.fase === 'pregunta' && s.id === sesion && s.actual.tipo === 'base' ? entrevistas.turnoDe(s.actual.caso, s.actual.turno) : null;
+  const t = s?.fase === 'pregunta' && s.id === sesion && entrevistas.turnoActual(s) === turno && s.actual.tipo === 'base' ? entrevistas.turnoDe(s.actual.caso, s.actual.turno) : null;
   if (t?.tipo !== 'codigo' || typeof codigo !== 'string') return send(res, 400, { error: 'Datos inválidos' });
   if (codigo.length > MAX_CODIGO) return send(res, 413, { error: `Tu código es demasiado largo (el máximo son ${MAX_CODIGO} caracteres).` });
   if (!ejecuciones.tomar(usuario)) return send(res, 429, { error: 'Todavía se está ejecutando lo anterior. Espera a que termine y vuelve a probar.' });
@@ -245,10 +247,12 @@ const PASOS = {
   },
 };
 
+const PASOS_DE_PREGUNTA = ['pista', 'continuar', 'reintentar'];
+
 function pasoEntrevista(res, usuario, paso, cuerpo) {
   const db = readDb(usuario);
   const s = entrevistas.activa(db);
-  if (paso !== 'empezar' && (!s || s.id !== cuerpo.sesion)) return send(res, 409, { error: 'Esta entrevista cambió en otra ventana. Recarga la página.' });
+  if (paso !== 'empezar' && (!s || s.id !== cuerpo.sesion || (PASOS_DE_PREGUNTA.includes(paso) && entrevistas.turnoActual(s) !== cuerpo.turno))) return send(res, 409, { error: 'Esta entrevista cambió en otra ventana. Recarga la página.' });
   const error = PASOS[paso](db, s, cuerpo);
   if (error) return send(res, 400, { error });
   writeDb(usuario, db);

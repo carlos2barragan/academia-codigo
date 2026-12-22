@@ -76,7 +76,9 @@ function adaptar(s, { puntaje, bien, falta }, exigidas) {
 // ── Sesión ────────────────────────────────────────────────
 function empezar(db, { modo, tema = '', nivel = 0, duracion = 8, ia = false } = {}, azar = Math.random) {
   const refuerzo = modo === 'refuerzo';
-  if (!refuerzo && !Object.hasOwn(MODOS, modo)) return { error: 'Elige un modo de entrenamiento.' };
+  const abierta = activa(db);
+  if (abierta && abierta.fase !== 'fin') return { error: 'Ya tienes una entrevista abierta. Recarga la página para seguirla o terminarla.' };
+  if (!refuerzo && (typeof modo !== 'string' || !Object.hasOwn(MODOS, modo))) return { error: 'Elige un modo de entrenamiento.' };
   if (tema !== '' && !Object.hasOwn(TEMAS, tema)) return { error: 'Ese tema no existe.' };
   if (![0, 1, 2].includes(nivel) || !DURACIONES.includes(duracion)) return { error: 'Datos inválidos' };
   const s = { id: crypto.randomUUID(), modo, tema, nivelInicial: nivel, nivel, ia: ia === true, max: duracion, casos: [], racha: 0, hechas: [], fase: 'pregunta', inicio: new Date().toISOString() };
@@ -246,13 +248,16 @@ function informe(s) {
   };
 }
 
+// Identifica la pregunta que el usuario tiene delante, para rechazar lo que llega de una pestaña antigua.
+const turnoActual = (s) => `${s.hechas.length}-${s.actual?.intento || 0}-${s.fase}`;
+
 function vistaSesion(s) {
   if (!s) return null;
   const seEnsena = s.modo !== 'real' || s.fase === 'fin';
   // Al reintentar, la pregunta anterior (con su solución) se guarda hasta que vuelva a contestar.
   const hechas = s.fase === 'pregunta' && s.actual.intento > 1 ? s.hechas.slice(0, -1) : s.hechas;
   return {
-    id: s.id, modo: s.modo, modoNombre: s.modo === 'refuerzo' ? 'Refuerzo personal' : MODOS[s.modo].nombre, fase: s.fase, max: s.max, hechas: hechas.length,
+    id: s.id, turno: turnoActual(s), modo: s.modo, modoNombre: s.modo === 'refuerzo' ? 'Refuerzo personal' : MODOS[s.modo].nombre, fase: s.fase, max: s.max, hechas: hechas.length,
     nivel: s.modo === 'real' && s.fase !== 'fin' ? null : NIVELES[s.nivel], // en la entrevista real, el cambio de nivel delataría la nota
     ia: s.ia, intento: s.actual?.intento || 1, sigue: Boolean(s.siguiente),
     conversacion: hechas.map((h) => ({ ...vistaPregunta(s, h), respuesta: h.respuesta, ...(seEnsena ? { evaluacion: vistaEvaluacion(h) } : {}) })),
@@ -261,16 +266,23 @@ function vistaSesion(s) {
   };
 }
 
+// Lo contestado en una entrevista real no aparece en el progreso hasta que termina: sería ver la nota antes.
+function perfilVisible(db) {
+  const s = activa(db);
+  if (s?.modo !== 'real' || s.fase === 'fin') return vistaPerfil(db);
+  return vistaPerfil({ ...db, entrevistas: { ...db.entrevistas, registro: (db.entrevistas.registro || []).filter((r) => r.sesion !== s.id) } });
+}
+
 function vista(db, iaDisponible) {
   const combina = {};
   for (const modo of Object.keys(MODOS)) combina[modo] = Object.keys(TEMAS).filter((t) => casosDe(modo, t, 2).length && (modo !== 'ingles' || t === 'ingles'));
   return {
     modos: Object.entries(MODOS).map(([id, m]) => ({ id, nombre: m.nombre, detalle: m.detalle, temas: combina[id] })),
     temas: Object.entries(TEMAS).map(([id, t]) => ({ id, nombre: t.nombre })), niveles: NIVELES, duraciones: DURACIONES,
-    iaDisponible, perfil: vistaPerfil(db), historial: (db.entrevistas?.historial || []).slice(-20).reverse()
+    iaDisponible, perfil: perfilVisible(db), historial: (db.entrevistas?.historial || []).slice(-20).reverse()
       .map((h) => ({ ...h, modo: MODOS[h.modo]?.nombre || 'Refuerzo personal', tema: TEMAS[h.tema]?.nombre || 'Todos los temas', nivelInicial: NIVELES[h.nivelInicial], nivel: NIVELES[h.nivel] })),
     sesion: vistaSesion(activa(db)),
   };
 }
 
-module.exports = { activa, empezar, guion, evaluarTexto, evaluarCodigo, registrar, avanzar, reintentar, terminar, reclamar, conPistas, vista, vistaSesion, turnoDe, MAX_RESPUESTA };
+module.exports = { turnoActual, activa, empezar, guion, evaluarTexto, evaluarCodigo, registrar, avanzar, reintentar, terminar, reclamar, conPistas, vista, vistaSesion, turnoDe, MAX_RESPUESTA };

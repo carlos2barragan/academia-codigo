@@ -64,7 +64,7 @@ test('las soluciones de código pasan todas las pruebas y el código inicial no'
     prueba.diagnostic(`Se repite: ${run.unavailable}`);
     return correrPruebas({ lang: t.lang, code: t.pruebas }, codigo);
   };
-  // De cuatro en cuatro: cada ejecución arranca su propia jaula.
+  // De dos en dos: cada ejecución arranca su propia jaula y los demás archivos de prueba también las usan.
   const pendientes = [...conCodigo];
   const probar = async () => {
     for (let x = pendientes.shift(); x; x = pendientes.shift()) {
@@ -75,5 +75,5 @@ test('las soluciones de código pasan todas las pruebas y el código inicial no'
       assert.ok(mal.error || mal.tests?.some((r) => !r.ok), `${clave}: el código inicial aprueba`);
     }
   };
-  await Promise.all([probar(), probar(), probar(), probar()]);
+  await Promise.all([probar(), probar()]);
 });

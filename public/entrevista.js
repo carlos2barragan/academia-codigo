@@ -133,7 +133,7 @@
     soltar = () => silenciar();
     if (!s) { entrevista(panel); return; }
     const paso = async (ruta, cuerpo = {}) => {
-      const r = await postJson(`/api/entrevistas/${ruta}`, { sesion: s.id, ...cuerpo });
+      const r = await postJson(`/api/entrevistas/${ruta}`, { sesion: s.id, turno: s.turno, ...cuerpo });
       if (panel.isConnected) sesion(panel, r.sesion);
     };
     // Un botón que no se puede pulsar dos veces y enseña el error si lo hay.
@@ -223,7 +223,7 @@
         const salida = ahora.querySelector('.ent-prueba');
         salida.innerHTML = '<p>Ejecutando tu código…</p>';
         try {
-          const r = await postJson('/api/entrevistas/probar', { sesion: s.id, codigo: cuadro.value });
+          const r = await postJson('/api/entrevistas/probar', { sesion: s.id, turno: s.turno, codigo: cuadro.value });
           salida.innerHTML = r.error ? bloque(r.error) : `<ul>${r.tests.map((t) => `<li class="${t.ok ? 'si' : 'no'}">${t.ok ? 'Pasa' : 'Falla'}: ${esc(t.name)}</li>`).join('')}</ul><p>Quedan ${plural(r.ocultas, 'prueba', 'pruebas')} por comprobar al entregar. Piensa qué casos serán.</p>`;
         } catch (e) { salida.innerHTML = ''; throw e; } finally { b.disabled = false; }
       });

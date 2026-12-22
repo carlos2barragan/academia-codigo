@@ -70,7 +70,8 @@ test('entrevistas: hace falta cuenta, se guarda al contestar y otra ventana no l
   await conServidor({}, async ({ base }) => {
     assert.equal((await fetch(`${base}/api/entrevistas`)).status, 401);
     const cookie = cookieDe(await registrar(base, 'eva'));
-    const paso = async (ruta, cuerpo) => { const r = await post(base, `/api/entrevistas/${ruta}`, cuerpo, cookie); return { status: r.status, ...(await r.json()) }; };
+    let turno; // como la página: cada paso dice qué pregunta tenía delante
+    const paso = async (ruta, cuerpo) => { const r = await post(base, `/api/entrevistas/${ruta}`, { turno, ...cuerpo }, cookie); const j = await r.json(); turno = j.sesion?.turno || turno; return { status: r.status, ...j }; };
     const ver = async () => (await fetch(`${base}/api/entrevistas`, { headers: { cookie } })).json();
     assert.equal((await ver()).iaDisponible, false);
     for (const malo of [{ modo: 'constructor' }, { modo: 'real', tema: '__proto__' }, { modo: 'real', nivel: 9 }, { modo: 'real', nivel: 0, duracion: 999 }]) assert.equal((await paso('empezar', { nivel: 0, duracion: 4, ...malo })).status, 400);
@@ -100,16 +101,38 @@ test('entrevistas: hace falta cuenta, se guarda al contestar y otra ventana no l
   });
 });
 
+test('entrevistas: ni la entrevista real adelanta notas ni otra pestaña contesta la pregunta equivocada', async () => {
+  await conServidor({}, async ({ base }) => {
+    const cookie = cookieDe(await registrar(base, 'ines'));
+    const paso = async (ruta, cuerpo) => { const r = await post(base, `/api/entrevistas/${ruta}`, cuerpo, cookie); return { status: r.status, ...(await r.json()) }; };
+    const ver = async () => (await fetch(`${base}/api/entrevistas`, { headers: { cookie } })).json();
+    const { sesion } = await paso('empezar', { modo: 'real', tema: 'rendimiento', nivel: 0, duracion: 4 });
+    const envio = { sesion: sesion.id, turno: sesion.turno, respuesta: 'Miraría los registros y las métricas para tener datos' };
+    const dobles = await Promise.all([paso('responder', envio), paso('responder', envio)]);
+    assert.deepEqual(dobles.map((r) => r.status).sort(), [200, 409]);
+    assert.equal((await paso('responder', { ...envio, turno: undefined })).status, 409);
+    const v = await ver();
+    assert.equal(v.sesion.hechas, 1);
+    assert.equal(v.perfil.respuestas, 0);
+    assert.deepEqual(v.perfil.reforzar, []);
+    assert.equal((await paso('empezar', { modo: 'aprendizaje', nivel: 0, duracion: 4 })).status, 400); // no pisa la abierta
+    assert.equal((await paso('empezar', { modo: ['real'], nivel: 0, duracion: 4 })).status, 400);
+    await paso('terminar', { sesion: sesion.id });
+    assert.equal((await ver()).perfil.respuestas, 1);
+  });
+});
+
 test('entrevistas: la prueba técnica ejecuta el código de verdad', { skip: process.platform !== 'win32' }, async () => {
   await conServidor({}, async ({ base }) => {
     const cookie = cookieDe(await registrar(base, 'leo'));
     const paso = async (ruta, cuerpo) => (await post(base, `/api/entrevistas/${ruta}`, cuerpo, cookie)).json();
     const { sesion } = await paso('empezar', { modo: 'prueba', tema: 'datos', nivel: 0, duracion: 4 });
     const mala = 'SELECT d.nombre, COUNT(*) AS n FROM deptos d JOIN empleados e ON e.depto_id = d.id GROUP BY d.id ORDER BY n DESC, d.nombre';
-    const probado = await paso('probar', { sesion: sesion.id, codigo: mala });
+    const { id, turno } = sesion;
+    const probado = await paso('probar', { sesion: id, turno, codigo: mala });
     assert.deepEqual(probado.tests.map((t) => t.ok), [true]);
     assert.equal(probado.ocultas, 4);
-    const { evaluacion } = (await paso('responder', { sesion: sesion.id, respuesta: mala })).sesion.conversacion[0];
+    const { evaluacion } = (await paso('responder', { sesion: id, turno, respuesta: mala })).sesion.conversacion[0];
     assert.ok(evaluacion.puntaje > 0 && evaluacion.puntaje < 100);
     assert.match(evaluacion.modelo.codigo, /LEFT JOIN/);
   });
