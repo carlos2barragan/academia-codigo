@@ -89,6 +89,9 @@ func main() {
   retos.forEach((reto, i) => { reto.nivel = nivelesBase[i]; });
   retos.push(...(typeof module === 'undefined' ? window.bancoForja : require('./banco.js')));
 
+  const extra = typeof module === 'undefined' ? window.bancoExtra : require('./banco-extra.js');
+  retos.forEach(r => Object.assign(r, extra[r.titulo]));
+
   function seleccionar(tema, nivel, limite = retos.length) {
     const lista = retos.filter(r => (!tema || tema === r.tema) && (!nivel || nivel === r.nivel));
     for (let i = lista.length - 1; i > 0; i--) {
@@ -161,12 +164,13 @@ func main() {
           <option>Inicial</option><option>Intermedio</option><option>Avanzado</option></select></label>
         <label>Duración<select name="cantidad"><option value="5">Hasta 5 preguntas</option>
           <option value="10">Hasta 10 preguntas</option><option value="${retos.length}">Todas las disponibles</option></select></label>
+        <label class="ent-ia"><span><input type="checkbox" name="libre" checked> Contestar con mis palabras antes de ver las opciones</span></label>
         <output></output><button class="btn primary">Empezar simulacro</button>
       </form>
       <h3>Practicar por tema</h3><div class="temas-prueba">${temas.map(t =>
         `<button class="btn">${escapar(t)} <small>${retos.filter(r => r.tema === t).length}</small></button>`).join('')}</div>`;
     const form = panel.querySelector('form');
-    const {tema, nivel, cantidad} = form.elements;
+    const {tema, nivel, cantidad, libre} = form.elements;
     function actualizar() {
       const n = seleccionar(tema.value, nivel.value, Number(cantidad.value)).length;
       form.querySelector('output').textContent = n ? `${n} ${n === 1 ? 'pregunta' : 'preguntas'} en esta ronda` :
@@ -177,18 +181,40 @@ func main() {
     form.onsubmit = e => {
       e.preventDefault();
       const lista = seleccionar(tema.value, nivel.value, Number(cantidad.value));
-      if (lista.length) ronda(panel, lista);
+      if (lista.length) ronda(panel, lista, libre.checked);
     };
     panel.querySelectorAll('.temas-prueba button').forEach((b,i) => {
-      b.onclick = () => ronda(panel, seleccionar(temas[i], ''));
+      b.onclick = () => ronda(panel, seleccionar(temas[i], ''), libre.checked);
     });
     actualizar();
+    // Las falladas en días anteriores, según el progreso guardado.
+    api('/api/entrevistas').then(({ perfil }) => {
+      const lista = retos.filter(r => perfil.preguntasFalladas.includes(r.titulo));
+      if (!lista.length || !form.isConnected) return;
+      form.insertAdjacentHTML('afterend', `<div class="actions"><button class="btn falladas">Repasar preguntas falladas (${lista.length})</button></div>`);
+      panel.querySelector('.falladas').onclick = () => ronda(panel, lista, libre.checked);
+    }).catch(() => { /* sin conexión: el simulacro funciona igual */ });
   }
 
-  function ronda(panel, lista) {
+  // Guarda la respuesta para el progreso por tema. Si falla la conexión, la práctica sigue.
+  function guardarRespuesta(titulo, indice) {
+    postJson('/api/entrevistas/pregunta', { titulo, indice }).catch(() => toast('No se pudo guardar esta respuesta en tu progreso.'));
+  }
+
+  const explicacion = (r, elegida, razonamiento) => `
+    ${razonamiento ? `<h4>Tu razonamiento</h4><p>${escapar(razonamiento)}</p><p>Compáralo con la explicación. ¿Llegaste por el mismo motivo?</p>` : ''}
+    <h4>Por qué</h4><p>${escapar(r.explicacion)}</p>
+    <h4>Cada opción</h4><ul class="explica-opciones">${r.opciones.map((o, j) =>
+      `<li><b>${escapar(o)}</b> · ${j === r.correcta ? 'correcta' : 'incorrecta'}${j === elegida ? ' · tu elección' : ''}<br>${escapar(r.porque[j])}</li>`).join('')}</ul>
+    <h4>Error común</h4><p>${escapar(r.error)}</p>
+    <h4>En una empresa</h4><p>${escapar(r.caso)}</p>
+    <h4>Ejemplo</h4><pre class="codigo-prueba"><code>${escapar(r.ejemplo)}</code></pre>`;
+
+  function ronda(panel, lista, libre = true) {
     let aciertos = 0;
     const repasar = [];
-    function mostrar(i) {
+    // `reintento`: ya vio la solución, así que no cambia el resultado ni el progreso.
+    function mostrar(i, reintento = false) {
       const r = lista[i];
       if (!r) {
         panel.innerHTML = `<h2 tabindex="-1">Resultado · ${aciertos} de ${lista.length}</h2>
@@ -198,40 +224,67 @@ func main() {
             <button class="btn repetir">Repetir simulacro</button>
             <button class="btn elegir">Elegir temas</button>
           </div>`;
-        if (repasar.length) panel.querySelector('.fallos').onclick = () => ronda(panel, repasar);
-        panel.querySelector('.repetir').onclick = () => ronda(panel, lista);
+        if (repasar.length) panel.querySelector('.fallos').onclick = () => ronda(panel, repasar, libre);
+        panel.querySelector('.repetir').onclick = () => ronda(panel, lista, libre);
         panel.querySelector('.elegir').onclick = () => pruebas(panel);
         panel.querySelector('h2').focus();
         return;
       }
+      const pistas = [r.pista, r.pista2];
       panel.innerHTML = `<h2>Pruebas técnicas</h2>
         <progress aria-label="Preguntas completadas" value="${i}" max="${lista.length}"></progress>
         ${i+1} de ${lista.length} · ${escapar(r.tema)} · ${r.nivel}
         <h3 tabindex="-1">${escapar(r.titulo)}</h3><p>${escapar(r.pregunta)}</p>
         ${r.codigo ? `<pre class="codigo-prueba"><code>${escapar(r.codigo)}</code></pre>` : ''}
-        <details><summary>Pista</summary>${escapar(r.pista)}</details>
-        <div class="respuestas">${r.opciones.map(o => `<button class="btn">${escapar(o)}</button>`).join('')}</div>
-        <p role="status"></p><button class="btn primary" hidden>${i+1 === lista.length ? 'Ver resultado' : 'Siguiente pregunta'}</button>
-        <button class="btn elegir">Cambiar simulacro</button>`;
+        <div class="pistas-opcion" aria-live="polite"></div>
+        <button class="btn pista">Pedir pista (${pistas.length})</button>
+        <form class="libre" ${libre ? '' : 'hidden'}><label for="libre-respuesta">Contesta con tus palabras antes de ver las opciones</label>
+          <textarea id="libre-respuesta" rows="3" maxlength="2000" placeholder="Creo que… porque…"></textarea>
+          <div class="actions"><button class="btn primary">Ver las opciones</button></div></form>
+        <div class="respuestas" ${libre ? 'hidden' : ''}>${r.opciones.map(o => `<button class="btn">${escapar(o)}</button>`).join('')}</div>
+        <p role="status"></p><div class="explicacion"></div>
+        <div class="actions"><button class="btn primary siguiente" hidden>${i+1 === lista.length ? 'Ver resultado' : 'Siguiente pregunta'}</button>
+        <button class="btn otra" hidden>Volver a intentarla</button>
+        <button class="btn elegir">Cambiar simulacro</button></div>`;
       panel.querySelector('h3').focus();
       panel.querySelector('.elegir').onclick = () => pruebas(panel);
       const opciones = panel.querySelectorAll('.respuestas button');
-      const siguiente = panel.querySelector('.primary');
+      const siguiente = panel.querySelector('.siguiente');
+      const otra = panel.querySelector('.otra');
+      const formLibre = panel.querySelector('.libre');
+      const pedir = panel.querySelector('.pista');
+      let dadas = 0;
+      pedir.onclick = () => {
+        panel.querySelector('.pistas-opcion').insertAdjacentHTML('beforeend', `<p><b>Pista ${dadas + 1}.</b> ${escapar(pistas[dadas++])}</p>`);
+        pedir.textContent = `Pedir pista (${pistas.length - dadas})`;
+        pedir.hidden = dadas === pistas.length;
+      };
+      formLibre.onsubmit = e => {
+        e.preventDefault();
+        formLibre.querySelector('textarea').readOnly = true;
+        formLibre.querySelector('.actions').hidden = true;
+        panel.querySelector('.respuestas').hidden = false;
+        opciones[0].focus();
+      };
       opciones.forEach((b,j) => b.onclick = () => {
         const bien = evaluar(r,j);
-        if (bien) aciertos++;
-        else {
-          repasar.push(r);
-          b.classList.add('incorrecta');
+        if (!reintento) {
+          if (bien) aciertos++; else repasar.push(r);
+          guardarRespuesta(r.titulo, j);
         }
+        if (!bien) b.classList.add('incorrecta');
         panel.querySelector('progress').value = i+1;
         opciones.forEach(o => o.disabled = true);
         opciones[r.correcta].classList.add('correcta');
-        panel.querySelector('[role=status]').textContent = (bien ? '¡Correcto! ' : 'La respuesta correcta es «'+r.opciones[r.correcta]+'». ') + r.explicacion;
+        panel.querySelector('[role=status]').textContent = bien ? '¡Correcto!' : 'La respuesta correcta es «'+r.opciones[r.correcta]+'».';
+        panel.querySelector('.explicacion').innerHTML = explicacion(r, j, formLibre.querySelector('textarea').value.trim());
+        pedir.hidden = true;
         siguiente.hidden = false;
-        siguiente.focus();
+        otra.hidden = false;
+        siguiente.focus({ preventScroll: true });
       });
       siguiente.onclick = () => mostrar(i+1);
+      otra.onclick = () => mostrar(i, true);
     }
     mostrar(0);
   }
@@ -273,7 +326,7 @@ func main() {
   }
 
   window.mostrarTrabajo = (main, ruta) => {
-    const secciones = [['lenguajes','Lenguajes',cursos],['pruebas','Pruebas técnicas',pruebas],['nube','Publicación y costos',nube]];
+    const secciones = [['entrevistas','Entrevistas',ForjaEntrevista.entrevista],['lenguajes','Lenguajes',cursos],['pruebas','Pruebas técnicas',pruebas],['progreso','Mi progreso',ForjaEntrevista.progreso],['nube','Publicación y costos',nube]];
     const activa = secciones.find(s => s[0] === ruta) || secciones[0];
     main.innerHTML = `<section class="trabajo"><h1>Trabajo</h1>
       <nav aria-label="Preparación laboral">${secciones.map(s =>

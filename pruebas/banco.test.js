@@ -20,3 +20,13 @@ test('cada pregunta tiene título único, tres alternativas, respuesta, pista y 
     for (const texto of [r.titulo,r.pregunta,...r.opciones,r.pista,r.explicacion]) assert.ok(texto.trim());
   }
 });
+
+test('cada pregunta explica todas sus opciones, da dos pistas, un caso, un error común y un ejemplo', () => {
+  const { retos } = require('../public/trabajo.js');
+  const extra = require('../public/banco-extra.js');
+  assert.deepEqual(Object.keys(extra).sort(), retos.map(r => r.titulo).sort());
+  for (const r of retos) {
+    assert.equal(r.porque.length, r.opciones.length, r.titulo);
+    for (const texto of [...r.porque, r.pista2, r.caso, r.error, r.ejemplo]) assert.ok(texto?.trim(), r.titulo);
+  }
+});

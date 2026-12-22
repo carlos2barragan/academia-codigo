@@ -776,6 +776,7 @@ async function route() {
     }
     else if (h === 'trabajo' || h.startsWith('trabajo/')) {
       nav('trabajo');
+      document.title = 'Trabajo · Forja de código';
       window.mostrarTrabajo(document.getElementById('main'), h.split('/')[1]);
     }
     else if (h === 'aprender') await lessonsPage();
