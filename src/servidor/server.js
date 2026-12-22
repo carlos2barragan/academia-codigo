@@ -189,7 +189,7 @@ async function responderEntrevista(res, usuario, { respuesta, sesion }) {
       const run = await correrPruebas({ lang: t.lang, code: t.pruebas }, respuesta);
       // Sin la herramienta no se inventa una nota: la pregunta sigue abierta.
       if (run.unavailable) return send(res, 503, { error: run.unavailable });
-      ev = entrevistas.evaluarCodigo(run);
+      ev = entrevistas.evaluarCodigo(run, t, respuesta);
     } else {
       let opinion = null, avisoIa;
       if (s.ia && API_KEY) {

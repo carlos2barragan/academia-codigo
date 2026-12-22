@@ -210,7 +210,7 @@ module.exports = [
           idea('evaluar', S, 'problemas', 'Medir con un conjunto de preguntas de prueba', 'evalua|evals?\\b|conjunto de prueba|dataset|metric|medir|casos de prueba|golden', 'probar(?:lo)? con (?:muchas )?preguntas|preguntas (?:de prueba|conocidas)', 'Sin casos fijos no sabes si un cambio mejora o empeora. «Parece que va mejor» no sirve para decidir.', '¿Qué cinco preguntas pondrías en la prueba, incluida una que no deba contestar?'),
         ],
         errores: [error('temperatura', 'temperatura (?:a |en )?(?:0|cero)', 'Bajar la temperatura lo hace más repetible, no más cierto: puede inventar lo mismo cada vez.')],
-        ramas: [rama('entrenar|fine.?tun|ajuste fino', 'Ajustar el modelo sirve para el tono o el formato. Para hechos que cambian resulta caro y no garantiza que los recuerde.', 'Supón que la política cambia cada semana.')],
+        ramas: [rama('entrenar|fine.?tun|ajuste fino', 'Ajustar el modelo sirve para el tono o el formato. Para hechos que cambian resulta caro y no garantiza que los recuerde.', 'Supón que la política cambia cada semana.', undefined, true)],
         pistas: ['¿De dónde pudo sacar esa política?', '¿Qué tendría que leer antes de contestar?', '¿Cómo sabrías si tu cambio lo mejoró?'],
         respuesta: 'El modelo predice texto probable; si no tiene la política en el contexto, inventa algo convincente (alucina). Usaría RAG: recuperar los fragmentos oficiales y responder solo con ellos, citando la fuente. Si no hay información suficiente, debe decir «no lo sé» y pasar a una persona. Lo mediría con un conjunto de casos de prueba antes de cada cambio.',
         porque: 'No se elimina la invención solo pidiéndole que no invente. Se reduce dándole la información y comprobando.',

@@ -102,21 +102,32 @@ function guion(p) {
   return { ideas: [{ ...idea, nivel: 0 }], errores: t.errores, ramas: [], pregunta: p.texto || idea.repregunta, idioma: caso.idioma };
 }
 
+// Una hipótesis razonable (rama válida) vale algo aunque falte comprobarla.
+const HIPOTESIS = 40;
+function sumarHipotesis(g, ev) {
+  if (ev.rama === undefined || g.ramas[ev.rama].descartada || ev.errores.length) return;
+  ev.puntaje = Math.max(ev.puntaje, HIPOTESIS);
+  ev.dims.logica = Math.max(ev.dims.logica ?? 0, HIPOTESIS);
+}
+
 function evaluarTexto(p, respuesta, nivel, opinion) {
   const g = guion(p);
   const ev = evaluar(g, respuesta, nivel, opinion);
   if (!ev.noSabe) {
     const rama = g.ramas.findIndex((r) => evaluar({ ideas: [{ id: 'r', nivel: 0, comp: 'logica', tecnico: r.senales }], pregunta: g.pregunta }, respuesta, 0).bien.length);
     if (rama >= 0) ev.rama = rama;
+    sumarHipotesis(g, ev);
   }
   if (opinion) { ev.comentario = opinion.comentario; ev.pregunta = opinion.pregunta; ev.ia = true; }
   return ev;
 }
 
-function evaluarCodigo(run) {
+// La primera prueba es el caso principal: si falla, o si no se tocó el código inicial, lo que pasa es por casualidad.
+function evaluarCodigo(run, turno, codigo) {
   const tests = run.tests || [];
   const bien = tests.filter((t) => t.ok).length;
-  const puntaje = tests.length ? Math.round((bien / tests.length) * 100) : 0;
+  const casual = !tests[0]?.ok || (turno && codigo.trim() === turno.inicial.trim());
+  const puntaje = !casual ? Math.round((bien / tests.length) * 100) : 0;
   return { puntaje, tests, ...(run.error ? { error: run.error } : {}), bien: [], llanas: [], falta: [], errores: [], consejos: [], dims: { problemas: puntaje, tecnico: puntaje } };
 }
 
@@ -181,6 +192,7 @@ function reclamar(db, s, n, idea, azar = Math.random) {
   const { comunicacion, justificar } = h.ev.dims;
   const vistas = g.ideas.filter((i) => dadas.includes(i.id) || h.ev.falta.includes(i.id));
   h.ev.dims = { ...medirIdeas(vistas, dadas), comunicacion, justificar };
+  sumarHipotesis(g, h.ev);
   const evento = h.intento === 1 && db.entrevistas.registro?.find((r) => r.id === h.evento);
   if (evento) Object.assign(evento, { puntaje: h.ev.puntaje, dims: h.ev.dims, falta: h.ev.falta.map((id) => claveDe(h, id)) });
   // Si lo siguiente era insistir en esa misma idea, ya no hace falta.

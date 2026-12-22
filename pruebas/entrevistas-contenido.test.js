@@ -56,16 +56,23 @@ test('repetir la pregunta no aprueba', () => {
   }
 });
 
-test('las soluciones de código pasan todas las pruebas y el código inicial no', { skip: process.platform !== 'win32' }, async () => {
+test('las soluciones de código pasan todas las pruebas y el código inicial no', { skip: process.platform !== 'win32' }, async (prueba) => {
+  // Windows a veces no prepara la jaula con muchas ejecuciones a la vez: se repite una sola vez y se avisa.
+  const correr = async (t, codigo) => {
+    const run = await correrPruebas({ lang: t.lang, code: t.pruebas }, codigo);
+    if (!run.unavailable) return run;
+    prueba.diagnostic(`Se repite: ${run.unavailable}`);
+    return correrPruebas({ lang: t.lang, code: t.pruebas }, codigo);
+  };
   // De cuatro en cuatro: cada ejecución arranca su propia jaula.
   const pendientes = [...conCodigo];
   const probar = async () => {
     for (let x = pendientes.shift(); x; x = pendientes.shift()) {
       const { t, clave } = x;
-      const bien = await correrPruebas({ lang: t.lang, code: t.pruebas }, t.solucion);
+      const bien = await correr(t, t.solucion);
       assert.ok(bien.tests?.length > t.visibles && bien.tests.every((r) => r.ok), `${clave}: ${JSON.stringify(bien)}`);
-      const mal = await correrPruebas({ lang: t.lang, code: t.pruebas }, t.inicial);
-      assert.ok(mal.error || mal.tests.some((r) => !r.ok), `${clave}: el código inicial aprueba`);
+      const mal = await correr(t, t.inicial);
+      assert.ok(mal.error || mal.tests?.some((r) => !r.ok), `${clave}: el código inicial aprueba`);
     }
   };
   await Promise.all([probar(), probar(), probar(), probar()]);

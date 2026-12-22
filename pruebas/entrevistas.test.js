@@ -196,3 +196,22 @@ test('Claude (simulado aquí): solo valen ideas del guion y su pregunta sustituy
   assert.equal(s.siguiente.texto, '¿Y a qué hora empezó?');
   await assert.rejects(opinar(g, 'caso', 'texto', async () => ({})));
 });
+
+test('una hipótesis razonable sin comprobar suma puntos, también al reclamar una idea', () => {
+  const { db, s } = nueva({ tema: 'rendimiento' });
+  const e = contestar(db, s, 'Creo que el servidor está saturado');
+  assert.equal(e.puntaje, 40);
+  assert.equal(e.dims.logica, 40);
+  m.reclamar(db, s, 0, 'medir', azar);
+  assert.ok(s.hechas[0].ev.puntaje >= 50);
+  assert.ok(evalua('api-lenta', 'sintoma', 'Reiniciaría el servidor por si acaso').puntaje < 40);
+});
+
+test('el código sin tocar o que falla el caso principal no puntúa por pruebas que pasan de casualidad', () => {
+  const run = { tests: [{ name: 'principal', ok: false }, { name: 'vacía', ok: true }] };
+  assert.equal(m.evaluarCodigo(run).puntaje, 0);
+  const parcial = { tests: [{ name: 'principal', ok: true }, { name: 'borde', ok: false }] };
+  assert.equal(m.evaluarCodigo(parcial).puntaje, 50);
+  const t = turnoDe('dep-descuento', CASOS.find((c) => c.id === 'dep-descuento').turnos[0].id);
+  assert.equal(m.evaluarCodigo(parcial, t, `${t.inicial}\n`).puntaje, 0);
+});
