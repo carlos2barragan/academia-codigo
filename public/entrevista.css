@@ -1,0 +1,72 @@
+/* Entrevistas técnicas y progreso laboral. */
+.ent-form fieldset { padding: 0; border: 0; margin: 1.25rem 0; }
+.ent-form legend { font: 700 1.1rem var(--display); margin-bottom: .6rem; }
+.ent-modos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .75rem; }
+.ent-modos label { position: relative; display: block; cursor: pointer; }
+.trabajo .ent-modos input { position: absolute; width: 1px; height: 1px; opacity: 0; padding: 0; }
+.ent-modos span { display: grid; gap: .25rem; height: 100%; align-content: start; padding: .9rem 1rem; border-radius: 14px; background: var(--papel); border: 2px solid var(--linea); color: var(--azul-texto); font-size: .95rem; line-height: 1.45; }
+.ent-modos b { color: var(--texto); font: 700 1.05rem var(--display); }
+.ent-modos input:checked + span { border-color: var(--amarillo); background: var(--amarillo-claro); }
+.ent-modos input:focus-visible + span { outline: 3px solid var(--azul-texto); outline-offset: 3px; }
+.ent-ia { grid-column: 1 / -1; }
+.trabajo .ent-ia input { display: inline; width: auto; }
+.ent-ia small { font-weight: 400; color: var(--gris); }
+.ent-refuerzo { margin-top: 2rem; padding: 1.1rem 1.25rem; border-radius: 16px; background: var(--papel); }
+.ent-refuerzo h3 { margin-top: 0; }
+.ent-refuerzo .btn { margin-top: .9rem; }
+
+.ent-cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; }
+.ent-estado { margin: .5rem 0; color: var(--azul-texto); font-size: .95rem; }
+.trabajo .ent-estado progress { width: 9rem; }
+.ent-contexto { color: var(--azul-texto); margin-bottom: 1rem; }
+.ent-dice { max-width: 76ch; padding: 1rem 1.15rem; border-radius: 4px 18px 18px; background: var(--papel); border: 1px solid var(--linea); }
+.ent-dice.yo { margin: .75rem 0 .75rem auto; border-radius: 18px 4px 18px 18px; background: var(--azul-claro); }
+.ent-dice small { display: block; margin-bottom: .35rem; color: var(--gris); }
+.ent-dice p { white-space: pre-wrap; }
+.ent-dice p + p { margin-top: .5rem; }
+.ent-pregunta { font-size: 1.15rem; line-height: 1.55; }
+.trabajo .ent-enlace { padding: .4rem 0; border: 0; background: none; color: var(--amarillo-2); text-decoration: underline; text-underline-offset: .24em; font-size: .94rem; }
+.ent-pistas p { margin-top: .75rem; padding: .7rem 1rem; border-radius: 12px; background: #1d1a38; border: 1px solid var(--pista); }
+.ent-ahora form { margin-top: 1.25rem; }
+.ent-ahora form label { display: block; margin-bottom: .4rem; font-weight: 600; }
+.ent-ahora textarea { width: 100%; padding: .9rem 1rem; border-radius: 14px; border: 1px solid #506986; background: var(--pizarra); color: var(--texto); font: 400 1.05rem/1.6 var(--font); resize: vertical; }
+.ent-ahora textarea.ent-codigo { font: 400 .95rem/1.6 var(--mono); tab-size: 4; white-space: pre; overflow: auto; }
+.ent-ahora .voz[aria-pressed=true] { background: var(--rojo); border-color: var(--rojo); color: var(--negro); }
+.ent-aviso { min-height: 1.6em; margin-top: .6rem; color: var(--amarillo-2); }
+.ent-ahora small, .ent-eval small { color: var(--gris); }
+
+.ent-eval { margin: 1rem 0; scroll-margin-top: 9rem; outline: none; }
+.ent-eval h4, .ent-prueba h4 { margin: 1.1rem 0 .35rem; font: 700 1.02rem var(--display); }
+.ent-nota { display: flex; align-items: center; gap: .75rem; }
+.ent-nota strong { font: 700 2.6rem/1 var(--display); color: var(--texto); }
+.ent-nota span { line-height: 1.35; }
+.ent-comentario { margin-top: .8rem; font-size: 1.08rem; }
+.trabajo .ent-lista ul, .ent-prueba ul { margin: 0; padding-left: 1.2rem; }
+.ent-lista.bien h4, .trabajo li.si { color: var(--azul); }
+.ent-lista.mal h4, .trabajo li.no { color: var(--rojo-texto); }
+.ent-lista.falta h4 { color: var(--racha); }
+.ent-marca { padding: .05rem .5rem; border-radius: 99px; background: #17392f; color: var(--azul); font-size: .82rem; }
+.ent-modelo { margin-top: 1.4rem; padding: .2rem 1.25rem 1.25rem; border-radius: 16px; background: var(--papel); }
+.ent-modelo dl { margin: 0; }
+.ent-modelo dt { font-weight: 600; margin-top: .5rem; }
+.ent-modelo dd { margin: 0; max-width: 72ch; color: var(--azul-texto); }
+.ent-modelo blockquote { margin: 0; max-width: 72ch; color: var(--amarillo-2); font-size: 1.06rem; }
+.ent-turno { margin-bottom: 1.5rem; }
+.ent-informe { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; margin: 1rem 0; }
+
+.ent-barra { display: grid; grid-template-columns: minmax(0, 15rem) minmax(6rem, 18rem) 5.5rem minmax(0, 1fr); gap: .3rem 1rem; align-items: center; padding: .3rem 0; }
+.ent-barra meter { width: 100%; height: 1.1rem; }
+.ent-dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 0 2rem; }
+.trabajo table { border-collapse: collapse; width: 100%; }
+.trabajo th, .trabajo td { padding: .5rem .8rem .5rem 0; text-align: left; border-bottom: 1px solid var(--linea); }
+
+.libre { margin: 1rem 0; }
+.libre label { display: block; font-weight: 600; margin-bottom: .4rem; }
+.libre textarea { width: 100%; padding: .8rem 1rem; border-radius: 12px; border: 1px solid #506986; background: var(--pizarra); color: var(--texto); font: inherit; resize: vertical; }
+.pistas-opcion p { margin: .6rem 0; padding: .6rem .9rem; border-radius: 12px; background: #1d1a38; border: 1px solid var(--pista); }
+.explica-opciones { list-style: none; padding: 0; }
+.explica-opciones li { padding: .6rem 0; border-bottom: 1px solid var(--linea); }
+@media (max-width: 620px) {
+  .ent-barra { grid-template-columns: 1fr auto; }
+  .ent-barra span, .ent-barra small { grid-column: 1 / -1; }
+}
