@@ -107,6 +107,20 @@ test('entrevistas: hace falta cuenta, se guarda al contestar y otra ventana no l
   });
 });
 
+test('recordatorio: cada cuenta guarda el suyo y hace falta sesión', async () => {
+  await conServidor({}, async ({ base }) => {
+    assert.equal((await fetch(`${base}/api/recordatorio`)).status, 401);
+    assert.equal((await post(base, '/api/recordatorio/probar', {})).status, 401);
+    const [ana, leo] = [cookieDe(await registrar(base, 'ana')), cookieDe(await registrar(base, 'leo'))];
+    const ver = async (cookie) => (await fetch(`${base}/api/recordatorio`, { headers: { cookie } })).json();
+    assert.equal((await post(base, '/api/recordatorio', { activo: true, hora: '99:00' }, ana)).status, 400);
+    assert.equal((await post(base, '/api/recordatorio', { activo: true, hora: '19:30' }, ana)).status, 200);
+    const { activo, hora } = await ver(ana);
+    assert.deepEqual([activo, hora], [true, '19:30']);
+    assert.equal((await ver(leo)).activo, false);
+  });
+});
+
 test('entrevistas: ni la entrevista real adelanta notas ni otra pestaña contesta la pregunta equivocada', async () => {
   await conServidor({}, async ({ base }) => {
     const cookie = cookieDe(await registrar(base, 'ines'));

@@ -13,6 +13,7 @@ const { RECORRIDO } = require('../contenido/retos/recorrido');
 const progreso = require('./progreso');
 const ninos = require('./ninos');
 const aventura = require('./aventura');
+const recordatorio = require('./recordatorio');
 const { grade } = require('./calificar');
 const entrevistas = require('./entrevistas');
 const perfilLaboral = require('./perfil_laboral');
@@ -26,6 +27,7 @@ const MAX_CUERPO = 60_000;
 const MAX_CODIGO = 20_000;
 const puedeRegistrar = limitador(10, 10 * 60_000); // 10 cuentas nuevas cada 10 minutos
 const puedeFallar = limitador(30, 60_000); // 30 contraseñas mal por minuto, entre todos los usuarios
+const puedeAvisar = limitador(5, 60_000); // "Probar" el recordatorio: 5 por minuto
 const correcciones = crearCupos(4, 2); // 4 correcciones a la vez en total y 2 por usuario
 const ejecuciones = crearCupos(2, 1); // "Ejecutar" va aparte: experimentar nunca deja sin sitio a una corrección
 
@@ -356,6 +358,22 @@ async function manejar(req, res) {
 
     if (url.pathname === '/api/ninos') return send(res, 200, ninos.vista(readDb(usuario)));
     if (url.pathname === '/api/ninos/partida' && req.method === 'POST') return await partida(res, usuario, await readBody(req, res));
+    if (url.pathname === '/api/recordatorio/probar' && req.method === 'POST') {
+      await readBody(req, res);
+      if (!recordatorio.DISPONIBLE) return send(res, 400, { error: 'El recordatorio solo funciona en Windows y en este equipo.' });
+      if (!puedeAvisar()) return send(res, 429, { error: 'Espera un minuto antes de volver a probar.' });
+      const ok = await recordatorio.notificar({ titulo: 'Así te avisará Forja', texto: 'Si te queda alguna actividad, te lo recordaré a tu hora.' });
+      return ok ? send(res, 200, { ok }) : send(res, 502, { error: 'Windows no mostró el aviso. Activa las notificaciones en Configuración → Sistema → Notificaciones.' });
+    }
+    if (url.pathname === '/api/recordatorio') {
+      const cuerpo = req.method === 'POST' ? await readBody(req, res) : null;
+      const db = readDb(usuario);
+      if (req.method === 'POST') {
+        if (!recordatorio.guardar(db, cuerpo)) return send(res, 400, { error: 'Elige una hora válida.' });
+        writeDb(usuario, db);
+      }
+      return send(res, 200, recordatorio.ajustes(db));
+    }
     if (url.pathname === '/api/aventura') return send(res, 200, aventura.vista(readDb(usuario)));
     if (url.pathname === '/api/aventura/partida' && req.method === 'POST') return await partida(res, usuario, await readBody(req, res), aventura);
 
@@ -415,6 +433,7 @@ function arrancar() {
     }
     try { hacerCopia(); } catch (e) { console.warn('No se pudo hacer la copia de seguridad de hoy:', e.message); }
     limpiarTemporales();
+    recordatorio.empezar();
   });
 
   // "localhost" en Windows prueba primero la dirección IPv6 (::1). Si nadie escucha ahí, Windows reintenta un par de

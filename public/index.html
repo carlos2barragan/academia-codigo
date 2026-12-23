@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/ninos.css">
 <link rel="stylesheet" href="/aventura.css">
+<link rel="stylesheet" href="/aviso.css">
 <link rel="stylesheet" href="/trabajo.css">
 <link rel="stylesheet" href="/entrevista.css">
 <link rel="stylesheet" href="/notas.css">
@@ -60,6 +61,12 @@
           <label><input type="checkbox" id="movimiento-perfil"> Reducir animaciones</label>
           <button id="instalar" type="button" hidden>Instalar app en el navegador</button>
           <small role="status"></small>
+          <div id="recordatorio-perfil" hidden>
+            <label><input type="checkbox"> Avisarme en Windows si me queda algo</label>
+            <label>Hora <input type="time" required></label>
+            <button type="button">Probar el aviso</button>
+            <small role="status"></small>
+          </div>
         </div>
       </details>
       <button type="button" id="notas-perfil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v12l-6 6H4ZM14 21v-6h6M8 8h8M8 12h5"/></svg>Mis notas</button>
@@ -78,6 +85,7 @@
 <script src="/recorrido.js"></script>
 <script src="/ninos.js"></script>
 <script src="/aventura.js"></script>
+<script src="/aviso.js"></script>
 <script src="/tutor.js"></script>
 <script src="/banco.js"></script>
 <script src="/banco-extra.js"></script>

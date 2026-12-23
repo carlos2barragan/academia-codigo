@@ -141,6 +141,7 @@ async function salir() {
 
 async function authPage(modo) {
   document.body.classList.add('sin-sesion');
+  window.ocultarAviso();
   $('#rank').innerHTML = '';
   mostrarPerfil('');
   $('#brandChispa').innerHTML = chispa(true);
@@ -759,6 +760,7 @@ let primeraCarga = true;
 async function route() {
   try {
     await refresh();
+    window.avisoDeHoy(state);
     const h = location.hash.replace(/^#\/?/, '');
     if (h.startsWith('reto/')) await challengePage(h.slice(5));
     else if (h.startsWith('aprende/')) await aprendePage(h.slice(8));

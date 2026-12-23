@@ -1,0 +1,17 @@
+/* Recuadro con la actividad de hoy, abajo a la derecha. */
+.aviso-hoy { position: fixed; right: 20px; bottom: 20px; z-index: 5; display: grid; grid-template-columns: 48px 1fr; gap: 4px 14px; width: min(350px, calc(100vw - 24px)); padding: 18px; border: 2px solid var(--racha); border-radius: 22px; background: #111e33; box-shadow: 0 16px 44px #020817cc; animation: aviso-entra 400ms var(--ease-bote); }
+.aviso-hoy[hidden] { display: none; }
+.aviso-chispa svg { display: block; width: 100%; }
+.aviso-hoy b { font: 800 1.1rem/1.3 var(--display); }
+.aviso-hoy p { margin: 4px 0 2px; }
+.aviso-hoy small { color: var(--gris); }
+.aviso-botones { grid-column: 1 / -1; display: flex; gap: 10px; margin-top: 10px; }
+.aviso-botones .btn { flex: 1; text-align: center; justify-content: center; }
+.aviso-windows { grid-column: 1 / -1; min-height: 44px; padding: 6px; border: 0; background: none; color: var(--racha); font: 600 .92rem var(--font); text-decoration: underline; cursor: pointer; }
+.aviso-windows:disabled { color: var(--gris); text-decoration: none; cursor: default; }
+#recordatorio-perfil { display: grid; gap: .5rem; padding-top: .7rem; border-top: 1px solid #344964; }
+#recordatorio-perfil[hidden] { display: none; }
+#recordatorio-perfil [type=time] { margin-left: .5rem; padding: .35rem; border-radius: 8px; font: inherit; }
+@keyframes aviso-entra { from { opacity: 0; transform: translateY(30px); } }
+@media (max-width: 520px) { .aviso-hoy { right: 12px; bottom: 12px; } }
+@media (prefers-reduced-motion: reduce) { .aviso-hoy { animation: none; } }

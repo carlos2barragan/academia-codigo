@@ -165,6 +165,13 @@ data/progreso/<usuario>.json   El progreso de cada cuenta
 
 Para que una cuenta empiece de cero, detén el servidor y borra su archivo de `data/progreso/`. Haz copia de seguridad de `data/` si no quieres perder tu racha.
 
+## Recordatorio de cada día
+
+- **Al abrir Forja**, un recuadro enseña cuántas actividades te quedan hoy y te lleva a la siguiente. «Luego» lo oculta hasta mañana.
+- **Con la ventana cerrada**, Windows puede avisarte a la hora que elijas si te queda alguna misión. Actívalo en el recuadro o en **Tu nombre → Ajustes**; ahí también puedes probarlo. Está apagado hasta que lo actives, cada cuenta tiene el suyo y avisa una vez al día como mucho.
+
+El aviso lo lanza el servidor de Forja, sin servicios de internet, así que tiene que estar encendido: funciona mejor con el [arranque automático](#siempre-encendida-arranque-automático-al-iniciar-windows). Si el equipo estaba apagado a esa hora, avisa al encenderlo ese mismo día. Para que Windows lo muestre como «Forja», guarda el nombre y el icono en `HKCU\Software\Classes\AppUserModelId\Forja.Codigo`.
+
 ## La aventura del código
 
 En **Aventura** hay un mapa con diez mundos para aprender a programar jugando: ocho de Python (mensajes, variables, operaciones, textos, decisiones, bucles, listas y funciones), uno de JavaScript y otro de SQL.
