@@ -79,11 +79,14 @@
     ${q.evaluacion ? (abierto ? verEvaluacion(q.evaluacion, i, q.lang) : `<details><summary>Evaluación: ${q.evaluacion.puntaje} de 100</summary>${verEvaluacion(q.evaluacion, i, q.lang)}</details>`) : ''}
   </article>`;
 
+  // Si el servidor no conoce esta ruta, es que lleva encendido desde antes de la última actualización.
+  const fallo = (e) => `<p role="alert">${esc(e.message === 'No encontrado' ? 'Forja se actualizó, pero sigue encendida la versión anterior. Cierra esta ventana y abre Forja con su acceso directo del escritorio: se reiniciará sola. Si la abriste con iniciar.bat o npm start, ciérrala allí y vuelve a abrirla.' : e.message)}</p>`;
+
   // ── Pantallas ──
   async function entrevista(panel) {
     soltar();
     let v;
-    try { v = await api('/api/entrevistas'); } catch (e) { panel.innerHTML = `<p role="alert">${esc(e.message)}</p>`; return; }
+    try { v = await api('/api/entrevistas'); } catch (e) { panel.innerHTML = fallo(e); return; }
     if (!panel.isConnected) return;
     if (v.sesion) sesion(panel, v.sesion); else elegir(panel, v);
   }
@@ -247,7 +250,7 @@
   async function progreso(panel) {
     soltar();
     let v;
-    try { v = await api('/api/entrevistas'); } catch (e) { panel.innerHTML = `<p role="alert">${esc(e.message)}</p>`; return; }
+    try { v = await api('/api/entrevistas'); } catch (e) { panel.innerHTML = fallo(e); return; }
     if (!panel.isConnected) return;
     const p = v.perfil;
     if (!p.respuestas) {
