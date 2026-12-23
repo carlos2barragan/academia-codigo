@@ -75,7 +75,13 @@ test('entrevistas: hace falta cuenta, se guarda al contestar y otra ventana no l
     const ver = async () => (await fetch(`${base}/api/entrevistas`, { headers: { cookie } })).json();
     assert.equal((await ver()).iaDisponible, false);
     for (const malo of [{ modo: 'constructor' }, { modo: 'real', tema: '__proto__' }, { modo: 'real', nivel: 9 }, { modo: 'real', nivel: 0, duracion: 999 }]) assert.equal((await paso('empezar', { nivel: 0, duracion: 4, ...malo })).status, 400);
-    const { sesion } = await paso('empezar', { modo: 'aprendizaje', tema: 'rendimiento', nivel: 0, duracion: 4, ia: true });
+    // El caso se elige al azar: se repite hasta que toca el de la API lenta. Sin contestar, no queda nada guardado.
+    let sesion;
+    for (let i = 0; i < 60 && !/200 milisegundos/.test(sesion?.actual.pregunta); i++) {
+      if (sesion) await paso('terminar', { sesion: sesion.id });
+      ({ sesion } = await paso('empezar', { modo: 'aprendizaje', tema: 'rendimiento', nivel: 0, duracion: 4, ia: true }));
+    }
+    assert.match(sesion.actual.pregunta, /200 milisegundos/);
     assert.equal(sesion.ia, false); // sin clave no se puede activar Claude
     assert.equal((await paso('continuar', { sesion: sesion.id })).status, 400);
     assert.equal((await paso('responder', { sesion: sesion.id, respuesta: '  ' })).status, 400);
