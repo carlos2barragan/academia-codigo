@@ -375,6 +375,66 @@
       correcta: 1,
       pista: "Visita todos los vecinos a una distancia antes de aumentar esa distancia.",
       explicacion: "La búsqueda en anchura recorre niveles. Guarda el predecesor al descubrir cada nodo para reconstruir la ruta."
+    },
+    {
+      tema: "Agilidad",
+      nivel: "Inicial",
+      titulo: "Objetivo de la daily",
+      pregunta: "¿Para qué sirve la reunión diaria de un equipo Scrum?",
+      opciones: ["Para que cada persona informe a su jefe","Para que el equipo ajuste el plan del día hacia su objetivo","Para resolver en detalle todos los problemas técnicos"],
+      correcta: 1,
+      pista: "Dura 15 minutos y es del equipo.",
+      explicacion: "La daily sirve para inspeccionar el avance hacia el objetivo del sprint y replanificar. Los temas largos se tratan después, con quien haga falta."
+    },
+    {
+      tema: "Agilidad",
+      nivel: "Inicial",
+      titulo: "Historia bien escrita",
+      pregunta: "¿Cuál es la mejor historia de usuario?",
+      opciones: ["Crear la tabla direcciones","Hacer la pantalla azul con dos botones","Como cliente, quiero guardar mi dirección para no escribirla en cada compra"],
+      correcta: 2,
+      pista: "Busca quién, qué y para qué.",
+      explicacion: "Una historia expresa una necesidad y su motivo. La solución técnica se decide después, en equipo."
+    },
+    {
+      tema: "Agilidad",
+      nivel: "Intermedio",
+      titulo: "Columna llena",
+      pregunta: "La columna «En revisión» llegó a su límite de 3. Acabas de terminar tu tarea. ¿Qué haces?",
+      opciones: ["Ayudas a revisar una de las tres","Empiezas otra tarea para no estar parado","Subes el límite a 4"],
+      correcta: 0,
+      pista: "El límite existe para llamar la atención sobre el atasco.",
+      explicacion: "El límite de trabajo en curso dirige el esfuerzo a terminar. Revisar libera un hueco y entrega antes."
+    },
+    {
+      tema: "Agilidad",
+      nivel: "Intermedio",
+      titulo: "Urgencia en el sprint",
+      pregunta: "A mitad del sprint, con la capacidad completa, llega algo más importante. ¿Qué es lo más razonable?",
+      opciones: ["Añadirlo y trabajar el fin de semana","Acordar con el Product Owner qué sale para que entre","Rechazarlo siempre hasta el próximo sprint"],
+      correcta: 1,
+      pista: "La capacidad no crece por aceptar más trabajo.",
+      explicacion: "El alcance del sprint se puede renegociar con el Product Owner sin poner en peligro el objetivo. Lo que no se puede es sumar sin quitar."
+    },
+    {
+      tema: "Agilidad",
+      nivel: "Avanzado",
+      titulo: "Velocidad mal usada",
+      pregunta: "La dirección quiere premiar al equipo con más puntos de historia por sprint. ¿Qué ocurrirá probablemente?",
+      opciones: ["Los equipos entregarán más valor","La calidad subirá por la competencia","Las estimaciones se inflarán y dejarán de servir"],
+      correcta: 2,
+      pista: "¿Quién decide cuántos puntos vale cada tarea?",
+      explicacion: "Los puntos son relativos a cada equipo. Si se premian, se inflan: cuando una medida se convierte en objetivo, deja de ser una buena medida."
+    },
+    {
+      tema: "Agilidad",
+      nivel: "Avanzado",
+      titulo: "Fecha inamovible",
+      pregunta: "La fecha no se puede mover y no llegáis con todo. ¿Qué ajustas primero?",
+      opciones: ["El alcance: entregar antes lo imprescindible","Las pruebas: hacerlas después de publicar","El equipo: añadir cinco personas la última semana"],
+      correcta: 0,
+      pista: "Fecha, alcance, calidad y personas: ¿cuál cede con menos daño?",
+      explicacion: "Con la fecha fija, lo más seguro es reducir el alcance por prioridad. Recortar calidad aplaza el coste y añadir gente tarde suele retrasar más."
     }
   ];
 

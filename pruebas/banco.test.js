@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const banco = require('../public/banco.js');
 
 test('el banco permite estudiar por tema y nivel', () => {
-  for (const tema of ['Python','SQL','NoSQL','JavaScript','Git','Pruebas','Docker','Nube','Estructuras de datos']) {
+  for (const tema of ['Python','SQL','NoSQL','JavaScript','Git','Pruebas','Docker','Nube','Estructuras de datos','Agilidad']) {
     for (const nivel of ['Inicial','Intermedio','Avanzado']) {
       const cantidad = banco.filter(r => r.tema === tema && r.nivel === nivel).length;
       assert.ok(cantidad >= (['Python','SQL','NoSQL'].includes(tema) ? 2 : 1), tema + nivel);

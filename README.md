@@ -45,6 +45,7 @@ Desde entonces, abre Forja con ese acceso directo:
 
 - se abre en **su propia ventana**, sin barra del navegador, como cualquier app;
 - arranca el servidor **sin ventana negra**, y si ya estaba encendido solo abre la ventana;
+- si el código cambió desde que se encendió (por ejemplo, tras una actualización), **reinicia el servidor** para cargarlo. Tu sesión y tu progreso se conservan;
 - el servidor **se apaga solo** cuando llevas 20 minutos sin usar Forja (salvo con el arranque automático).
 
 #### Siempre encendida: arranque automático al iniciar Windows
@@ -304,7 +305,7 @@ Tras iniciar sesión, abre **Trabajo** en la barra principal.
 
 - **Entrevistas** plantea problemas reales y sigue la conversación según lo que contestas. Lo explicamos abajo.
 - **Lenguajes** incluye ejemplos de Go, Rust y Kotlin. Selecciona un paso del diagrama para seguir los datos. Puedes copiar el código al editor externo de cada lenguaje.
-- **Pruebas técnicas** reúne 40 preguntas de 12 temas. Filtra por nivel y tema, o elige una ronda mixta de hasta 5, hasta 10 o todas las preguntas. Los botones por tema abren todas sus preguntas. Contestas primero con tus palabras y luego ves las opciones; puedes desactivarlo. Hay dos pistas por pregunta y, al responder, la explicación de cada opción, un error común, un caso de empresa y un ejemplo. Tu texto libre no se puntúa ni se guarda; la opción elegida sí cuenta en tu progreso. Al terminar puedes repetir solo los errores. Al salir de la sección se reinicia el simulacro.
+- **Pruebas técnicas** reúne 46 preguntas de 13 temas. Filtra por nivel y tema, o elige una ronda mixta de hasta 5, hasta 10 o todas las preguntas. Los botones por tema abren todas sus preguntas. Contestas primero con tus palabras y luego ves las opciones; puedes desactivarlo. Hay dos pistas por pregunta y, al responder, la explicación de cada opción, un error común, un caso de empresa y un ejemplo. Tu texto libre no se puntúa ni se guarda; la opción elegida sí cuenta en tu progreso. Al terminar puedes repetir solo los errores. Al salir de la sección se reinicia el simulacro.
 - **Mi progreso** muestra competencias, temas, errores que se repiten y tu plan de refuerzo. Se calcula solo con tus respuestas.
 - **Publicación y costos** enseña a desplegar un sitio Vite en Cloudflare Pages, Vercel o AWS Amplify. La calculadora estima solo compilación y transferencia de Amplify.
 

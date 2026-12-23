@@ -282,6 +282,48 @@
       error: 'Usarlo con aristas de distinto peso, como kilómetros. Ahí necesitas Dijkstra.',
       ejemplo: 'from collections import deque\n\ndef pasos(grafo, inicio, fin):\n    cola, vistos = deque([(inicio, 0)]), {inicio}\n    while cola:\n        nodo, d = cola.popleft()\n        if nodo == fin:\n            return d\n        for v in grafo[nodo]:\n            if v not in vistos:\n                vistos.add(v)\n                cola.append((v, d + 1))\n    return None',
     },
+    "Objetivo de la daily": {
+      pista2: "Si al salir nadie cambia nada de su día, ¿para qué sirvió?",
+      porque: ["Un informe se puede enviar por escrito. Aquí se coordina el equipo.","Se detecta pronto si alguien está bloqueado y se reparte el trabajo.","En 15 minutos no cabe. Se detecta el problema y se trata después."],
+      caso: "Dos personas descubren en la daily que están arreglando el mismo error.",
+      error: "Recitar lo que hiciste ayer mirando al jefe, mientras los demás esperan su turno.",
+      ejemplo: "Poco útil: «Ayer programé. Hoy sigo.»\nÚtil: «La API de pagos no responde; sin ella no llegamos al objetivo. ¿Quién me ayuda?»",
+    },
+    "Historia bien escrita": {
+      pista2: "¿Cuál podrías enseñar a un cliente y preguntarle si le sirve?",
+      porque: ["Es una tarea técnica: por sí sola no aporta nada al usuario.","Impone una solución sin decir qué problema resuelve.","Dice quién, qué necesita y por qué. Deja abierta la solución."],
+      caso: "Una tienda descubre que el cliente no quería otra pantalla, sino no repetir sus datos.",
+      error: "Escribir «Como usuario quiero una base de datos» y pensar que ya es una historia.",
+      ejemplo: "Criterios de aceptación:\n- Si el código postal no existe, veo un aviso.\n- En la siguiente compra, mi dirección ya aparece.",
+    },
+    "Columna llena": {
+      pista2: "¿Qué acción hace que algo llegue antes al cliente?",
+      porque: ["Libera el atasco y una tarea se entrega.","Añade trabajo a una cola que no avanza.","Oculta el problema: mañana habrá cuatro esperando."],
+      caso: "Un equipo baja de 16 a 5 días por entrega al revisar antes de empezar algo nuevo.",
+      error: "Subir el límite cada vez que molesta. Entonces deja de ser un límite.",
+      ejemplo: "En curso (3/3) | En revisión (3/3) | Hecho\n→ ayudas a revisar →\nEn curso (3/3) | En revisión (2/3) | Hecho +1",
+    },
+    "Urgencia en el sprint": {
+      pista2: "Piensa en una maleta llena.",
+      porque: ["Funciona una vez. Después baja la calidad y se quema el equipo.","Hace visible el coste y decide quien prioriza.","El proceso no es un muro: quizá valga más que lo planificado."],
+      caso: "Un fallo en el cálculo de impuestos aparece en mitad del sprint.",
+      error: "Decir que sí por no discutir y contar el retraso el último día.",
+      ejemplo: "«Si entra el informe, sale el filtro de búsqueda. ¿Qué prefieres?»",
+    },
+    "Velocidad mal usada": {
+      pista2: "Si te pagaran por puntos, ¿cuántos pondrías a la próxima tarea?",
+      porque: ["Suben los puntos, no necesariamente lo que recibe el cliente.","La prisa por sumar puntos suele recortar pruebas y revisión.","Es lo más fácil de cambiar: el mismo trabajo pasa de 3 a 8 puntos."],
+      caso: "Una empresa compara dos equipos y ambos «duplican» su velocidad en un mes sin entregar más.",
+      error: "Convertir puntos en horas o comparar equipos con ellos.",
+      ejemplo: "Marzo: «cambiar un texto» = 1 punto\nAbril, con premio: «cambiar un texto» = 5 puntos",
+    },
+    "Fecha inamovible": {
+      pista2: "¿Qué parte echaría de menos el cliente el primer día?",
+      porque: ["Entregas algo útil a tiempo y el resto llega después.","Los errores aparecen con clientes delante y cuestan más.","Formar a cinco personas ocupa a quienes tienen que terminar. Es la ley de Brooks."],
+      caso: "Una feria tiene fecha: se presenta catálogo y pago, sin reseñas.",
+      error: "Recortar en silencio las pruebas y no contárselo a nadie.",
+      ejemplo: "Imprescindible: catálogo, pago\nImportante: reseñas\nPuede esperar: lista de deseos",
+    },
   };
 
   if (typeof window !== 'undefined') window.bancoExtra = extra;
