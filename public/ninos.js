@@ -37,9 +37,15 @@ async function ninosPage([id, juego]) {
 }
 
 // ── El mapa ───────────────────────────────────────────────
-function mapaNinos() {
-  const { mundos, repaso } = ninosDatos;
-  const max = ninosDatos.juegos.length * 3;
+const mapaNinos = () => mapaMundos(ninosDatos, {
+  base: '#/ninos', titulo: 'El mapa del inglés', saludo: '¡Hola! Soy Chispa. Visita los mundos, mira sus cuentos y gana estrellas.',
+  cosa: 'palabra', tema: (m) => m.en,
+});
+
+// Dibuja un mapa con sus mundos. También lo usa la aventura del código (aventura.js).
+function mapaMundos(datos, { base, titulo, saludo, cosa, tema }) {
+  const { mundos, repaso } = datos;
+  const max = datos.juegos.length * 3;
   const X = [24, 50, 76, 50];
   const punto = (i) => ({ x: X[i % X.length], y: 100 + i * 150 });
   const alto = punto(mundos.length - 1).y + 110;
@@ -50,24 +56,24 @@ function mapaNinos() {
     return `C ${a.x} ${a.y + 75} ${p.x} ${p.y - 75} ${p.x} ${p.y}`;
   }).join(' ');
   // "Sigue aquí": el primer mundo al que le queda algún juego sin jugar.
-  const sigue = mundos.findIndex((m) => Object.keys(m.estrellas).length < ninosDatos.juegos.length);
+  const sigue = mundos.findIndex((m) => Object.keys(m.estrellas).length < datos.juegos.length);
   const total = mundos.reduce((s, m) => s + totalEstrellas(m), 0);
   const adornos = ['🌳', '☁️', '🌷', '⛵', '🦋', '🌈', '🌲', '🎈', '⭐'];
   main.innerHTML = `<div class="ninos">
     <header class="ncab">
       <div class="nchispa">${chispa(true)}</div>
-      <div><h1>El mapa del inglés</h1><p>¡Hola! Soy Chispa. Visita los mundos, mira sus cuentos y gana estrellas.</p></div>
+      <div><h1>${titulo}</h1><p>${saludo}</p></div>
       <p class="ntotal" aria-label="${total} estrellas ganadas">★ ${total}<small>de ${mundos.length * max}</small></p>
     </header>
-    ${repaso.length ? `<a class="nrepaso" href="#/ninos/repaso">${dib('🔁')}<span><b>Repasa ${repaso.length} palabra${repaso.length === 1 ? '' : 's'}</b><small>Para que no se te olviden</small></span></a>` : ''}
+    ${repaso.length ? `<a class="nrepaso" href="${base}/repaso">${dib('🔁')}<span><b>Repasa ${repaso.length} ${cosa}${repaso.length === 1 ? '' : 's'}</b><small>Para que no se te olviden</small></span></a>` : ''}
     <div class="nmapa" style="height:${alto}px">
       <svg viewBox="0 0 100 ${alto}" preserveAspectRatio="none" aria-hidden="true"><path d="${camino}"/></svg>
       ${adornos.map((a, i) => `<span class="nadorno" aria-hidden="true" style="left:${i % 2 ? 6 : 88}%;top:${120 + i * 150}px;animation-delay:${i * -0.7}s">${a}</span>`).join('')}
-      ${mundos.map((m, i) => `<a class="nisla ${i === sigue ? 'sigue' : ''}" href="#/ninos/${m.id}" style="left:${punto(i).x}%;top:${punto(i).y}px;--c:${m.color}">
+      ${mundos.map((m, i) => `<a class="nisla ${i === sigue ? 'sigue' : ''}" href="${base}/${m.id}" style="left:${punto(i).x}%;top:${punto(i).y}px;--c:${m.color}">
         ${i === sigue ? '<em>¡Sigue aquí!</em>' : ''}
         <span class="ncirculo">${dib(m.dibujo)}</span>
         <b>${esc(m.nombre)}</b>
-        <small>${esc(m.en)} · ★ ${totalEstrellas(m)}/${max}</small>
+        <small>${esc(tema(m))} · ★ ${totalEstrellas(m)}/${max}</small>
       </a>`).join('')}
     </div>
   </div>`;
@@ -147,8 +153,8 @@ function cuentoNinos(m) {
 }
 
 // ── Marco común de los minijuegos ─────────────────────────
-function marco(m, juego, atras) {
-  const j = JUEGOS_NINOS[juego];
+function marco(m, juego, atras, juegos = JUEGOS_NINOS) {
+  const j = juegos[juego];
   main.innerHTML = `<div class="ninos" style="--c:${m.color}">
     ${volver(atras, esc(m.nombre))}
     <header class="ncab">${dib(j.dibujo, 'grande')}<div><h1>${j.nombre}</h1><p>${j.texto}</p></div></header>
@@ -164,11 +170,12 @@ function marco(m, juego, atras) {
   return { tablero, avance };
 }
 
-// Guarda la partida y enseña el premio.
-async function terminar(tablero, { mundo, juego, aciertos, fallos }, atras, repetir) {
+// Guarda la partida y enseña el premio. `mapa` dice dónde se guarda y cómo se celebra.
+const MAPA_NINOS = { ruta: '/api/ninos/partida', cosa: 'palabra', ingles: true };
+async function terminar(tablero, { mundo, juego, aciertos, fallos }, atras, repetir, mapa = MAPA_NINOS) {
   if (!tablero.isConnected) return;
   let estrellas = null, error = '';
-  try { ({ estrellas } = await postJson('/api/ninos/partida', { mundo, juego, aciertos: [...aciertos], fallos: [...fallos] })); } catch (e) {
+  try { ({ estrellas } = await postJson(mapa.ruta, { mundo, juego, aciertos: [...aciertos], fallos: [...fallos] })); } catch (e) {
     if (e instanceof SinSesion) { authPage(); return; }
     error = e.message;
   }
@@ -176,13 +183,13 @@ async function terminar(tablero, { mundo, juego, aciertos, fallos }, atras, repe
   const perfecto = !fallos.size;
   tablero.innerHTML = `<div class="npremio">
     <div class="nchispa grande">${chispa(true)}</div>
-    <h2>${perfecto ? '¡Perfecto!' : '¡Muy bien!'} <span lang="en">${perfecto ? 'Awesome!' : 'Good job!'}</span></h2>
+    <h2>${perfecto ? '¡Perfecto!' : '¡Muy bien!'}${mapa.ingles ? ` <span lang="en">${perfecto ? 'Awesome!' : 'Good job!'}</span>` : ''}</h2>
     ${estrellas ? `<p class="nganadas">${pintaEstrellas(estrellas)}</p>` : ''}
-    <p>${error ? `No se pudo guardar: ${esc(error)}` : fallos.size ? `Vamos a repasar ${fallos.size} palabra${fallos.size === 1 ? '' : 's'}.` : 'No fallaste ninguna.'}</p>
+    <p>${error ? `No se pudo guardar: ${esc(error)}` : fallos.size ? `Vamos a repasar ${fallos.size} ${mapa.cosa}${fallos.size === 1 ? '' : 's'}.` : 'No fallaste ninguna.'}</p>
     <div class="nmandos">${repetir ? '<button class="btn" type="button" data-a="otra">Jugar otra vez</button>' : ''}<a class="btn primary" href="${atras}">Seguir</a></div>
   </div>`;
   $('[data-a="otra"]', tablero)?.addEventListener('click', repetir);
-  if (!error) { confetti(); oir(perfecto ? 'Awesome!' : 'Good job!'); }
+  if (!error) { confetti(); if (mapa.ingles) oir(perfecto ? 'Awesome!' : 'Good job!'); }
 }
 
 // ── Escucha y toca (también es el repaso) ─────────────────
@@ -233,10 +240,14 @@ function repasoNinos() {
 }
 
 // ── Parejas ───────────────────────────────────────────────
-function juegoParejas(m) {
-  const atras = `#/ninos/${m.id}`;
-  const { tablero, avance } = marco(m, 'parejas', atras);
-  const elegidas = barajar(m.palabras).slice(0, 6);
+const PAREJAS_NINOS = {
+  piezas: (m) => m.palabras, base: '#/ninos', repetir: (m) => ninosPage([m.id, 'parejas']), alAbrir: (p) => oir(p.en),
+  dibujo: (p) => dib(p.dibujo), palabra: (p) => `<b lang="en">${esc(p.en)}</b>`, nombreDibujo: (p) => p.es, nombrePalabra: (p) => p.en,
+};
+function juegoParejas(m, c = PAREJAS_NINOS) {
+  const atras = `${c.base}/${m.id}`;
+  const { tablero, avance } = marco(m, 'parejas', atras, c.juegos);
+  const elegidas = barajar(c.piezas(m)).slice(0, 6);
   const cartas = barajar(elegidas.flatMap((p) => [{ p, tipo: 'dibujo' }, { p, tipo: 'palabra' }]));
   const aciertos = new Set(), fallos = new Set(), vistas = new Set();
   let primera = null, bloqueado = false;
@@ -245,22 +256,22 @@ function juegoParejas(m) {
   tablero.addEventListener('click', (e) => {
     const b = e.target.closest('.ncartas button');
     if (!b || bloqueado || b.classList.contains('abierta')) return;
-    const c = cartas[b.dataset.n];
+    const carta = cartas[b.dataset.n];
     b.classList.add('abierta');
-    b.innerHTML = c.tipo === 'dibujo' ? dib(c.p.dibujo) : `<b lang="en">${esc(c.p.en)}</b>`;
-    b.setAttribute('aria-label', c.tipo === 'dibujo' ? c.p.es : c.p.en);
-    oir(c.p.en);
+    b.innerHTML = c[carta.tipo](carta.p);
+    b.setAttribute('aria-label', carta.tipo === 'dibujo' ? c.nombreDibujo(carta.p) : c.nombrePalabra(carta.p));
+    c.alAbrir(carta.p);
     if (!primera) { primera = b; return; }
     const a = cartas[primera.dataset.n];
     const pareja = cartas.findIndex((x) => x.p.id === a.p.id && x !== a);
-    if (a.p.id === c.p.id) {
-      aciertos.add(c.p.id);
+    if (a.p.id === carta.p.id) {
+      aciertos.add(carta.p.id);
       [primera, b].forEach((x) => x.classList.add('bien'));
       primera = null;
       avance(aciertos.size, elegidas.length);
       if (aciertos.size === elegidas.length) {
         bloqueado = true;
-        setTimeout(() => terminar(tablero, { mundo: m.id, juego: 'parejas', aciertos, fallos }, atras, () => ninosPage([m.id, 'parejas'])), 900);
+        setTimeout(() => terminar(tablero, { mundo: m.id, juego: 'parejas', aciertos, fallos }, atras, () => c.repetir(m), c.mapa), 900);
       }
     } else {
       // Fallar a ciegas es parte del juego: solo cuenta si ya habías visto dónde estaba su pareja.
@@ -270,7 +281,7 @@ function juegoParejas(m) {
       primera = null;
       setTimeout(() => { tapar(una); tapar(b); bloqueado = false; }, 1200);
     }
-    vistas.add(cartas.indexOf(a)); vistas.add(cartas.indexOf(c));
+    vistas.add(cartas.indexOf(a)); vistas.add(cartas.indexOf(carta));
   });
 }
 

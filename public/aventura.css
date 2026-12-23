@@ -1,0 +1,50 @@
+/* La aventura del código: lo que añade al mapa del inglés (ninos.css). */
+.aventura .acodigo, .aventura pre, .aventura .aprograma code { font-family: var(--mono, Consolas, monospace); }
+.acodigo { padding: 2px 8px; border-radius: 8px; background: #0b1425; color: #FDE68A; font-size: 0.95rem; overflow-wrap: anywhere; }
+.apiezas { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.apiezas li { display: flex; }
+.apiezas button { gap: 8px; }
+.atitulo { margin-bottom: 16px; }
+
+/* Animación: a la izquierda el programa; a la derecha, la memoria y la pantalla. */
+.aescena { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px 22px; padding: 22px; }
+.aprograma { position: relative; min-width: 0; padding-left: 34px; }
+.acursor { position: absolute; top: 4px; left: 0; width: 26px; transition: transform 450ms var(--ease-bote); }
+.acursor svg { display: block; width: 100%; }
+.aprograma ol { margin: 0; padding: 0; list-style: none; }
+.aprograma li { min-height: 38px; padding: 6px 10px; border-left: 4px solid transparent; border-radius: 8px; transition: background 250ms var(--ease-out); }
+.aprograma li.activa { border-color: var(--c); background: color-mix(in srgb, var(--c) 22%, transparent); }
+.aprograma li code { padding: 0; background: none; font-size: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.alado h2 { margin: 0 0 8px; font-size: 1rem; color: var(--gris); }
+.acajas { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 10px; min-height: 92px; margin-bottom: 14px; }
+.acaja { overflow: hidden; border: 3px solid var(--c); border-radius: 14px; text-align: center; }
+.acaja b { display: block; padding: 1px 10px; background: var(--c); color: var(--negro); font-size: 0.85rem; }
+.acaja span { display: block; padding: 6px 12px; font: 700 1.05rem Consolas, monospace; overflow-wrap: anywhere; }
+.acaja.nueva, .apantalla .nueva { animation: nentra 450ms var(--ease-bote); }
+.avacio { color: var(--gris); font-size: 0.95rem; }
+.apantalla { min-height: 96px; margin: 0; padding: 12px; border: 2px solid #32435b; border-radius: 14px; background: #050a14; color: #86EFAC; font-size: 1rem; white-space: pre-wrap; }
+.apantalla span { display: block; }
+.anarra { grid-column: 1 / -1; min-height: 3.2em; text-align: center; font-size: 1.25rem; font-weight: 600; }
+.aescena .npaso { grid-column: 1 / -1; text-align: center; }
+
+/* Juegos */
+.apregunta .acodigo { display: inline-block; padding: 14px 24px; border: 3px solid var(--c); border-radius: 20px; font-size: 1.35rem; }
+.aopciones { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
+.aopciones button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 104px; padding: 12px; border: 3px solid var(--linea); border-radius: 22px; background: var(--papel); font-size: 1.05rem; line-height: 1.35; }
+.aopciones pre { margin: 0; padding: 0; border: 0; background: none; font-size: 1.1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.aprog { margin: 0; padding: 18px 22px; border: 3px solid var(--c); border-radius: 20px; background: #0b1425; text-align: left; font-size: 1.1rem; white-space: pre-wrap; }
+.ameta { font: 800 1.4rem/1.35 var(--display); }
+.ahuecos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 20px 0; }
+.ahuecos code { min-width: 38px; min-height: 44px; padding: 6px 8px; border-bottom: 5px solid var(--c); border-radius: 6px 6px 0 0; background: #0b1425; font: 700 1.1rem Consolas, monospace; }
+.atrozos { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.atrozos button { min-width: 52px; min-height: 52px; padding: 8px 16px; border: 3px solid var(--linea); border-radius: 16px; background: var(--papel); font: 700 1.1rem Consolas, monospace; }
+.atrozos button:disabled { opacity: 0.2; }
+.aseguir { margin-top: 12px; }
+.ncartas .acodigo { padding: 2px 4px; font-size: 0.9rem; }
+.ncartas small { display: block; padding: 0 4px; font-size: 0.8rem; line-height: 1.25; }
+
+@media (max-width: 640px) {
+  .aescena { grid-template-columns: 1fr; padding: 16px 12px; }
+  .acajas { min-height: 74px; }
+  .aopciones button { min-height: 88px; padding: 10px 6px; font-size: 0.95rem; }
+}

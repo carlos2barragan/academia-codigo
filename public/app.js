@@ -295,6 +295,7 @@ function home() {
 
   main.innerHTML = `
     ${todayHtml()}
+    <a class="nrepaso" href="#/aventura"><span class="ndib" aria-hidden="true">🗺️</span><span><b>La aventura del código</b><small>Mapa, programas animados y juegos de Python, JavaScript y SQL</small></span></a>
     <header class="part-head">
       <h2>Parte 1: Fundamentos</h2>
       <p>Cada camino va de fácil a difícil. Con ${state.pass} de 10 o más, superas el reto y se abre el siguiente. ${grader} ¿Primera vez? Sigue <a href="#/leccion/l-plan-4-semanas">el plan de 4 semanas</a> y empieza por el camino <strong>Python paso a paso</strong>.</p>
@@ -763,6 +764,7 @@ async function route() {
     else if (h.startsWith('aprende/')) await aprendePage(h.slice(8));
     else if (h.startsWith('practica/')) await practicaPage(h.slice(9));
     else if (h === 'ninos' || h.startsWith('ninos/')) await ninosPage(h.split('/').slice(1));
+    else if (h === 'aventura' || h.startsWith('aventura/')) await aventuraPage(h.split('/').slice(1));
     else if (h === 'guia') await guidePage();
     else if (h === 'ingles' || h.startsWith('ingles/')) {
       nav('ingles');
