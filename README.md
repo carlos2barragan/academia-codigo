@@ -165,6 +165,18 @@ data/progreso/<usuario>.json   El progreso de cada cuenta
 
 Para que una cuenta empiece de cero, detén el servidor y borra su archivo de `data/progreso/`. Haz copia de seguridad de `data/` si no quieres perder tu racha.
 
+## La aventura del código
+
+En **Aventura** hay un mapa con diez mundos para aprender a programar jugando: ocho de Python (mensajes, variables, operaciones, textos, decisiones, bucles, listas y funciones), uno de JavaScript y otro de SQL.
+
+- **Programa animado:** se ejecuta línea a línea y enseña la memoria y la pantalla, con voz opcional. No usa archivos de video.
+- **Seis piezas de código** por mundo, con su dibujo y su explicación.
+- **Cuatro juegos** con estrellas: ¿Qué hace?, Parejas, Arma la línea y ¿Qué sale?
+- **Repaso** de lo fallado, con los mismos plazos que el inglés para niños.
+- Enlace a la lección y, si ya está abierto, a un reto para escribir código.
+
+El contenido está en `src/contenido/aventura/mundos.js`. `pruebas/aventura.test.js` ejecuta todos los programas para comprobar que las animaciones y las respuestas son correctas (necesita Python).
+
 ## Inglés para niños
 
 En **Niños** hay un mapa con diez mundos (animales, colores, números, familia, comida, casa, escuela, cuerpo, ropa y acciones), con diez palabras cada uno:
