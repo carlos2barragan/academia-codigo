@@ -48,9 +48,10 @@ La daily **no es un informe para el jefe**. Es el equipo replanificando el día.
 ## Kanban: menos cosas a la vez
 Kanban usa un tablero con el estado del trabajo y un **límite por columna** (límite WIP, work in progress).
 
-```text
-Por hacer | En curso (máx. 3) | En revisión (máx. 2) | Hecho
-```
+| Por hacer | En curso (máx. 3) | En revisión (máx. 2) | Hecho |
+| --- | --- | --- | --- |
+| Reseñas | Pago con tarjeta | Buscador | Catálogo |
+| Cupones | Guardar dirección | Filtros | Registro |
 
 Si «En revisión» está llena, no empiezas otra tarea: **ayudas a revisar**. Parece más lento, pero es al revés. Con diez tareas a medias, ninguna sirve a nadie; con tres terminadas, tres clientes ya las usan.
 

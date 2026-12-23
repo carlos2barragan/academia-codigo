@@ -42,6 +42,7 @@ function CerrarSiEsAntigua {
     $proc = Get-CimInstance Win32_Process -Filter "ProcessId = $id" -ErrorAction Stop
     if ($proc.ExecutablePath -notmatch '\\node\.exe$' -or $proc.CommandLine -notmatch 'src[\\/]servidor[\\/]server\.js') { return }
     $nuevo = Get-ChildItem (Join-Path $raiz 'src'), (Join-Path $raiz 'public') -Recurse -File -Include *.js, *.md, *.py |
+      Where-Object { $_.LastWriteTime -le (Get-Date) } | # una fecha futura reiniciaría siempre
       Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if ($nuevo.LastWriteTime -le $proc.CreationDate) { return }
     Stop-Process -Id $id -Force -ErrorAction Stop
