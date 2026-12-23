@@ -11,13 +11,15 @@ const normalizar = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,
 
 // Las señales se escriben sin tildes y en minúsculas. Empiezan en límite de palabra: "log" no aparece en "catalogo".
 const memoria = new Map();
-function patron(senales) {
-  if (!memoria.has(senales)) {
+function patron(senales, condicional) {
+  const clave = `${condicional} ${senales}`;
+  if (!memoria.has(clave)) {
     // En una entrevista se contesta en condicional: «guardar la copia» también vale como «guardaría la copia».
-    const conCondicional = senales.replace(/([a-z]{2}[aei]r) (?=\S)/g, '$1(?:ia|iamos)? ');
-    memoria.set(senales, new RegExp(`(?<![a-z0-9])(?:${conCondicional})`, 'g'));
+    // En los errores no se amplía: «tampoco escalaría el servidor» descarta la mala idea, no la propone.
+    const conCondicional = !condicional ? senales : senales.replace(/([a-z]{2}[aei]r) (?=\S)/g, '$1(?:ia|iamos)? ');
+    memoria.set(clave, new RegExp(`(?<![a-z0-9])(?:${conCondicional})`, 'g'));
   }
-  return memoria.get(senales);
+  return memoria.get(clave);
 }
 
 // "No usaría caché" no cuenta como proponer caché; "no hay índice" sí habla del índice.
@@ -25,7 +27,7 @@ const RECHAZA = /\b(?:no|nunca|jamas|wouldn't|would not|don't|never) (?:lo |la |
 const NIEGA = /\b(?:no|nunca|jamas|evit\w*|sin|not|never|avoid\w*|don't|won't|en vez de|en lugar de|instead of|rather than)\b[^.,;:]{0,45}$/;
 function aparece(texto, senales, descarta) {
   if (!senales) return false;
-  for (const m of texto.matchAll(patron(senales))) if (!descarta.test(texto.slice(0, m.index))) return true;
+  for (const m of texto.matchAll(patron(senales, descarta !== NIEGA))) if (!descarta.test(texto.slice(0, m.index))) return true;
   return false;
 }
 

@@ -233,3 +233,11 @@ test('cada tema tiene al menos tres casos y todos los temas de cada modo se pued
     if (casos.length) assert.ok(casos.some((c) => c.turnos.some((x) => x.desde === 0)), `${modo} ${t}`);
   }
 });
+
+test('descartar una mala idea en condicional no resta puntos', () => {
+  const inicio = 'Primero miraría si hay esperas en la base de datos, con las consultas lentas. ';
+  for (const fin of ['Tampoco escalaría el servidor, porque la CPU está libre.', 'No tocaría la CPU, ni escalaría el servidor.']) {
+    const ev = evalua('api-lenta', 'recursos', inicio + fin);
+    assert.deepEqual([ev.puntaje, ev.errores], [100, []], fin);
+  }
+});
