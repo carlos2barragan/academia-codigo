@@ -45,6 +45,7 @@ Desde entonces, abre Forja con ese acceso directo:
 
 - se abre en **su propia ventana**, sin barra del navegador, como cualquier app;
 - arranca el servidor **sin ventana negra**, y si ya estaba encendido solo abre la ventana;
+- si el código cambió desde que se encendió (por ejemplo, tras una actualización), **reinicia el servidor** para cargarlo. Tu sesión y tu progreso se conservan;
 - el servidor **se apaga solo** cuando llevas 20 minutos sin usar Forja (salvo con el arranque automático).
 
 #### Siempre encendida: arranque automático al iniciar Windows
@@ -59,7 +60,9 @@ El servidor en reposo gasta muy poco (unos 50 MB de memoria). Para quitarlo, vue
 
 > **¿Y Docker?** No sirve para esto: Docker en Windows ejecuta Linux, y la jaula que aísla los retos de Python y SQL solo funciona en Windows (ver [Seguridad](#seguridad)). Además, Docker Desktop tendría que estar siempre abierto.
 
-Si prefieres instalarla desde dentro, el botón **Instalar app** de la barra superior la instala con el sistema de apps de Edge o Chrome. Esa versión necesita que el servidor esté encendido: ábrela antes con el acceso directo o con `iniciar.bat`.
+En una pestaña de Edge o Chrome, si el navegador permite instalar la aplicación, encontrarás la opción en **Tu nombre → Ajustes → Instalar app en el navegador**. La ventana del acceso directo de Windows y la aplicación instalada ocultan esta opción. La versión del navegador necesita que el servidor esté encendido. Inícialo con el acceso directo o con `iniciar.bat`.
+
+Pulsa el avatar o tu nombre para abrir **Ajustes**, **Mis notas**, **Guía de Forja** o **Cerrar sesión**. Puedes ampliar el texto y reducir las animaciones. Las preferencias se guardan por cuenta en este navegador. Pulsa Escape para cerrar el menú.
 
 ### Con la consola visible
 
@@ -162,6 +165,40 @@ data/progreso/<usuario>.json   El progreso de cada cuenta
 
 Para que una cuenta empiece de cero, detén el servidor y borra su archivo de `data/progreso/`. Haz copia de seguridad de `data/` si no quieres perder tu racha.
 
+## Recordatorio de cada día
+
+- **Al abrir Forja**, un recuadro enseña cuántas actividades te quedan hoy y te lleva a la siguiente. «Luego» lo oculta hasta mañana.
+- **Con la ventana cerrada**, Windows puede avisarte a la hora que elijas si te queda alguna misión. Actívalo en el recuadro o en **Tu nombre → Ajustes**; ahí también puedes probarlo. Está apagado hasta que lo actives, cada cuenta tiene el suyo y avisa una vez al día como mucho.
+
+El aviso lo lanza el servidor de Forja, sin servicios de internet, así que tiene que estar encendido: funciona mejor con el [arranque automático](#siempre-encendida-arranque-automático-al-iniciar-windows). Si el equipo estaba apagado a esa hora, avisa al encenderlo ese mismo día. Para que Windows lo muestre como «Forja», guarda el nombre y el icono en `HKCU\Software\Classes\AppUserModelId\Forja.Codigo`.
+
+## La aventura del código
+
+En **Aventura** hay un mapa con diez mundos para aprender a programar jugando: ocho de Python (mensajes, variables, operaciones, textos, decisiones, bucles, listas y funciones), uno de JavaScript y otro de SQL.
+
+- **Programa animado:** se ejecuta línea a línea y enseña la memoria y la pantalla, con voz opcional. No usa archivos de video.
+- **Seis piezas de código** por mundo, con su dibujo y su explicación.
+- **Cuatro juegos** con estrellas: ¿Qué hace?, Parejas, Arma la línea y ¿Qué sale?
+- **Repaso** de lo fallado, con los mismos plazos que el inglés para niños.
+- Enlace a la lección y, si ya está abierto, a un reto para escribir código.
+
+El contenido está en `src/contenido/aventura/mundos.js`. `pruebas/aventura.test.js` ejecuta todos los programas para comprobar que las animaciones y las respuestas son correctas (necesita Python).
+
+## Inglés para niños
+
+En **Niños** hay un mapa con diez mundos (animales, colores, números, familia, comida, casa, escuela, cuerpo, ropa y acciones), con diez palabras cada uno:
+
+- **Tarjetas** con dibujo, significado y voz.
+- **Un cuento animado** por mundo, narrado por la voz del navegador. No usa archivos de video ni enlaces externos.
+- **Cuatro juegos** con estrellas: Escucha y toca, Parejas, Arma la palabra y Dilo tú.
+- **Repaso:** la palabra fallada vuelve el mismo día; la acertada, pasados 1, 3, 7, 14 y 30 días. Aparece también en las misiones del día.
+
+"Dilo tú" necesita Chrome o Edge y permiso de micrófono. El audio lo procesa el servicio de voz del navegador, así que conviene que un adulto lo autorice. El juego mira qué palabra entendió el navegador; no califica la pronunciación.
+
+El contenido está en `src/contenido/ninos/mundos.js`.
+
+**Voces:** Forja elige la más natural que tenga el navegador (`public/voz.js`). En Edge son las "Online (Natural)", que necesitan internet y envían el texto que se lee a Microsoft; sin conexión usa las voces instaladas.
+
 ## Cómo se aprende cada reto
 
 Cada reto tiene cuatro pasos: **Mira** (una animación por capítulos), **Entiende** (el código paso a paso con la memoria a la vista y una pregunta), **Practica guiado** (un problema parecido con huecos) y **Misión** (el reto). En la misión, **Ejecutar** prueba tu código sin gastar un intento y **Corregir** le pone nota. Cada módulo termina con un proyecto.
@@ -227,6 +264,11 @@ src/servidor/        El servidor
   catalogo.js          Rutas, retos y lecciones ya enlazados
   progreso.js          Reglas del progreso, misiones, racha y lo que ve el navegador
   calificar.js         Corrección de un intento: pruebas, rúbrica y Claude
+  claude.js            Llamada a la API de Claude (opcional)
+  entrevistas.js       Entrevistas técnicas: turnos, niveles y repreguntas
+  evaluador.js         Evaluación local de respuestas escritas
+  entrevista_ia.js     Lectura opcional de respuestas con Claude
+  perfil_laboral.js    Fortalezas, debilidades y refuerzo
   rubrica.js           Reglas de la rúbrica (las comparten calificar.js y la revisión)
 src/ejecutores/      Ejecutan el código del estudiante
   runner*.js           Python, Java, SQL, Git e inglés
@@ -259,3 +301,53 @@ pruebas/             Pruebas de Forja (npm test)
 - **El acceso directo no abre nada**: abre `iniciar.bat` para ver el error en la consola.
 - **"Forja está apagada"** en la ventana de la app instalada: ábrela con el acceso directo o con `iniciar.bat` y pulsa Reintentar.
 - **Olvidé mi contraseña**: no se puede recuperar. Con el servidor detenido, borra tu usuario de `data/usuarios.json` y vuelve a crearlo con el mismo nombre: tu progreso de `data/progreso/` sigue ahí.
+
+## Tutor Cajos
+
+En cada reto, Tu siguiente paso usa la lista de comprobación y la corrección. Al editar se descarta el diagnóstico anterior. Elige pista, ejemplo o práctica. Inicia python -m cajos.chat.web desde llm-cajos en el puerto 7860 y abre el borrador. Solo incluye el modo, título, paso y hasta 700 caracteres del enunciado. Si el chat está apagado, el paso y la vista previa siguen disponibles.
+
+## Inglés y arquitectura
+
+En **Inglés**, elige uno de los 18 videos animados. Cada video tiene cuatro frases. Puedes volver a una frase por su número, escucharla a velocidad lenta y ocultar la traducción. La voz depende del sintetizador del navegador. Si no está disponible, sigue los subtítulos. Desde una lección de inglés, **Ver video y jugar** abre su episodio.
+
+Practica esas frases en **Traduce**, **Ordena** y **Dictado**. El marcador de la partida cuenta aciertos al primer intento. Puedes consultar la solución y volver a practicar.
+
+En **Arquitectura**, empieza por el monolito modular. Sigue el pedido de dos cafés con **Siguiente paso** y **Anterior**. Compara después el mismo pedido por capas, con puertos y adaptadores, entre microservicios y mediante eventos. Intenta responder la pregunta de cada recorrido antes de abrir la solución.
+
+## Software y desarrollo web
+
+En **Aprender**, sigue los cinco pasos para construir un contador de pedidos. Prueba los botones, lee el código y guarda el ejemplo completo como `index.html` para abrirlo en tu navegador.
+
+## Preparación laboral
+
+Tras iniciar sesión, abre **Trabajo** en la barra principal.
+
+- **Entrevistas** plantea problemas reales y sigue la conversación según lo que contestas. Lo explicamos abajo.
+- **Lenguajes** incluye ejemplos de Go, Rust y Kotlin. Selecciona un paso del diagrama para seguir los datos. Puedes copiar el código al editor externo de cada lenguaje.
+- **Pruebas técnicas** reúne 46 preguntas de 13 temas. Filtra por nivel y tema, o elige una ronda mixta de hasta 5, hasta 10 o todas las preguntas. Los botones por tema abren todas sus preguntas. Contestas primero con tus palabras y luego ves las opciones; puedes desactivarlo. Hay dos pistas por pregunta y, al responder, la explicación de cada opción, un error común, un caso de empresa y un ejemplo. Tu texto libre no se puntúa ni se guarda; la opción elegida sí cuenta en tu progreso. Al terminar puedes repetir solo los errores. Al salir de la sección se reinicia el simulacro.
+- **Mi progreso** muestra competencias, temas, errores que se repiten y tu plan de refuerzo. Se calcula solo con tus respuestas.
+- **Publicación y costos** enseña a desplegar un sitio Vite en Cloudflare Pages, Vercel o AWS Amplify. La calculadora estima solo compilación y transferencia de Amplify.
+
+### Entrevistas técnicas
+
+Elige modo, tema, nivel y duración. Puedes escribir o dictar la respuesta.
+
+| Modo | Qué cambia |
+| --- | --- |
+| Aprendizaje | Evaluación tras cada respuesta, con pistas y reintentos |
+| Entrevista real | Sin ayuda ni notas hasta el informe final |
+| Prueba técnica | Escribes Python o SQL; se ejecuta de verdad |
+| Arquitectura | Diseñas y justificas lo que ganas y pierdes |
+| Depuración | Investigas fallos y corriges código roto |
+| Inglés | Preguntas y respuestas en inglés, explicaciones en español |
+
+- **Nivel.** Sube tras dos respuestas buenas seguidas y baja tras dos flojas.
+- **Nota.** Forja busca en tu texto las ideas clave del caso, dichas con términos técnicos o con palabras corrientes. No entiende todos los matices: si dijiste una idea y no la reconoció, pulsa «Sí lo dije, con otras palabras».
+- **Refuerzo.** Las ideas que fallas vuelven otros días hasta que las aciertas sin pistas en tres días distintos.
+- **Claude (opcional).** Solo aparece si pones `ANTHROPIC_API_KEY` en `.env`, y hay que activarlo en cada entrevista. Envía tus respuestas de texto a Anthropic y consume saldo. Si falla, se usa la evaluación local.
+- **Voz.** Funciona en Chrome y Edge. El navegador puede enviar el audio a su propio servicio. Forja solo guarda el texto que envías.
+- **Datos.** Se guardan en tu archivo de progreso, dentro de `data/`.
+
+Para añadir casos, lee [FORMATO.md](src/contenido/entrevistas/FORMATO.md).
+
+Abre **Notas** y arrastra la barra superior o selecciónala con Tab y usa las flechas. Esc minimiza el bloc. El texto queda en el navegador local bajo el nombre del perfil. Evita guardar claves o datos sensibles.

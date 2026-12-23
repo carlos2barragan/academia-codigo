@@ -633,3 +633,21 @@ li.hecho .punto { border-color: transparent; background: #0F3B2E; color: var(--a
 .pistas-huecos .bien { color: var(--azul); }
 .pistas-huecos:empty { margin: 14px 0 0; }
 .tarjeta form .btn + .btn { margin-left: 10px; }
+
+.tutor-local {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: .8rem;
+  margin-block: 1.4rem;
+  padding: 1rem;
+  background: var(--papel-2);
+  border-inline-start: 3px solid var(--amarillo);
+}
+.tutor-local :is(h2, p) { margin: 0; font-size: 1rem; }
+.tutor-local :is(select, summary) { font: inherit; color: var(--amarillo-2); cursor: pointer; }
+.tutor-local select { background: var(--papel); padding: .5rem; border: var(--borde); max-width: 100%; }
+.tutor-local details { width: 100%; }
+.tutor-local pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.tutor-local small { color: var(--gris); line-height: 1.5; }
+.tutor-local :focus-visible { outline: 2px solid var(--amarillo); outline-offset: 3px; }

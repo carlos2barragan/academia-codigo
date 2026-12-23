@@ -1,0 +1,38 @@
+.estudio { max-width: 1100px; margin: auto; }
+.estudio > label { display: grid; gap: .35rem; margin-bottom: 1rem; }
+.estudio select {
+  color: var(--texto); background: var(--papel); border: 1px solid #51698c;
+  padding: .6rem; border-radius: 12px; font: inherit; max-width: 100%; min-width: 0;
+}
+.estudio .sala { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(230px,1fr); gap: 1.4rem; }
+.sala article { background: var(--papel); padding: clamp(12px,2vw,24px); border-radius: 24px; }
+.sala aside { align-self: center; padding: 0 1rem; border-left: 3px solid var(--pista); }
+.sala aside a { display: block; color: var(--amarillo-2); margin: 1rem 0; }
+.estudio .pantalla svg { width: 100%; display: block; }
+.estudio .oyente { opacity: .76; }
+.estudio .subtitulos { text-align: center; padding: 1rem 0; min-height: 7.2rem; color: #bac9df; }
+.estudio .subtitulos strong { font: 700 clamp(1.25rem,3vw,1.95rem)/1.25 var(--display); color: white; }
+.estudio .pista-en { display: flex; gap: .4rem; margin-bottom: 1rem; }
+.pista-en button {
+  flex: 1; border-radius: 8px; color: var(--texto); background: #273959;
+  border: none; cursor: pointer; min-height: 36px; font: 700 1rem var(--mono);
+}
+.pista-en button[aria-pressed=true] { color: var(--negro); background: var(--amarillo); }
+.estudio .mandos { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
+.estudio .mandos label { font-size: .95rem; }
+.estudio .mandos input { accent-color: var(--amarillo); }
+.estudio .aviso-en:empty { display: none; }
+.estudio .juegos-en { margin: 1.5rem 0; }
+@media (max-width: 800px) {
+  .estudio .sala { grid-template-columns: minmax(0,1fr); }
+  .estudio > label { grid-template-columns: minmax(0,1fr); }
+  .estudio .sala aside { border: none; padding: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hablando .actor .boca { animation: en-voz .26s infinite alternate; transform-origin: 0 20px; }
+  .hablando .actor .cabeza { animation: en-gesto 1.25s infinite alternate ease-in-out; transform-origin: 0 35px; }
+  .hablando .objeto { animation: en-entrada .5s var(--ease-out) both; transform-origin: 300px 100px; }
+}
+@keyframes en-voz { to { transform: scaleY(2.6); } }
+@keyframes en-gesto { from { transform: rotate(-4deg); } to { transform: rotate(4deg) translateY(3px); } }
+@keyframes en-entrada { from { transform: translateY(25px) scale(.7); opacity: 0; } }

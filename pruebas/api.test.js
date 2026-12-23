@@ -51,6 +51,113 @@ test('registro, entrada y nombres que chocan con JavaScript', async () => {
   });
 });
 
+test('niños: hace falta cuenta, y una partida válida se guarda', async () => {
+  await conServidor({}, async ({ base }) => {
+    assert.equal((await fetch(`${base}/api/ninos`)).status, 401);
+    const cookie = cookieDe(await registrar(base, 'nina'));
+    const partida = { mundo: 'animales', juego: 'toca', aciertos: ['animales:dog'], fallos: ['animales:cat'] };
+    const res = await post(base, '/api/ninos/partida', partida, cookie);
+    assert.equal(res.status, 200);
+    assert.equal((await res.json()).estrellas, 2);
+    const vista = await (await fetch(`${base}/api/ninos`, { headers: { cookie } })).json();
+    assert.equal(vista.mundos[0].estrellas.toca, 2);
+    assert.deepEqual(vista.repaso, ['animales:cat']);
+    assert.equal((await post(base, '/api/ninos/partida', { ...partida, mundo: 'marte' }, cookie)).status, 400);
+  });
+});
+
+test('entrevistas: hace falta cuenta, se guarda al contestar y otra ventana no la pisa', async () => {
+  await conServidor({}, async ({ base }) => {
+    assert.equal((await fetch(`${base}/api/entrevistas`)).status, 401);
+    const cookie = cookieDe(await registrar(base, 'eva'));
+    let turno; // como la página: cada paso dice qué pregunta tenía delante
+    const paso = async (ruta, cuerpo) => { const r = await post(base, `/api/entrevistas/${ruta}`, { turno, ...cuerpo }, cookie); const j = await r.json(); turno = j.sesion?.turno || turno; return { status: r.status, ...j }; };
+    const ver = async () => (await fetch(`${base}/api/entrevistas`, { headers: { cookie } })).json();
+    assert.equal((await ver()).iaDisponible, false);
+    for (const malo of [{ modo: 'constructor' }, { modo: 'real', tema: '__proto__' }, { modo: 'real', nivel: 9 }, { modo: 'real', nivel: 0, duracion: 999 }]) assert.equal((await paso('empezar', { nivel: 0, duracion: 4, ...malo })).status, 400);
+    // El caso se elige al azar: se repite hasta que toca el de la API lenta. Sin contestar, no queda nada guardado.
+    let sesion;
+    for (let i = 0; i < 60 && !/200 milisegundos/.test(sesion?.actual.pregunta); i++) {
+      if (sesion) await paso('terminar', { sesion: sesion.id });
+      ({ sesion } = await paso('empezar', { modo: 'aprendizaje', tema: 'rendimiento', nivel: 0, duracion: 4, ia: true }));
+    }
+    assert.match(sesion.actual.pregunta, /200 milisegundos/);
+    assert.equal(sesion.ia, false); // sin clave no se puede activar Claude
+    assert.equal((await paso('continuar', { sesion: sesion.id })).status, 400);
+    assert.equal((await paso('responder', { sesion: sesion.id, respuesta: '  ' })).status, 400);
+    assert.equal((await paso('responder', { sesion: sesion.id, respuesta: 'x'.repeat(4001) })).status, 413);
+    assert.equal((await paso('responder', { sesion: 'otra', respuesta: 'hola' })).status, 409);
+    assert.equal((await paso('pista', { sesion: sesion.id })).sesion.actual.pistas.length, 1);
+    const r = await paso('responder', { sesion: sesion.id, respuesta: 'Creo que el servidor está saturado por demasiadas solicitudes.' });
+    assert.equal(r.sesion.fase, 'evaluacion');
+    assert.equal((await paso('responder', { sesion: sesion.id, respuesta: 'otra vez' })).status, 409);
+    assert.match((await paso('continuar', { sesion: sesion.id })).sesion.actual.pregunta, /CPU está al 15 %/);
+    const v = await ver();
+    assert.equal(v.perfil.respuestas, 1);
+    assert.equal(v.sesion.hechas, 1); // se puede retomar
+    assert.equal((await paso('terminar', { sesion: sesion.id })).sesion.fase, 'fin');
+    assert.equal((await ver()).historial.length, 1);
+    assert.equal((await paso('cerrar', { sesion: sesion.id })).sesion, null);
+    assert.equal((await paso('pregunta', { titulo: 'Última venta', indice: 7 })).status, 400);
+    assert.equal((await paso('pregunta', { titulo: 'Última venta', indice: 1 })).status, 200);
+    assert.deepEqual((await ver()).perfil.preguntasFalladas, ['Última venta']);
+    await paso('pregunta', { titulo: 'Última venta', indice: 0 });
+    assert.deepEqual((await ver()).perfil.preguntasFalladas, []);
+    assert.equal((await paso('inventada', {})).status, 404);
+  });
+});
+
+test('recordatorio: cada cuenta guarda el suyo y hace falta sesión', async () => {
+  await conServidor({}, async ({ base }) => {
+    assert.equal((await fetch(`${base}/api/recordatorio`)).status, 401);
+    assert.equal((await post(base, '/api/recordatorio/probar', {})).status, 401);
+    const [ana, leo] = [cookieDe(await registrar(base, 'ana')), cookieDe(await registrar(base, 'leo'))];
+    const ver = async (cookie) => (await fetch(`${base}/api/recordatorio`, { headers: { cookie } })).json();
+    assert.equal((await post(base, '/api/recordatorio', { activo: true, hora: '99:00' }, ana)).status, 400);
+    assert.equal((await post(base, '/api/recordatorio', { activo: true, hora: '19:30' }, ana)).status, 200);
+    const { activo, hora } = await ver(ana);
+    assert.deepEqual([activo, hora], [true, '19:30']);
+    assert.equal((await ver(leo)).activo, false);
+  });
+});
+
+test('entrevistas: ni la entrevista real adelanta notas ni otra pestaña contesta la pregunta equivocada', async () => {
+  await conServidor({}, async ({ base }) => {
+    const cookie = cookieDe(await registrar(base, 'ines'));
+    const paso = async (ruta, cuerpo) => { const r = await post(base, `/api/entrevistas/${ruta}`, cuerpo, cookie); return { status: r.status, ...(await r.json()) }; };
+    const ver = async () => (await fetch(`${base}/api/entrevistas`, { headers: { cookie } })).json();
+    const { sesion } = await paso('empezar', { modo: 'real', tema: 'rendimiento', nivel: 0, duracion: 4 });
+    const envio = { sesion: sesion.id, turno: sesion.turno, respuesta: 'Miraría los registros y las métricas para tener datos' };
+    const dobles = await Promise.all([paso('responder', envio), paso('responder', envio)]);
+    assert.deepEqual(dobles.map((r) => r.status).sort(), [200, 409]);
+    assert.equal((await paso('responder', { ...envio, turno: undefined })).status, 409);
+    const v = await ver();
+    assert.equal(v.sesion.hechas, 1);
+    assert.equal(v.perfil.respuestas, 0);
+    assert.deepEqual(v.perfil.reforzar, []);
+    assert.equal((await paso('empezar', { modo: 'aprendizaje', nivel: 0, duracion: 4 })).status, 400); // no pisa la abierta
+    assert.equal((await paso('empezar', { modo: ['real'], nivel: 0, duracion: 4 })).status, 400);
+    await paso('terminar', { sesion: sesion.id });
+    assert.equal((await ver()).perfil.respuestas, 1);
+  });
+});
+
+test('entrevistas: la prueba técnica ejecuta el código de verdad', { skip: process.platform !== 'win32' }, async () => {
+  await conServidor({}, async ({ base }) => {
+    const cookie = cookieDe(await registrar(base, 'leo'));
+    const paso = async (ruta, cuerpo) => (await post(base, `/api/entrevistas/${ruta}`, cuerpo, cookie)).json();
+    const { sesion } = await paso('empezar', { modo: 'prueba', tema: 'datos', nivel: 0, duracion: 4 });
+    const mala = 'SELECT d.nombre, COUNT(*) AS n FROM deptos d JOIN empleados e ON e.depto_id = d.id GROUP BY d.id ORDER BY n DESC, d.nombre';
+    const { id, turno } = sesion;
+    const probado = await paso('probar', { sesion: id, turno, codigo: mala });
+    assert.deepEqual(probado.tests.map((t) => t.ok), [true]);
+    assert.equal(probado.ocultas, 4);
+    const { evaluacion } = (await paso('responder', { sesion: id, turno, respuesta: mala })).sesion.conversacion[0];
+    assert.ok(evaluacion.puntaje > 0 && evaluacion.puntaje < 100);
+    assert.match(evaluacion.modelo.codigo, /LEFT JOIN/);
+  });
+});
+
 test('en red y sin invitación, los registros simultáneos solo crean una cuenta', async () => {
   await conServidor({ HOST: '127.0.0.1' }, async ({ base }) => {
     const res = await Promise.all(['uno', 'dos', 'tres', 'cuatro'].map((u) => registrar(base, u)));

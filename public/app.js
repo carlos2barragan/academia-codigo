@@ -128,8 +128,7 @@ async function refresh() {
   if (rangoAntes !== undefined && state.rank.index > rangoAntes) toast(`¡Subes de rango! Ahora eres ${state.rank.name}.`);
   document.body.classList.remove('sin-sesion');
   renderRank();
-  $('#user').innerHTML = `<span class="who-name" title="Has entrado como ${esc(state.usuario)}">${esc(state.usuario)}</span><button class="btn small" id="salir" type="button">Salir</button>`;
-  $('#salir').addEventListener('click', salir);
+  mostrarPerfil(state.usuario);
 }
 
 // ── Cuenta: entrar, crear cuenta y salir ──────────────────
@@ -142,7 +141,9 @@ async function salir() {
 
 async function authPage(modo) {
   document.body.classList.add('sin-sesion');
-  $('#rank').innerHTML = ''; $('#user').innerHTML = '';
+  window.ocultarAviso();
+  $('#rank').innerHTML = '';
+  mostrarPerfil('');
   $('#brandChispa').innerHTML = chispa(true);
   document.title = 'Entrar · Forja de código';
   let me = { hayCuentas: true, progresoAnterior: false };
@@ -193,21 +194,7 @@ async function authPage(modo) {
   });
 }
 
-// ── App: instalarla y avisar al servidor de que sigue abierta ──
-let instalar = null;
-addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  instalar = e;
-  $('#instalar').hidden = false;
-});
-$('#instalar').addEventListener('click', async () => {
-  if (!instalar) return;
-  instalar.prompt();
-  await instalar.userChoice;
-  instalar = null;
-  $('#instalar').hidden = true;
-});
-addEventListener('appinstalled', () => { $('#instalar').hidden = true; toast('Forja ya está instalada como app'); });
+const mostrarPerfil = window.iniciarPerfil(salir, toast);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 // Si Forja se abrió desde su acceso directo, el servidor se apaga solo cuando nadie lo usa: este latido lo mantiene encendido.
 // Sigue con la ventana minimizada (al consultar documentación, por ejemplo); al cerrarla, el latido se detiene solo.
@@ -220,6 +207,7 @@ function nav(name) {
 }
 
 // ── Inicio: el fuego y las misiones de hoy ────────────────
+const hrefMision = (m) => (m.tipo === 'palabras' ? '#/ninos/repaso' : m.tipo === 'leccion' ? `#/leccion/${m.id}` : `#/reto/${m.id}`);
 function todayHtml() {
   const { racha, hoyHecho, semana, misiones } = state.hoy;
   const titulo = racha ? `${dias(racha)} de racha` : 'Tu fuego está apagado';
@@ -230,11 +218,11 @@ function todayHtml() {
   // Un solo botón grande para empezar ya: la primera misión que te falta.
   const pendiente = misiones.find((m) => !m.done);
   const botonYa = pendiente
-    ? `<a class="btn primary ya" href="${pendiente.tipo === 'leccion' ? '#/leccion/' : '#/reto/'}${pendiente.id}">${hechas ? 'Seguir con la siguiente misión' : racha ? 'Empezar la misión de hoy' : 'Empezar mi primera misión'} <span aria-hidden="true">→</span></a><small class="ya-nota">${pendiente.tipo === 'leccion' ? `Lección de ${pendiente.min} min.` : 'Te enseño cómo se hace antes de que escribas nada.'}</small>`
+    ? `<a class="btn primary ya" href="${hrefMision(pendiente)}">${hechas ? 'Seguir con la siguiente misión' : racha ? 'Empezar la misión de hoy' : 'Empezar mi primera misión'} <span aria-hidden="true">→</span></a><small class="ya-nota">${pendiente.tipo === 'palabras' ? 'Un juego corto.' : pendiente.tipo === 'leccion' ? `Lección de ${pendiente.min} min.` : 'Te enseño cómo se hace antes de que escribas nada.'}</small>`
     : '';
   const mision = (m) => {
-    const href = m.tipo === 'leccion' ? `#/leccion/${m.id}` : `#/reto/${m.id}`;
-    const tipo = m.tipo === 'leccion' ? 'Lee la lección' : m.repaso ? `Repaso de ${m.ruta}` : `Reto de ${m.ruta}`;
+    const href = hrefMision(m);
+    const tipo = m.tipo === 'palabras' ? 'Inglés para niños' : m.tipo === 'leccion' ? 'Lee la lección' : m.repaso ? `Repaso de ${m.ruta}` : `Reto de ${m.ruta}`;
     const go = m.done ? '¡Hecha!' : m.tipo === 'leccion' ? `${m.min} min` : m.repaso ? 'Repasar' : 'Jugar';
     const ico = m.done ? icons.check : m.tipo === 'leccion' ? icons.book : icons.code;
     const c = m.tipo === 'reto' ? `style="--c:${m.color}"` : '';
@@ -308,6 +296,7 @@ function home() {
 
   main.innerHTML = `
     ${todayHtml()}
+    <a class="nrepaso" href="#/aventura"><span class="ndib" aria-hidden="true">🗺️</span><span><b>La aventura del código</b><small>Mapa, programas animados y juegos de Python, JavaScript y SQL</small></span></a>
     <header class="part-head">
       <h2>Parte 1: Fundamentos</h2>
       <p>Cada camino va de fácil a difícil. Con ${state.pass} de 10 o más, superas el reto y se abre el siguiente. ${grader} ¿Primera vez? Sigue <a href="#/leccion/l-plan-4-semanas">el plan de 4 semanas</a> y empieza por el camino <strong>Python paso a paso</strong>.</p>
@@ -328,6 +317,7 @@ function home() {
       <h2>Parte 3: Inglés</h2>
       <p>Va aparte: no cierra nada ni suma a tu rango. Llevas ${p3done} de ${p3all.length}. Empieza por <a href="#/leccion/l-en-metodo">el método</a> y pulsa los ejemplos de cada lección para oírlos.</p>
     </header>
+    <a class="nrepaso" href="#/ninos"><span class="ndib" aria-hidden="true">🗺️</span><span><b>Inglés para niños</b><small>Mapa, cuentos animados y minijuegos</small></span></a>
     <div class="map">${p3.map(trailHtml).join('')}</div>`;
 }
 
@@ -456,6 +446,20 @@ async function challengePage(id) {
         <div id="voz"></div>
         ${c.checks?.length ? `<ul class="lista-ok" aria-label="Tu código ya tiene">${c.checks.map((k) => `<li><span class="marca" aria-hidden="true"></span>${esc(k.label)}<span class="sr"></span></li>`).join('')}</ul>` : ''}
         ${guiaHtml(c)}
+        <section class="tutor-local" aria-label="Tutor Cajos">
+          <h2>Tu siguiente paso</h2>
+          <p></p>
+          <label>Quiero
+            <select>
+              <option value="pista">una pista</option>
+              <option value="ejemplo">un ejemplo parecido</option>
+              <option value="práctica">practicar con otra pregunta</option>
+            </select>
+          </label>
+          <details><summary>Ver qué recibirá Cajos</summary><pre></pre></details>
+          <a class="btn" target="_blank" rel="noopener noreferrer">Abrir Cajos en otra pestaña</a>
+          <small>Inicia el chat local de Cajos en el puerto 7860. Revisa el borrador y pulsa Enviar. Tu código se queda aquí.</small>
+        </section>
       </div>
       <div class="work">
         <div class="editor">
@@ -493,6 +497,12 @@ async function challengePage(id) {
   // La lista de la izquierda se marca sola mientras escribes (las mismas comprobaciones que usa la corrección).
   const marcas = [...document.querySelectorAll('.lista-ok li')];
   const comprobaciones = (c.checks || []).map((k) => new RegExp(k.src, k.flags));
+  const updateTutor = ForjaTutor.mount($('.tutor-local'), c);
+  let lastGrade = c.last;
+  const updateStep = () => updateTutor(
+    (c.checks || []).filter((_, i) => !marcas[i].classList.contains('hecho')).map(k => k.label),
+    lastGrade, aprobado()
+  );
   const marca = () => {
     const limpio = sinComentarios(c.lang, ta.value);
     marcas.forEach((li, i) => {
@@ -502,7 +512,12 @@ async function challengePage(id) {
     });
   };
   marca();
-  ta.addEventListener('input', marca);
+  updateStep();
+  ta.addEventListener('input', () => {
+    lastGrade = null;
+    marca();
+    updateStep();
+  });
   // El código se pinta en una capa que va debajo del cuadro de texto transparente; los dos se desplazan juntos.
   const capa = $('#hl'), conColor = Boolean(hlLang(c.lang));
   if (conColor) $('.area').classList.add('con-color');
@@ -543,7 +558,7 @@ async function challengePage(id) {
   });
   $('#reset').addEventListener('click', () => {
     if (ta.value !== c.starter && !confirm('¿Empezar de nuevo? Se borra lo que escribiste en este reto.')) return;
-    ta.value = c.starter; borrador.borrar(); lines(); marca(); ta.focus();
+    ta.value = c.starter; borrador.borrar(); lines(); lastGrade = null; marca(); updateStep(); ta.focus();
   });
 
   // La solución es un botón pequeño: no ocupa sitio hasta que la pides.
@@ -569,6 +584,8 @@ async function challengePage(id) {
   if (c.last) renderResult(c.last, false);
 
   function renderResult(r, animate) {
+    lastGrade = r;
+    updateStep();
     const pass = aprobado();
     const col = r.score >= pass ? 'var(--azul)' : r.score >= 4 ? 'var(--racha)' : 'var(--rojo)';
     const verdict = r.score >= 9 ? '¡Como un profesional!' : r.score >= pass ? '¡Reto superado!' : r.score >= 4 ? 'Casi, sigue puliendo' : 'Todavía no';
@@ -743,11 +760,29 @@ let primeraCarga = true;
 async function route() {
   try {
     await refresh();
+    window.avisoDeHoy(state);
     const h = location.hash.replace(/^#\/?/, '');
     if (h.startsWith('reto/')) await challengePage(h.slice(5));
     else if (h.startsWith('aprende/')) await aprendePage(h.slice(8));
     else if (h.startsWith('practica/')) await practicaPage(h.slice(9));
+    else if (h === 'ninos' || h.startsWith('ninos/')) await ninosPage(h.split('/').slice(1));
+    else if (h === 'aventura' || h.startsWith('aventura/')) await aventuraPage(h.split('/').slice(1));
     else if (h === 'guia') await guidePage();
+    else if (h === 'ingles' || h.startsWith('ingles/')) {
+      nav('ingles');
+      document.title = 'Inglés · Forja de código';
+      window.mostrarIngles(main, h.split('/')[1]);
+    }
+    else if (h === 'arquitectura' || h.startsWith('arquitectura/')) {
+      nav('arquitectura');
+      document.title = 'Arquitectura · Forja de código';
+      window.mostrarArquitectura(main, h.split('/')[1]);
+    }
+    else if (h === 'trabajo' || h.startsWith('trabajo/')) {
+      nav('trabajo');
+      document.title = 'Trabajo · Forja de código';
+      window.mostrarTrabajo(document.getElementById('main'), h.split('/')[1]);
+    }
     else if (h === 'aprender') await lessonsPage();
     else if (h.startsWith('leccion/')) await lessonPage(h.slice(8));
     else home();

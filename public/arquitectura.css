@@ -1,0 +1,36 @@
+.arq { line-height: 1.6; }
+.arq p { max-width: 72ch; }
+.arq nav, .arq-controles { display: flex; flex-wrap: wrap; gap: .55rem; }
+.arq nav { margin: 1.5rem 0; }
+.arq nav a {
+  padding: .65rem .9rem;
+  border-radius: .75rem;
+  color: var(--azul-texto);
+  background: var(--papel);
+  text-decoration: none;
+}
+.arq nav a:hover { text-decoration: underline; }
+.arq nav a[aria-current], .arq summary, .arq-paso small { color: var(--amarillo-2); }
+.arq nav a[aria-current] { box-shadow: inset 0 -3px var(--amarillo); }
+.arq-mesa {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: clamp(1rem, 3vw, 2rem);
+  align-items: center;
+}
+.arq-plano {
+  border-radius: 1rem;
+  background: radial-gradient(#273956 1px, transparent 1px) center / 16px 16px var(--pizarra);
+  border: var(--borde);
+}
+.arq-plano svg { display: block; width: 100%; max-width: 32rem; margin: auto; }
+.arq-plano text { text-anchor: middle; font: 600 14px Inter, sans-serif; }
+.arq-paso h3 { margin: .25rem 0; }
+.arq-paso { min-height: 10rem; }
+.arq details { margin: 1.5rem 0; border-block: var(--borde); padding: 1rem 0; }
+.arq summary { cursor: pointer; font-weight: 700; }
+.arq :focus-visible { outline: 3px solid #fde68a; outline-offset: 3px; }
+@media (max-width: 480px) {
+  .arq-controles .btn { padding-inline: .7rem; font-size: .92rem; }
+  .arq-paso { min-height: 0; }
+}

@@ -11,14 +11,23 @@ const { CHALLENGES, langOf } = require('./catalogo');
 const GUIDE = require('../contenido/lecciones/guide');
 const { RECORRIDO } = require('../contenido/retos/recorrido');
 const progreso = require('./progreso');
+const ninos = require('./ninos');
+const aventura = require('./aventura');
+const recordatorio = require('./recordatorio');
 const { grade } = require('./calificar');
-const { ejecutar, limpiarTemporales } = require('../ejecutores/runner');
+const entrevistas = require('./entrevistas');
+const perfilLaboral = require('./perfil_laboral');
+const { opinar } = require('./entrevista_ia');
+const { casoPorId } = require('../contenido/entrevistas');
+const { retos: PREGUNTAS } = require('../../public/trabajo');
+const { ejecutar, correrPruebas, limpiarTemporales } = require('../ejecutores/runner');
 const { PASS } = require('./rubrica');
 
 const MAX_CUERPO = 60_000;
 const MAX_CODIGO = 20_000;
 const puedeRegistrar = limitador(10, 10 * 60_000); // 10 cuentas nuevas cada 10 minutos
 const puedeFallar = limitador(30, 60_000); // 30 contraseñas mal por minuto, entre todos los usuarios
+const puedeAvisar = limitador(5, 60_000); // "Probar" el recordatorio: 5 por minuto
 const correcciones = crearCupos(4, 2); // 4 correcciones a la vez en total y 2 por usuario
 const ejecuciones = crearCupos(2, 1); // "Ejecutar" va aparte: experimentar nunca deja sin sitio a una corrección
 
@@ -124,6 +133,17 @@ async function probar(res, usuario, { id, code }) {
   try { return send(res, 200, await ejecutar(code, c.ejemplos || [])); } finally { ejecuciones.soltar(usuario); }
 }
 
+// Partida de un minijuego (inglés para niños o aventura del código): guarda estrellas y lo que toca repasar.
+async function partida(res, usuario, cuerpo, mapa = ninos) {
+  const db = readDb(usuario);
+  progreso.ensureDaily(db); // antes de anotar: las misiones de hoy no cambian por lo que se acaba de jugar
+  const estrellas = mapa.anotar(db, cuerpo);
+  if (estrellas === null) return send(res, 400, { error: 'Datos inválidos' });
+  progreso.markActivity(db, mapa === ninos && cuerpo.mundo === 'repaso' ? 'repaso-palabras' : null);
+  writeDb(usuario, db);
+  return send(res, 200, { estrellas, ...mapa.vista(db) });
+}
+
 async function corregir(res, usuario, { id, code }) {
   const c = CHALLENGES.find((x) => x.id === id);
   if (!c || typeof code !== 'string') return send(res, 400, { error: 'Datos inválidos' });
@@ -148,6 +168,112 @@ async function corregir(res, usuario, { id, code }) {
   progreso.markActivity(db, result.score >= PASS ? c.id : null); // cualquier intento real cuenta para la racha
   writeDb(usuario, db);
   return send(res, 200, { result: a.last, challenge: progreso.challengeView(db, c), state: { ...progreso.stateView(db), usuario } });
+}
+
+// ── Entrevistas técnicas ──
+const contextoDe = (id) => { const c = casoPorId.get(id); return `${c.titulo}. ${c.contexto}`; };
+const sesionVista = (db) => ({ sesion: entrevistas.vistaSesion(entrevistas.activa(db)) });
+
+// Contesta la pregunta actual. Ejecutar código o preguntar a Claude tarda: al terminar se vuelve a leer el progreso
+// y se comprueba que la entrevista siga en la misma pregunta (pudo avanzar en otra pestaña).
+async function responderEntrevista(res, usuario, { respuesta, sesion, turno }) {
+  const s = entrevistas.activa(readDb(usuario));
+  if (!s || s.id !== sesion || s.fase !== 'pregunta' || entrevistas.turnoActual(s) !== turno) return send(res, 409, { error: 'Esta entrevista cambió en otra ventana. Recarga la página.' });
+  if (typeof respuesta !== 'string' || !respuesta.trim()) return send(res, 400, { error: 'Escribe tu respuesta. Si no lo sabes, dilo y explica cómo lo averiguarías.' });
+  const p = s.actual;
+  const guion = entrevistas.guion(p);
+  const codigo = guion.tipo === 'codigo';
+  const maximo = codigo ? MAX_CODIGO : entrevistas.MAX_RESPUESTA;
+  if (respuesta.length > maximo) return send(res, 413, { error: `Tu respuesta es demasiado larga (el máximo son ${maximo} caracteres).` });
+  const lento = codigo || (s.ia && API_KEY);
+  if (lento && !correcciones.tomar(usuario)) return send(res, 429, { error: 'Todavía se está evaluando otra respuesta. Espera a que termine.' });
+  let ev;
+  try {
+    if (codigo) {
+      const t = entrevistas.turnoDe(p.caso, p.turno);
+      const run = await correrPruebas({ lang: t.lang, code: t.pruebas }, respuesta);
+      // Sin la herramienta no se inventa una nota: la pregunta sigue abierta.
+      if (run.unavailable) return send(res, 503, { error: run.unavailable });
+      ev = entrevistas.evaluarCodigo(run, t, respuesta);
+    } else {
+      let opinion = null, avisoIa;
+      if (s.ia && API_KEY) {
+        try { opinion = await opinar(guion, contextoDe(p.caso), respuesta); } catch (e) {
+          console.warn('Claude falló, uso el evaluador local:', e.message);
+          avisoIa = 'Claude no respondió: esta respuesta se evaluó en local.';
+        }
+      }
+      ev = entrevistas.evaluarTexto(p, respuesta, s.nivel, opinion);
+      if (avisoIa) ev.avisoIa = avisoIa;
+    }
+  } finally { if (lento) correcciones.soltar(usuario); }
+  const db = readDb(usuario);
+  const ahora = entrevistas.activa(db);
+  if (!ahora || ahora.id !== s.id || entrevistas.turnoActual(ahora) !== turno) {
+    return send(res, 409, { error: 'Esta entrevista cambió en otra ventana. Recarga la página.' });
+  }
+  progreso.ensureDaily(db);
+  entrevistas.registrar(db, ahora, respuesta, ev);
+  progreso.markActivity(db, null);
+  writeDb(usuario, db);
+  return send(res, 200, sesionVista(db));
+}
+
+// "Probar" en la prueba técnica: ejecuta solo las primeras pruebas. No guarda ni puntúa.
+async function probarEntrevista(res, usuario, { codigo, sesion, turno }) {
+  const s = entrevistas.activa(readDb(usuario));
+  const t = s?.fase === 'pregunta' && s.id === sesion && entrevistas.turnoActual(s) === turno && s.actual.tipo === 'base' ? entrevistas.turnoDe(s.actual.caso, s.actual.turno) : null;
+  if (t?.tipo !== 'codigo' || typeof codigo !== 'string') return send(res, 400, { error: 'Datos inválidos' });
+  if (codigo.length > MAX_CODIGO) return send(res, 413, { error: `Tu código es demasiado largo (el máximo son ${MAX_CODIGO} caracteres).` });
+  if (!ejecuciones.tomar(usuario)) return send(res, 429, { error: 'Todavía se está ejecutando lo anterior. Espera a que termine y vuelve a probar.' });
+  try {
+    const run = await correrPruebas({ lang: t.lang, code: t.pruebas }, codigo);
+    return send(res, 200, { error: run.unavailable || run.error, tests: run.tests?.slice(0, t.visibles), ocultas: Math.max(0, (run.tests?.length || 0) - t.visibles) });
+  } finally { ejecuciones.soltar(usuario); }
+}
+
+// Pasos rápidos de la sesión. Cada uno modifica `db` y devuelve un error o nada.
+const PASOS = {
+  empezar: (db, s, cuerpo) => entrevistas.empezar(db, { ...cuerpo, ia: cuerpo.ia === true && Boolean(API_KEY) }).error,
+  pista: (db, s) => {
+    const v = entrevistas.vistaSesion(s).actual;
+    if (!v?.quedanPistas) return 'No quedan pistas en esta pregunta.';
+    s.actual.pistas += 1;
+  },
+  continuar: (db, s) => { if (s.fase !== 'evaluacion') return 'Contesta antes la pregunta.'; entrevistas.avanzar(db, s); },
+  reintentar: (db, s) => { if (s.fase !== 'evaluacion') return 'Contesta antes la pregunta.'; entrevistas.reintentar(s); },
+  terminar: (db, s) => { if (s.fase !== 'fin') entrevistas.terminar(db, s); },
+  cerrar: (db, s) => { if (s.fase !== 'fin') return 'La entrevista sigue abierta.'; db.entrevistas.activa = null; },
+  reclamar: (db, s, { n, idea }) => {
+    if (s.modo === 'real' && s.fase !== 'fin') return 'Datos inválidos';
+    if (!Number.isInteger(n) || !entrevistas.reclamar(db, s, n, idea)) return 'Datos inválidos';
+  },
+};
+
+const PASOS_DE_PREGUNTA = ['pista', 'continuar', 'reintentar'];
+
+function pasoEntrevista(res, usuario, paso, cuerpo) {
+  const db = readDb(usuario);
+  const s = entrevistas.activa(db);
+  if (paso !== 'empezar' && (!s || s.id !== cuerpo.sesion || (PASOS_DE_PREGUNTA.includes(paso) && entrevistas.turnoActual(s) !== cuerpo.turno))) return send(res, 409, { error: 'Esta entrevista cambió en otra ventana. Recarga la página.' });
+  const error = PASOS[paso](db, s, cuerpo);
+  if (error) return send(res, 400, { error });
+  writeDb(usuario, db);
+  return send(res, 200, sesionVista(db));
+}
+
+// Respuesta a una pregunta de opción del simulacro: se guarda para el progreso por tema.
+const TEMA_PREGUNTA = { Algoritmos: 'algoritmos', 'Estructuras de datos': 'algoritmos', SQL: 'datos', NoSQL: 'datos', 'Diseño de API': 'apis', Git: 'git', Pruebas: 'git', Docker: 'nube', Nube: 'nube', JavaScript: 'web', Python: 'algoritmos', 'Depuración': 'produccion', Agilidad: 'agil' };
+function anotarPregunta(res, usuario, { titulo, indice }) {
+  const r = PREGUNTAS.find((x) => x.titulo === titulo);
+  if (!r || !Number.isInteger(indice) || !(indice in r.opciones)) return send(res, 400, { error: 'Datos inválidos' });
+  const db = readDb(usuario);
+  const puntaje = indice === r.correcta ? 100 : 0;
+  progreso.ensureDaily(db);
+  perfilLaboral.anotar(db, { tipo: 'opcion', titulo, fecha: new Date().toISOString(), tema: TEMA_PREGUNTA[r.tema], puntaje, dims: { tecnico: puntaje } });
+  progreso.markActivity(db, null);
+  writeDb(usuario, db);
+  return send(res, 200, { ok: true });
 }
 
 let ultimoUso = Date.now();
@@ -230,6 +356,37 @@ async function manejar(req, res) {
       return send(res, 200, progreso.recorridoView(db, c));
     }
 
+    if (url.pathname === '/api/ninos') return send(res, 200, ninos.vista(readDb(usuario)));
+    if (url.pathname === '/api/ninos/partida' && req.method === 'POST') return await partida(res, usuario, await readBody(req, res));
+    if (url.pathname === '/api/recordatorio/probar' && req.method === 'POST') {
+      await readBody(req, res);
+      if (!recordatorio.DISPONIBLE) return send(res, 400, { error: 'El recordatorio solo funciona en Windows y en este equipo.' });
+      if (!puedeAvisar()) return send(res, 429, { error: 'Espera un minuto antes de volver a probar.' });
+      const ok = await recordatorio.notificar({ titulo: 'Así te avisará Forja', texto: 'Si te queda alguna actividad, te lo recordaré a tu hora.' });
+      return ok ? send(res, 200, { ok }) : send(res, 502, { error: 'Windows no mostró el aviso. Activa las notificaciones en Configuración → Sistema → Notificaciones.' });
+    }
+    if (url.pathname === '/api/recordatorio') {
+      const cuerpo = req.method === 'POST' ? await readBody(req, res) : null;
+      const db = readDb(usuario);
+      if (req.method === 'POST') {
+        if (!recordatorio.guardar(db, cuerpo)) return send(res, 400, { error: 'Elige una hora válida.' });
+        writeDb(usuario, db);
+      }
+      return send(res, 200, recordatorio.ajustes(db));
+    }
+    if (url.pathname === '/api/aventura') return send(res, 200, aventura.vista(readDb(usuario)));
+    if (url.pathname === '/api/aventura/partida' && req.method === 'POST') return await partida(res, usuario, await readBody(req, res), aventura);
+
+    if (url.pathname === '/api/entrevistas') return send(res, 200, entrevistas.vista(readDb(usuario), Boolean(API_KEY)));
+    const en = req.method === 'POST' && url.pathname.match(/^\/api\/entrevistas\/([a-z]+)$/);
+    if (en) {
+      const cuerpo = await readBody(req, res);
+      if (en[1] === 'responder') return await responderEntrevista(res, usuario, cuerpo);
+      if (en[1] === 'probar') return await probarEntrevista(res, usuario, cuerpo);
+      if (en[1] === 'pregunta') return anotarPregunta(res, usuario, cuerpo);
+      if (Object.hasOwn(PASOS, en[1])) return pasoEntrevista(res, usuario, en[1], cuerpo);
+    }
+
     if (url.pathname === '/api/run' && req.method === 'POST') return await probar(res, usuario, await readBody(req, res));
 
     if (url.pathname === '/api/submit' && req.method === 'POST') return await corregir(res, usuario, await readBody(req, res));
@@ -276,6 +433,7 @@ function arrancar() {
     }
     try { hacerCopia(); } catch (e) { console.warn('No se pudo hacer la copia de seguridad de hoy:', e.message); }
     limpiarTemporales();
+    recordatorio.empezar();
   });
 
   // "localhost" en Windows prueba primero la dirección IPv6 (::1). Si nadie escucha ahí, Windows reintenta un par de

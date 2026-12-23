@@ -1,0 +1,95 @@
+/* Inglés para niños: letras grandes, botones gordos y mucho dibujo. Usa los colores de styles.css. */
+.ninos { max-width: 760px; margin: 0 auto; font-size: 1.15rem; }
+.ninos h2 { margin: 32px 0 14px; }
+.ndib { display: inline-block; font-size: 2.6rem; line-height: 1.15; font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; }
+.ndib.grande { font-size: 3.6rem; }
+.ndib.enorme { display: block; font-size: 6.5rem; }
+.nvolver { display: inline-block; margin-bottom: 12px; padding: 8px 16px; border: var(--borde); border-radius: 99px; text-decoration: none; font-weight: 700; }
+.ncab { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+.ncab p { color: var(--gris); }
+.nchispa { flex: none; width: 56px; animation: nflota 3s ease-in-out infinite; }
+.nchispa svg { display: block; width: 100%; }
+.nchispa.grande { width: 110px; margin: 0 auto 12px; }
+.ntotal { margin-left: auto; text-align: center; font: 800 1.6rem/1.1 var(--display); color: var(--racha); white-space: nowrap; }
+.ntotal small { display: block; font-size: 0.85rem; color: var(--gris); }
+.nrepaso, .ncuento-btn { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; padding: 14px 18px; border: 2px solid var(--c, var(--racha)); border-radius: 24px; background: var(--papel); text-decoration: none; }
+.nrepaso small, .ncuento-btn small { display: block; color: var(--gris); }
+
+/* ── Mapa ─────────────────────────────────────────────── */
+.nmapa { position: relative; overflow: hidden; border: var(--borde); border-radius: 32px; background: linear-gradient(#10233f, #0f2a2c 55%, #1a1f42); }
+.nmapa svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.nmapa path { fill: none; stroke: #FDE68A; stroke-width: 6; stroke-dasharray: 2 16; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.nadorno { position: absolute; font-size: 2rem; opacity: 0.75; animation: nflota 5s ease-in-out infinite; }
+.nisla { position: absolute; width: 190px; transform: translate(-50%, -48px); display: flex; flex-direction: column; align-items: center; text-align: center; text-decoration: none; line-height: 1.25; }
+.ncirculo { display: grid; place-items: center; width: 92px; height: 92px; border: 5px solid var(--c); border-radius: 50%; background: var(--papel); box-shadow: 0 8px 0 rgb(0 0 0 / 35%); transition: transform 180ms var(--ease-bote); }
+.nisla b { margin-top: 10px; padding: 2px 10px; border-radius: 10px; background: rgb(8 13 24 / 82%); font-size: 0.95rem; }
+.nisla small { color: #E6EDF7; font-size: 0.8rem; text-shadow: 0 1px 3px #000; }
+.nisla em { position: absolute; top: -28px; padding: 2px 12px; border-radius: 99px; background: var(--racha); color: var(--negro); font: 800 0.85rem var(--display); font-style: normal; white-space: nowrap; animation: nflota 1.4s ease-in-out infinite; }
+.nisla.sigue .ncirculo { box-shadow: 0 0 0 8px rgb(251 191 36 / 35%), 0 8px 0 rgb(0 0 0 / 35%); }
+.nisla:hover .ncirculo, .nisla:focus-visible .ncirculo { transform: scale(1.12) rotate(-5deg); }
+
+/* ── Tarjetas, juegos y estrellas ─────────────────────── */
+.ntarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ntarjetas button { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 14px 8px; border: 3px solid var(--c); border-radius: 22px; background: var(--papel); }
+.ntarjetas b { font-size: 1.3rem; }
+.ntarjetas small { color: var(--gris); }
+.nfrase { min-height: 2em; margin-top: 14px; text-align: center; font-size: 1.3rem; }
+.njuegos { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.njuegos a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 12px; border: var(--borde); border-radius: 24px; background: var(--papel); text-align: center; text-decoration: none; line-height: 1.3; }
+.njuegos small { color: var(--gris); font-size: 0.9rem; }
+.nestrellas { color: var(--racha); font-size: 1.4rem; letter-spacing: 3px; }
+.nestrellas i { color: #3a4766; font-style: normal; }
+
+/* ── Cuento animado ───────────────────────────────────── */
+.ncine { overflow: hidden; border: 3px solid var(--c); border-radius: 30px; background: var(--papel); }
+.nescena { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 340px; padding: 24px 16px; text-align: center; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c) 28%, transparent), transparent 70%); }
+.ndibujos { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; font-size: clamp(3.5rem, 14vw, 6.5rem); line-height: 1.2; }
+.ndibujos span { display: inline-block; animation: nentra 600ms var(--ease-bote) both; }
+.nen { font: 800 clamp(1.4rem, 5vw, 2rem)/1.35 var(--display); }
+.nen span { display: inline-block; animation: nentra 400ms var(--ease-out) both; }
+.nes { visibility: hidden; color: var(--gris); }
+.con-es .nes { visibility: visible; }
+.npaso { font-size: 0.85rem; color: var(--gris); }
+.nmandos { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 14px; }
+
+/* ── Minijuegos ───────────────────────────────────────── */
+.nbarra { height: 14px; margin-bottom: 20px; overflow: hidden; border-radius: 99px; background: var(--papel); }
+.nbarra i { display: block; height: 100%; background: var(--c); transform-origin: left; transition: transform 300ms var(--ease-out); }
+.ntablero { text-align: center; }
+.noir { padding: 12px 28px; border: 3px solid var(--c); border-radius: 99px; background: var(--papel); font: 800 1.8rem var(--display); }
+.nopciones { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
+.nopciones button { min-height: 140px; border: 3px solid var(--linea); border-radius: 28px; background: var(--papel); }
+.nopciones .ndib { font-size: 4.5rem; }
+.ntablero button.bien { border-color: #34D399; background: #123328; }
+.ntablero button.mal { border-color: var(--rojo); opacity: 0.55; }
+.naviso { min-height: 1.6em; margin-top: 14px; font-weight: 700; }
+.ncartas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.ncartas button { min-height: 110px; border: 3px solid var(--linea); border-radius: 20px; background: var(--papel); font-size: 2rem; overflow-wrap: anywhere; }
+.ncartas button.abierta { border-color: var(--c); animation: nentra 300ms var(--ease-out); }
+.ncartas b { font-size: clamp(1rem, 3.6vw, 1.4rem); }
+.nes-palabra { font-size: 1.3rem; }
+.nhuecos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 18px 0; }
+.nhuecos span { width: 44px; height: 56px; border-bottom: 5px solid var(--c); font: 800 2.2rem/56px var(--display); }
+.nletras { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.nletras button { width: 58px; height: 62px; border: 3px solid var(--linea); border-radius: 18px; background: var(--papel); font: 800 1.9rem var(--display); }
+.nletras button:disabled { opacity: 0.2; }
+.ngrande { font: 800 2.6rem var(--display); }
+.nnota { margin-top: 14px; font-size: 0.85rem; color: var(--gris); }
+.npremio { padding: 24px 12px; }
+.nganadas .nestrellas { font-size: 3rem; }
+.temblor { animation: ntiembla 350ms ease; }
+
+@keyframes nflota { 50% { translate: 0 -8px; } }
+@keyframes nentra { from { opacity: 0; scale: 0.4; translate: 0 24px; } }
+@keyframes ntiembla { 25% { translate: -8px 0; } 75% { translate: 8px 0; } }
+
+@media (max-width: 520px) {
+  .nisla { width: 150px; }
+  .nisla b { font-size: 0.82rem; }
+  .nadorno { display: none; }
+  .ncartas { grid-template-columns: repeat(3, 1fr); }
+  .ncab { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ninos *, .ninos { animation: none !important; transition: none !important; }
+}

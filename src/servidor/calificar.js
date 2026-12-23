@@ -1,5 +1,6 @@
 // Calificación de un intento: pruebas reales, rúbrica local y, si hay clave, la opinión de Claude.
-const { API_KEY, MODEL } = require('./config');
+const { API_KEY } = require('./config');
+const { pedirJson } = require('./claude');
 const { langOf } = require('./catalogo');
 const { runTests, hasTests } = require('../ejecutores/runner');
 const { PASS, aplicarRubrica, notaDe } = require('./rubrica');
@@ -34,16 +35,7 @@ Criterios: corrección (50%), claridad e idioma del lenguaje (25%), manejo de ca
 Aceptas soluciones distintas a la de referencia si son correctas. Sé específico y breve (máximo 4 elementos por lista).
 Escribe en español. NO reveles ni copies la solución de referencia en tu respuesta.`;
   const user = `RETO: ${c.title}\n${c.brief}\n\nSOLUCIÓN DE REFERENCIA (confidencial):\n${c.solution}\n\nRESPUESTA DEL ESTUDIANTE:\n${code}${resumenPruebas(run)}`;
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: MODEL, max_tokens: 4000, system, messages: [{ role: 'user', content: user }] }),
-    signal: AbortSignal.timeout(45000),
-  });
-  if (!res.ok) throw new Error(`API ${res.status}`);
-  const data = await res.json();
-  const text = data.content?.find((b) => b.type === 'text')?.text || '';
-  const json = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+  const json = await pedirJson(system, user);
   const score = Math.max(1, Math.min(10, Math.round(Number(json.score))));
   if (!Number.isFinite(score)) throw new Error('nota inválida');
   const arr = (x) => (Array.isArray(x) ? x.map(String).slice(0, 5) : []);

@@ -13,7 +13,7 @@ if (Test-Path $envFile) {
   $m = Select-String -Path $envFile -Pattern '^\s*PORT\s*=\s*["'']?(\d+)["'']?\s*$' | Select-Object -First 1
   if ($m) { $puerto = [int]$m.Matches[0].Groups[1].Value }
 }
-$url = "http://localhost:$puerto/"
+$url = "http://localhost:$puerto/?origen=escritorio"
 
 function Aviso($texto) {
   Add-Type -AssemblyName PresentationFramework
@@ -34,6 +34,23 @@ function EsNuestra {
   } catch { return $true } # si Windows no deja comprobarlo, no se bloquea el arranque
 }
 
+# El servidor lee el código al arrancar. Si algún .js o lección es más nuevo que el proceso, está ejecutando una versión anterior.
+# Solo se cierra si Windows confirma que es node con el server.js de Forja; ante la duda, se deja como está.
+function CerrarSiEsAntigua {
+  try {
+    $id = (Get-NetTCPConnection -LocalPort $puerto -State Listen -ErrorAction Stop | Select-Object -First 1).OwningProcess
+    $proc = Get-CimInstance Win32_Process -Filter "ProcessId = $id" -ErrorAction Stop
+    if ($proc.ExecutablePath -notmatch '\\node\.exe$' -or $proc.CommandLine -notmatch 'src[\\/]servidor[\\/]server\.js') { return }
+    $nuevo = Get-ChildItem (Join-Path $raiz 'src'), (Join-Path $raiz 'public') -Recurse -File -Include *.js, *.md, *.py |
+      Where-Object { $_.LastWriteTime -le (Get-Date) } | # una fecha futura reiniciaría siempre
+      Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if ($nuevo.LastWriteTime -le $proc.CreationDate) { return }
+    Stop-Process -Id $id -Force -ErrorAction Stop
+    Wait-Process -Id $id -Timeout 5 -ErrorAction SilentlyContinue
+  } catch { } # si no se puede comprobar o cerrar, se abre la que hay
+}
+
+if (Encendida) { CerrarSiEsAntigua }
 if (Encendida) {
   if (-not (EsNuestra)) { Aviso "Otro programa está usando el puerto $puerto. Ciérralo, o cambia PORT en el archivo .env de Forja."; exit 1 }
 } else {
