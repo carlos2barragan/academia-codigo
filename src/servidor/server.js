@@ -12,6 +12,7 @@ const GUIDE = require('../contenido/lecciones/guide');
 const { RECORRIDO } = require('../contenido/retos/recorrido');
 const progreso = require('./progreso');
 const ninos = require('./ninos');
+const aventura = require('./aventura');
 const { grade } = require('./calificar');
 const entrevistas = require('./entrevistas');
 const perfilLaboral = require('./perfil_laboral');
@@ -130,15 +131,15 @@ async function probar(res, usuario, { id, code }) {
   try { return send(res, 200, await ejecutar(code, c.ejemplos || [])); } finally { ejecuciones.soltar(usuario); }
 }
 
-// Partida de un minijuego de niños: guarda estrellas y palabras para repasar.
-async function partida(res, usuario, cuerpo) {
+// Partida de un minijuego (inglés para niños o aventura del código): guarda estrellas y lo que toca repasar.
+async function partida(res, usuario, cuerpo, mapa = ninos) {
   const db = readDb(usuario);
   progreso.ensureDaily(db); // antes de anotar: las misiones de hoy no cambian por lo que se acaba de jugar
-  const estrellas = ninos.anotar(db, cuerpo);
+  const estrellas = mapa.anotar(db, cuerpo);
   if (estrellas === null) return send(res, 400, { error: 'Datos inválidos' });
-  progreso.markActivity(db, cuerpo.mundo === 'repaso' ? 'repaso-palabras' : null);
+  progreso.markActivity(db, mapa === ninos && cuerpo.mundo === 'repaso' ? 'repaso-palabras' : null);
   writeDb(usuario, db);
-  return send(res, 200, { estrellas, ...ninos.vista(db) });
+  return send(res, 200, { estrellas, ...mapa.vista(db) });
 }
 
 async function corregir(res, usuario, { id, code }) {
@@ -355,6 +356,8 @@ async function manejar(req, res) {
 
     if (url.pathname === '/api/ninos') return send(res, 200, ninos.vista(readDb(usuario)));
     if (url.pathname === '/api/ninos/partida' && req.method === 'POST') return await partida(res, usuario, await readBody(req, res));
+    if (url.pathname === '/api/aventura') return send(res, 200, aventura.vista(readDb(usuario)));
+    if (url.pathname === '/api/aventura/partida' && req.method === 'POST') return await partida(res, usuario, await readBody(req, res), aventura);
 
     if (url.pathname === '/api/entrevistas') return send(res, 200, entrevistas.vista(readDb(usuario), Boolean(API_KEY)));
     const en = req.method === 'POST' && url.pathname.match(/^\/api\/entrevistas\/([a-z]+)$/);
