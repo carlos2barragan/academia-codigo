@@ -260,7 +260,7 @@ function pasoEntrevista(res, usuario, paso, cuerpo) {
 }
 
 // Respuesta a una pregunta de opción del simulacro: se guarda para el progreso por tema.
-const TEMA_PREGUNTA = { Algoritmos: 'algoritmos', 'Estructuras de datos': 'algoritmos', SQL: 'datos', NoSQL: 'datos', 'Diseño de API': 'apis', Git: 'git', Pruebas: 'git', Docker: 'nube', Nube: 'nube', JavaScript: 'web', Python: 'algoritmos', 'Depuración': 'produccion' };
+const TEMA_PREGUNTA = { Algoritmos: 'algoritmos', 'Estructuras de datos': 'algoritmos', SQL: 'datos', NoSQL: 'datos', 'Diseño de API': 'apis', Git: 'git', Pruebas: 'git', Docker: 'nube', Nube: 'nube', JavaScript: 'web', Python: 'algoritmos', 'Depuración': 'produccion', Agilidad: 'agil' };
 function anotarPregunta(res, usuario, { titulo, indice }) {
   const r = PREGUNTAS.find((x) => x.titulo === titulo);
   if (!r || !Number.isInteger(indice) || !(indice in r.opciones)) return send(res, 400, { error: 'Datos inválidos' });

@@ -11,8 +11,8 @@ const turnos = CASOS.flatMap((c) => c.turnos.map((t) => ({ c, t, clave: `${c.id}
 const hablados = turnos.filter(({ t }) => t.tipo !== 'codigo');
 const conCodigo = turnos.filter(({ t }) => t.tipo === 'codigo');
 
-test('hay casos de los 14 temas y de los 6 modos, sin ids repetidos', () => {
-  assert.equal(Object.keys(TEMAS).length, 14);
+test('hay casos de los 15 temas y de los 6 modos, sin ids repetidos', () => {
+  assert.equal(Object.keys(TEMAS).length, 15);
   for (const tema of Object.keys(TEMAS)) assert.ok(CASOS.some((c) => c.tema === tema), tema);
   for (const [id, m] of Object.entries(MODOS)) {
     for (const nivel of [0, 1, 2]) assert.ok(CASOS.some((c) => c.modos.includes(m.pide) && c.turnos.some((t) => t.desde <= nivel)), `${id} nivel ${nivel}`);

@@ -1,5 +1,5 @@
 // Catálogo de casos de entrevista, con sus temas, modos y lecciones de apoyo.
-const CASOS = [...require('./sistemas'), ...require('./web'), ...require('./plataforma'), ...require('./producto'), ...require('./operacion'), ...require('./ingles'), ...require('./codigo')];
+const CASOS = [...require('./sistemas'), ...require('./web'), ...require('./plataforma'), ...require('./producto'), ...require('./operacion'), ...require('./agil'), ...require('./ingles'), ...require('./codigo')];
 
 const TEMAS = {
   web: { nombre: 'Backend y frontend', lecciones: ['l-front-async', 'l-backend'] },
@@ -15,6 +15,7 @@ const TEMAS = {
   git: { nombre: 'Git y CI/CD', lecciones: ['l-git-deshacer', 'l-git-flujo'] },
   produccion: { nombre: 'Errores en producción', lecciones: ['l-sen-produccion', 'l-depurar'] },
   diseno: { nombre: 'Diseño de sistemas', lecciones: ['l-sen-sistemas', 'l-arq-escalar'] },
+  agil: { nombre: 'Metodologías ágiles', lecciones: ['l-agil', 'l-sen-liderazgo'] },
   ingles: { nombre: 'Entrevista técnica en inglés', lecciones: ['l-en-entrevista-1', 'l-en-entrevista-2'] },
 };
 
