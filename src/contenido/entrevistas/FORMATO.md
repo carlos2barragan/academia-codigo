@@ -1,6 +1,6 @@
 # Cómo añadir un caso de entrevista
 
-Un caso es una historia con uno o más turnos (preguntas). Añádelo al archivo de su área (`sistemas.js`, `web.js`, `plataforma.js`, `ingles.js` o `codigo.js`). `index.js` los reúne con sus temas y modos.
+Un caso es una historia con uno o más turnos (preguntas). Añádelo al archivo de su área (`sistemas.js`, `web.js`, `plataforma.js`, `producto.js`, `operacion.js`, `ingles.js` o `codigo.js`). `index.js` los reúne con sus temas y modos.
 
 ## Un turno de texto
 

@@ -215,3 +215,21 @@ test('el código sin tocar o que falla el caso principal no puntúa por pruebas 
   const t = turnoDe('dep-descuento', CASOS.find((c) => c.id === 'dep-descuento').turnos[0].id);
   assert.equal(m.evaluarCodigo(parcial, t, `${t.inicial}\n`).puntaje, 0);
 });
+
+test('entiende respuestas sencillas y en condicional, y no premia las que esquivan el problema', () => {
+  const puntos = (caso, turno, texto) => evalua(caso, turno, texto).puntaje;
+  assert.equal(puntos('borrado-sin-where', 'recuperar', 'Pararía la tienda y avisaría. Luego cogería la copia de anoche para volver a poner las direcciones'), 100);
+  assert.equal(puntos('una-maquina', 'clave-publica', 'Cambiaría la clave ya mismo y miraría si alguien la usó'), 100);
+  assert.equal(puntos('informe-gigante', 'memoria', 'Está cogiendo demasiados datos de golpe. Los sacaría por partes'), 100);
+  assert.equal(puntos('en-api', 'protect', 'The order is not theirs. I would make sure they only see their orders'), 100);
+  assert.equal(puntos('tabla-congelada', 'donde', 'Reiniciaría todo y compraría un servidor más potente'), 0);
+});
+
+test('cada tema tiene al menos tres casos y todos los temas de cada modo se pueden empezar en junior', () => {
+  const { TEMAS, MODOS } = require('../src/contenido/entrevistas');
+  for (const t of Object.keys(TEMAS)) assert.ok(CASOS.filter((c) => c.tema === t).length >= 3, t);
+  for (const [modo, { pide }] of Object.entries(MODOS)) for (const t of Object.keys(TEMAS)) {
+    const casos = CASOS.filter((c) => c.tema === t && c.modos.includes(pide));
+    if (casos.length) assert.ok(casos.some((c) => c.turnos.some((x) => x.desde === 0)), `${modo} ${t}`);
+  }
+});

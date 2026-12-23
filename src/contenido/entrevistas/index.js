@@ -1,5 +1,5 @@
 // Catálogo de casos de entrevista, con sus temas, modos y lecciones de apoyo.
-const CASOS = [...require('./sistemas'), ...require('./web'), ...require('./plataforma'), ...require('./ingles'), ...require('./codigo')];
+const CASOS = [...require('./sistemas'), ...require('./web'), ...require('./plataforma'), ...require('./producto'), ...require('./operacion'), ...require('./ingles'), ...require('./codigo')];
 
 const TEMAS = {
   web: { nombre: 'Backend y frontend', lecciones: ['l-front-async', 'l-backend'] },
