@@ -1,5 +1,5 @@
 // Entrevistas técnicas en inglés. Las preguntas y las respuestas modelo van en inglés; la explicación, en español.
-const { idea, error, rama, J, I, S } = require('./formato');
+const { idea, error, rama, turno, J, I, S } = require('./formato');
 
 module.exports = [
   {
@@ -134,6 +134,105 @@ module.exports = [
         analogia: 'Si todos piden la misma foto, imprimes copias y las repartes; no haces cola ante el original.',
         decir: '"Let me do the math first. The real problem is bandwidth and cost, so I would use a CDN and set limits."',
       },
+    ],
+  },
+  {
+    id: 'en-project', tema: 'ingles', idioma: 'en', titulo: 'Tell me about a project', modos: ['charla', 'ingles'],
+    contexto: 'First interview with the hiring manager. They want to understand what you really did.',
+    turnos: [
+      turno('star', J, 'Tell me about a technical problem you solved recently. What was the situation and what did you do?', [
+        idea('situation', J, 'logica', 'Dar el contexto en una o dos frases', 'project|application|app\\b|system|team|website|company|course', 'i was working|we had|there was|we were', 'Quien escucha no conoce tu proyecto. Una frase basta: "I was working on…"', 'Give me the context in one sentence: what was the project and who used it?'),
+        idea('action', J, 'problemas', 'Decir lo que hiciste tú', 'i (?:found|fixed|built|wrote|added|designed|measured|debugged|implemented|created|changed|decided|investigated|used|moved)', 'my (?:part|job|role|task)|i (?:made|did|started|tried|checked|looked)', 'Si solo dices "we", no saben qué aportaste. Usa "I" para tus acciones.', 'You said "we". Which part did you do yourself?'),
+        idea('result', I, 'criterio', 'Cerrar con un resultado, mejor con un número', 'result|reduced|improved|faster|dropped|from .{1,30} to|percent|%|seconds', 'in the end|now it|after that|it worked|less|better', 'Un número convierte una anécdota en una prueba: "from 5 seconds to 300 milliseconds".', 'How did you know the problem was really solved?'),
+        idea('learned', S, 'criterio', 'Decir qué aprendiste', 'learn(?:ed|t)|lesson|next time|differently|since then', 'now i (?:always|know)|i would', 'Muestra que mejoras con la experiencia. Es una frase de cierre excelente.', 'What would you do differently if you had to do it again?'),
+      ], {
+        errores: [error('nothing', "i (?:don't|do not|haven't|have not) (?:have|solved|done) (?:any|anything)", 'Un proyecto de estudio también vale: "In a personal project, I…"')],
+        pistas: ['Estructura: situation, task, action, result.', 'Empieza así: "I was working on… and we had a problem with…"', 'Termina con un número: "It went from… to…"'],
+        respuesta: 'I was working on an online store as part of a small team. The orders page took five seconds to load. I measured each step and found that it made one query per order. I fixed it with a single query. As a result, the page went from five seconds to 300 milliseconds. I learned to measure before changing anything.',
+        porque: 'Sigue situación, acción y resultado. Usa «I» para lo propio y acaba con un dato y un aprendizaje.',
+        alternativas: [['"We used React, Node, Docker, Redis…"', 'Es una lista de herramientas: no cuenta ningún problema ni tu papel.'], ['Contar todos los detalles', 'Pasados dos minutos, dejan de escuchar.']],
+        ejemplo: 'Useful phrases: "I was responsible for…", "The main challenge was…", "As a result…"', analogia: 'El tráiler de una película: contexto, conflicto y final, en dos minutos.',
+        decir: '"The situation was…, I did…, and as a result… What I learned is…"',
+      }),
+      turno('weakness', J, 'What is something you are not good at yet, and what are you doing about it?', [
+        idea('real', J, 'criterio', 'Nombrar una limitación real', 'struggle|not (?:very |so )?(?:good|confident|comfortable|strong)|weak|difficult|hard for me|lack|experience with', "i (?:don't|do not) (?:know|have) (?:much|enough|a lot)|i am (?:slow|new|bad)|i need to|still learning", 'Decir "I am a perfectionist" suena a evasiva. Una limitación concreta genera confianza.', 'Can you give me a concrete example of when that was a problem?'),
+        idea('plan', J, 'problemas', 'Contar qué haces para mejorar', 'practi[cs]|course|study|studying|reading|training|working on|building|every (?:day|week)|feedback', 'i am (?:learning|trying|doing)|i try|i started|i ask', 'La segunda mitad de la pregunta es la importante: muestra iniciativa.', 'What did you do last week to improve it?'),
+        idea('evidence', I, 'logica', 'Aportar una señal de avance', 'last (?:week|month)|already|now i can|recently|since|so far|for example|progress', 'it is better|i can now|i finished|better than', 'Un pequeño avance prueba que el plan existe.', 'How do you know you are getting better?'),
+      ], {
+        errores: [error('cliche', "(?:i am|i'm) (?:a|too much of a) perfectionist|work too (?:hard|much)", 'Es un tópico y no dice nada. Elige algo concreto que estés mejorando.')],
+        pistas: ['Elige algo real, pero que no sea imprescindible para el puesto.', 'Une las dos partes con "so": "…, so I am…"', 'Añade un avance: "Last month I…"'],
+        respuesta: 'I am not very confident with cloud infrastructure yet, because my projects were small. So I am studying AWS every week and building a small project on it. For example, last month I deployed an API with a database and automatic backups. I still ask for feedback on security, but now I can work without step-by-step guides.',
+        porque: 'Es sincera y concreta, y dedica más tiempo al plan que a la debilidad.',
+        alternativas: [['"I have no weaknesses."', 'Suena a falta de autocrítica.'], ['Confesar algo esencial para el puesto, sin plan', 'Siembra una duda y no la resuelves.']],
+        ejemplo: 'Pattern: "I am not … yet, so I am …ing. For example, last month I …"', analogia: 'Un mapa: dónde estás, a dónde vas y cuánto has avanzado.',
+        decir: '"I am not very confident with … yet, so I am working on it every week."',
+      }),
+    ],
+  },
+  {
+    id: 'en-api', tema: 'ingles', idioma: 'en', titulo: 'Changing a public API', modos: ['charla', 'ingles', 'arquitectura'],
+    contexto: 'Technical round. Your API is used by three mobile apps that you do not control.',
+    turnos: [
+      turno('breaking', J, 'You want to rename the field "name" to "full_name" in a response. Is that safe? How would you do it?', [
+        idea('breaks', J, 'logica', 'Ver que rompe a los clientes actuales', 'break(?:s|ing)?|backwards?.compatib|not safe|depend|crash', 'stop working|old apps?|still use|apps? (?:use|expect|need)', 'Las aplicaciones instaladas siguen leyendo "name". "Breaking change" es el término exacto.', 'A user has not updated the app for a year. What does the app do when "name" disappears?'),
+        idea('both', J, 'tecnico', 'Añadir el campo nuevo y mantener el antiguo', 'both|add (?:the )?(?:new|full_name)|keep (?:the )?(?:old|name)|version|v2', 'at the same time|leave the old|two (?:fields|names)', 'Añadir no rompe; quitar sí. Ambos campos conviven un tiempo.', 'How could old and new apps work at the same time?'),
+        idea('deprecate', I, 'problemas', 'Avisar y medir antes de retirar', 'deprecat|announce|notify|monitor|measure|usage|deadline|document', 'tell (?:the|them|other)|let them know|check (?:who|if)|nobody uses', 'Solo puedes quitarlo cuando sabes que nadie lo usa.', 'When would it be safe to remove the old field? How would you know?'),
+        idea('worth', S, 'criterio', 'Preguntarse si merece la pena', 'worth|really need|benefit|cost|why (?:do )?we', 'is it necessary|leave it|not important', 'A veces la mejor respuesta es no cambiarlo.', 'What do we gain with this change, and is it worth it?'),
+      ], {
+        errores: [error('force', '(?:force|make) (?:all |the )?(?:users|apps|them|everyone) (?:to )?update', 'No controlas esas aplicaciones, y forzar la actualización expulsa a usuarios.')],
+        pistas: ['Vocabulario: breaking change, backward compatible, deprecate.', '¿Añadir un campo rompe algo? ¿Y quitarlo?', 'Conectores: "First, I would… Meanwhile… Once…"'],
+        respuesta: 'It is not safe, because it is a breaking change: old apps still expect "name". First, I would add "full_name" and keep the old field, so both work at the same time. Then I would deprecate "name", notify the teams and monitor its usage. I would remove it only when nobody uses it. I would also ask if the change is worth the cost.',
+        porque: 'Nombra el riesgo, propone un camino sin cortes y cuestiona si hace falta.',
+        alternativas: [['"I would just rename it and tell the teams."', 'Las versiones ya instaladas no se actualizan con un aviso.'], ['"I would create a v2 of everything."', 'Mantener dos versiones completas por un campo es mucho coste.']],
+        ejemplo: '{ "name": "Ana Ruiz", "full_name": "Ana Ruiz" }', analogia: 'Cambias de número de teléfono y mantienes los dos un tiempo.',
+        decir: '"That would be a breaking change, so I would add the new field, deprecate the old one and measure usage."',
+      }),
+      turno('protect', J, 'Any logged-in user can call GET /orders/123, even if order 123 belongs to someone else. What is wrong, and how do you explain the fix?', [
+        idea('authz', J, 'logica', 'Distinguir autenticación de autorización', 'authori[sz]ation|authenticat|permission|access control|idor', 'who (?:you are|they are|is)|allowed to|belongs? to|the owner|not (?:theirs|his|her|their)', 'Authentication: who you are. Authorization: what you may do. Confundirlas es un error muy común.', 'We know who the user is. What question are we not asking?'),
+        idea('check', J, 'tecnico', 'Comprobar el dueño en el servidor', 'check (?:the |that |if )?(?:owner|user|order)|user_?id|owner|filter|server|backend|where', 'compare|only (?:show|return|see) (?:their|his|your)|make sure', 'La comprobación va en la consulta: WHERE id = 123 AND user_id = el de la sesión.', 'Where exactly would you put that check, and why not in the app?'),
+        idea('others', I, 'problemas', 'Buscar el mismo fallo en otras rutas y probarlo', 'other (?:endpoints|routes|resources)|tests?\\b|audit|review|middleware|everywhere', 'same (?:problem|mistake)|more places|look for', 'Si falta en una ruta, seguramente falta en más.', 'How would you make sure that no other endpoint has the same problem?'),
+      ], {
+        errores: [error('uuid', '(?:just |only )?(?:use|using) (?:a )?(?:uuid|random id)s?(?: is enough| and that)', 'Un ID difícil de adivinar ayuda, pero no sustituye la comprobación del dueño.')],
+        pistas: ['Dos palabras parecidas: authentication y authorization.', '¿Con qué dato de la sesión compararías el pedido?', '¿Será la única ruta con ese fallo?'],
+        respuesta: 'The API checks authentication but not authorization: we know who the user is, but not if the order belongs to them. I would check the owner on the server, by filtering with the user id from the session, and return 404 if it does not match. Then I would review other endpoints and add tests for this case.',
+        porque: 'Usa los dos términos con precisión y no se queda en una sola ruta.',
+        alternativas: [['"I would hide the button in the app."', 'Cualquiera puede llamar a la API sin la aplicación.'], ['"I would use random IDs."', 'Un enlace compartido sigue enseñando el pedido.']],
+        ejemplo: 'SELECT * FROM orders WHERE id = 123 AND user_id = :current_user', analogia: 'La llave del hotel abre tu habitación, no todas.',
+        decir: '"Authentication tells us who you are; authorization tells us what you can access. The second check is missing."',
+      }),
+    ],
+  },
+  {
+    id: 'en-incident', tema: 'ingles', idioma: 'en', titulo: 'Updating the team during an incident', modos: ['charla', 'ingles', 'depuracion'],
+    contexto: 'You are on call. Users cannot log in since 10:05. It is now 10:20 and you do not know the cause yet.',
+    turnos: [
+      turno('update', J, 'Write the message you would send to the whole company right now.', [
+        idea('impact', J, 'logica', 'Decir qué pasa y a quién afecta', 'log ?in|sign in|users|customers|affected|outage|down\\b', 'people (?:can not|cannot|can\'t)|not working', 'Lo primero que quieren saber es el efecto, no la causa.', 'Who is affected, and what exactly can they not do?'),
+        idea('honest', J, 'criterio', 'Reconocer que aún no conoces la causa', "investigat|root cause|not know|don't know|unknown|looking into|still", 'we are (?:checking|working)|not sure|trying to find', 'Inventar una causa obliga a desmentirla. "We are still investigating" es profesional.', 'Your manager asks for the cause and you do not have it. What do you say?'),
+        idea('next', J, 'problemas', 'Decir cuándo será la próxima actualización', 'next update|update (?:at|in|you)|minutes|within|by 1\\d|10:[345]', 'i will (?:write|tell|send|let)|again (?:at|in)|soon', 'Con una hora fija, la gente deja de preguntarte y puedes trabajar.', 'How do you avoid thirty people asking you for news?'),
+        idea('workaround', I, 'criterio', 'Ofrecer una alternativa si existe', 'workaround|meanwhile|in the meantime|already logged|do not log out|status page|avoid', 'for now|you can (?:still )?use|please (?:do not|don\'t|wait)', 'Quien ya tiene la sesión abierta puede seguir trabajando si no la cierra.', 'What can people do while you fix it?'),
+      ], {
+        errores: [error('blame', '(?:the )?(?:database|backend|frontend|other|security) team (?:broke|did|caused)|fault of', 'En un incidente no se señala a personas ni equipos: se informa y se resuelve.')],
+        pistas: ['Orden: qué pasa, qué hacemos, cuándo vuelvo a informar.', '"We are investigating" describe lo que ocurre ahora mismo.', 'Pon horas concretas, no "soon".'],
+        respuesta: 'Since 10:05, users cannot log in to the web or the mobile app. We are investigating and do not know the root cause yet. In the meantime, if you are already logged in, please do not log out. The next update will be at 10:40, or earlier if we have news.',
+        porque: 'Cuatro frases: efecto, situación, alternativa y próxima hora.',
+        alternativas: [['"There is a problem with Redis TTLs."', 'La mayoría no sabe qué significa ni qué debe hacer.'], ['Esperar a tener la causa', 'El silencio hace que todos pregunten a la vez.']],
+        ejemplo: 'Template: "Since [time], [who] cannot [what]. We are [action]. Next update at [time]."', analogia: 'El piloto que avisa de turbulencias: breve, sereno y con el siguiente paso.',
+        decir: '"I communicate early: impact, what we are doing and when the next update will be."',
+      }),
+      turno('estimate', J, 'It is fixed. Your manager asks: "How long will it take to make sure this never happens again?" How do you answer?', [
+        idea('clarify', J, 'criterio', 'Matizar el «nunca» sin sonar negativo', "never|guarantee|promise|can't be sure|cannot be sure|reduce the (?:risk|chance)|less likely", 'not possible to|make it (?:rare|harder)|no one can', 'Nadie puede garantizar "never". Ofrece reducir el riesgo y detectarlo antes.', 'Can you really promise "never"? What can you promise instead?'),
+        idea('steps', J, 'problemas', 'Dividir en pasos concretos', 'first|then|alert|monitor|tests?\\b|step|short.?term|long.?term|automat', 'one thing|small(?:er)? (?:tasks|parts)|start with', 'Una acción pequeña hoy vale más que un gran plan sin fecha.', 'What is the first thing you would do, and when would it be ready?'),
+        idea('range', I, 'logica', 'Dar un rango y explicar de qué depende', 'between|about|around|roughly|depends?|days|weeks?|estimate|assum', 'more or less|maybe (?:two|three|a)|if (?:we|the)', 'Un rango con supuestos es más útil que un número exacto que no se cumplirá.', 'What would make your estimate longer?'),
+      ], {
+        errores: [error('sure', '(?:it will|this will|that will) never happen again', 'No puedes garantizarlo. Si vuelve a pasar, pierdes credibilidad.')],
+        pistas: ['Responde a la preocupación, no solo a la pregunta.', 'Separa: "this week" y "this month".', 'Expresiones útiles: "roughly", "it depends on", "between two and three days".'],
+        respuesta: 'I cannot promise that it will not come back, but we can reduce the risk. First, I would add an alert and a test for this case, which takes about one day. Then we need to change how we renew the certificates, and that is between one and two weeks. It depends on the platform team, so I will confirm the estimate on Friday.',
+        porque: 'Es honesta sobre lo que no puede garantizar y concreta sobre lo que sí hará.',
+        alternativas: [['"Two days."', 'Suena bien, pero no dice qué incluye ni qué supones.'], ['"It is impossible to know."', 'Es verdad a medias y deja a tu gerente sin nada con lo que decidir.']],
+        ejemplo: '"The alert: one day. The full fix: one to two weeks, depending on…"', analogia: 'Un médico no promete que no volverás a enfermar: te dice qué hacer para reducir el riesgo.',
+        decir: '"I cannot guarantee never, but I can reduce the risk: one day for the alert, one to two weeks for the full fix."',
+      }),
     ],
   },
 ];
