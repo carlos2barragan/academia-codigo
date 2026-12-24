@@ -10,6 +10,7 @@ const tracks = [
   { id: 'ing-vocab', part: 3, name: 'Vocabulario y expresiones', lang: 'inglés', color: '#FBBF24', levels: LV, blurb: 'Falsos amigos, phrasal verbs, collocations, preposiciones e idioms.' },
   { id: 'ing-trabajo', part: 3, name: 'Inglés para trabajar', lang: 'inglés', color: '#34D399', levels: LV, blurb: 'Presentarte, emails, entrevistas, reuniones y el inglés de programar.' },
   { id: 'ing-sonido', part: 3, name: 'Pronunciación, escucha y ortografía', lang: 'inglés', color: '#C084FC', levels: LV, blurb: 'Terminaciones -ed, rimas, acento de palabra, homófonos, reducciones y dictados para entrenar el oído.' },
+  { id: 'ing-manual', part: 3, name: 'El manual básico', lang: 'inglés', color: '#A3E635', levels: LV, blurb: 'Vocabulario, gramática esencial y frases para viajar, comer, comprar y pedir ayuda.' },
   { id: 'ing-tiempos', part: 3, name: 'Todos los tiempos verbales', lang: 'inglés', color: '#38BDF8', levels: LV, blurb: 'Presente, pasado, perfectos y futuros juntos: saber cuál toca y por qué.' },
   { id: 'ing-conversa', part: 3, name: 'Conversación de cada día', lang: 'inglés', color: '#FB923C', levels: LV, blurb: 'Saludar, pedir, opinar, quedar y salir de un apuro hablando.' },
   { id: 'ing-lectura', part: 3, name: 'Lectura y comprensión', lang: 'inglés', color: '#A78BFA', levels: LV, blurb: 'Entender textos, documentación, errores y correos sin traducir palabra por palabra.' },
@@ -24,6 +25,7 @@ const SEARCH = {
   'ing-vocab': ['dictionary.cambridge.org (ejemplos de uso)', 'ludwig.guru (frases reales)', 'English Vocabulary in Use (Cambridge)'],
   'ing-trabajo': ['learnenglish.britishcouncil.org: Business English', 'bbc.co.uk/learningenglish', 'grammarly.com/blog (escritura)'],
   'ing-sonido': ['youglish.com (oír la palabra en vídeos reales)', 'forvo.com', 'dictionary.cambridge.org (botón de audio UK/US)'],
+  'ing-manual': ['learnenglish.britishcouncil.org (nivel A1–A2)', 'dictionary.cambridge.org (botón de audio UK/US)', 'bbc.co.uk/learningenglish'],
   'ing-tiempos': ['learnenglish.britishcouncil.org: Grammar', 'English Grammar in Use (Raymond Murphy)', 'englishpage.com: Verb Tense Tutorial'],
   'ing-conversa': ['bbc.co.uk/learningenglish: 6 Minute English', 'youglish.com', 'dictionary.cambridge.org'],
   'ing-lectura': ['developer.mozilla.org (en inglés)', 'breakingnewsenglish.com', 'dictionary.cambridge.org'],
@@ -572,5 +574,6 @@ D('ing-sonido-9', 'ing-sonido', 3, 'Dictado: frases de trabajo', 'l-en-escuchar'
 // Módulos añadidos después: cada archivo recibe D y declara sus retos.
 require('./ingles_mas_a')(D);
 require('./ingles_mas_b')(D);
+require('./ingles_manual')(D);
 
 module.exports = { tracks, challenges, tests };

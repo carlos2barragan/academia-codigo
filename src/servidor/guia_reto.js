@@ -148,6 +148,11 @@ const INGLES = {
       'Después de do, does o did el verbo va en su forma base: "did you go", no "did you went".',
       'El sujeto siempre se escribe: "It is raining", nunca "Is raining".',
     ],
+    'ing-manual': [
+      'Hambre, sed, frío, prisa y edad van con to be: "I am hungry", no "I have hungry".',
+      'El adjetivo va delante del nombre y sin plural: "black shoes", no "shoes blacks".',
+      'Después de do, does o did el verbo va en su forma base: "Did you see it?", no "Did you saw it?".',
+    ],
     'ing-gram': [
       'Con yesterday, last week o ago no va present perfect: va pasado simple.',
       'Nunca pongas will en la parte del if: "If it rains, I will stay".',

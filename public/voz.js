@@ -138,6 +138,7 @@ const EN_INGLES = new Set([
   'which while white who who\'s whose why wide will win window windy winner wipe wishes with woke woman won won\'t word ',
   'work workaround worked working works world would woulda write writing written wrong wrote year years yes yesterday yet ',
   'you young your yours yourself zero zoe zones zoo ',
+  'bring broken daughter declare exit forgot four hurry hurt mice most ours reservation spoon success taken teen those tip wearing ',
 ].join('').split(' ').filter(Boolean));
 // Existen en los dos idiomas: solo cuentan como inglés si van pegadas a otra palabra en inglés.
 const AMBIGUAS = new Set('a he me no has on as come use son pie idea error favor plan bus link chat internet audio app email online sensible'.split(' '));

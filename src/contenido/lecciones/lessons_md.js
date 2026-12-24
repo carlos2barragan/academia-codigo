@@ -37,6 +37,7 @@ const grupos = [
   { id: 'infra', nombre: 'Infraestructura y despliegue', texto: 'Contenedores, automatización, CI/CD, Kubernetes y Terraform: llevar tu código a producción.' },
   { id: 'arqapi', nombre: 'Arquitectura y APIs: cuál usar y cuándo', texto: 'Monolito, capas, hexagonal, microservicios, eventos y serverless; REST, GraphQL, gRPC, WebSocket y colas, y cómo elegir sin seguir modas.' },
   { id: 'antojo', nombre: 'Gran proyecto: Antojo, una app de pedidos', texto: 'Una empresa que crece desde un script hasta una plataforma: en cada etapa aparece un problema nuevo y la arquitectura que lo resuelve.' },
+  { id: 'en-manual', nombre: 'Inglés: el manual básico', texto: 'Vocabulario, gramática esencial y frases para el día a día y los viajes, siguiendo el manual de Hanna Jaff Bosdet.' },
   { id: 'en-tiempos', nombre: 'Inglés: todos los tiempos verbales', texto: 'El mapa completo de los tiempos y cómo elegir.' },
   { id: 'en-conversa', nombre: 'Inglés: conversación de cada día', texto: 'Las frases que sostienen una conversación real.' },
   { id: 'en-lectura', nombre: 'Inglés: lectura y comprensión', texto: 'Estrategias para entender textos sin traducir todo.' },

@@ -1,6 +1,6 @@
 # Forja de código
 
-Academia de programación que corre en tu computadora como una app, con tu cuenta y tu racha diaria: retos con editor, pruebas reales, lecciones y una guía de experto. Incluye rutas de Python paso a paso, lógica, Git, Java, Python, estructuras de datos, Docker, la nube (AWS, Azure y Google Cloud), Kubernetes, Terraform, infraestructura, SQL, backend, IA y automatizaciones, agentes de IA y 9 proyectos para GitHub, además de una Parte 2 (Senior), una Parte 3 (Inglés, con módulos de tiempos verbales, conversación, lectura, escritura, palabras más usadas y entrevista) y una Parte 4 (Arquitectura y APIs, y el gran proyecto Antojo). Todos los retos tienen su video: una animación dentro de la app, hecha para Forja, sin archivos de video ni enlaces externos.
+Academia de programación que corre en tu computadora como una app, con tu cuenta y tu racha diaria: retos con editor, pruebas reales, lecciones y una guía de experto. Incluye rutas de Python paso a paso, lógica, Git, Java, Python, estructuras de datos, Docker, la nube (AWS, Azure y Google Cloud), Kubernetes, Terraform, infraestructura, SQL, backend, IA y automatizaciones, agentes de IA y 9 proyectos para GitHub, además de una Parte 2 (Senior), una Parte 3 (Inglés, con módulos de manual básico, tiempos verbales, conversación, lectura, escritura, palabras más usadas y entrevista) y una Parte 4 (Arquitectura y APIs, y el gran proyecto Antojo). Todos los retos tienen su video: una animación dentro de la app, hecha para Forja, sin archivos de video ni enlaces externos.
 
 El servidor no tiene dependencias de npm: solo necesitas Node.js para arrancarlo.
 
@@ -308,9 +308,11 @@ En cada reto, Tu siguiente paso usa la lista de comprobación y la corrección. 
 
 ## Inglés y arquitectura
 
-En **Inglés**, elige uno de los 18 videos animados. Cada video tiene cuatro frases. Puedes volver a una frase por su número, escucharla a velocidad lenta y ocultar la traducción. La voz depende del sintetizador del navegador. Si no está disponible, sigue los subtítulos. Desde una lección de inglés, **Ver video y jugar** abre su episodio.
+En **Inglés**, elige uno de los 27 videos animados. Cada video tiene cuatro frases. Puedes volver a una frase por su número, escucharla a velocidad lenta y ocultar la traducción. La voz depende del sintetizador del navegador. Si no está disponible, sigue los subtítulos. Desde una lección de inglés, **Ver video y jugar** abre su episodio.
 
 Practica esas frases en **Traduce**, **Ordena** y **Dictado**. El marcador de la partida cuenta aciertos al primer intento. Puedes consultar la solución y volver a practicar.
+
+El módulo **El manual básico** sigue los temas del "Manual básico para aprender inglés" de Hanna Jaff Bosdet: 9 lecciones (`80-en-manual-*.md`), 9 videos y 9 retos. Los textos y ejercicios están escritos para Forja y el PDF original no se incluye.
 
 En **Arquitectura**, empieza por el monolito modular. Sigue el pedido de dos cafés con **Siguiente paso** y **Anterior**. Compara después el mismo pedido por capas, con puertos y adaptadores, entre microservicios y mediante eventos. Intenta responder la pregunta de cada recorrido antes de abrir la solución.
 
