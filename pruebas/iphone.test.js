@@ -82,7 +82,8 @@ test('traer el progreso: solo acepta archivos de Forja y guarda el anterior', as
   for (const malo of ['', '[]', '{"a":1}', '{"forja":"progreso","progreso":{"attempts":{"web-1":3}}}']) await assert.rejects(app.forja.importar(malo), /no es un progreso de Forja/);
   const attempts = {};
   const hoy = new Date().toLocaleDateString('sv');
-  for (const progreso of [{ attempts, ninos: { palabras: { [PALABRA]: null } } }, { attempts: { 'pb-1': { best: '<b>1</b>', count: 1 } } }]) {
+  for (const progreso of [{ attempts, ninos: { palabras: { [PALABRA]: null } } }, { attempts: { 'pb-1': { best: '<b>1</b>', count: 1 } } },
+    { attempts: { 'pb-1': { best: 1, count: ['<b>1</b>'] } } }, { attempts: { 'pb-1': { best: 1, count: 1, last: { score: 5, tests: {} } } } }]) {
     await assert.rejects(app.forja.importar(JSON.stringify({ forja: 'progreso', progreso })), /dañado/);
     assert.equal((await app.pide('/api/state')).usuario, 'estudiante');
   }

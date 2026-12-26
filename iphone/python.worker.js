@@ -84,7 +84,7 @@ function salida() {
 
 // El código de un ejercicio no puede llegar al progreso guardado ni a la red. jsglobals vacío no basta (pyodide_js
 // llega a la base de datos por otro lado): cuando Python ya está cargado, se quitan del hilo esas funciones.
-const FUERA = ['indexedDB', 'caches', 'fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'BroadcastChannel', 'Worker', 'importScripts'];
+const FUERA = ['indexedDB', 'caches', 'fetch', 'XMLHttpRequest', 'WebSocket', 'WebSocketStream', 'WebTransport', 'EventSource', 'BroadcastChannel', 'Worker', 'importScripts'];
 function encerrar() {
   for (const nombre of FUERA) {
     for (let o = Object.getPrototypeOf(self); o; o = Object.getPrototypeOf(o)) delete o[nombre];

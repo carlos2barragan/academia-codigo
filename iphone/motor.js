@@ -51,8 +51,9 @@ window.fetch = (que, opciones) => {
 const esObjeto = (x) => Boolean(x) && typeof x === 'object' && !Array.isArray(x);
 const NUMEROS = new Set(['best', 'count', 'score', 'puntaje', 'primero', 'preguntas', 'max', 'pistas', 'racha']);
 // Los números tienen que ser números: la app los enseña tal cual.
-const numerosBien = (x) => typeof x !== 'object' || x === null || Object.entries(x).every(([k, v]) => (NUMEROS.has(k) && typeof v !== 'object' && v !== undefined ? Number.isFinite(v) : numerosBien(v)));
+const numerosBien = (x) => typeof x !== 'object' || x === null || Object.entries(x).every(([k, v]) => (NUMEROS.has(k) ? v === null || Number.isFinite(v) : numerosBien(v)));
 const dailyBien = (d) => esObjeto(d) && Array.isArray(d.items) && d.items.every(esObjeto) && Array.isArray(d.done);
+const intentoBien = (a) => esObjeto(a) && (!a.last || (esObjeto(a.last) && ['tests', 'bien', 'mejorar', 'aprender', 'buscar'].every((k) => !a.last[k] || Array.isArray(a.last[k]))));
 const NO_VALE = 'Ese archivo no es un progreso de Forja, o está dañado. Se llama «forja-progreso» y termina en .json.';
 
 const PAGINAS = ['/api/state', '/api/lessons', '/api/entrevistas', '/api/ninos', '/api/aventura'];
@@ -73,7 +74,7 @@ window.forjaMovil = {
     let a;
     try { a = JSON.parse(texto); } catch { a = null; }
     const db = a?.progreso;
-    if (!esObjeto(a) || a.forja !== 'progreso' || !esObjeto(db) || !esObjeto(db.attempts) || !Object.values(db.attempts).every(esObjeto) || !numerosBien(db)) throw new Error(NO_VALE);
+    if (!esObjeto(a) || a.forja !== 'progreso' || !esObjeto(db) || !esObjeto(db.attempts) || !Object.values(db.attempts).every(intentoBien) || !numerosBien(db)) throw new Error(NO_VALE);
     if (!dailyBien(db.daily)) delete db.daily; // las misiones de hoy se vuelven a elegir
     await poner({ usuario: typeof a.usuario === 'string' && /^[a-z0-9_-]{3,20}$/.test(a.usuario) ? a.usuario : 'estudiante', db });
   },

@@ -258,7 +258,7 @@ function trailHtml(t) {
     lastLevel = c.level;
     const badge = c.best ? `<span class="badge ${scoreClass(c.best)}">${esc(c.best)}/10</span>` : '';
     const why = c.lock === 'part' ? 'Se abre al terminar la Parte 1' : 'Supera el anterior para abrirlo';
-    const intentos = c.attempts ? `${c.attempts} intento${c.attempts > 1 ? 's' : ''}` : '¡Te toca!';
+    const intentos = c.attempts ? `${esc(c.attempts)} intento${c.attempts > 1 ? 's' : ''}` : '¡Te toca!';
     const zig = `style="--zig:${ZIG[i % ZIG.length]}"`;
     const body = c.status === 'locked'
       ? `<div class="fog" aria-disabled="true"><span class="stone">${lockIcon}</span><span><span class="t">${esc(c.title)}</span><span class="sr">. ${why}</span></span></div>`
@@ -806,7 +806,7 @@ async function route() {
     else home();
   } catch (e) {
     if (e instanceof SinSesion) authPage();
-    else main.innerHTML = `<div class="panel"><h2>No se pudo cargar</h2><p>${esc(e.message)}. Comprueba que Forja esté encendida: ábrela desde su acceso directo o con iniciar.bat.</p></div>`;
+    else main.innerHTML = `<div class="panel"><h2>No se pudo cargar</h2><p>${esc(e.message)}${window.forjaMovil ? '</p><p><a class="btn" href="#/iphone">Recuperar mi progreso</a>' : '. Comprueba que Forja esté encendida: ábrela desde su acceso directo o con iniciar.bat.'}</p></div>`;
   }
   window.scrollTo(0, 0);
   // Tras navegar, el lector de pantalla y el teclado empiezan en el contenido nuevo.
