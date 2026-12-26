@@ -100,7 +100,7 @@ function testsBlock(r) {
   if (r.runNote) return `<div class="runlog"><h3>No se ejecutó</h3><p>${esc(r.runNote)}</p></div>`;
   if (!r.tests) return '';
   const ok = r.tests.filter((t) => t.ok).length;
-  return `<div class="runlog"><h3>Pruebas: pasan ${ok} de ${r.tests.length}</h3><ul>${r.tests.map((t) => `<li class="${t.ok ? 'pass' : 'fail'}"><span aria-hidden="true">${t.ok ? '✓' : '✗'}</span><span class="sr">${t.ok ? 'Pasa: ' : 'Falla: '}</span>${esc(t.name)}</li>`).join('')}</ul></div>`;
+  return `<div class="runlog"><h3>Pruebas: pasan ${ok} de ${r.tests.length}</h3><ul>${r.tests.map((t) => `<li class="${t.ok ? 'pass' : 'fail'}"><span aria-hidden="true">${t.ok ? '✓' : '✗'}</span><span class="sr">${t.ok ? 'Pasa: ' : 'Falla: '}</span>${esc(t.name)}</li>`).join('')}</ul>${r.salida ? `<h3>Lo que se ve en la terminal</h3><pre>${esc(r.salida)}</pre>` : ''}</div>`;
 }
 
 function renderRank() {

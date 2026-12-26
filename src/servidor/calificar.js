@@ -62,6 +62,7 @@ async function grade(c, code) {
   result = result || gradeLocal(c, code, usable);
   if (usable?.tests) {
     result.tests = usable.tests;
+    if (usable.salida) result.salida = usable.salida; // lo que se vio en la terminal
     // Con pruebas reales, solo se aprueba cuando pasan todas.
     if (usable.tests.some((t) => !t.ok) && result.score >= PASS) {
       result.score = PASS - 1;
