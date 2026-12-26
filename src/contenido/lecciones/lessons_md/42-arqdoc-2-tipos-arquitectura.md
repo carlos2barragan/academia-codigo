@@ -156,6 +156,13 @@ No hay un servidor siempre encendido: escribes **funciones** que la nube ejecuta
 - **Ventajas**: pagas solo por lo que se ejecuta; escala solo.
 - **Problemas**: arranque en frío (la primera llamada tarda), límites de tiempo, y es más difícil de probar en tu PC.
 
+## Decide en un minuto
+La cafetería recibe pedidos por web y por móvil. El precio debe coincidir en ambas pantallas. ¿Qué pondrías en el servidor?
+
+El servidor consulta el menú y calcula el total. Los dos clientes comparten una sola regla y puedes cambiarla sin actualizar cada teléfono.
+
+Ahora hay que generar un informe al cierre. Una función programada puede hacerlo si termina dentro del límite de ejecución. Si el proceso tarda horas, considera un trabajo por lotes.
+
 ## Tabla para elegir
 | Necesitas... | Mira hacia... |
 | --- | --- |

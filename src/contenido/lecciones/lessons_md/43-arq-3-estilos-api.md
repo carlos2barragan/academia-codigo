@@ -19,6 +19,38 @@ clave:
 ## Una API es un contrato
 Es el acuerdo sobre **qué se puede pedir, cómo y qué se recibe**. Cambiarlo sin avisar rompe a quien lo usa.
 
+## Prueba un contrato en tres minutos
+La cafetería recibe pedidos en JSON. Exige un producto del menú y una cantidad entera de 1 a 10. El servidor calcula el total en pesos colombianos.
+
+### Paso 1. Predice la respuesta
+¿Qué devuelve cada solicitud si un café cuesta 4.000 pesos?
+
+~~~
+POST /pedidos
+{"producto":"cafe","cantidad":2}
+
+POST /pedidos
+{"producto":"cafe","cantidad":11}
+~~~
+
+### Paso 2. Compara el resultado
+~~~
+201 Created
+{"id":73,"totalCOP":8000}
+
+422 Unprocessable Content
+{"error":"CANTIDAD_INVALIDA","max":10}
+~~~
+
+El primer pedido se crea. El segundo falla porque excede el máximo. Comprueba también que solo se guardó un pedido.
+
+### Paso 3. Detecta el cambio incompatible
+Prueba la primera solicitud con dos versiones nuevas. Una exige el teléfono y otra permite omitirlo. ¿Cuál conserva el comportamiento anterior?
+
+La versión con teléfono opcional acepta el pedido original. Si lo vuelves obligatorio, la aplicación antigua deja de funcionar. Conserva esta solicitud como prueba de regresión.
+
+En OpenAPI documenta el cuerpo en requestBody y los resultados en responses. Marca los campos obligatorios en required dentro del esquema del objeto.
+
 ## REST bien diseñado
 Piensa en **recursos** (cosas) con dirección propia:
 
