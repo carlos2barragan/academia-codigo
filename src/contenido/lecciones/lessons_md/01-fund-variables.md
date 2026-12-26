@@ -12,11 +12,11 @@ objetivos:
 - Mezclar texto y variables con una f-string.
 clave:
 - Una variable se crea al asignarle un valor: nombre = valor. El = guarda, no compara.
-- Los tipos básicos son int, float, str, bool y None. Cada uno se comporta distinto.
+- None representa la ausencia de un valor. Su tipo es NoneType y se comprueba con is None.
 - "5" (texto) no es 5 (número). Convierte con int(), float() y str().
 - Usa print() para ver qué valor tiene una variable en cada momento.
 ---
-Los retos de Forja usan sobre todo **Python**, porque es el lenguaje más fácil para empezar. Todo lo que aprendas aquí también existe en Java, JavaScript y los demás lenguajes. Solo cambia la forma de escribirlo.
+Empezamos con **Python**. Vas a darle nombres a los datos y a predecir qué aparece en pantalla. En Java y JavaScript también encontrarás variables, aunque las reglas de tipos y conversiones cambian.
 
 ## Qué es un programa
 Un programa es una lista de instrucciones que el ordenador ejecuta **de arriba abajo, una línea cada vez**. No adivina lo que querías decir: hace exactamente lo que escribiste.
@@ -56,7 +56,17 @@ Lo que va después de `#` es un **comentario**: Python lo ignora. Sirve para exp
 | `float` | Números con decimales | `precio = 9.99` |
 | `str` | Texto (entre comillas) | `nombre = "Ana"` |
 | `bool` | Verdadero o falso | `activo = True` |
-| `None` | "Nada", ausencia de valor | `resultado = None` |
+| `NoneType` | "Nada", ausencia de valor | `resultado = None` |
+
+## ¿Cero o dato pendiente?
+Un marcador con `0` indica que el equipo todavía no anotó. Con `None` indicamos que aún no conocemos el resultado. Predice qué cambia al sustituir `0` por `None`.
+
+~~~
+puntos = 0
+print(puntos is None)  # False
+~~~
+
+Con `None` obtienes `True`. Una comprobación como `if not puntos` agruparía ambos casos y podría ocultar un marcador válido.
 
 Si quieres saber de qué tipo es algo, usa `type()`:
 

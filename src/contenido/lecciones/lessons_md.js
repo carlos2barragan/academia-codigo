@@ -26,7 +26,7 @@ const grupos = [
   { id: 'terminal', nombre: 'La terminal desde cero', texto: 'Moverte por carpetas, crear, buscar, unir comandos, dar permisos y escribir tus primeros scripts. En Linux, Mac, Git Bash y PowerShell.' },
   { id: 'sql', nombre: 'Bases de datos y SQL', texto: 'Preguntarle datos a una base de datos: filtrar, unir tablas y agrupar. Prepara los retos de la ruta SQL.' },
   { id: 'front', nombre: 'Frontend y Node: JavaScript, React y Express', texto: 'Lo que más piden las ofertas de desarrollo web: cómo funciona una web, JavaScript moderno, React, APIs con Node y Express, y qué más aprender para tu primer trabajo.' },
-  { id: 'java', nombre: 'Java', texto: 'Clases, colecciones, interfaces y concurrencia en el lenguaje más usado en backend empresarial.' },
+  { id: 'java', nombre: 'Java', texto: 'Clases, colecciones, interfaces y concurrencia con ejemplos de aplicaciones empresariales.' },
   { id: 'python', nombre: 'Python', texto: 'Procesar texto y datos, y las herramientas que hacen a Python elegante: decoradores, generadores y asyncio.' },
   { id: 'estructuras', nombre: 'Estructuras de datos y diseño', texto: 'Las piezas con las que se construye todo: pilas, cachés, grafos, y cómo pasar de un problema a un diseño.' },
   { id: 'diseno', nombre: 'Diseño de código: estructura, paradigmas y objetos', texto: 'Cómo ordenar un proyecto para no tener archivos regados, las formas de pensar el código (imperativo, funcional, objetos, eventos) y cómo crear y usar clases.' },
