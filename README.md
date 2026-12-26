@@ -1,6 +1,6 @@
 # Forja de código
 
-Academia de programación que corre en tu computadora como una app, con tu cuenta y tu racha diaria: retos con editor, pruebas reales, lecciones y una guía de experto. Incluye rutas de Python paso a paso, lógica, Git, Java, Python, estructuras de datos, Docker, la nube (AWS, Azure y Google Cloud), Kubernetes, Terraform, infraestructura, SQL, backend, IA y automatizaciones, agentes de IA y 9 proyectos para GitHub, además de una Parte 2 (Senior), una Parte 3 (Inglés, con módulos de manual básico, tiempos verbales, conversación, lectura, escritura, palabras más usadas y entrevista) y una Parte 4 (Arquitectura y APIs, y el gran proyecto Antojo). Todos los retos tienen su video: una animación dentro de la app, hecha para Forja, sin archivos de video ni enlaces externos.
+Academia de programación que corre en tu computadora como una app, con tu cuenta y tu racha diaria: retos con editor, pruebas reales, lecciones y una guía de experto. Incluye rutas de Python paso a paso, lógica, Git, Java, Python, estructuras de datos, Docker, la nube (AWS, Azure y Google Cloud), Kubernetes, Terraform, infraestructura, SQL, backend, IA y automatizaciones, agentes de IA y 9 proyectos para GitHub, además de una Parte 2 (Senior), una Parte 3 (Inglés, con módulos de manual básico, tiempos verbales, conversación, lectura, escritura, palabras más usadas y entrevista) y una Parte 4 (Arquitectura y APIs, y el gran proyecto Antojo) y una Parte 5 (HTML, CSS y landing pages, WordPress y Elementor, frameworks de Python y JavaScript, C# y .NET, y el oficio: APIs, pruebas, depuración, Scrum, Kanban y CI/CD). Todos los retos tienen su video: una animación dentro de la app, hecha para Forja, sin archivos de video ni enlaces externos.
 
 El servidor no tiene dependencias de npm: solo necesitas Node.js para arrancarlo.
 
@@ -64,6 +64,25 @@ En una pestaña de Edge o Chrome, si el navegador permite instalar la aplicació
 
 Pulsa el avatar o tu nombre para abrir **Ajustes**, **Mis notas**, **Guía de Forja** o **Cerrar sesión**. Puedes ampliar el texto y reducir las animaciones. Las preferencias se guardan por cuenta en este navegador. Pulsa Escape para cerrar el menú.
 
+### Forja en el iPhone
+
+Forja se puede usar desde el iPhone (o cualquier móvil) como una app, con la misma cuenta, racha y progreso. El móvil se conecta al ordenador por la red de casa, así que **el ordenador tiene que estar encendido**.
+
+1. Haz doble clic en **`Forja en el iPhone.bat`**. Si el cortafuegos de Windows no deja entrar al móvil, pide permiso para añadir una regla.
+2. Se abre una página con un **código QR**. Escanéalo con la cámara del iPhone, conectado a la misma Wi-Fi.
+3. En Safari, toca **Compartir → Añadir a pantalla de inicio**.
+4. Abre Forja desde ese icono y entra con tu cuenta de siempre.
+
+El código también está en **Tu nombre → Usar en el iPhone**. Para apagarlo, vuelve a abrir el `.bat` o usa el botón de esa página.
+
+En el móvil hay una barra inferior, una fila de teclas para programar encima del teclado, y las comillas y guiones que el iPhone cambia solo se corrigen.
+
+- **Seguridad:** está apagado hasta que lo actives, y solo escucha en la red donde lo activaste: en la Wi-Fi de un café se queda cerrado. Solo usa en direcciones privadas, hace falta una cuenta y desde el móvil no se pueden crear cuentas nuevas. La conexión es HTTP, sin cifrar: úsalo solo en tu red de casa.
+- **Límites:** el micrófono («Decirlo») no funciona, porque Safari exige HTTPS; escuchar sí. No funciona sin conexión con el ordenador.
+- **Si cambia la dirección** del ordenador, escanea otra vez el código o usa `http://NOMBRE-DEL-PC.local:3000`.
+
+No es una app de la App Store: eso exige un Mac y una cuenta de pago de Apple.
+
 ### Con la consola visible
 
 **En Windows**, haz doble clic en `iniciar.bat`. Arranca el servidor en una ventana de consola (útil para ver errores) y abre Forja en su ventana de app.
@@ -92,7 +111,7 @@ La primera vez, Forja te pide **crear una cuenta** (usuario y contraseña). Tu r
 - La contraseña se guarda cifrada (scrypt con sal). No se puede recuperar: apúntala.
 - Tras 5 contraseñas incorrectas seguidas, ese usuario tiene que esperar 30 segundos.
 
-Las cuentas son **de este ordenador**: no se sincronizan entre equipos ni con el móvil.
+Las cuentas son **de este ordenador**: no se sincronizan entre equipos. El iPhone usa las mismas porque se conecta a él ([Forja en el iPhone](#forja-en-el-iphone)).
 
 ## Configuración opcional
 
@@ -199,6 +218,12 @@ El contenido está en `src/contenido/ninos/mundos.js`.
 
 **Voces:** Forja elige la más natural que tenga el navegador (`public/voz.js`). En Edge son las "Online (Natural)", que necesitan internet y envían el texto que se lee a Microsoft; sin conexión usa las voces instaladas.
 
+## Vista previa de HTML
+
+En los retos de HTML, la página se dibuja debajo del editor mientras escribes, a todo el ancho o como en un móvil. Va en un marco aislado: no ejecuta scripts.
+
+Los retos de WordPress, C# y los frameworks se corrigen por rúbrica: Forja no ejecuta PHP ni .NET, y cada primera lección explica cómo ejecutarlo en tu ordenador.
+
 ## Cómo se aprende cada reto
 
 Cada reto tiene cuatro pasos: **Mira** (una animación por capítulos), **Entiende** (el código paso a paso con la memoria a la vista y una pregunta), **Practica guiado** (un problema parecido con huecos) y **Misión** (el reto). En la misión, **Ejecutar** prueba tu código sin gastar un intento y **Corregir** le pone nota. Cada módulo termina con un proyecto.
@@ -269,6 +294,7 @@ src/servidor/        El servidor
   evaluador.js         Evaluación local de respuestas escritas
   entrevista_ia.js     Lectura opcional de respuestas con Claude
   perfil_laboral.js    Fortalezas, debilidades y refuerzo
+  movil.js             Acceso desde el móvil en la red de casa
   rubrica.js           Reglas de la rúbrica (las comparten calificar.js y la revisión)
 src/ejecutores/      Ejecutan el código del estudiante
   runner*.js           Python, Java, SQL, Git e inglés
@@ -282,6 +308,7 @@ public/              Frontend (HTML, CSS y JS)
 data/                Tus cuentas y tu progreso (se crea solo y no se sube a Git)
 iniciar.bat          Arranque con la consola visible en Windows
 Instalar Forja.bat   Crea los accesos directos de la app
+Forja en el iPhone.bat  Activa o apaga el acceso desde el móvil
 app/                 Lanzador sin ventana, instalador de accesos directos e icono
 scripts/revisar.js   Revisión automática (la usa el pre-commit)
 scripts/copia-datos.js  Copia de seguridad a mano (npm run copia)

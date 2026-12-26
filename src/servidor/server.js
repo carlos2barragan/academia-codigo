@@ -14,6 +14,7 @@ const progreso = require('./progreso');
 const ninos = require('./ninos');
 const aventura = require('./aventura');
 const recordatorio = require('./recordatorio');
+const movil = require('./movil');
 const { grade } = require('./calificar');
 const entrevistas = require('./entrevistas');
 const perfilLaboral = require('./perfil_laboral');
@@ -26,7 +27,9 @@ const { PASS } = require('./rubrica');
 const MAX_CUERPO = 60_000;
 const MAX_CODIGO = 20_000;
 const puedeRegistrar = limitador(10, 10 * 60_000); // 10 cuentas nuevas cada 10 minutos
-const puedeFallar = limitador(30, 60_000); // 30 contraseñas mal por minuto, entre todos los usuarios
+// 30 contraseñas mal por minuto, entre todos los usuarios. El ordenador y la red llevan cuentas separadas:
+// quien pruebe claves desde la red no le cierra la puerta al dueño en su propio equipo.
+const puedeFallar = { pc: limitador(30, 60_000), red: limitador(30, 60_000) };
 const puedeAvisar = limitador(5, 60_000); // "Probar" el recordatorio: 5 por minuto
 const correcciones = crearCupos(4, 2); // 4 correcciones a la vez en total y 2 por usuario
 const ejecuciones = crearCupos(2, 1); // "Ejecutar" va aparte: experimentar nunca deja sin sitio a una corrección
@@ -58,15 +61,16 @@ const conPuerto = (h) => (/:\d+$/.test(h) ? h : `${h}:${PORT}`).toLowerCase();
 const HOSTS_VALIDOS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`, `[::1]:${PORT}`,
   ...(EN_RED && !['0.0.0.0', '::'].includes(HOST) ? [conPuerto(HOST.includes(':') && !HOST.startsWith('[') ? `[${HOST}]` : HOST)] : []),
   ...(process.env.FORJA_HOSTS || '').split(',').map((h) => h.trim()).filter(Boolean).map(conPuerto)]);
+const hostValido = (h) => HOSTS_VALIDOS.has(h) || movil.hostValido(h);
 function peticionSegura(req) {
   const host = (req.headers.host || '').toLowerCase();
-  if (!HOSTS_VALIDOS.has(host)) return 'Dirección no permitida';
+  if (!hostValido(host)) return 'Dirección no permitida';
   if (req.method === 'POST') {
     if (!/^application\/json\b/i.test(req.headers['content-type'] || '')) return 'Se esperaba JSON';
     // Los navegadores siempre dicen de dónde viene un POST.
     const origin = req.headers.origin;
     if (!origin) return 'Origen no permitido';
-    try { if (!HOSTS_VALIDOS.has(new URL(origin).host.toLowerCase())) return 'Origen no permitido'; } catch { return 'Origen no permitido'; }
+    try { if (!hostValido(new URL(origin).host.toLowerCase())) return 'Origen no permitido'; } catch { return 'Origen no permitido'; }
   }
   return null;
 }
@@ -112,14 +116,17 @@ async function registrar(res, usuario, clave, invitacion) {
   return send(res, 200, { usuario, migrado }, undefined, { 'set-cookie': cuentas.cookieSesion(cuentas.nuevaSesion(usuario)) });
 }
 
-async function entrar(res, usuario, clave) {
-  if (bloqueado(usuario)) return send(res, 429, { error: 'Demasiados intentos. Espera 30 segundos y vuelve a probar.' });
+async function entrar(res, usuario, clave, origen) {
+  const quien = `${origen}:${usuario}`;
+  if (bloqueado(quien)) return send(res, 429, { error: 'Demasiados intentos. Espera 30 segundos y vuelve a probar.' });
+  // El intento se apunta antes de comprobar la clave, que tarda: si no, muchos a la vez pasarían todos.
+  if (!puedeFallar[origen]()) return send(res, 429, { error: 'Demasiados intentos. Espera un minuto y vuelve a probar.' });
+  anotarFallo(quien);
   if (!(await cuentas.claveCorrecta(usuario, clave))) {
-    anotarFallo(usuario);
-    if (!puedeFallar()) return send(res, 429, { error: 'Demasiados intentos. Espera un minuto y vuelve a probar.' });
     return send(res, 401, { error: 'Usuario o contraseña incorrectos.' });
   }
-  olvidarFallos(usuario);
+  puedeFallar[origen].devolver();
+  olvidarFallos(quien);
   return send(res, 200, { usuario, migrado: false }, undefined, { 'set-cookie': cuentas.cookieSesion(cuentas.nuevaSesion(usuario)) });
 }
 
@@ -276,6 +283,8 @@ function anotarPregunta(res, usuario, { titulo, indice }) {
   return send(res, 200, { ok: true });
 }
 
+const desdeMovil = (req) => !EN_RED && !movil.esLocal(req.socket.remoteAddress);
+
 let ultimoUso = Date.now();
 
 async function manejar(req, res) {
@@ -291,7 +300,7 @@ async function manejar(req, res) {
     // ── Cuentas ──
     if (url.pathname === '/api/auth/me') {
       const hay = cuentas.hayCuentas();
-      return send(res, 200, { usuario: cuentas.usuarioDe(req), hayCuentas: hay, progresoAnterior: fs.existsSync(OLD_PROGRESS), invitacion: EN_RED && (hay || Boolean(INVITACION)) });
+      return send(res, 200, { usuario: cuentas.usuarioDe(req), hayCuentas: hay, progresoAnterior: fs.existsSync(OLD_PROGRESS), invitacion: EN_RED && (hay || Boolean(INVITACION)), movil: desdeMovil(req) });
     }
     if ((url.pathname === '/api/auth/registro' || url.pathname === '/api/auth/entrar') && req.method === 'POST') {
       const body = await readBody(req, res);
@@ -299,7 +308,9 @@ async function manejar(req, res) {
       const clave = String(body.clave || '');
       if (!cuentas.usuarioValido(usuario)) return send(res, 400, { error: 'El usuario debe tener de 3 a 20 letras minúsculas, números, guiones o guiones bajos.' });
       if (clave.length < 6 || clave.length > 200) return send(res, 400, { error: 'La contraseña debe tener de 6 a 200 caracteres.' });
-      return url.pathname === '/api/auth/registro' ? await registrar(res, usuario, clave, body.invitacion) : await entrar(res, usuario, clave);
+      // El móvil entra con una cuenta que ya exista: nadie de la red puede crearse una.
+      if (url.pathname === '/api/auth/registro' && desdeMovil(req)) return send(res, 403, { error: 'Crea tu cuenta en el ordenador donde está Forja y luego entra aquí con ella.' });
+      return url.pathname === '/api/auth/registro' ? await registrar(res, usuario, clave, body.invitacion) : await entrar(res, usuario, clave, desdeMovil(req) ? 'red' : 'pc');
     }
     if (url.pathname === '/api/auth/salir' && req.method === 'POST') {
       cuentas.cerrarSesion(req);
@@ -374,6 +385,14 @@ async function manejar(req, res) {
       }
       return send(res, 200, recordatorio.ajustes(db));
     }
+    if (url.pathname === '/api/movil') {
+      if (req.method === 'POST') {
+        if ((await readBody(req, res)).activo !== false) return send(res, 400, { error: 'Para activarlo, abre "Forja en el iPhone.bat" en el ordenador.' });
+        movil.apagar(atender);
+        return send(res, 200, { ok: true });
+      }
+      return send(res, 200, movil.vista());
+    }
     if (url.pathname === '/api/aventura') return send(res, 200, aventura.vista(readDb(usuario)));
     if (url.pathname === '/api/aventura/partida' && req.method === 'POST') return await partida(res, usuario, await readBody(req, res), aventura);
 
@@ -429,11 +448,12 @@ function arrancar() {
       console.warn(INVITACION ? 'Las cuentas necesitan el código FORJA_INVITACION.' : 'Solo se puede crear la primera cuenta: define FORJA_INVITACION para invitar a más gente.');
     }
     if (AUTO_STOP_MIN) {
-      setInterval(() => { if (Date.now() - ultimoUso > AUTO_STOP_MIN * 60_000) process.exit(0); }, 30_000).unref();
+      setInterval(() => { if (!movil.activo() && Date.now() - ultimoUso > AUTO_STOP_MIN * 60_000) process.exit(0); }, 30_000).unref();
     }
     try { hacerCopia(); } catch (e) { console.warn('No se pudo hacer la copia de seguridad de hoy:', e.message); }
     limpiarTemporales();
     recordatorio.empezar();
+    movil.empezar(atender);
   });
 
   // "localhost" en Windows prueba primero la dirección IPv6 (::1). Si nadie escucha ahí, Windows reintenta un par de

@@ -45,7 +45,7 @@ function prose(text) {
 }
 
 // Colores del código: highlight.js (carpeta /vendor). Si no cargara, el código se ve en un solo color y todo sigue funcionando.
-const HL_LANG = { python: 'python', java: 'java', javascript: 'javascript', sql: 'sql', bash: 'bash', yaml: 'yaml', dockerfile: 'dockerfile', hcl: 'ini', json: 'json', markdown: 'markdown' };
+const HL_LANG = { python: 'python', java: 'java', javascript: 'javascript', sql: 'sql', bash: 'bash', yaml: 'yaml', dockerfile: 'dockerfile', hcl: 'ini', json: 'json', markdown: 'markdown', html: 'xml', css: 'css', php: 'php', csharp: 'csharp', typescript: 'typescript' };
 const hlLang = (lang) => (typeof hljs !== 'undefined' && HL_LANG[lang] && hljs.getLanguage(HL_LANG[lang]) ? HL_LANG[lang] : null);
 function pintaCodigo(texto, lang) {
   const l = hlLang(lang);
@@ -148,7 +148,7 @@ async function authPage(modo) {
   document.title = 'Entrar · Forja de código';
   let me = { hayCuentas: true, progresoAnterior: false };
   try { me = await api('/api/auth/me'); } catch { /* se muestra el formulario igualmente */ }
-  modo = modo || (me.hayCuentas ? 'entrar' : 'registro');
+  modo = me.movil ? 'entrar' : modo || (me.hayCuentas ? 'entrar' : 'registro');
   const registro = modo === 'registro';
   const aviso = registro && !me.hayCuentas && me.progresoAnterior
     ? '<p class="auth-note">Tu progreso de antes (racha, retos y lecciones) se guardará en esta cuenta.</p>' : '';
@@ -163,7 +163,7 @@ async function authPage(modo) {
       <small id="usuarioAyuda">De 3 a 20 letras minúsculas, números, - o _.</small>
       <label for="clave">Contraseña</label>
       <input id="clave" name="clave" type="password" autocomplete="${registro ? 'new-password' : 'current-password'}" required minlength="6" aria-describedby="claveAyuda">
-      <small id="claveAyuda">${registro ? 'Al menos 6 caracteres. Apúntala: no se puede recuperar.' : 'La sesión dura 30 días en este ordenador.'}</small>
+      <small id="claveAyuda">${registro ? 'Al menos 6 caracteres. Apúntala: no se puede recuperar.' : 'La sesión dura 30 días en este dispositivo.'}</small>
       ${registro && me.invitacion ? `<label for="invitacion">Código de invitación</label>
       <input id="invitacion" name="invitacion" autocomplete="off" spellcheck="false" required aria-describedby="invitacionAyuda">
       <small id="invitacionAyuda">Te lo da quien gestiona este Forja.</small>` : ''}
@@ -172,7 +172,7 @@ async function authPage(modo) {
     </form>
     <p class="auth-switch">${registro
       ? (me.hayCuentas ? '¿Ya tienes cuenta? <a href="#" id="cambiar">Entra</a>' : '')
-      : '¿Eres nuevo? <a href="#" id="cambiar">Crea tu cuenta</a>'}</p>
+      : me.movil ? 'Usa la misma cuenta que en tu ordenador. Las cuentas nuevas se crean allí.' : '¿Eres nuevo? <a href="#" id="cambiar">Crea tu cuenta</a>'}</p>
   </section>`;
   $('#usuario').focus();
   $('#cambiar')?.addEventListener('click', (e) => { e.preventDefault(); authPage(registro ? 'entrar' : 'registro'); });
@@ -283,6 +283,7 @@ function home() {
   const p2 = state.tracks.filter((t) => t.part === 2);
   const p3 = state.tracks.filter((t) => t.part === 3);
   const p4 = state.tracks.filter((t) => t.part === 4);
+  const p5 = state.tracks.filter((t) => t.part === 5);
   const p2s = state.part2;
   const p2all = p2.flatMap((t) => t.challenges);
   const p2done = p2all.filter((c) => c.status === 'done').length;
@@ -302,6 +303,11 @@ function home() {
       <p>Cada camino va de fácil a difícil. Con ${state.pass} de 10 o más, superas el reto y se abre el siguiente. ${grader} ¿Primera vez? Sigue <a href="#/leccion/l-plan-4-semanas">el plan de 4 semanas</a> y empieza por el camino <strong>Python paso a paso</strong>.</p>
     </header>
     <div class="map">${p1.map(trailHtml).join('')}</div>
+    <header class="part-head">
+      <h2>Parte 5: Web, frameworks y equipo</h2>
+      <p>Abierta desde ya. Landing pages, WordPress con Elementor, frameworks de Python y JavaScript, C# con .NET, y lo que piden las ofertas: APIs, pruebas, depuración, Scrum y CI/CD. Si empiezas de cero, ve primero a <strong>HTML, CSS y landing pages</strong>.</p>
+    </header>
+    <div class="map">${p5.map(trailHtml).join('')}</div>
     <header class="part-head ${p2s.unlocked ? 'open' : 'closed'}">
       <h2>Parte 2: Senior</h2>
       <p>${p2text}</p>
@@ -407,6 +413,12 @@ const SIN_COMENTARIOS = {
   javascript: /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|\/\/.*$|\/\*[\s\S]*?\*\//gm,
   java: /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\/\/.*$|\/\*[\s\S]*?\*\//gm,
   sql: /('(?:[^']|'')*')|--.*$|\/\*[\s\S]*?\*\//gm,
+  typescript: /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|\/\/.*$|\/\*[\s\S]*?\*\//gm,
+  csharp: /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\/\/.*$|\/\*[\s\S]*?\*\//gm,
+  // PHP admite // y #, pero #[Atributo] es código. HTML lleva sus comentarios y los de su <style>.
+  php: /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\/\/.*$|#(?!\[).*$|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/gm,
+  html: /<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g,
+  css: /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\/\*[\s\S]*?\*\//gm,
 };
 const sinComentarios = (lang, code) => (SIN_COMENTARIOS[lang] ? code.replace(SIN_COMENTARIOS[lang], (_, cadena) => cadena || '') : code.replace(/^\s*(#(?!!)|\/\/).*$/gm, ''));
 
@@ -466,9 +478,10 @@ async function challengePage(id) {
           <div class="bar"><span>${esc(c.lang)}</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> para corregir</span></div>
           <div class="code">
             <div class="gutter" id="gutter" aria-hidden="true"></div>
-            <div class="area"><pre class="hl" aria-hidden="true"><code id="hl"></code></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Tu solución" aria-describedby="tabhelp"></textarea></div>
+            <div class="area"><pre class="hl" aria-hidden="true"><code id="hl"></code></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Tu solución" aria-describedby="tabhelp"></textarea></div>
           </div>
         </div>
+        <div id="vista-previa"></div>
         <div class="actions">
           ${c.ejecutable ? '<button class="btn" id="run" type="button">▶ Ejecutar</button>' : ''}
           <button class="btn primary" id="grade" type="button">Corregir mi código</button>
@@ -548,6 +561,8 @@ async function challengePage(id) {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); }
   });
   ta.addEventListener('blur', () => { escaped = false; });
+  tecladoMovil(ta, c.lang);
+  if (c.lang === 'html') vistaPrevia($('#vista-previa'), ta);
   document.documentElement.style.setProperty('--top-h', `${$('.top')?.offsetHeight || 84}px`);
 
   $('#hintBtn')?.addEventListener('click', () => {
@@ -768,6 +783,7 @@ async function route() {
     else if (h === 'ninos' || h.startsWith('ninos/')) await ninosPage(h.split('/').slice(1));
     else if (h === 'aventura' || h.startsWith('aventura/')) await aventuraPage(h.split('/').slice(1));
     else if (h === 'guia') await guidePage();
+    else if (h === 'iphone') await iphonePage();
     else if (h === 'ingles' || h.startsWith('ingles/')) {
       nav('ingles');
       document.title = 'Inglés · Forja de código';

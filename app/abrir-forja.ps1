@@ -2,7 +2,8 @@
 # Lo usa el acceso directo que crea "Instalar Forja.bat". El servidor se apaga solo cuando nadie usa Forja durante 20 minutos.
 # Con -SoloServidor (lo usa el arranque automático al iniciar Windows) solo enciende el servidor, sin abrir ventana
 # y sin apagado automático: así Forja está siempre lista.
-param([switch]$SoloServidor)
+# Con -Pagina abre esa pantalla (por ejemplo, 'iphone').
+param([switch]$SoloServidor, [ValidatePattern('^[a-z]*$')][string]$Pagina = '')
 $ErrorActionPreference = 'Stop'
 $raiz = Split-Path -Parent $PSScriptRoot
 
@@ -13,7 +14,7 @@ if (Test-Path $envFile) {
   $m = Select-String -Path $envFile -Pattern '^\s*PORT\s*=\s*["'']?(\d+)["'']?\s*$' | Select-Object -First 1
   if ($m) { $puerto = [int]$m.Matches[0].Groups[1].Value }
 }
-$url = "http://localhost:$puerto/?origen=escritorio"
+$url = "http://localhost:$puerto/?origen=escritorio" + $(if ($Pagina) { "#/$Pagina" })
 
 function Aviso($texto) {
   Add-Type -AssemblyName PresentationFramework

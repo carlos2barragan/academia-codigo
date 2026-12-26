@@ -2,7 +2,11 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Forja">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Forja de código</title>
 <meta name="description" content="Aprende a programar con misiones diarias, retos que se corrigen solos y lecciones cortas: lógica, Python, Java, SQL, backend y más.">
 <meta name="theme-color" content="#0B1220">
@@ -24,6 +28,7 @@
 <link rel="stylesheet" href="/arquitectura.css">
 <link rel="stylesheet" href="/fundamentos-web.css">
 <link rel="stylesheet" href="/cabecera.css">
+<link rel="stylesheet" href="/movil.css">
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -37,11 +42,14 @@
     <a href="#/aprender" data-nav="aprender">Aprender</a>
     <a href="#/aventura" data-nav="aventura">Aventura</a>
     <a href="#/ingles" data-nav="ingles">Inglés</a>
-    <a href="#/arquitectura" data-nav="arquitectura">Arquitectura</a>
-    <a href="#/trabajo" data-nav="trabajo">Trabajo</a>
-    <a href="#/ninos" data-nav="ninos">Niños</a>
-    <a href="#/guia" data-nav="guia">Guía</a>
-    <button type="button" class="btn small" id="abrir-notas">Notas</button>
+    <button type="button" id="nav-mas" aria-expanded="false" aria-controls="nav-resto">Más</button>
+    <span id="nav-resto">
+      <a href="#/arquitectura" data-nav="arquitectura">Arquitectura</a>
+      <a href="#/trabajo" data-nav="trabajo">Trabajo</a>
+      <a href="#/ninos" data-nav="ninos">Niños</a>
+      <a href="#/guia" data-nav="guia">Guía</a>
+      <button type="button" class="btn small" id="abrir-notas">Notas</button>
+    </span>
   </nav>
   <div class="rank" id="rank"></div>
   <div class="cuenta-forja" hidden>
@@ -71,6 +79,7 @@
       </details>
       <button type="button" id="notas-perfil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v12l-6 6H4ZM14 21v-6h6M8 8h8M8 12h5"/></svg>Mis notas</button>
       <a href="#/guia"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.01"/></svg>Guía de Forja</a>
+      <a href="#/iphone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Usar en el iPhone</a>
       <button id="salir" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M8 12h13m-5-5 5 5-5 5"/></svg>Cerrar sesión</button>
     </section>
   </div>
@@ -95,6 +104,8 @@
 <script src="/ingles.js"></script>
 <script src="/arquitectura.js"></script>
 <script src="/perfil.js"></script>
+<script src="/qr.js"></script>
+<script src="/movil.js"></script>
 <script src="/app.js"></script>
 <script src="/notas.js"></script>
 </body>

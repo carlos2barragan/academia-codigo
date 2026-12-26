@@ -89,7 +89,7 @@
       }
     });
     window.addEventListener('hashchange', () => abrir(false));
-    buscar('a').onclick = () => abrir(false);
+    for (const enlace of panel.querySelectorAll('a')) enlace.onclick = () => abrir(false);
     buscar('#salir').onclick = () => { abrir(false); salir(); };
     buscar('#notas-perfil').onclick = () => {
       abrir(false);
