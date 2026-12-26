@@ -749,11 +749,16 @@ lecciones.splice(lecciones.findIndex((l) => l.grupo === 'backend'), 0, ...GIT.le
 // "Empieza aquí" y "Fundamentos" van primero; el resto, después de Backend y antes del inglés.
 const MD = require('./lessons_md');
 const PRIMERO = ['empezar', 'fundamentos', 'proyectos'];
+const APARTE = [...PRIMERO, 'terminal']; // los que no van al final
 const enIngles = (x) => x.startsWith('en-'); // las lecciones de inglés en .md van detrás de las de lessons_ingles.js
 grupos.unshift(...MD.grupos.filter((g) => PRIMERO.includes(g.id)));
 lecciones.unshift(...MD.lecciones.filter((l) => PRIMERO.includes(l.grupo)));
-grupos.push(...MD.grupos.filter((g) => !PRIMERO.includes(g.id) && !enIngles(g.id)));
-lecciones.push(...MD.lecciones.filter((l) => !PRIMERO.includes(l.grupo) && !enIngles(l.grupo)));
+grupos.push(...MD.grupos.filter((g) => !APARTE.includes(g.id) && !enIngles(g.id)));
+lecciones.push(...MD.lecciones.filter((l) => !APARTE.includes(l.grupo) && !enIngles(l.grupo)));
+
+// La terminal: justo antes de Git, que ya la da por sabida.
+grupos.splice(grupos.findIndex((g) => g.id === 'git'), 0, ...MD.grupos.filter((g) => g.id === 'terminal'));
+lecciones.splice(lecciones.findIndex((l) => l.grupo === 'git'), 0, ...MD.lecciones.filter((l) => l.grupo === 'terminal'));
 
 // Inglés: al final, después de los tutoriales de programación.
 const INGLES = require('./lessons_ingles');

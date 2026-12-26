@@ -602,6 +602,11 @@ const GITR = require('./challenges_git');
 TRACKS.splice(1, 0, GITR.track);
 C.splice(LOGICA.challenges.length, 0, ...GITR.challenges);
 
+// La terminal: justo antes de Git, que ya la da por sabida.
+const TERMINAL = require('./challenges_terminal');
+TRACKS.splice(TRACKS.findIndex((t) => t.id === 'git'), 0, TERMINAL.track);
+C.splice(C.findIndex((c) => c.track === 'git'), 0, ...TERMINAL.challenges);
+
 // Python paso a paso: la primera ruta de todas, para quien nunca ha programado.
 const PYBASE = require('./challenges_pybase');
 TRACKS.unshift(PYBASE.track);
