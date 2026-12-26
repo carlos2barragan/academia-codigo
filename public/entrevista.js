@@ -50,7 +50,7 @@
     const lista = (titulo, clase, items) => (items.length ? `<section class="ent-lista ${clase}"><h4>${titulo}</h4><ul>${items.join('')}</ul></section>` : '');
     const m = e.modelo;
     return `<div class="ent-eval">
-      <div class="ent-nota"><strong>${e.puntaje}</strong><span>de 100<br><small>Exigencia ${esc(e.nivel)}${e.primero !== undefined ? ` · primer intento: ${e.primero}` : ''}</small></span></div>
+      <div class="ent-nota"><strong>${esc(e.puntaje)}</strong><span>de 100<br><small>Exigencia ${esc(e.nivel)}${e.primero !== undefined ? ` · primer intento: ${esc(e.primero)}` : ''}</small></span></div>
       ${e.comentario ? `<p class="ent-comentario">${esc(e.comentario)}</p>` : ''}
       ${e.noSabe ? '<p class="ent-comentario">Reconocerlo es mejor que inventar. En una entrevista añade cómo lo averiguarías: «No lo he usado, pero empezaría por…».</p>' : ''}
       ${e.avisoIa ? `<p><small>${esc(e.avisoIa)}</small></p>` : ''}
@@ -76,7 +76,7 @@
   const verTurno = (q, i, abierto) => `<article class="ent-turno">
     <div class="ent-dice"><small>Entrevistador · ${esc(q.tema)}</small>${q.replica ? parrafo(q.replica) : ''}<p lang="${q.idioma}">${esc(q.pregunta)}</p></div>
     <div class="ent-dice yo"><small>Tú</small>${q.codigo ? bloque(q.respuesta, q.lang) : `<p>${esc(q.respuesta)}</p>`}</div>
-    ${q.evaluacion ? (abierto ? verEvaluacion(q.evaluacion, i, q.lang) : `<details><summary>Evaluación: ${q.evaluacion.puntaje} de 100</summary>${verEvaluacion(q.evaluacion, i, q.lang)}</details>`) : ''}
+    ${q.evaluacion ? (abierto ? verEvaluacion(q.evaluacion, i, q.lang) : `<details><summary>Evaluación: ${esc(q.evaluacion.puntaje)} de 100</summary>${verEvaluacion(q.evaluacion, i, q.lang)}</details>`) : ''}
   </article>`;
 
   // Si el servidor no conoce esta ruta, es que lleva encendido desde antes de la última actualización.
@@ -151,7 +151,7 @@
     if (s.fase === 'fin') {
       const i = s.informe;
       panel.innerHTML = `<h2 tabindex="-1">Informe de la entrevista</h2>
-        <div class="ent-informe"><div class="ent-nota"><strong>${i.puntaje}</strong><span>de 100<br><small>${esc(s.modoNombre)} · ${plural(s.hechas, 'respuesta', 'respuestas')}</small></span></div>
+        <div class="ent-informe"><div class="ent-nota"><strong>${esc(i.puntaje)}</strong><span>de 100<br><small>${esc(s.modoNombre)} · ${plural(s.hechas, 'respuesta', 'respuestas')}</small></span></div>
         <p>Empezaste en nivel ${esc(i.nivelInicial)} y terminaste en ${esc(i.nivel)}. ${i.nivel === i.nivelInicial ? '' : 'La exigencia cambió según tus respuestas.'} ${i.corta ? 'La entrevista acabó antes del máximo de preguntas.' : ''}</p></div>
         <h3>Competencias en esta entrevista</h3>${i.competencias.map((c) => barra(c.nombre, c.valor)).join('')}
         <h3>Para repasar</h3><ul>${i.temas.map((t) => `<li>${esc(t.nombre)}: ${t.lecciones.map((l, k) => `<a href="#/leccion/${l}">lección ${k + 1}</a>`).join(', ')}</li>`).join('')}</ul>
@@ -169,7 +169,7 @@
     const numero = evaluada ? s.hechas : s.hechas + 1;
     panel.innerHTML = `<div class="ent-cabeza"><h2 tabindex="-1">${esc(q.titulo)}</h2>
         <button type="button" class="btn small terminar">Terminar y ver informe</button></div>
-      <p class="ent-estado"><progress aria-label="Avance de la entrevista" value="${s.hechas}" max="${s.max}"></progress> Pregunta ${numero} de ${s.max} como máximo · ${esc(s.modoNombre)}${s.nivel ? ` · Nivel ${esc(s.nivel)}` : ''}</p>
+      <p class="ent-estado"><progress aria-label="Avance de la entrevista" value="${s.hechas}" max="${esc(s.max)}"></progress> Pregunta ${numero} de ${esc(s.max)} como máximo · ${esc(s.modoNombre)}${s.nivel ? ` · Nivel ${esc(s.nivel)}` : ''}</p>
       <p class="ent-contexto" lang="${q.idioma}">${esc(q.contexto)}</p>
       ${previas.length ? `<details class="ent-previas"><summary>Conversación anterior (${previas.length})</summary>${previas.map((x, k) => verTurno(x, k, false)).join('')}</details>` : ''}
       <div class="ent-ahora"></div>`;
@@ -272,7 +272,7 @@
       ${p.reforzar.length ? `<p>Una idea sale de aquí cuando la aciertas sin pistas en tres días distintos.</p><ul>${p.reforzar.slice(0, 8).map((i) => `<li><b>${esc(i.nombre)}</b> · ${esc(i.tema)} · ${i.hoy ? 'toca hoy' : `vuelve el ${esc(i.toca)}`}</li>`).join('')}</ul>
         ${p.reforzar.length > 8 ? `<p>Y ${p.reforzar.length - 8} más.</p>` : ''}<a class="btn primary" href="#/trabajo/entrevistas">Practicar mi refuerzo</a>` : '<p>No tienes ideas pendientes.</p>'}
       ${p.preguntasFalladas.length ? `<p>Preguntas de opción por repasar: ${p.preguntasFalladas.length}. <a href="#/trabajo/pruebas">Ir al simulacro</a></p>` : ''}
-      ${v.historial.length ? `<h3>Entrevistas anteriores</h3><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Modo</th><th>Tema</th><th>Nivel</th><th>Resultado</th></tr></thead><tbody>${v.historial.map((h) => `<tr><td>${new Date(h.fecha).toLocaleDateString('es-CO')}</td><td>${esc(h.modo)}</td><td>${esc(h.tema)}</td><td>${esc(h.nivelInicial)}${h.nivel === h.nivelInicial ? '' : ` → ${esc(h.nivel)}`}</td><td>${h.puntaje} de 100 · ${plural(h.preguntas, 'pregunta', 'preguntas')}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+      ${v.historial.length ? `<h3>Entrevistas anteriores</h3><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Modo</th><th>Tema</th><th>Nivel</th><th>Resultado</th></tr></thead><tbody>${v.historial.map((h) => `<tr><td>${new Date(h.fecha).toLocaleDateString('es-CO')}</td><td>${esc(h.modo)}</td><td>${esc(h.tema)}</td><td>${esc(h.nivelInicial)}${h.nivel === h.nivelInicial ? '' : ` → ${esc(h.nivel)}`}</td><td>${esc(h.puntaje)} de 100 · ${plural(h.preguntas, 'pregunta', 'preguntas')}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
   }
 
   window.ForjaEntrevista = { entrevista, progreso };

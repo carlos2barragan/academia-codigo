@@ -23,4 +23,6 @@ Branch: iphone-sin-pc (from frameworks-web-movil) · Delivery: ask-on-risk · Ru
 - L3 Feasibility: Pyodide 314.0.8 (Python 3.14) in Node passes 125 of 126 Python/SQL reference solutions; py-6 needed its own asyncio loop.
 - L4 (2026-12-25) Browser walk at 390 px with the static server closed: Python, SQL, English and rubric challenges graded, infinite loop cut at 15 s, 13 pages opened, progress kept after reload, no console errors. Suite 136/136, including all 126 Python/SQL solutions under Pyodide.
 - L5 public/arquitectura.* and pruebas/arquitectura.test.js were being edited by another session: left out of the commit, and the folder to upload is built from a clean checkout.
-- L6 Not verified: real iPhone and Safari, Cloudflare Pages itself. Nothing has been published.
+- L6 Security check: nothing private in the folder. Two blockers fixed and reproduced as closed in the browser: a damaged progress file could lock the app (now tried in memory first, with a way back), and Python could reach IndexedDB through pyodide_js (removed from the worker). 
+- L7 (2026-12-25) User: "puedes ahcerlo tu lo vinculas con mi google no?"; then logged in with wrangler. Project name offered: forja-codigo.
+- L8 Not verified: real iPhone and Safari, Cloudflare Pages itself. Nothing has been published.

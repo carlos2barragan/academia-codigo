@@ -82,8 +82,16 @@ function salida() {
   };
 }
 
-// jsglobals vacío: el código del ejercicio no puede usar las funciones del navegador (red, datos guardados).
-const preparado = loadPyodide({ indexURL: new URL('./', import.meta.url).href, jsglobals: {} }).then((py) => ({ py, ejecutar: py.runPython(GUION) }));
+// El código de un ejercicio no puede llegar al progreso guardado ni a la red. jsglobals vacío no basta (pyodide_js
+// llega a la base de datos por otro lado): cuando Python ya está cargado, se quitan del hilo esas funciones.
+const FUERA = ['indexedDB', 'caches', 'fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'BroadcastChannel', 'Worker', 'importScripts'];
+function encerrar() {
+  for (const nombre of FUERA) {
+    for (let o = Object.getPrototypeOf(self); o; o = Object.getPrototypeOf(o)) delete o[nombre];
+    Object.defineProperty(self, nombre, { value: undefined, writable: false, configurable: false });
+  }
+}
+const preparado = loadPyodide({ indexURL: new URL('./', import.meta.url).href, jsglobals: {} }).then((py) => { const ejecutar = py.runPython(GUION); encerrar(); return { py, ejecutar }; });
 preparado.then(() => self.postMessage({ tipo: 'listo' }), (e) => self.postMessage({ tipo: 'roto', error: String(e?.message || e) }));
 
 self.onmessage = async ({ data: { alumno, pruebas, archivos } }) => {
@@ -94,6 +102,6 @@ self.onmessage = async ({ data: { alumno, pruebas, archivos } }) => {
   py.setStderr(errores);
   let r;
   try { r = JSON.parse(ejecutar(alumno, pruebas, JSON.stringify(archivos || {}))); } catch (e) { r = { traza: String(e?.message || e) }; }
-  py.runPython('import sys; sys.stdout.flush(); sys.stderr.flush()');
+  try { py.runPython('import sys; sys.stdout.flush(); sys.stderr.flush()'); } catch { /* el ejercicio cambió la salida: se contesta igual */ }
   self.postMessage({ tipo: 'fin', tests: r.tests || null, stdout: fuera.texto(), stderr: errores.texto() + (r.traza || '') });
 };

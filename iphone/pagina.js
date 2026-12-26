@@ -72,7 +72,8 @@
         <p>En Forja del ordenador, abre <strong>Usar en el iPhone</strong> y pulsa <strong>Descargar mi progreso</strong>. Pasa ese archivo al iPhone y elígelo aquí.</p>
         <p>Hazlo una sola vez: después, el ordenador y el iPhone llevan cada uno su progreso.</p>
         <input type="file" id="archivo-progreso" accept=".json,application/json" hidden>
-        <button type="button" class="btn primary" id="traer">Elegir el archivo</button></div>
+        <button type="button" class="btn primary" id="traer">Elegir el archivo</button>
+        <button type="button" class="btn" id="volver" hidden>Volver al progreso de antes</button></div>
       <div class="panel"><h2>Guardar una copia</h2><p>Si borras la app, se borra tu progreso. Guarda una copia de vez en cuando en Archivos.</p>
         <button type="button" class="btn" id="copia">Guardar una copia</button></div>
       <div class="panel"><h2>Qué cambia respecto al ordenador</h2><ul>
@@ -84,6 +85,13 @@
     const conAviso = (f) => () => Promise.resolve(f()).catch((e) => toast(e.message || 'No se pudo. Vuelve a probar.'));
     document.querySelector('#traer').addEventListener('click', () => archivo.click());
     archivo.addEventListener('change', conAviso(async () => { const f = archivo.files[0]; archivo.value = ''; if (f) await traer(f); }));
+    const volver = document.querySelector('#volver');
+    window.forjaMovil.hayAnterior().then((hay) => { volver.hidden = !hay; }, () => {});
+    volver.addEventListener('click', conAviso(async () => {
+      if (!confirm('Se recupera el progreso que había antes del último cambio. ¿Seguir?')) return;
+      await window.forjaMovil.volver();
+      location.reload();
+    }));
     document.querySelector('#copia').addEventListener('click', conAviso(guardarCopia));
   };
 

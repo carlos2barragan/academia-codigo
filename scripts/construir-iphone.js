@@ -164,6 +164,9 @@ function servir(puerto) {
 module.exports = { construir, servir, motor, DESTINO };
 
 if (require.main === module) {
+  // Se publica lo que hay en la carpeta, no lo del último commit: mejor avisar.
+  const sinGuardar = execFileSync('git', ['status', '--porcelain', '--', 'src', 'public', 'iphone', 'scripts/construir-iphone.js'], { cwd: RAIZ, encoding: 'utf8' }).trim();
+  if (sinGuardar) console.warn(`Aviso: hay cambios sin commit que también van en la app:\n${sinGuardar}`);
   construir().then(async (r) => {
     console.log(`✓ App del iPhone en ${DESTINO}\n  Versión ${r.version}, ${r.archivos} archivos, ${r.megas.toFixed(1)} MB`);
     if (process.argv.includes('--probar')) { await servir(4600); console.log('  Pruébala en http://localhost:4600 (Ctrl+C para cerrarla)'); }

@@ -111,8 +111,8 @@ function renderRank() {
     <span class="flamita ${hoy.racha ? 'on' : ''}" title="Días seguidos practicando">${chispa(hoy.racha > 0)}${hoy.racha}<span class="sr"> ${dias(hoy.racha)} de racha</span></span>
     <div class="who">
       <strong>${esc(rank.name)}</strong>
-      <div class="xpbar" role="progressbar" aria-label="Puntos de experiencia" aria-valuemin="0" aria-valuemax="${maxXp}" aria-valuenow="${xp}"><i style="transform:scaleX(${Math.min(1, xp / maxXp)})"></i></div>
-      <small>${xp} XP${rank.next ? `, te faltan ${target - xp} para ${esc(rank.next.name)}` : ''}</small>
+      <div class="xpbar" role="progressbar" aria-label="Puntos de experiencia" aria-valuemin="0" aria-valuemax="${maxXp}" aria-valuenow="${esc(xp)}"><i style="transform:scaleX(${Math.min(1, xp / maxXp)})"></i></div>
+      <small>${esc(xp)} XP${rank.next ? `, te faltan ${target - xp} para ${esc(rank.next.name)}` : ''}</small>
     </div>`;
 }
 
@@ -256,7 +256,7 @@ function trailHtml(t) {
   const items = t.challenges.map((c, i) => {
     const head = c.level !== lastLevel ? `<li class="lvl" aria-hidden="true">${lvl(t, c.level)}</li>` : '';
     lastLevel = c.level;
-    const badge = c.best ? `<span class="badge ${scoreClass(c.best)}">${c.best}/10</span>` : '';
+    const badge = c.best ? `<span class="badge ${scoreClass(c.best)}">${esc(c.best)}/10</span>` : '';
     const why = c.lock === 'part' ? 'Se abre al terminar la Parte 1' : 'Supera el anterior para abrirlo';
     const intentos = c.attempts ? `${c.attempts} intento${c.attempts > 1 ? 's' : ''}` : '¡Te toca!';
     const zig = `style="--zig:${ZIG[i % ZIG.length]}"`;
@@ -451,7 +451,7 @@ async function challengePage(id) {
     ${c.recorrido ? rutaHtml('mision', c.id) : ''}
     <div class="challenge" style="--c:${t.color}">
       <div class="brief">
-        <p class="sitio">${sitio}${c.best ? ` · <span id="best">Mejor nota: ${c.best}/10</span>` : ' <span id="best"></span>'}</p>
+        <p class="sitio">${sitio}${c.best ? ` · <span id="best">Mejor nota: ${esc(c.best)}/10</span>` : ' <span id="best"></span>'}</p>
         <h1>${esc(c.title)}</h1>
         ${largo ? `<p class="mision">${esc(misionCorta(c.brief))}</p><details class="pliegue"><summary>Enunciado completo</summary><div class="prose">${prose(c.brief)}</div></details>`
     : `<div class="prose mision">${prose(c.brief)}</div>`}
@@ -613,7 +613,7 @@ async function challengePage(id) {
       <div class="veredicto">
         <div class="ring" style="--rc:${col}">
           <svg width="72" height="72" viewBox="0 0 112 112" aria-hidden="true"><circle class="bg" cx="56" cy="56" r="44"/><circle class="fg" cx="56" cy="56" r="44" style="stroke-dashoffset:${animate ? 276.46 : 276.46 * (1 - r.score / 10)}"/></svg>
-          <b>${r.score}<small>de 10</small></b>
+          <b>${esc(r.score)}<small>de 10</small></b>
         </div>
         <div class="verdict"><h3>${verdict}</h3><p>${sub}</p></div>
       </div>
@@ -774,7 +774,9 @@ async function guidePage() {
 let primeraCarga = true;
 async function route() {
   try {
-    await refresh();
+    // Con un progreso dañado no hay estado que enseñar, pero la página del iPhone tiene que abrirse: ahí se recupera.
+    if (window.forjaMovil && location.hash === '#/iphone') await refresh().catch(() => {}); else await refresh();
+    if (!state) { await iphonePage(); return; }
     window.avisoDeHoy(state);
     const h = location.hash.replace(/^#\/?/, '');
     if (h.startsWith('reto/')) await challengePage(h.slice(5));

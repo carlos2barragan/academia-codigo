@@ -11,6 +11,7 @@ const { motor } = require('../scripts/construir-iphone');
 const { CHALLENGES } = require('../src/servidor/catalogo');
 const TESTS = require('../src/contenido/pruebas/tests');
 
+const [PALABRA] = require('../src/contenido/ninos/mundos').PALABRAS.keys();
 const RAIZ = path.join(__dirname, '..');
 const codigo = motor();
 const reto = (id) => CHALLENGES.find((c) => c.id === id);
@@ -79,11 +80,23 @@ test('traer el progreso: solo acepta archivos de Forja y guarda el anterior', as
   const app = abrirApp();
   await app.pide('/api/submit', { id: 'web-1', code: reto('web-1').solution });
   for (const malo of ['', '[]', '{"a":1}', '{"forja":"progreso","progreso":{"attempts":{"web-1":3}}}']) await assert.rejects(app.forja.importar(malo), /no es un progreso de Forja/);
+  const attempts = {};
+  const hoy = new Date().toLocaleDateString('sv');
+  for (const progreso of [{ attempts, ninos: { palabras: { [PALABRA]: null } } }, { attempts: { 'pb-1': { best: '<b>1</b>', count: 1 } } }]) {
+    await assert.rejects(app.forja.importar(JSON.stringify({ forja: 'progreso', progreso })), /dañado/);
+    assert.equal((await app.pide('/api/state')).usuario, 'estudiante');
+  }
   assert.equal((await app.pide('/api/challenge/web-1')).best, 10);
+  // Unas misiones de hoy mal formadas no estropean el resto: se vuelven a elegir.
+  for (const items of [{}, [null]]) await app.forja.importar(JSON.stringify({ forja: 'progreso', progreso: { attempts, daily: { date: hoy, items } } }));
+  assert.equal((await app.pide('/api/state')).status, 200);
+  await app.forja.importar(JSON.stringify({ forja: 'progreso', progreso: { attempts: { 'web-1': { best: 10, count: 1 } } } }));
   await app.forja.importar(JSON.stringify({ forja: 'progreso', version: 1, usuario: 'ana', progreso: { attempts: { 'wp-1': { best: 9, count: 1, unlocked: true } } } }));
   assert.equal((await app.pide('/api/state')).usuario, 'ana');
   assert.equal((await app.pide('/api/challenge/wp-1')).best, 9);
   assert.equal(app.indexedDB.guardado.get('anterior').db.attempts['web-1'].best, 10);
+  await app.forja.volver();
+  assert.equal((await app.pide('/api/challenge/web-1')).best, 10);
   // Lo que exporta la app se puede volver a traer.
   const copia = await app.pide('/api/progreso');
   await app.forja.importar(JSON.stringify(copia));

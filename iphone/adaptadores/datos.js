@@ -2,7 +2,7 @@
 // en memoria, y el motor no da por buena una petición hasta que lo escrito está guardado (pendiente).
 class ArchivoDanado extends Error {}
 const NOMBRE = 'estudiante';
-let actual = null, guardando = null;
+let actual = null, guardando = null, enPrueba = false;
 
 const pedir = (p) => new Promise((si, no) => { p.onsuccess = () => si(p.result); p.onerror = () => no(p.error); });
 let abierta = null;
@@ -22,9 +22,9 @@ async function guardar(cambios) {
 // Se lee antes de cada petición (otra pestaña pudo guardar algo). Si no se puede leer, falla: nunca se empieza de cero
 // encima de un progreso que existe.
 async function cargar() {
-  if (guardando) return;
+  if (guardando || enPrueba) return;
   const leido = await pedir((await abrir()).transaction('datos').objectStore('datos').get('progreso'));
-  if (!guardando) actual = leido || { usuario: NOMBRE, db: {} };
+  if (!guardando && !enPrueba) actual = leido || { usuario: NOMBRE, db: {} };
 }
 const pendiente = () => guardando;
 
@@ -35,20 +35,29 @@ function readDb() {
 }
 function writeDb(usuario, db) {
   actual = { usuario: actual.usuario, db: structuredClone(db) };
+  if (enPrueba) return;
   const esta = (guardando || Promise.resolve()).catch(() => {}).then(() => guardar({ progreso: actual }));
   guardando = esta;
   esta.catch(() => {}).then(() => { if (guardando === esta) guardando = null; });
 }
 
-// Trae el progreso del ordenador. El que había se conserva como "anterior".
-async function importar(usuario, db) {
-  const nuevo = { usuario, db };
-  await guardar({ anterior: actual, progreso: nuevo });
-  actual = nuevo;
+// Cambia el progreso entero. Primero se prueba en memoria con `funciona` (que abre las páginas con él): si algo
+// falla, se deja el que había. El que se cambia queda como "anterior", para poder volver.
+async function cambiar(nuevo, funciona) {
+  const antes = actual;
+  enPrueba = true;
+  actual = structuredClone(nuevo);
+  try {
+    if (!(await funciona())) { actual = antes; return false; }
+    actual = structuredClone(nuevo);
+    await guardar({ anterior: antes, progreso: nuevo });
+    return true;
+  } catch (e) { actual = antes; throw e; } finally { enPrueba = false; }
 }
+const anterior = async () => pedir((await abrir()).transaction('datos').objectStore('datos').get('anterior'));
 
 module.exports = {
   OLD_PROGRESS: '/data/progress.json', USERS_FILE: '/data/usuarios.json', ArchivoDanado,
   readDb, writeDb, hacerCopia: () => null, readJson: (_, vacio) => vacio,
-  cargar, pendiente, importar, usuario: () => actual.usuario,
+  cargar, pendiente, cambiar, anterior, usuario: () => actual.usuario,
 };
