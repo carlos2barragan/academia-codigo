@@ -146,6 +146,7 @@ async function lessonsPage() {
 }
 
 async function lessonPage(id) {
+  const cuenta = state.usuario;
   nav('aprender');
   let l;
   try { l = await api('/api/lesson/' + id); } catch (e) { toast(e.message); location.hash = '#/aprender'; return; }
@@ -155,18 +156,38 @@ async function lessonPage(id) {
     <nav class="crumbs" aria-label="Ruta"><a href="#/aprender">Aprender</a><span aria-hidden="true">/</span><span>${l.min} min de lectura</span></nav>
     <h1>${esc(l.titulo)}</h1>
     <p class="lead">${esc(l.resumen)}</p>
+    <div class="enfoque"></div>
+    <div class="inicio-estudio"><button type="button" class="btn" id="irMemoria">Repasar con tarjetas</button>
+    <button type="button" class="btn" id="irCuaderno">Apuntes y ficha sin conexión</button>
+    <a href="#/guia">Guía de estudio</a></div>
+    <button type="button" class="btn" id="irRepaso">Ir al miniquiz y los juegos</button>
     ${l.grupo.startsWith('en-') ? `<a class="btn primary" href="#/ingles/${l.id}">Ver video y jugar</a>` : ''}
     ${l.id.startsWith('l-arq') ? '<a class="btn primary" href="#/arquitectura">Explorar diagramas paso a paso</a>' : ''}
     ${l.objetivos?.length ? `<aside class="goals"><h2>Al terminar sabrás</h2><ul>${l.objetivos.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></aside>` : ''}
+    ${window.clasesPython?.[l.id] ? '<section class="tarjeta video" id="clase-python" aria-label="Videoclase de Python"></section>' : ''}
     <div class="lbody">${lessonBody(l.cuerpo)}</div>
-    <aside class="keybox"><h2>Para recordar</h2><ul>${l.clave.map((k) => `<li>${esc(k)}</li>`).join('')}</ul></aside>
+    <section id="memoria" tabindex="-1" aria-label="Repaso espaciado"></section>
+    <section class="repaso" aria-label="Repaso de la lección" tabindex="-1"></section>
+    <details class="keybox"><summary>Para recordar · Ver resumen</summary><ul>${l.clave.map((k) => `<li>${esc(k)}</li>`).join('')}</ul></details>
     ${l.retos.length ? `<aside class="practice"><h2>Ahora practícalo</h2><div class="retolinks">${l.retos.map(retoLink).join('')}</div></aside>` : ''}
+    <div id="cuaderno" tabindex="-1"></div>
     <div class="actions lesson-actions">
       <button class="btn" id="readBtn" type="button" aria-pressed="${l.leida}">${l.leida ? 'Marcada como leída ✓' : 'Marcar como leída'}</button>
     </div>
     <div class="actions">${nb(l.anterior, '←')}${nb(l.siguiente, 'Siguiente:')}</div>
   </article>`;
   if (l.grupo.startsWith('en-')) makeSpeakable($('.lbody'));
+  if (window.clasesPython?.[l.id]) reproductor($('#clase-python'), window.clasesPython[l.id], 'python');
+  const repaso = main.querySelector('.repaso');
+  window.montarRepaso(repaso, l, esc);
+  $('#irRepaso').onclick = () => { repaso.focus(); repaso.scrollIntoView({block: 'start'}); };
+  for (const id of ['Memoria','Cuaderno']) {
+    $('#ir' + id).onclick = () => {
+      const panel = $('#' + id.toLowerCase());
+      panel.focus();
+      panel.scrollIntoView();
+    };
+  }
   $('#readBtn').addEventListener('click', async (e) => {
     const btn = e.currentTarget;
     const next = btn.getAttribute('aria-pressed') !== 'true';
@@ -180,4 +201,5 @@ async function lessonPage(id) {
     refresh().catch(() => {});
     if (next) toast(eraMision ? '¡Misión cumplida! Lección leída' : 'Lección marcada como leída');
   });
+  await window.estudio.clase(main.querySelector('.lesson'), l, cuenta);
 }

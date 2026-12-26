@@ -296,6 +296,7 @@ function home() {
   const gate = p2s.unlocked ? '' : `<div class="gate" role="progressbar" aria-label="Progreso para abrir la Parte 2" aria-valuemin="0" aria-valuemax="${p2s.total}" aria-valuenow="${p2s.done}"><i style="transform:scaleX(${p2s.done / p2s.total})"></i></div>`;
 
   main.innerHTML = `
+    <div class="inicio-estudio"><a href="#/aprender">Practicar y repasar</a><a href="#/guia">Cómo estudiar en 10 minutos</a></div>
     ${todayHtml()}
     <a class="nrepaso" href="#/aventura"><span class="ndib" aria-hidden="true">🗺️</span><span><b>La aventura del código</b><small>Mapa, programas animados y juegos de Python, JavaScript y SQL</small></span></a>
     <header class="part-head">
@@ -689,7 +690,8 @@ async function guidePage() {
   const g = await api('/api/guide');
   const cur = state.rank.index;
   main.innerHTML = `<div class="guide">
-    <h1>Cómo llegar a ser experto con Forja</h1>
+    <h1>Guía de estudio</h1>
+    ${window.estudio.guia}
     <p class="lead">Los retos te dan la práctica. Esta guía te dice en qué orden avanzar, qué hábitos importan y dónde seguir cuando termines.</p>
 
     <section class="verdict-box">
@@ -801,12 +803,19 @@ async function route() {
       document.title = 'Trabajo · Forja de código';
       window.mostrarTrabajo(document.getElementById('main'), h.split('/')[1]);
     }
+    else if (h.startsWith('repasar/')) await lessonPage(h.slice(8));
     else if (h === 'aprender') await lessonsPage();
     else if (h.startsWith('leccion/')) await lessonPage(h.slice(8));
     else home();
   } catch (e) {
     if (e instanceof SinSesion) authPage();
     else main.innerHTML = `<div class="panel"><h2>No se pudo cargar</h2><p>${esc(e.message)}${window.forjaMovil ? '</p><p><a class="btn" href="#/iphone">Recuperar mi progreso</a>' : '. Comprueba que Forja esté encendida: ábrela desde su acceso directo o con iniciar.bat.'}</p></div>`;
+  }
+  if (location.hash.startsWith('#/repasar/') && $('#memoria')) {
+    $('#memoria').focus();
+    $('#memoria').scrollIntoView();
+    primeraCarga = false;
+    return;
   }
   window.scrollTo(0, 0);
   // Tras navegar, el lector de pantalla y el teclado empiezan en el contenido nuevo.
