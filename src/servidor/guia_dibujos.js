@@ -34,6 +34,22 @@ const POR_RUTA = {
             acumulado = acumulado + elemento
     return acumulado` },
   },
+  terminal: {
+    dibujo: { titulo: 'El árbol de carpetas y dónde estás', arte: `
+ /                         ← la raíz: todo cuelga de aquí
+ └── home/
+     └── ana/              ← tu casa, también se escribe ~
+         ├── notas.txt
+         └── proyectos/    ← si estás aquí, esta carpeta es  .
+             └── web/         y la de arriba (ana) es  ..
+
+ orden   opciones   sobre qué
+  ls       -la      proyectos/` },
+    modelo: { titulo: 'El ciclo seguro', codigo: `pwd                   # 1. ¿dónde estoy?
+ls -la                # 2. ¿qué hay aquí?
+cp datos.txt copia.txt  # 3. hago un cambio
+ls                    # 4. compruebo que pasó lo que quería` },
+  },
   git: {
     dibujo: { titulo: 'Las tres zonas de git', arte: `
   carpeta de trabajo      zona de preparación       historial (commits)

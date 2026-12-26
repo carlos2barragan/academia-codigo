@@ -66,6 +66,18 @@ const POR_TEMA = {
       'WHERE filtra filas antes de agrupar; HAVING filtra grupos después.',
     ],
   },
+  terminal: {
+    trucos: [
+      'Empieza por pwd y ls: casi todos los errores son estar en otra carpeta.',
+      'En una terminal de verdad, Tab completa los nombres y la flecha arriba repite la orden anterior.',
+      'Antes de borrar con un comodín, míralo con ls: ls *.tmp y luego rm *.tmp.',
+    ],
+    trampas: [
+      'rm no tiene papelera: lo borrado no vuelve.',
+      '> vacía el archivo antes de escribir y >> añade al final. No los confundas.',
+      'Linux distingue mayúsculas: Fotos y fotos son dos carpetas distintas.',
+    ],
+  },
   bash: {
     trucos: [
       'Prueba cada comando suelto antes de unirlos con | o &&.',
