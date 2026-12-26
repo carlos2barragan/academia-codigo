@@ -1,0 +1,41 @@
+.inicio-estudio, .enfoque, .plan-hoy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+  margin-block: 1rem;
+}
+.inicio-estudio a, .guia-rapida summary, .guia-estudio summary {
+  color: var(--azul-texto);
+  font-weight: 700;
+  cursor: pointer;
+  padding-block: .7rem;
+}
+.inicio-estudio a { padding-inline: .6rem; }
+.plan-hoy, .enfoque {
+  background: var(--papel);
+  padding: 1rem;
+  border-inline-start: 4px solid var(--amarillo);
+  border-radius: .8rem;
+}
+.plan-hoy > :is(h2,p), .enfoque small:not(:empty) { width: 100%; margin: 0; }
+.enfoque [role=timer] { font: bold 1.3rem monospace; color: var(--amarillo-2); }
+.enfoque select { width: auto; min-height: 44px; }
+.buscar-clase { display: grid; gap: .4rem; margin-top: 1.2rem; font-weight: bold; }
+.buscar-clase input { width: 100%; min-width: 0; font-size: 1rem; }
+.guide [hidden] { display: none !important; }
+.ruta-corta { padding-left: 1.3rem; }
+.ruta-corta b { display: block; color: var(--amarillo-2); }
+.ruta-corta li { margin: .8rem 0; }
+.guia-estudio details { border-bottom: var(--borde); }
+#cuaderno, #memoria, .repaso { scroll-margin-top: 7rem; }
+#cuaderno pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+:is(.inicio-estudio,.enfoque,.plan-hoy,#cuaderno,#memoria,.lesson) .btn {
+  max-width: 100%; white-space: normal; overflow-wrap: anywhere; height: auto; min-height: 44px;
+}
+@media (max-width: 480px) {
+  .inicio-estudio > *, .plan-hoy .btn { width: 100%; }
+  .enfoque { gap: .5rem; padding: .7rem; }
+  .enfoque label { flex: 1 1 60%; }
+  .enfoque .btn { flex: 1; }
+}

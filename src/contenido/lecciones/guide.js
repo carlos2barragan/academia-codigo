@@ -60,7 +60,7 @@ module.exports = {
     { ruta: 'Agentes de IA', t: 'Agente que opera sobre un repositorio', d: 'Herramientas de lectura y edición, límite de pasos, aprobación humana para escribir y un conjunto de 20 evals.' },
   ],
   huecos: {
-    intro: 'Estas habilidades se piden en casi todas las ofertas y esta plataforma no las entrena con retos automáticos. Apréndelas con tus proyectos.',
+    intro: 'Forja tiene lecciones y retos de casi todo lo que piden las ofertas, pero esto solo se domina usándolo en tus proyectos.',
     items: [
       { t: 'Git y GitHub', d: 'Ramas, commits claros, pull requests y resolver conflictos. Practica con tus propios proyectos desde el primer día.', r: 'git-scm.com/book (gratis)' },
       { t: 'Linux y terminal', d: 'Navegar, permisos, procesos, redes básicas, grep, ssh. Es el entorno donde corre casi todo en producción.', r: 'linuxjourney.com' },

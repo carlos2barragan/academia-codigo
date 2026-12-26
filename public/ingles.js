@@ -3,7 +3,7 @@
 (() => {
   const episodios = {};
   const temas = {
-    conversa: 'Conversación', tiempos: 'Tiempos verbales', lectura: 'Lectura',
+    manual: 'Manual básico', conversa: 'Conversación', tiempos: 'Tiempos verbales', lectura: 'Lectura',
     palabras: 'Vocabulario', escritura: 'Escritura', entrevista: 'Entrevistas'
   };
   function serie(grupo, capitulos) {
@@ -32,6 +32,53 @@
       'Yes, what do you suggest?|Sí, ¿qué propones?',
       'How about a movie?|¿Qué tal una película?',
       'That sounds great!|¡Suena genial!']
+  ]);
+  serie('manual', [
+    ['La fecha y la hora', 'Usa on con los días, in con los meses e It is con la hora.',
+      'Today is Monday.|Hoy es lunes.',
+      'My birthday is in July.|Mi cumpleaños es en julio.',
+      'It is half past six.|Son las seis y media.',
+      'The meeting starts at seven.|La reunión empieza a las siete.'],
+    ['Te presento a mi familia', 'Delante de una profesión va a o an.',
+      'This is my mother.|Esta es mi madre.',
+      'She is a teacher.|Ella es maestra.',
+      'My uncle is an engineer.|Mi tío es ingeniero.',
+      'They have three children.|Tienen tres hijos.'],
+    ['Una mañana en casa', 'Some expresa una cantidad indefinida. Compara some milk con some apples.',
+      'I am in the kitchen.|Estoy en la cocina.',
+      'I need a clean spoon.|Necesito una cuchara limpia.',
+      'There is some bread.|Hay pan.',
+      'The cat wants some milk.|El gato quiere leche.'],
+    ['¿De quién es?', 'Mine va solo. My siempre va delante de un nombre.',
+      'Is this your hat?|¿Este es tu sombrero?',
+      'No, it is not mine.|No, no es mío.',
+      'My hat is bigger.|Mi sombrero es más grande.',
+      'That one is the best.|Ese es el mejor.'],
+    ['Pregunta y responde', 'Contesta con el mismo auxiliar de la pregunta.',
+      'Do you live here?|¿Vives aquí?',
+      "No, I don't.|No, no vivo aquí.",
+      'Where is the meeting?|¿Dónde es la reunión?',
+      'It is in room three.|Es en la sala tres.'],
+    ['No entiendo', 'Estas cuatro frases sirven en cualquier conversación.',
+      'Excuse me, I am lost.|Disculpe, estoy perdido.',
+      'I do not understand.|No entiendo.',
+      'Please speak more slowly.|Hable más despacio, por favor.',
+      'Thank you very much.|Muchas gracias.'],
+    ['Llegada al hotel', 'I would like suena más amable que I want.',
+      'I have a reservation.|Tengo una reservación.',
+      'What floor is it on?|¿En qué piso está?',
+      'Here is my passport.|Aquí está mi pasaporte.',
+      'I am leaving on Sunday.|Me voy el domingo.'],
+    ['Comer, comprar y cuidarte', 'Para el dolor: my, la parte del cuerpo y hurts.',
+      'The check, please.|La cuenta, por favor.',
+      'May I try this on?|¿Puedo probármelo?',
+      'My head hurts.|Me duele la cabeza.',
+      'I feel better now.|Ahora me siento mejor.'],
+    ['Lo que hice ayer', 'Pasado sin auxiliar. Participio con have. Forma base con did.',
+      'I went to the beach.|Fui a la playa.',
+      'We ate fresh fish.|Comimos pescado fresco.',
+      'Did you see the photos?|¿Viste las fotos?',
+      'I have written a postcard.|He escrito una postal.']
   ]);
   serie('tiempos', [
     ['Rutina o acción en curso', 'Escucha cómo cambia test con every day, right now y yesterday.',
@@ -147,6 +194,7 @@
   // Each scene follows the four sentences of its episode.
   const escenas = {
     conversa: ['👋 🤝 🌎 🇨🇴', '☕ 🥛 💳 👈', '📅 💬 🎬 🍿'],
+    manual: ['📅 🎂 🕡 🌤️', '👩 👩‍🏫 👷 🧒', '🍳 🥄 🍞 🥛', '🎩 🙅 📏 🏆', '🏠 🙅 📍 💻', '🧭 ❓ 🐢 🙏', '🏨 🛗 🛂 🧳', '🧾 👕 🤕 😊', '🏖️ 🐟 📷 💌'],
     tiempos: ['📆 💻 ⏪ 📞', '🌱 🤝 ⏮️ 🏁', '🤝 🧪 🕓 ✅'],
     lectura: ['📱 🐌 🛠️ 🚀', '🔍 📄 📂 ▶️', '📊 📑 🕛 📩'],
     palabras: ['🏠 🍲 🛋️ 😊', '🕘 ✈️ 📅 🏡', '📋 🛠️ 📣 👋'],
@@ -222,6 +270,7 @@
           <button class="btn practicar-en">Pasar a los juegos ↓</button>
         </aside>
       </div>
+      <details class="guion-clase"><summary>Transcripción bilingüe</summary><ol>${frases.map(f => `<li><strong lang="en">${f.en}</strong><br>${f.es}</li>`).join("")}</ol></details>
       <div class="juegos-en" tabindex="-1"></div>
       <a class="btn" href="#/ingles/${siguiente || ids[0]}">${siguiente ? 'Siguiente video · ' + episodios[siguiente].titulo : 'Volver al primer video'}</a>
     </section>`;

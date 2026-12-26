@@ -275,6 +275,7 @@ code, pre, textarea, .gutter { font-family: var(--mono); font-variant-ligatures:
 
 .runlog { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--linea); }
 .runlog h3 { font-size: 1.1rem; margin-bottom: 8px; }
+.runlog ul + h3 { margin-top: 18px; }
 .runlog ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 0.92rem; }
 .runlog li { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: start; }
 .runlog li > span:first-child { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--sombra-color); font-weight: 800; font-size: 0.78rem; }
@@ -651,3 +652,9 @@ li.hecho .punto { border-color: transparent; background: #0F3B2E; color: var(--a
 .tutor-local pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .tutor-local small { color: var(--gris); line-height: 1.5; }
 .tutor-local :focus-visible { outline: 2px solid var(--amarillo); outline-offset: 3px; }
+.guion-clase { padding: 1rem; border-top: var(--borde); overflow-wrap: anywhere; }
+.guion-clase summary { color: var(--azul-texto); cursor: pointer; font-weight: 700; }
+.guion-clase pre { overflow-x: auto; }
+.guion-clase li { margin-block: .8rem; }
+.video .mandos { flex-wrap: wrap; }
+.video .mandos button[data-m="repetir"] { width: auto; padding-inline: .7rem; }

@@ -22,6 +22,9 @@ test('los comentarios no cuentan, pero el texto de una cadena sí', () => {
   assert.equal(sinComentarios('sql', "SELECT '--no' -- nota").trim(), "SELECT '--no'");
   assert.equal(sinComentarios('yaml', '# web:\nimage: a#b').trim(), 'image: a#b');
   assert.equal(sinComentarios('bash', '#!/bin/bash\n# nota\nls').replace(/\n+/g, ' '), '#!/bin/bash ls');
+  assert.equal(sinComentarios('html', '<p>a</p><!-- <h1>b</h1> --><style>/* c */p{}</style>'), '<p>a</p><style>p{}</style>');
+  assert.equal(sinComentarios('php', '$u = "http://a#b"; // nota\n# otra\n#[A]').replace(/\s+/g, ' '), '$u = "http://a#b"; #[A]');
+  assert.equal(sinComentarios('csharp', 'var u = "http://a"; // nota').trim(), 'var u = "http://a";');
   assert.equal(sinComentarios('hcl', '# a\n// b\n/* c */x = 1').trim(), 'x = 1');
 });
 

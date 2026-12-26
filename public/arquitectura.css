@@ -1,5 +1,8 @@
 .arq { line-height: 1.6; }
 .arq p { max-width: 72ch; }
+.arq .arq-decision { margin-block: 1rem; max-width: 72ch; }
+.arq .arq-decision p { padding-inline-start: 1rem; border-inline-start: 3px solid var(--azul-texto); }
+.arq .arq-decision p:last-child { border-color: var(--amarillo); }
 .arq nav, .arq-controles { display: flex; flex-wrap: wrap; gap: .55rem; }
 .arq nav { margin: 1.5rem 0; }
 .arq nav a {
@@ -34,3 +37,39 @@
   .arq-controles .btn { padding-inline: .7rem; font-size: .92rem; }
   .arq-paso { min-height: 0; }
 }
+
+.arq-plano {
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, 32rem);
+  margin: auto;
+}
+.arq-plano button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 38.33%;
+  height: 13.11%;
+  padding: 0;
+  border-radius: .6rem;
+  border: 1px solid #7d99b5;
+  color: #e6edf7;
+  background: #121b2e;
+  font: 600 clamp(.68rem, 3.95cqw, 1.1rem)/1.1 system-ui, sans-serif;
+  cursor: pointer;
+}
+.arq-plano button:hover { border-color: #22d3ee; }
+.arq-plano button[aria-pressed=true] {
+  background: #22d3ee;
+  color: #06121c;
+  border-color: #06121c;
+  box-shadow: 0 0 0 2px #22d3ee;
+}
+.arq-clave { font-size: .94rem; margin: .7rem auto; width: min(100%, 32rem); }
+.arq-defensa {
+  border-inline-start: .22rem solid var(--amarillo);
+  background: var(--papel);
+  padding: .8rem 1rem;
+  margin-block: 1rem;
+}
+.arq-defensa strong { color: var(--amarillo-2); }
+.arq-defensa p { margin: .25rem 0 0; }

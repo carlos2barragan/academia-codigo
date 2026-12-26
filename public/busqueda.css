@@ -1,0 +1,67 @@
+.lbody .reading-step { border-bottom: 1px solid var(--linea); padding-block: .6rem; }
+.lbody .reading-step summary { cursor: pointer; font-size: 1.12rem; font-weight: 700; padding-block: .65rem; }
+.lbody .reading-step summary span { color: var(--amarillo); font-variant-numeric: tabular-nums; margin-inline: .25rem .65rem; }
+.lbody .reading-step[open] { padding-bottom: 1rem; }
+.buscador-clases {
+  margin-block: 1.5rem;
+  color: var(--texto);
+}
+.buscador-clases > label { font-weight: 700; }
+.buscador-clases .buscar-clase {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-top: .55rem;
+  padding-inline: 1rem .4rem;
+  border: 1px solid var(--gris);
+  border-radius: .875rem;
+  background: var(--papel);
+  color: var(--amarillo);
+}
+.buscar-clase svg { flex: none; }
+.buscar-clase:focus-within {
+  outline: 3px solid var(--amarillo);
+  outline-offset: 2px;
+}
+.buscador-clases .buscar-clase input {
+  flex: 1;
+  height: 3.25rem;
+  min-width: 0;
+  font: inherit;
+  font-weight: 400;
+  color: var(--texto);
+  border: none;
+  background: transparent;
+  outline: none;
+  padding: 0;
+}
+.buscar-clase input::placeholder { color: var(--gris); opacity: 1; }
+.buscar-clase input::-webkit-search-cancel-button { appearance: none; }
+.buscar-clase .limpiar-clase {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 1.5rem;
+  color: var(--texto);
+  border: none;
+  cursor: pointer;
+}
+.buscar-clase .limpiar-clase:hover { background: var(--papel-2); }
+.estado-clases, .estado-clases label, .estado-clases span {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  flex-wrap: wrap;
+  accent-color: var(--azul);
+}
+.estado-clases {
+  justify-content: space-between;
+  margin-top: .4rem;
+  font-size: .9375rem;
+}
+.estado-clases label { min-height: 44px; cursor: pointer; }
+.estado-clases .solo-pendientes { width: 1.15rem; height: 1.15rem; margin: 0; }
+.estado-clases progress { width: 5rem; height: .75rem; }
+.buscador-clases .resultado-busqueda { color: var(--texto); font-weight: 600; }
+.buscador-clases .resultado-busqueda:empty { margin: 0; }

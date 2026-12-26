@@ -46,7 +46,7 @@ function montar() {
 
   const q = (s) => caja.querySelector(s);
   return {
-    voz, ingles, q, capitulos,
+    html: caja.innerHTML, voz, ingles, q, capitulos,
     pulsa: (m) => q(`[data-m="${m}"]`).lanza('click'),
     // Avanza el reloj de la pantalla en pasos de 0,1 s.
     pasan(segundos) {
@@ -114,4 +114,30 @@ test('reproductor: si la voz nunca avisa de que terminó, el video no se queda p
   const r = montar();
   r.pulsa('voz'); r.pulsa('play'); r.pasan(40);
   assert.notEqual(r.subtitulo(), 'primera frase');
+});
+
+test('reproductor: muestra el guion completo y repite el capítulo actual', () => {
+  const r = montar();
+  assert.match(r.html, /Transcripción/);
+  assert.match(r.html, /segunda frase/);
+  r.capitulos[1].lanza('click');
+  r.pasan(2);
+  r.pulsa('play');
+  r.pulsa('repetir');
+  assert.equal(r.subtitulo(), 'tercera frase');
+  assert.equal(r.q('.codigo-anim').innerHTML, '');
+  r.pasan(1);
+  assert.ok(r.q('.codigo-anim').innerHTML.length > 0);
+});
+
+test('las nuevas clases de Python incluyen ejemplos, vídeo y repaso', () => {
+  const { lecciones } = require('../src/contenido/lecciones/lessons');
+  const videos = require('../public/clases-python');
+  assert.equal(Object.keys(videos).length, 3);
+  for (const [id, caps] of Object.entries(videos)) {
+    const l = lecciones.find(x => x.id === id);
+    assert.ok(l.clave.length >= 3 && l.cuerpo.includes('~~~'));
+    assert.equal(caps.length, 4);
+    for (const c of caps) assert.ok(c.codigo && c.titulo && c.subtitulos.length >= 2);
+  }
 });

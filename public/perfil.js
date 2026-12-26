@@ -64,6 +64,7 @@
     const buscar = selector => cuenta.querySelector(selector);
     const boton = buscar('#user');
     const panel = buscar('#panel-perfil');
+    const dialogo = buscar('#ajustes-perfil');
     const tamano = buscar('#tamano-perfil');
     const movimiento = buscar('#movimiento-perfil');
     const mensaje = buscar('[role=status]');
@@ -73,8 +74,18 @@
     function abrir(abierto) {
       panel.hidden = !abierto;
       boton.setAttribute('aria-expanded', String(abierto));
-      if (!abierto) buscar('details').open = false;
     }
+    buscar('#abrir-ajustes').onclick = () => {
+      abrir(false);
+      for (const etiqueta of dialogo.querySelectorAll('[data-en]')) {
+        etiqueta.dataset.es ??= etiqueta.textContent;
+        etiqueta.textContent = window.forjaEN ? etiqueta.dataset.en : etiqueta.dataset.es;
+      }
+      dialogo.querySelector('form button').setAttribute('aria-label', window.forjaEN ? 'Close settings' : 'Cerrar ajustes');
+      buscar('#idioma-perfil').value = window.forjaEN ? 'en' : 'es';
+      dialogo.showModal();
+    };
+    dialogo.onclose = () => { if (!cuenta.hidden) boton.focus(); };
     boton.onclick = () => abrir(panel.hidden);
     document.addEventListener('click', e => {
       if (!panel.hidden && !cuenta.contains(e.target)) abrir(false);
@@ -88,8 +99,11 @@
         boton.focus();
       }
     });
-    window.addEventListener('hashchange', () => abrir(false));
-    buscar('a').onclick = () => abrir(false);
+    window.addEventListener('hashchange', () => {
+      abrir(false);
+      if (dialogo.open) dialogo.close();
+    });
+    for (const enlace of panel.querySelectorAll('a')) enlace.onclick = () => abrir(false);
     buscar('#salir').onclick = () => { abrir(false); salir(); };
     buscar('#notas-perfil').onclick = () => {
       abrir(false);
@@ -106,11 +120,13 @@
       aplicar();
       const guardado = ajustes.guardar({tamano:tamano.value, movimiento:movimiento.checked});
       mensaje.textContent = guardado ? 'Guardado en este navegador.' : 'El cambio solo durará esta sesión.';
+      if (window.forjaEN) mensaje.textContent = guardado ? 'Saved in this browser.' : 'This change will only last for this session.';
     };
     return nombre => {
       if (nombre === usuario) return;
       usuario = nombre;
       abrir(false);
+      if (dialogo.open) dialogo.close();
       cuenta.hidden = !nombre;
       buscar('.who-name').textContent = nombre;
       buscar('.avatar-forja').textContent = (Array.from(nombre.trim())[0] || '').toUpperCase();

@@ -11,16 +11,18 @@ function anotarFallo(usuario) {
 }
 const olvidarFallos = (usuario) => fallos.delete(usuario);
 
-// Límite global (todos los usuarios juntos): como mucho `max` veces por ventana de tiempo.
+// Límite global (todos los usuarios juntos): como mucho `max` veces por ventana de tiempo. `devolver` deshace un uso.
 function limitador(max, ventanaMs) {
   let marcas = [];
-  return () => {
+  const usar = () => {
     const ahora = Date.now();
     marcas = marcas.filter((t) => ahora - t < ventanaMs);
     if (marcas.length >= max) return false;
     marcas.push(ahora);
     return true;
   };
+  usar.devolver = () => { marcas.pop(); };
+  return usar;
 }
 
 // Cada corrección puede lanzar un proceso de hasta 15 segundos y 512 MB: se limita cuántas van a la vez,

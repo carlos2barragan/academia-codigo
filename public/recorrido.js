@@ -81,6 +81,7 @@ function reproductor(caja, video, lang) {
     </div>
     <div class="mandos">
       <button type="button" data-m="play" aria-label="Reproducir o pausar">▶</button>
+      <button type="button" data-m="repetir">Repetir capítulo</button>
       <span class="reloj">0:00</span>
       <input type="range" min="0" max="${total.toFixed(1)}" step="0.1" value="0" aria-label="Posición">
       <span>${mmss(total)}</span>
@@ -89,7 +90,10 @@ function reproductor(caja, video, lang) {
       <button type="button" data-m="vel" title="Velocidad">1x</button>
       ${ingles && 'speechSynthesis' in window ? '<button type="button" data-m="oir" title="Oír las frases en inglés">🔊 Oír en inglés</button>' : ''}
     </div>
-    <div class="capitulos">${video.map((c, i) => `<button type="button" data-cap="${i}"><small>${mmss(inicios[i])}</small>${esc(c.titulo)}</button>`).join('')}</div>`;
+    <div class="capitulos">${video.map((c, i) => `<button type="button" data-cap="${i}"><small>${mmss(inicios[i])}</small>${esc(c.titulo)}</button>`).join('')}</div>
+    <details class="guion-clase"><summary>Transcripción y ejemplos</summary>
+      ${video.map((c,i) => `<h3>${mmss(inicios[i])} · ${esc(c.titulo)}</h3><pre><code>${esc(c.codigo)}</code></pre><p>${esc(c.subtitulos.join(" "))}</p>`).join("")}
+    </details>`;
   const q = (s) => caja.querySelector(s);
   const barra = q('input[type="range"]'), sub = q('.subtitulo'), codigo = q('.codigo-anim');
 
@@ -153,7 +157,14 @@ function reproductor(caja, video, lang) {
   });
   barra.addEventListener('input', () => { arrastrando = true; callar(); t = Number(barra.value); pinta(); });
   barra.addEventListener('change', () => { arrastrando = false; pinta(); });
-  caja.querySelectorAll('[data-cap]').forEach((b) => b.addEventListener('click', () => { callar(); t = inicios[Number(b.dataset.cap)]; pinta(); if (!andando) sigue(); }));
+  function irAlCapitulo(i) {
+    callar();
+    t = inicios[i];
+    pinta();
+    if (!andando) sigue();
+  }
+  q('[data-m="repetir"]').addEventListener('click', () => irAlCapitulo(inicios.findLastIndex(x => t >= x)));
+  caja.querySelectorAll('[data-cap]').forEach(b => b.addEventListener('click', () => irAlCapitulo(Number(b.dataset.cap))));
   addEventListener('hashchange', para, { once: true });
   pinta();
   return { desdeElPrincipio: () => { t = 0; pinta(); sigue(); } };

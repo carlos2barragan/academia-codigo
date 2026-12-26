@@ -284,3 +284,32 @@ test('ejecutar: corre el código, muestra lo impreso y no cuenta como intento', 
     assert.equal((await post(base, '/api/run', { id: 'pb-1' }, cookie)).status, 400);
   });
 });
+
+test('estudio: repaso y apuntes por cuenta entre sesiones, con validación', async () => {
+  await conServidor({}, async ({ base }) => {
+    const ruta = '/api/estudio?cuenta=ana';
+    const id = 'l-fund-variables';
+    const leer = cookie => fetch(base + '/api/estudio/' + id + '?cuenta=' + (cookie === otra ? 'eva' : 'ana'), { headers: { cookie } }).then(r => r.json());
+    const ana = cookieDe(await registrar(base, 'ana'));
+    const otra = cookieDe(await registrar(base, 'eva'));
+    const sesion = cookieDe(await post(base, '/api/auth/entrar', { usuario: 'ana', clave: 'clave-de-prueba' }));
+    assert.equal((await fetch(base + ruta)).status, 401);
+    const tarjeta = { nivel: 1, fecha: Date.now() + 86400000 };
+    assert.equal((await post(base, ruta, { id, indice: 0, ...tarjeta }, ana)).status, 200);
+    assert.equal((await post(base, ruta, { id, apunte: 'Ejemplo', anterior: '' }, sesion)).status, 200);
+    assert.equal((await post(base, ruta, { id, apunte: 'Otro', anterior: '' }, ana)).status, 409);
+    for (const cambio of [{ indice: 999, ...tarjeta }, { apunte: 'x'.repeat(4001) }, { id: '__proto__' }]) {
+      assert.equal((await post(base, ruta, { id, ...cambio }, ana)).status, 400);
+    }
+    assert.deepEqual(await leer(sesion), { tarjetas: { 0: tarjeta }, apunte: 'Ejemplo' });
+    for (const cambio of [{ apunte: 'Nota de Ana', anterior: '' }, { indice: 1, ...tarjeta }]) {
+      assert.equal((await post(base, ruta, { id, ...cambio }, otra)).status, 409);
+    }
+    for (const url of ['/api/estudio', ruta, '/api/estudio/' + id + '?cuenta=ana']) {
+      assert.equal((await fetch(base + url, { headers: { cookie: otra } })).status, 409);
+    }
+    assert.deepEqual(await leer(otra), { tarjetas: {}, apunte: '' });
+    const listado = await (await fetch(base + ruta, { headers: { cookie: ana } })).json();
+    assert.deepEqual(listado, { [id]: { 0: tarjeta } });
+  });
+});

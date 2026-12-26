@@ -1,0 +1,29 @@
+﻿.cuaderno {
+  margin-block: 2rem;
+  border-block: var(--borde);
+  padding-block: 1rem;
+  overflow-wrap: anywhere;
+}
+.cuaderno h2 { margin-top: 0; }
+.cuaderno label, .cuaderno small { display: block; }
+.cuaderno textarea {
+  display: block;
+  width: 100%;
+  min-height: 7rem;
+  resize: vertical;
+  padding: .75rem 1rem;
+  margin-block: .5rem;
+  background: repeating-linear-gradient(transparent 0 calc(1.8rem - 1px), var(--linea) 0 1.8rem)
+    0 .75rem / 100% 1.8rem var(--papel);
+  color: var(--texto);
+  font: 1rem/1.8rem var(--font);
+  border: var(--borde);
+  border-inline-start: 3px solid var(--amarillo);
+  border-radius: .5rem;
+}
+.cuaderno textarea::placeholder, .cuaderno small { color: var(--gris); }
+.cuaderno-acciones { display: flex; flex-wrap: wrap; gap: .6rem; margin-block: .8rem; }
+.cuaderno .btn { max-width: 100%; min-height: 44px; white-space: normal; height: auto; }
+.cuaderno summary { color: var(--amarillo-2); font-weight: bold; cursor: pointer; padding-block: .75rem; }
+.cuaderno details label { margin-block: .75rem; }
+.cuaderno input[type="checkbox"] { width: 1.2rem; height: 1.2rem; vertical-align: middle; }

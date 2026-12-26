@@ -417,4 +417,40 @@ Con Hermes hice lo mismo con una skill y una tarea programada en 20 minutos, y m
     ['Parte de tus soluciones de los retos ai-5 y ai-6.', 'Lanza el workflow a mano con workflow_dispatch para probarlo sin esperar a mañana.']),
 ];
 
+challenges.push(
+  proyecto('pr-10', 3, 'l-proy-api-docker', 'Proyecto 10: catálogo de libros', 'libros', 'python libros.py',
+    'Crea GET /libros/{id} con dos casos. Devuelve 200 y un título si existe o 404 si falta. Documenta ambas llamadas y prueba un identificador desconocido.',
+    [
+      [/GET \/libros\/\d+.*200/i, 'Consulta válida', 'Escribe la consulta y su estado 200 en una línea.'],
+      [/GET \/libros\/\d+.*404/i, 'Libro ausente', 'Muestra una consulta que devuelva 404.'],
+    ],
+    `Repositorio: https://github.com/ana/libros
+# Biblioteca
+## Cómo ejecutarlo
+python libros.py
+## Ejemplo
+GET /libros/1 → 200 {"titulo":"Emma"}
+GET /libros/9 → 404 {"error":"Libro ausente"}
+## Qué aprendí
+- Un recurso ausente tiene un estado propio.`,
+    ['Empieza con un diccionario de dos libros.', 'Usa curl -i para ver el estado HTTP.']),
+  proyecto('pr-11', 3, 'l-proy-cicd', 'Proyecto 11: prueba de contrato', 'contrato', 'python -m unittest',
+    'Escribe una prueba que exija un precio numérico en una respuesta JSON. Añade moneda y comprueba que pasa. Cambia precio a texto y comprueba que falla. Documenta ambos resultados.',
+    [
+      [/python -m unittest/i, 'Prueba reproducible', 'Incluye el comando python -m unittest.'],
+      [/"precio"\s*:\s*\d+.*"moneda".*(OK|pasa)/i, 'Extensión compatible', 'Muestra el JSON ampliado y OK en la misma línea.'],
+      [/"precio"\s*:\s*"\d+".*(FAIL|falla)/i, 'Cambio incompatible', 'Muestra el precio como texto y FAIL en la misma línea.'],
+    ],
+    `Repositorio: https://github.com/ana/contrato
+# Contrato de precios
+## Cómo ejecutarlo
+python -m unittest
+## Ejemplo
+{"precio":12,"moneda":"EUR"} → OK
+{"precio":"12"} → FAIL
+## Qué aprendí
+- El consumidor necesita un número para sumar.`,
+    ['Usa assertIsInstance con int o float.', 'Verifica solo los campos que consume tu cliente.'])
+);
+
 module.exports = { track, challenges };

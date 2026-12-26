@@ -2,7 +2,11 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Forja">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Forja de código</title>
 <meta name="description" content="Aprende a programar con misiones diarias, retos que se corrigen solos y lecciones cortas: lógica, Python, Java, SQL, backend y más.">
 <meta name="theme-color" content="#0B1220">
@@ -13,6 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/repaso.css">
 <link rel="stylesheet" href="/ninos.css">
 <link rel="stylesheet" href="/aventura.css">
 <link rel="stylesheet" href="/aviso.css">
@@ -24,6 +29,12 @@
 <link rel="stylesheet" href="/arquitectura.css">
 <link rel="stylesheet" href="/fundamentos-web.css">
 <link rel="stylesheet" href="/cabecera.css">
+<link rel="stylesheet" href="/movil.css">
+<link rel="stylesheet" href="/estudio.css">
+<link rel="stylesheet" href="/cuaderno.css">
+<link rel="stylesheet" href="/memoria.css">
+<link rel="stylesheet" href="/busqueda.css">
+<link rel="stylesheet" href="/tema.css">
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -33,15 +44,33 @@
     <span>Forja</span>
   </a>
   <nav class="nav" aria-label="Principal">
-    <a href="#/" data-nav="home">Inicio</a>
-    <a href="#/aprender" data-nav="aprender">Aprender</a>
-    <a href="#/aventura" data-nav="aventura">Aventura</a>
-    <a href="#/ingles" data-nav="ingles">Inglés</a>
-    <a href="#/arquitectura" data-nav="arquitectura">Arquitectura</a>
-    <a href="#/trabajo" data-nav="trabajo">Trabajo</a>
-    <a href="#/ninos" data-nav="ninos">Niños</a>
-    <a href="#/guia" data-nav="guia">Guía</a>
-    <button type="button" class="btn small" id="abrir-notas">Notas</button>
+    <a href="#/" data-nav="home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg>
+      Inicio<small>Plan de hoy</small>
+    </a>
+    <a href="#/aprender" data-nav="aprender">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg>
+      <span class="nav-larga">Aprender</span><span class="nav-corta">Clases</span><small>Clases y repaso</small>
+    </a>
+    <a href="#/aventura" data-nav="aventura">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h8q4 0 5 5l1 7q-1 4-5-1l-1-2H8l-1 2q-4 5-5 1l1-7q1-5 5-5ZM6 11h4M8 9v4m7-2h.2M18 9h.2"/></svg>
+      <span class="nav-larga">Aventura</span><span class="nav-corta">Jugar</span><small>Juega y programa</small>
+    </a>
+    <a href="#/ingles" data-nav="ingles">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16q1 0 1 2v9q0 2-2 2h-8l-6 4v-4H4q-1 0-1-2V6q0-2 1-2Zm4 5h8m-8 4h5"/></svg>
+      Inglés<small>Escucha y habla</small>
+    </a>
+    <button type="button" id="nav-mas" aria-expanded="false" aria-controls="nav-resto">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      Más
+    </button>
+    <span id="nav-resto">
+      <a href="#/guia" data-nav="guia">Guía<small>Cómo estudiar</small></a>
+      <a href="#/arquitectura" data-nav="arquitectura">Arquitectura<small>Explora diagramas</small></a>
+      <a href="#/trabajo" data-nav="trabajo">Trabajo<small>Haz entrevistas</small></a>
+      <a href="#/ninos" data-nav="ninos">Niños<small>Cuentos y juegos</small></a>
+      <button type="button" class="btn small" id="abrir-notas">Notas</button>
+    </span>
   </nav>
   <div class="rank" id="rank"></div>
   <div class="cuenta-forja" hidden>
@@ -52,27 +81,48 @@
     </button>
     <section id="panel-perfil" aria-label="Mi cuenta" hidden>
       <strong>Mi cuenta</strong>
-      <details>
-        <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Ajustes</summary>
-        <div class="opciones-perfil">
-          <label>Tamaño del texto
-            <select id="tamano-perfil"><option value="normal">Normal</option><option value="grande">Grande</option><option value="extra">Muy grande</option></select>
-          </label>
-          <label><input type="checkbox" id="movimiento-perfil"> Reducir animaciones</label>
-          <button id="instalar" type="button" hidden>Instalar app en el navegador</button>
-          <small role="status"></small>
-          <div id="recordatorio-perfil" hidden>
-            <label><input type="checkbox"> Avisarme en Windows si me queda algo</label>
-            <label>Hora <input type="time" required></label>
-            <button type="button">Probar el aviso</button>
-            <small role="status"></small>
-          </div>
-        </div>
-      </details>
+      <button type="button" id="abrir-ajustes" aria-haspopup="dialog" aria-controls="ajustes-perfil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Ajustes</button>
       <button type="button" id="notas-perfil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v12l-6 6H4ZM14 21v-6h6M8 8h8M8 12h5"/></svg>Mis notas</button>
       <a href="#/guia"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.01"/></svg>Guía de Forja</a>
+      <a href="#/iphone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Usar en el iPhone</a>
       <button id="salir" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M8 12h13m-5-5 5 5-5 5"/></svg>Cerrar sesión</button>
     </section>
+    <dialog id="ajustes-perfil" aria-labelledby="titulo-ajustes">
+      <form method="dialog">
+        <h2 id="titulo-ajustes" data-en="Settings">Ajustes</h2>
+        <button aria-label="Cerrar ajustes" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </form>
+      <div class="opciones-perfil">
+        <fieldset>
+          <legend data-en="Appearance">Apariencia</legend>
+          <div class="temas-perfil">
+            <button type="button" data-tema="claro">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+              <span data-en="Light">Claro</span>
+            </button>
+            <button type="button" data-tema="oscuro">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
+              <span data-en="Dark">Oscuro</span>
+            </button>
+          </div>
+        </fieldset>
+        <label><span data-en="Language">Idioma</span>
+          <select id="idioma-perfil"><option value="es" lang="es">Español</option><option value="en" lang="en">English</option></select>
+        </label>
+        <label><span data-en="Text size">Tamaño del texto</span>
+          <select id="tamano-perfil"><option value="normal" data-en="Default">Normal</option><option value="grande" data-en="Large">Grande</option><option value="extra" data-en="Extra large">Muy grande</option></select>
+        </label>
+        <label><input type="checkbox" id="movimiento-perfil"><span data-en="Reduce motion">Reducir animaciones</span></label>
+        <button id="instalar" type="button" hidden data-en="Install the app from your browser">Instalar app en el navegador</button>
+        <small id="ajustes-estado" role="status"></small>
+        <div id="recordatorio-perfil" hidden>
+          <label><input type="checkbox"><span data-en="Remind me on Windows about unfinished lessons">Avisarme en Windows si me queda algo</span></label>
+          <label><span data-en="Time">Hora</span> <input type="time" required></label>
+          <button type="button" data-en="Test notification">Probar el aviso</button>
+          <small role="status"></small>
+        </div>
+      </div>
+    </dialog>
   </div>
 </header>
 <main id="main" tabindex="-1"></main>
@@ -81,6 +131,13 @@
 <script src="/vendor/dockerfile.min.js"></script>
 <script src="/voz.js"></script>
 <script src="/fundamentos-web.js"></script>
+<script src="/repaso.js"></script>
+<script src="/clases-python.js"></script>
+<script src="/cuaderno.js"></script>
+<script src="/memoria.js"></script>
+<script src="/estudio.js"></script>
+<script src="/idioma.js"></script>
+<script src="/tema.js"></script>
 <script src="/lessons-ui.js"></script>
 <script src="/recorrido.js"></script>
 <script src="/ninos.js"></script>
@@ -95,6 +152,8 @@
 <script src="/ingles.js"></script>
 <script src="/arquitectura.js"></script>
 <script src="/perfil.js"></script>
+<script src="/qr.js"></script>
+<script src="/movil.js"></script>
 <script src="/app.js"></script>
 <script src="/notas.js"></script>
 </body>

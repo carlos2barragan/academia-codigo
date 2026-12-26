@@ -6,7 +6,7 @@ const { episodios, reproductor } = require('../public/ingles.js');
 test('cada lección de inglés tiene un video y cuatro pares distintos para los juegos', () => {
   const dir = __dirname + '/../src/contenido/lecciones/lessons_md/';
   const archivos = readdirSync(dir).filter(f => f.includes('-en-'));
-  assert.equal(archivos.length, 18);
+  assert.equal(archivos.length, 27);
   for (const f of archivos) {
     const id = readFileSync(dir + f, 'utf8').match(/^id: (\S+)/m)[1];
     const { frases, titulo } = episodios[id];

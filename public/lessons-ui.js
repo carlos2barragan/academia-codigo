@@ -120,32 +120,117 @@ const METODO = [
   ['6. En inglés: escucha y habla', 'Oye cada frase correcta, repítela con Decirlo y haz los dictados para entrenar el oído.'],
 ];
 
+const STUDY_STEPS = [
+  ['1. Read the lesson', 'Take ten minutes. In English lessons, select an example to hear it.'],
+  ['2. Open the challenge', 'Read the walkthrough for steps, shortcuts and common mistakes.'],
+  ['3. Try it yourself', 'Write without looking at the solution. Mistakes help you remember.'],
+  ['4. Ask for a hint', 'Try again after each hint before asking for another.'],
+  ['5. Compare and repeat', 'Compare your first attempt with the solution. If you scored below 9, start again tomorrow.'],
+  ['6. Listen and speak', 'In English, repeat each sentence aloud and train your ear with dictation.'],
+];
+
+function lessonFinder(read, total, en) {
+  const label = en ? 'Search lessons and topics' : 'Busca una clase o un tema';
+  const progress = en ? `${read} of ${total} lessons read` : `${read} de ${total} clases leídas`;
+  return `<div class="buscador-clases" role="search" aria-label="${label}">
+    <label for="busqueda-clases">${label}</label>
+    <div class="buscar-clase">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+      </svg>
+      <input id="busqueda-clases" type="search" placeholder="${en ? 'Try coffee, SQL or English' : 'Ej. cafetería, SQL o inglés'}">
+      <button class="limpiar-clase" type="button" aria-label="${en ? 'Clear search' : 'Borrar búsqueda'}" hidden>×</button>
+    </div>
+    <div class="estado-clases">
+      <label><input class="solo-pendientes" type="checkbox"> ${en ? 'Unread only' : 'Solo pendientes'}</label>
+      <span><progress aria-label="${progress}" max="${total || 1}" value="${read}"></progress> ${progress}</span>
+    </div>
+    <p class="resultado-busqueda" role="status"></p>
+  </div>`;
+}
+
 async function lessonsPage() {
   nav('aprender');
-  document.title = 'Aprender · Forja de código';
+  const en = window.forjaEN;
+  document.title = en ? 'Learn · Forja' : 'Aprender · Forja de código';
   const data = await api('/api/lessons');
   const leidas = data.lecciones.filter((l) => l.leida).length;
   main.innerHTML = `<div class="guide">
-    <h1>Aprende lo que necesitas antes de cada reto</h1>
-    <p class="lead">Lecciones cortas, en orden. Si nunca has programado, empieza por Fundamentos. Al terminar una, márcala como leída y haz los retos que te propone. Llevas ${leidas} de ${data.lecciones.length}.</p>
+    <h1>${en ? 'Learn the skills for each challenge' : 'Aprende lo que necesitas antes de cada reto'}</h1>
+    <p class="lead">${en ? 'New to coding? Start with Fundamentals. Each short lesson includes a quiz and two games.' : 'Si nunca has programado, empieza por Fundamentos. Cada clase corta incluye un miniquiz y dos juegos.'}</p>
+    <section class="plan-hoy" aria-live="polite">${en ? 'Loading your review…' : 'Consultando tu repaso…'}</section>
+    <details class="guia-rapida"><summary>${en ? 'How to study and remember · 10-minute guide' : 'Cómo estudiar y recordar · Guía de 10 minutos'}</summary>${window.estudio.guia}</details>
+    ${lessonFinder(leidas, data.lecciones.length, en)}
     <section class="fw"></section>
     <section>
-      <h2>Cómo aprender aquí, paso a paso</h2>
-      <ol class="steps plan">${METODO.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ol>
+      <h2>${en ? 'How to learn, step by step' : 'Cómo aprender aquí, paso a paso'}</h2>
+      <ol class="steps plan">${(en ? STUDY_STEPS : METODO).map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ol>
     </section>
-    ${data.grupos.map((g) => `<section>
+    ${data.grupos.map((g) => `<section class="grupo-clases">
       <h2>${esc(g.nombre)}</h2>
-      <p>${esc(g.texto)}</p>
+      <p class="descripcion-grupo">${esc(g.texto)}</p>
       <ol class="lessons">${data.lecciones.filter((l) => l.grupo === g.id).map((l, i) => `
         <li class="${l.leida ? 'read' : ''}">
-          <a class="ltitle" href="#/leccion/${l.id}"><span class="num">${l.leida ? '✓' : i + 1}</span><span><b>${esc(l.titulo)}</b><small>${esc(l.resumen)}</small></span><em>${l.leida ? 'Leída' : l.min + ' min'}</em></a>
+          <a class="ltitle" href="#/leccion/${l.id}"><span class="num">${l.leida ? '✓' : i + 1}</span><span><b>${esc(l.titulo)}</b><small>${window.clasesPython?.[l.id] ? (en ? '▶ Video · ' : '▶ Videoclase · ') : ''}${esc(l.resumen)}</small></span><em>${l.leida ? (en ? 'Read' : 'Leída') : l.min + ' min'}</em></a>
         </li>`).join('')}</ol>
     </section>`).join('')}
   </div>`;
   window.mostrarFundamentosWeb(main.querySelector('.fw'));
+  window.estudio.plan(main.querySelector('.plan-hoy'), data.lecciones);
+  const buscar = main.querySelector('.buscar-clase input');
+  const normalizar = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const clear = main.querySelector('.limpiar-clase');
+  const unread = main.querySelector('.solo-pendientes');
+  buscar.oninput = unread.onchange = () => {
+    const terms = normalizar(buscar.value).split(/\s+/).filter(Boolean);
+    const active = terms.length > 0 || unread.checked;
+    clear.hidden = !buscar.value;
+    let total = 0;
+    for (const grupo of main.querySelectorAll('.grupo-clases')) {
+      const titulo = grupo.querySelector('h2').textContent;
+      let visibles = 0;
+      for (const fila of grupo.querySelectorAll('.lessons li')) {
+        const content = normalizar(titulo + ' ' + fila.textContent);
+        fila.hidden = (unread.checked && fila.classList.contains('read')) || !terms.every(term => content.includes(term));
+        if (!fila.hidden) visibles++;
+      }
+      grupo.hidden = !visibles;
+      grupo.querySelector('.descripcion-grupo').hidden = active;
+      total += visibles;
+    }
+    const count = en ? (total === 1 ? '1 lesson found' : total + ' lessons found')
+      : (total === 1 ? '1 clase encontrada' : total + ' clases encontradas');
+    const empty = en ? 'No matches. Try another topic or change the filter.' : 'Sin resultados. Prueba otro tema o cambia el filtro.';
+    main.querySelector('.resultado-busqueda').textContent = active ? (total ? count : empty) : '';
+    main.querySelector('.fw').hidden = main.querySelector('.fw + section').hidden = active;
+  };
+  clear.onclick = () => {
+    buscar.value = '';
+    buscar.oninput();
+    buscar.focus();
+  };
+}
+
+function saveReadingStep(account, id, index) {
+  try { localStorage.setItem('forja:step:' + account + ':' + id, String(index)); } catch {}
+}
+
+function readingSteps(html, account, id) {
+  const [intro, ...parts] = html.split('<h2>');
+  if (parts.length < 2) return html;
+  let current = 0;
+  try {
+    const index = Number(localStorage.getItem('forja:step:' + account + ':' + id));
+    if (Number.isInteger(index) && index >= 0 && index < parts.length) current = index;
+  } catch {}
+  return intro + parts.map((part, i) => {
+    const [title, body] = part.split('</h2>');
+    return `<details${i === current ? ' open' : ''} class="reading-step"><summary><span>${i+1} / ${parts.length}</span> ${title}</summary>${body}</details>`;
+  }).join('');
 }
 
 async function lessonPage(id) {
+  const cuenta = state.usuario;
   nav('aprender');
   let l;
   try { l = await api('/api/lesson/' + id); } catch (e) { toast(e.message); location.hash = '#/aprender'; return; }
@@ -155,18 +240,41 @@ async function lessonPage(id) {
     <nav class="crumbs" aria-label="Ruta"><a href="#/aprender">Aprender</a><span aria-hidden="true">/</span><span>${l.min} min de lectura</span></nav>
     <h1>${esc(l.titulo)}</h1>
     <p class="lead">${esc(l.resumen)}</p>
+    <div class="enfoque"></div>
+    <div class="inicio-estudio"><button type="button" class="btn" id="irMemoria">Repasar con tarjetas</button>
+    <button type="button" class="btn" id="irCuaderno">Apuntes y ficha sin conexión</button>
+    <a href="#/guia">Guía de estudio</a></div>
+    <button type="button" class="btn" id="irRepaso">Ir al miniquiz y los juegos</button>
     ${l.grupo.startsWith('en-') ? `<a class="btn primary" href="#/ingles/${l.id}">Ver video y jugar</a>` : ''}
     ${l.id.startsWith('l-arq') ? '<a class="btn primary" href="#/arquitectura">Explorar diagramas paso a paso</a>' : ''}
     ${l.objetivos?.length ? `<aside class="goals"><h2>Al terminar sabrás</h2><ul>${l.objetivos.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></aside>` : ''}
-    <div class="lbody">${lessonBody(l.cuerpo)}</div>
-    <aside class="keybox"><h2>Para recordar</h2><ul>${l.clave.map((k) => `<li>${esc(k)}</li>`).join('')}</ul></aside>
+    ${window.clasesPython?.[l.id] ? '<section class="tarjeta video" id="clase-python" aria-label="Videoclase de Python"></section>' : ''}
+    <div class="lbody">${readingSteps(lessonBody(l.cuerpo), cuenta, l.id)}</div>
+    <section id="memoria" tabindex="-1" aria-label="Repaso espaciado"></section>
+    <section class="repaso" aria-label="Repaso de la lección" tabindex="-1"></section>
+    <details class="keybox"><summary>Para recordar · Ver resumen</summary><ul>${l.clave.map((k) => `<li>${esc(k)}</li>`).join('')}</ul></details>
     ${l.retos.length ? `<aside class="practice"><h2>Ahora practícalo</h2><div class="retolinks">${l.retos.map(retoLink).join('')}</div></aside>` : ''}
+    <div id="cuaderno" tabindex="-1"></div>
     <div class="actions lesson-actions">
       <button class="btn" id="readBtn" type="button" aria-pressed="${l.leida}">${l.leida ? 'Marcada como leída ✓' : 'Marcar como leída'}</button>
     </div>
     <div class="actions">${nb(l.anterior, '←')}${nb(l.siguiente, 'Siguiente:')}</div>
   </article>`;
+  main.querySelectorAll('.reading-step').forEach((step, i) => {
+    step.ontoggle = () => { if (step.open) saveReadingStep(cuenta, l.id, i); };
+  });
   if (l.grupo.startsWith('en-')) makeSpeakable($('.lbody'));
+  if (window.clasesPython?.[l.id]) reproductor($('#clase-python'), window.clasesPython[l.id], 'python');
+  const repaso = main.querySelector('.repaso');
+  window.montarRepaso(repaso, l, esc);
+  $('#irRepaso').onclick = () => { repaso.focus(); repaso.scrollIntoView({block: 'start'}); };
+  for (const id of ['Memoria','Cuaderno']) {
+    $('#ir' + id).onclick = () => {
+      const panel = $('#' + id.toLowerCase());
+      panel.focus();
+      panel.scrollIntoView();
+    };
+  }
   $('#readBtn').addEventListener('click', async (e) => {
     const btn = e.currentTarget;
     const next = btn.getAttribute('aria-pressed') !== 'true';
@@ -180,4 +288,5 @@ async function lessonPage(id) {
     refresh().catch(() => {});
     if (next) toast(eraMision ? '¡Misión cumplida! Lección leída' : 'Lección marcada como leída');
   });
+  await window.estudio.clase(main.querySelector('.lesson'), l, cuenta);
 }

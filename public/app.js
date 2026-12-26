@@ -45,7 +45,7 @@ function prose(text) {
 }
 
 // Colores del código: highlight.js (carpeta /vendor). Si no cargara, el código se ve en un solo color y todo sigue funcionando.
-const HL_LANG = { python: 'python', java: 'java', javascript: 'javascript', sql: 'sql', bash: 'bash', yaml: 'yaml', dockerfile: 'dockerfile', hcl: 'ini', json: 'json', markdown: 'markdown' };
+const HL_LANG = { python: 'python', java: 'java', javascript: 'javascript', sql: 'sql', bash: 'bash', powershell: 'bash', yaml: 'yaml', dockerfile: 'dockerfile', hcl: 'ini', json: 'json', markdown: 'markdown', html: 'xml', css: 'css', php: 'php', csharp: 'csharp', typescript: 'typescript' };
 const hlLang = (lang) => (typeof hljs !== 'undefined' && HL_LANG[lang] && hljs.getLanguage(HL_LANG[lang]) ? HL_LANG[lang] : null);
 function pintaCodigo(texto, lang) {
   const l = hlLang(lang);
@@ -100,7 +100,7 @@ function testsBlock(r) {
   if (r.runNote) return `<div class="runlog"><h3>No se ejecutó</h3><p>${esc(r.runNote)}</p></div>`;
   if (!r.tests) return '';
   const ok = r.tests.filter((t) => t.ok).length;
-  return `<div class="runlog"><h3>Pruebas: pasan ${ok} de ${r.tests.length}</h3><ul>${r.tests.map((t) => `<li class="${t.ok ? 'pass' : 'fail'}"><span aria-hidden="true">${t.ok ? '✓' : '✗'}</span><span class="sr">${t.ok ? 'Pasa: ' : 'Falla: '}</span>${esc(t.name)}</li>`).join('')}</ul></div>`;
+  return `<div class="runlog"><h3>Pruebas: pasan ${ok} de ${r.tests.length}</h3><ul>${r.tests.map((t) => `<li class="${t.ok ? 'pass' : 'fail'}"><span aria-hidden="true">${t.ok ? '✓' : '✗'}</span><span class="sr">${t.ok ? 'Pasa: ' : 'Falla: '}</span>${esc(t.name)}</li>`).join('')}</ul>${r.salida ? `<h3>Lo que se ve en la terminal</h3><pre>${esc(r.salida)}</pre>` : ''}</div>`;
 }
 
 function renderRank() {
@@ -111,8 +111,8 @@ function renderRank() {
     <span class="flamita ${hoy.racha ? 'on' : ''}" title="Días seguidos practicando">${chispa(hoy.racha > 0)}${hoy.racha}<span class="sr"> ${dias(hoy.racha)} de racha</span></span>
     <div class="who">
       <strong>${esc(rank.name)}</strong>
-      <div class="xpbar" role="progressbar" aria-label="Puntos de experiencia" aria-valuemin="0" aria-valuemax="${maxXp}" aria-valuenow="${xp}"><i style="transform:scaleX(${Math.min(1, xp / maxXp)})"></i></div>
-      <small>${xp} XP${rank.next ? `, te faltan ${target - xp} para ${esc(rank.next.name)}` : ''}</small>
+      <div class="xpbar" role="progressbar" aria-label="Puntos de experiencia" aria-valuemin="0" aria-valuemax="${maxXp}" aria-valuenow="${esc(xp)}"><i style="transform:scaleX(${Math.min(1, xp / maxXp)})"></i></div>
+      <small>${esc(xp)} XP${rank.next ? `, te faltan ${target - xp} para ${esc(rank.next.name)}` : ''}</small>
     </div>`;
 }
 
@@ -148,7 +148,7 @@ async function authPage(modo) {
   document.title = 'Entrar · Forja de código';
   let me = { hayCuentas: true, progresoAnterior: false };
   try { me = await api('/api/auth/me'); } catch { /* se muestra el formulario igualmente */ }
-  modo = modo || (me.hayCuentas ? 'entrar' : 'registro');
+  modo = me.movil ? 'entrar' : modo || (me.hayCuentas ? 'entrar' : 'registro');
   const registro = modo === 'registro';
   const aviso = registro && !me.hayCuentas && me.progresoAnterior
     ? '<p class="auth-note">Tu progreso de antes (racha, retos y lecciones) se guardará en esta cuenta.</p>' : '';
@@ -163,7 +163,7 @@ async function authPage(modo) {
       <small id="usuarioAyuda">De 3 a 20 letras minúsculas, números, - o _.</small>
       <label for="clave">Contraseña</label>
       <input id="clave" name="clave" type="password" autocomplete="${registro ? 'new-password' : 'current-password'}" required minlength="6" aria-describedby="claveAyuda">
-      <small id="claveAyuda">${registro ? 'Al menos 6 caracteres. Apúntala: no se puede recuperar.' : 'La sesión dura 30 días en este ordenador.'}</small>
+      <small id="claveAyuda">${registro ? 'Al menos 6 caracteres. Apúntala: no se puede recuperar.' : 'La sesión dura 30 días en este dispositivo.'}</small>
       ${registro && me.invitacion ? `<label for="invitacion">Código de invitación</label>
       <input id="invitacion" name="invitacion" autocomplete="off" spellcheck="false" required aria-describedby="invitacionAyuda">
       <small id="invitacionAyuda">Te lo da quien gestiona este Forja.</small>` : ''}
@@ -172,7 +172,7 @@ async function authPage(modo) {
     </form>
     <p class="auth-switch">${registro
       ? (me.hayCuentas ? '¿Ya tienes cuenta? <a href="#" id="cambiar">Entra</a>' : '')
-      : '¿Eres nuevo? <a href="#" id="cambiar">Crea tu cuenta</a>'}</p>
+      : me.movil ? 'Usa la misma cuenta que en tu ordenador. Las cuentas nuevas se crean allí.' : '¿Eres nuevo? <a href="#" id="cambiar">Crea tu cuenta</a>'}</p>
   </section>`;
   $('#usuario').focus();
   $('#cambiar')?.addEventListener('click', (e) => { e.preventDefault(); authPage(registro ? 'entrar' : 'registro'); });
@@ -256,9 +256,9 @@ function trailHtml(t) {
   const items = t.challenges.map((c, i) => {
     const head = c.level !== lastLevel ? `<li class="lvl" aria-hidden="true">${lvl(t, c.level)}</li>` : '';
     lastLevel = c.level;
-    const badge = c.best ? `<span class="badge ${scoreClass(c.best)}">${c.best}/10</span>` : '';
+    const badge = c.best ? `<span class="badge ${scoreClass(c.best)}">${esc(c.best)}/10</span>` : '';
     const why = c.lock === 'part' ? 'Se abre al terminar la Parte 1' : 'Supera el anterior para abrirlo';
-    const intentos = c.attempts ? `${c.attempts} intento${c.attempts > 1 ? 's' : ''}` : '¡Te toca!';
+    const intentos = c.attempts ? `${esc(c.attempts)} intento${c.attempts > 1 ? 's' : ''}` : '¡Te toca!';
     const zig = `style="--zig:${ZIG[i % ZIG.length]}"`;
     const body = c.status === 'locked'
       ? `<div class="fog" aria-disabled="true"><span class="stone">${lockIcon}</span><span><span class="t">${esc(c.title)}</span><span class="sr">. ${why}</span></span></div>`
@@ -283,6 +283,7 @@ function home() {
   const p2 = state.tracks.filter((t) => t.part === 2);
   const p3 = state.tracks.filter((t) => t.part === 3);
   const p4 = state.tracks.filter((t) => t.part === 4);
+  const p5 = state.tracks.filter((t) => t.part === 5);
   const p2s = state.part2;
   const p2all = p2.flatMap((t) => t.challenges);
   const p2done = p2all.filter((c) => c.status === 'done').length;
@@ -295,6 +296,7 @@ function home() {
   const gate = p2s.unlocked ? '' : `<div class="gate" role="progressbar" aria-label="Progreso para abrir la Parte 2" aria-valuemin="0" aria-valuemax="${p2s.total}" aria-valuenow="${p2s.done}"><i style="transform:scaleX(${p2s.done / p2s.total})"></i></div>`;
 
   main.innerHTML = `
+    <div class="inicio-estudio"><a href="#/aprender">Practicar y repasar</a><a href="#/guia">Cómo estudiar en 10 minutos</a></div>
     ${todayHtml()}
     <a class="nrepaso" href="#/aventura"><span class="ndib" aria-hidden="true">🗺️</span><span><b>La aventura del código</b><small>Mapa, programas animados y juegos de Python, JavaScript y SQL</small></span></a>
     <header class="part-head">
@@ -302,6 +304,11 @@ function home() {
       <p>Cada camino va de fácil a difícil. Con ${state.pass} de 10 o más, superas el reto y se abre el siguiente. ${grader} ¿Primera vez? Sigue <a href="#/leccion/l-plan-4-semanas">el plan de 4 semanas</a> y empieza por el camino <strong>Python paso a paso</strong>.</p>
     </header>
     <div class="map">${p1.map(trailHtml).join('')}</div>
+    <header class="part-head">
+      <h2>Parte 5: Web, frameworks y equipo</h2>
+      <p>Abierta desde ya. Landing pages, WordPress con Elementor, frameworks de Python y JavaScript, C# con .NET, y lo que piden las ofertas: APIs, pruebas, depuración, Scrum y CI/CD. Si empiezas de cero, ve primero a <strong>HTML, CSS y landing pages</strong>.</p>
+    </header>
+    <div class="map">${p5.map(trailHtml).join('')}</div>
     <header class="part-head ${p2s.unlocked ? 'open' : 'closed'}">
       <h2>Parte 2: Senior</h2>
       <p>${p2text}</p>
@@ -407,6 +414,12 @@ const SIN_COMENTARIOS = {
   javascript: /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|\/\/.*$|\/\*[\s\S]*?\*\//gm,
   java: /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\/\/.*$|\/\*[\s\S]*?\*\//gm,
   sql: /('(?:[^']|'')*')|--.*$|\/\*[\s\S]*?\*\//gm,
+  typescript: /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|\/\/.*$|\/\*[\s\S]*?\*\//gm,
+  csharp: /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\/\/.*$|\/\*[\s\S]*?\*\//gm,
+  // PHP admite // y #, pero #[Atributo] es código. HTML lleva sus comentarios y los de su <style>.
+  php: /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\/\/.*$|#(?!\[).*$|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/gm,
+  html: /<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g,
+  css: /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\/\*[\s\S]*?\*\//gm,
 };
 const sinComentarios = (lang, code) => (SIN_COMENTARIOS[lang] ? code.replace(SIN_COMENTARIOS[lang], (_, cadena) => cadena || '') : code.replace(/^\s*(#(?!!)|\/\/).*$/gm, ''));
 
@@ -439,7 +452,7 @@ async function challengePage(id) {
     ${c.recorrido ? rutaHtml('mision', c.id) : ''}
     <div class="challenge" style="--c:${t.color}">
       <div class="brief">
-        <p class="sitio">${sitio}${c.best ? ` · <span id="best">Mejor nota: ${c.best}/10</span>` : ' <span id="best"></span>'}</p>
+        <p class="sitio">${sitio}${c.best ? ` · <span id="best">Mejor nota: ${esc(c.best)}/10</span>` : ' <span id="best"></span>'}</p>
         <h1>${esc(c.title)}</h1>
         ${largo ? `<p class="mision">${esc(misionCorta(c.brief))}</p><details class="pliegue"><summary>Enunciado completo</summary><div class="prose">${prose(c.brief)}</div></details>`
     : `<div class="prose mision">${prose(c.brief)}</div>`}
@@ -466,9 +479,10 @@ async function challengePage(id) {
           <div class="bar"><span>${esc(c.lang)}</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> para corregir</span></div>
           <div class="code">
             <div class="gutter" id="gutter" aria-hidden="true"></div>
-            <div class="area"><pre class="hl" aria-hidden="true"><code id="hl"></code></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Tu solución" aria-describedby="tabhelp"></textarea></div>
+            <div class="area"><pre class="hl" aria-hidden="true"><code id="hl"></code></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Tu solución" aria-describedby="tabhelp"></textarea></div>
           </div>
         </div>
+        <div id="vista-previa"></div>
         <div class="actions">
           ${c.ejecutable ? '<button class="btn" id="run" type="button">▶ Ejecutar</button>' : ''}
           <button class="btn primary" id="grade" type="button">Corregir mi código</button>
@@ -548,6 +562,8 @@ async function challengePage(id) {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); }
   });
   ta.addEventListener('blur', () => { escaped = false; });
+  tecladoMovil(ta, c.lang);
+  if (c.lang === 'html') vistaPrevia($('#vista-previa'), ta);
   document.documentElement.style.setProperty('--top-h', `${$('.top')?.offsetHeight || 84}px`);
 
   $('#hintBtn')?.addEventListener('click', () => {
@@ -598,7 +614,7 @@ async function challengePage(id) {
       <div class="veredicto">
         <div class="ring" style="--rc:${col}">
           <svg width="72" height="72" viewBox="0 0 112 112" aria-hidden="true"><circle class="bg" cx="56" cy="56" r="44"/><circle class="fg" cx="56" cy="56" r="44" style="stroke-dashoffset:${animate ? 276.46 : 276.46 * (1 - r.score / 10)}"/></svg>
-          <b>${r.score}<small>de 10</small></b>
+          <b>${esc(r.score)}<small>de 10</small></b>
         </div>
         <div class="verdict"><h3>${verdict}</h3><p>${sub}</p></div>
       </div>
@@ -674,7 +690,8 @@ async function guidePage() {
   const g = await api('/api/guide');
   const cur = state.rank.index;
   main.innerHTML = `<div class="guide">
-    <h1>Cómo llegar a ser experto con Forja</h1>
+    <h1>Guía de estudio</h1>
+    ${window.estudio.guia}
     <p class="lead">Los retos te dan la práctica. Esta guía te dice en qué orden avanzar, qué hábitos importan y dónde seguir cuando termines.</p>
 
     <section class="verdict-box">
@@ -759,7 +776,9 @@ async function guidePage() {
 let primeraCarga = true;
 async function route() {
   try {
-    await refresh();
+    // Con un progreso dañado no hay estado que enseñar, pero la página del iPhone tiene que abrirse: ahí se recupera.
+    if (window.forjaMovil && location.hash === '#/iphone') await refresh().catch(() => {}); else await refresh();
+    if (!state) { await iphonePage(); return; }
     window.avisoDeHoy(state);
     const h = location.hash.replace(/^#\/?/, '');
     if (h.startsWith('reto/')) await challengePage(h.slice(5));
@@ -768,6 +787,7 @@ async function route() {
     else if (h === 'ninos' || h.startsWith('ninos/')) await ninosPage(h.split('/').slice(1));
     else if (h === 'aventura' || h.startsWith('aventura/')) await aventuraPage(h.split('/').slice(1));
     else if (h === 'guia') await guidePage();
+    else if (h === 'iphone') await iphonePage();
     else if (h === 'ingles' || h.startsWith('ingles/')) {
       nav('ingles');
       document.title = 'Inglés · Forja de código';
@@ -783,12 +803,19 @@ async function route() {
       document.title = 'Trabajo · Forja de código';
       window.mostrarTrabajo(document.getElementById('main'), h.split('/')[1]);
     }
+    else if (h.startsWith('repasar/')) await lessonPage(h.slice(8));
     else if (h === 'aprender') await lessonsPage();
     else if (h.startsWith('leccion/')) await lessonPage(h.slice(8));
     else home();
   } catch (e) {
     if (e instanceof SinSesion) authPage();
-    else main.innerHTML = `<div class="panel"><h2>No se pudo cargar</h2><p>${esc(e.message)}. Comprueba que Forja esté encendida: ábrela desde su acceso directo o con iniciar.bat.</p></div>`;
+    else main.innerHTML = `<div class="panel"><h2>No se pudo cargar</h2><p>${esc(e.message)}${window.forjaMovil ? '</p><p><a class="btn" href="#/iphone">Recuperar mi progreso</a>' : '. Comprueba que Forja esté encendida: ábrela desde su acceso directo o con iniciar.bat.'}</p></div>`;
+  }
+  if (location.hash.startsWith('#/repasar/') && $('#memoria')) {
+    $('#memoria').focus();
+    $('#memoria').scrollIntoView();
+    primeraCarga = false;
+    return;
   }
   window.scrollTo(0, 0);
   // Tras navegar, el lector de pantalla y el teclado empiezan en el contenido nuevo.

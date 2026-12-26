@@ -1,0 +1,34 @@
+.memoria {
+  padding-block: 1.25rem;
+  margin-block: 1rem;
+  border-block: var(--borde);
+  overflow-wrap: anywhere;
+}
+.memoria h2 { margin-top: 0; }
+.memoria :is(h2, input) { scroll-margin-block: 7rem; }
+.memoria .mem-frase {
+  font: 500 clamp(1.05rem, 3vw, 1.3rem)/1.65 var(--font);
+  background: var(--pizarra);
+  padding: clamp(.8rem, 3vw, 1.25rem);
+  border-inline-start: 4px solid var(--pista);
+}
+.mem-frase span { color: var(--pista); }
+.mem-frase mark { background: var(--amarillo-2); color: var(--negro); }
+.mem-acciones { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; margin-block: 1rem; }
+.memoria label { display: grid; gap: .4rem; min-width: 0; }
+.memoria :is(input, select) {
+  border: 1px solid var(--gris);
+  border-radius: .55rem;
+  padding: .6rem;
+  background: var(--papel);
+  font: 1rem var(--font);
+  color: var(--texto);
+  min-width: 0;
+  width: 100%;
+}
+.memoria :is(input, select, button) { min-height: 44px; }
+.memoria :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; }
+.memoria small { color: var(--azul-texto); }
+@media (max-width: 440px) {
+  .mem-acciones > * { width: 100%; white-space: normal; }
+}
