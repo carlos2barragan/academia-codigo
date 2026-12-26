@@ -83,6 +83,21 @@ En el móvil hay una barra inferior, una fila de teclas para programar encima de
 
 No es una app de la App Store: eso exige un Mac y una cuenta de pago de Apple.
 
+### Forja en el iPhone sin el ordenador
+
+Hay una segunda versión que vive entera en el iPhone: funciona con el ordenador apagado y sin internet. Es una carpeta de archivos que se sube una vez a una web con HTTPS (pensada para Cloudflare Pages) y se instala desde Safari.
+
+1. `npm run iphone` la construye en `dist/iphone` (la primera vez descarga Python para el navegador, unos 14 MB, y comprueba su huella). Con `node scripts/construir-iphone.js --probar` la ves antes en <http://localhost:4600>.
+2. En Cloudflare, crea un proyecto de Pages con **subida directa** y sube la carpeta `dist/iphone`. Para actualizarla, constrúyela y súbela otra vez.
+3. En el iPhone, abre la dirección en Safari y toca **Compartir → Añadir a pantalla de inicio**. Abre el icono nuevo con internet hasta que ponga «Lista».
+4. Para llevar tu progreso: en Forja del ordenador, **Usar en el iPhone → Descargar mi progreso**. En la app, **Mi app y mi progreso → Elegir el archivo**. Se copia una vez; después cada uno lleva el suyo.
+
+- **Es el mismo servidor**: `iphone/motor.js` junta los módulos de `src/servidor` y cambia solo los que dependen de Windows (`iphone/adaptadores`).
+- **Python y SQL** se ejecutan en el teléfono con [Pyodide](https://pyodide.org) (licencia MPL-2.0), en un hilo que se corta a los 15 segundos.
+- **Java y Git** se corrigen solo con reglas, y la app lo dice. No hay corrección con IA.
+- **Qué se publica:** lecciones, retos y soluciones. Nunca `data/` ni `.env`: tus cuentas y tu progreso no salen del ordenador. Quien tenga la dirección puede abrir la app, pero no ver lo tuyo.
+- **Copia:** borrar la app borra su progreso. Guarda una copia de vez en cuando desde esa misma página.
+
 ### Con la consola visible
 
 **En Windows**, haz doble clic en `iniciar.bat`. Arranca el servidor en una ventana de consola (útil para ver errores) y abre Forja en su ventana de app.
@@ -308,6 +323,7 @@ public/              Frontend (HTML, CSS y JS)
 data/                Tus cuentas y tu progreso (se crea solo y no se sube a Git)
 iniciar.bat          Arranque con la consola visible en Windows
 Instalar Forja.bat   Crea los accesos directos de la app
+iphone/              App del iPhone sin ordenador: motor, adaptadores, Python y modo sin internet
 Forja en el iPhone.bat  Activa o apaga el acceso desde el móvil
 app/                 Lanzador sin ventana, instalador de accesos directos e icono
 scripts/revisar.js   Revisión automática (la usa el pre-commit)

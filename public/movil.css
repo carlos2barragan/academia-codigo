@@ -69,3 +69,5 @@
   #main :is(p, li, strong, summary, h1, h2, h3), #main :not(pre) > code { overflow-wrap: anywhere; }
   .lbody table :is(td, th) code { overflow-wrap: normal; }
 }
+.app-iphone :is(#salir, #instalar) { display: none; }
+.sin-instalar .aviso-hoy { display: none; }

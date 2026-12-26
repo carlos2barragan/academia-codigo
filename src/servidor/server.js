@@ -393,6 +393,11 @@ async function manejar(req, res) {
       }
       return send(res, 200, movil.vista());
     }
+    // El progreso de quien pregunta, en un archivo: para llevarlo a la app del iPhone o guardar una copia.
+    if (url.pathname === '/api/progreso') {
+      const fecha = new Date().toISOString();
+      return send(res, 200, { forja: 'progreso', version: 1, usuario, fecha, progreso: readDb(usuario) }, undefined, { 'content-disposition': `attachment; filename="forja-progreso-${fecha.slice(0, 10)}.json"` });
+    }
     if (url.pathname === '/api/aventura') return send(res, 200, aventura.vista(readDb(usuario)));
     if (url.pathname === '/api/aventura/partida' && req.method === 'POST') return await partida(res, usuario, await readBody(req, res), aventura);
 
@@ -463,4 +468,4 @@ function arrancar() {
 
 if (require.main === module) arrancar();
 
-module.exports = { peticionSegura, arrancar };
+module.exports = { peticionSegura, arrancar, atender };

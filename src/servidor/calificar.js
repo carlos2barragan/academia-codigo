@@ -47,7 +47,8 @@ async function grade(c, code) {
     return { score: 1, bien: [], mejorar: ['Aún no hay una solución. Escribe tu intento y vuelve a calificar.'], source: 'local', empty: true };
   }
   const run = hasTests(c.id) ? await runTests(c.id, code) : null;
-  const usable = run && !run.unavailable ? run : null;
+  // `nota`: en el iPhone hay retos que no se pueden ejecutar y se corrigen solo con la rúbrica.
+  const usable = run && !run.unavailable && !run.nota ? run : null;
   let result;
   if (API_KEY && c.materia !== 'ingles') { // el inglés se corrige solo con las pruebas, que son exactas
     try {
@@ -74,6 +75,7 @@ async function grade(c, code) {
     result.score = Math.min(result.score, PASS - 1);
     result.mejorar = ['Este reto se comprueba ejecutando tu código: instala la herramienta que falta y vuelve a corregir.', ...(result.mejorar || [])];
   }
+  if (run?.nota) result.runNote = run.nota;
   result.executed = Boolean(usable);
   result.aprender = result.aprender?.length ? result.aprender : c.learn;
   result.buscar = result.buscar?.length ? result.buscar : c.search;

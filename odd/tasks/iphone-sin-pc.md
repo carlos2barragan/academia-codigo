@@ -1,0 +1,26 @@
+# iphone-sin-pc
+Objective: Forja as an iPhone app that works with the PC off and without internet, hosted on Cloudflare Pages.
+Branch: iphone-sin-pc (from frameworks-web-movil) · Delivery: ask-on-risk · Runner: `npm test`
+
+## Specs
+- S1. "y quiero qeu se pueda usar sin que el p este encendido quiero mi app para iphone": every page works from the phone alone.
+- S2. "si, preparala con Cloudflare Pages porfa": a folder ready to upload to Cloudflare Pages. Assumption agreed in chat: nothing is published before the user sees it and says so.
+- S3. Offline after installing it from Safari with "Añadir a pantalla de inicio".
+- S4. Progress is copied once from the PC to the phone; afterwards each keeps its own. No account, password or progress is ever in the published folder.
+- S5. Python and SQL run in the browser. The 22 Java and Git challenges cannot run there: they are graded with the rubric and the app says so (they are in Parte 1; leaving them closed would lock Parte 2). No AI grading on the phone.
+- Assumption: the PC version keeps behaving the same, except for a new "download my progress" option.
+
+## Tasks
+- [x] T1 engine: the real server modules bundled, with phone adapters (S1, S5) · inline
+- [x] T2 Python worker (S5) · inline
+- [x] T3 offline, install, update, phone page (S3) · inline
+- [x] T4 export on the PC, import on the phone (S4) · inline
+- [x] T5 build script, headers, tests, docs (S2) · inline
+
+## Log
+- L1 (2026-12-25): "y quiero qeu se pueda usar sin que el p este encendido quiero mi app para iphone"
+- L2 (2026-12-25): "si, preparala con Cloudflare Pages porfa"
+- L3 Feasibility: Pyodide 314.0.8 (Python 3.14) in Node passes 125 of 126 Python/SQL reference solutions; py-6 needed its own asyncio loop.
+- L4 (2026-12-25) Browser walk at 390 px with the static server closed: Python, SQL, English and rubric challenges graded, infinite loop cut at 15 s, 13 pages opened, progress kept after reload, no console errors. Suite 136/136, including all 126 Python/SQL solutions under Pyodide.
+- L5 public/arquitectura.* and pruebas/arquitectura.test.js were being edited by another session: left out of the commit, and the folder to upload is built from a clean checkout.
+- L6 Not verified: real iPhone and Safari, Cloudflare Pages itself. Nothing has been published.

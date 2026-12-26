@@ -138,6 +138,8 @@
         <li>Si sigue sin conectar, marca la red de tu casa como <strong>privada</strong> en Windows: Configuración, Red e Internet, Propiedades.</li></ul>
         <p>Úsalo solo en tu red de casa: la conexión no va cifrada. «Decirlo» (el micrófono) no funciona en el iPhone por ese mismo motivo; escuchar sí.</p>
         <button type="button" class="btn" id="apagar-movil">Apagar el acceso desde el móvil</button></div>` : ''}
+      <div class="panel"><h2>La app sin el ordenador</h2><p>Si ya tienes la versión de Forja que funciona con el ordenador apagado, descarga aquí tu progreso y ábrelo en ella. Lleva tus notas y tus soluciones, nunca tu contraseña.</p>
+        <a class="btn" href="/api/progreso" download>Descargar mi progreso</a></div>
     </div>`;
     document.querySelector('#apagar-movil')?.addEventListener('click', async (e) => {
       if (!confirm('¿Apagar el acceso? El iPhone dejará de conectar hasta que lo actives otra vez en el ordenador.')) return;
