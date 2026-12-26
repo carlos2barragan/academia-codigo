@@ -46,20 +46,29 @@
     position: fixed; inset: auto 0 0; z-index: 30; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px;
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: #0b1425; border-top: 1px solid #26364f;
   }
-  body.escribiendo :is(header.top .nav, .aviso-hoy) { display: none; }
+  body.escribiendo:not(.sin-sesion) header.top .nav, body.escribiendo .aviso-hoy { display: none; }
   .code { min-height: 250px; max-height: 48vh; }
   .top .nav > a, #nav-mas {
-    display: grid; place-items: center; min-height: 48px; padding: 4px 2px; border: 0; border-radius: 12px;
-    background: transparent; color: #c9d5e6; font: 600 .82rem var(--font); text-align: center; text-decoration: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-height: 52px; padding: 4px 1px; border: 0; border-radius: 12px;
+    background: transparent; color: #c9d5e6; font: 600 .8rem/1.2 var(--font); text-align: center; text-decoration: none;
+  }
+  .top .nav > a small, .top .nav .nav-larga { display: none; }
+  .top .nav .nav-corta { display: inline; }
+  .top .nav svg {
+    display: block; width: 21px; height: 21px; fill: none; stroke: currentColor;
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
   }
   .top .nav > a[aria-current="page"] { background: var(--amarillo); color: #141414; }
   #nav-mas[aria-expanded="true"], .nav:has(#nav-resto [aria-current="page"]) #nav-mas { color: var(--amarillo); }
   #nav-resto { display: none; }
   .nav.abierta #nav-resto {
-    position: absolute; right: 8px; bottom: calc(100% + 8px); display: grid; min-width: 210px; padding: 8px;
+    position: absolute; right: 8px; bottom: calc(100% + 8px); display: grid; padding: 8px;
+    width: min(19rem, 100% - 16px); max-height: calc(100dvh - 96px - env(safe-area-inset-bottom)); overflow: auto;
     border: 1px solid #344964; border-radius: 18px; background: #111e33; box-shadow: 0 16px 44px #020817cc;
   }
-  .top .nav #nav-resto :is(a, button) { display: flex; align-items: center; justify-content: flex-start; min-height: 46px; padding: 0 14px; font-size: 1rem; box-shadow: none; }
+  .top .nav #nav-resto :is(a, button) { min-height: 46px; padding: 8px 14px; font-size: 1rem; box-shadow: none; }
+  html { scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .toast, .aviso-hoy { bottom: calc(88px + env(safe-area-inset-bottom)); }
 }
 
@@ -68,6 +77,15 @@
   .lbody table { display: block; max-width: 100%; overflow-x: auto; }
   #main :is(p, li, strong, summary, h1, h2, h3), #main :not(pre) > code { overflow-wrap: anywhere; }
   .lbody table :is(td, th) code { overflow-wrap: normal; }
+  .guide section { margin-top: 2rem; }
+  .lessons .ltitle { grid-template-columns: 2.5rem minmax(0, 1fr); gap: .35rem .75rem; padding: .8rem; }
+  .lessons .ltitle .num { align-self: start; width: 2.5rem; height: 2.5rem; }
+  .lessons .ltitle em { grid-column: 2; }
+  .lesson .actions .btn, .repaso .btn { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .video .mandos button, .video .capitulos button { min-height: 44px; }
+  .video .capitulos { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: .75rem; }
+  .video .capitulos button { overflow-wrap: anywhere; }
+  .video .escena { min-height: 16rem; padding: 1rem; }
 }
 .app-iphone :is(#salir, #instalar) { display: none; }
 .sin-instalar .aviso-hoy { display: none; }
