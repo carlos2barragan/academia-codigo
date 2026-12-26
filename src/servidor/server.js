@@ -328,6 +328,47 @@ async function manejar(req, res) {
       if (progreso.ensureDaily(db) || db.part2Abierta !== abiertaAntes) writeDb(usuario, db);
       return send(res, 200, { ...progreso.stateView(db), usuario });
     }
+    if (/^\/api\/estudio(?:\/|$)/.test(url.pathname) && url.searchParams.get('cuenta') !== usuario) {
+      return send(res, 409, { error: 'La cuenta cambió. Abre de nuevo la clase antes de continuar.' });
+    }
+    if (url.pathname === '/api/estudio' && req.method === 'GET') {
+      return send(res, 200, readDb(usuario).repasos || {});
+    }
+    const estudio = url.pathname.match(/^\/api\/estudio\/([\w-]+)$/);
+    if (estudio && req.method === 'GET') {
+      const id = estudio[1];
+      if (!progreso.lessonById(id)) return send(res, 404, { error: 'Lección no encontrada' });
+      const db = readDb(usuario);
+      return send(res, 200, { tarjetas: db.repasos?.[id] || {}, apunte: db.apuntes?.[id] || '' });
+    }
+    if (url.pathname === '/api/estudio' && req.method === 'POST') {
+      const { id, apunte, anterior, indice, nivel, fecha } = await readBody(req, res) || {};
+      const leccion = typeof id === 'string' && progreso.lessonById(id);
+      if (!leccion || leccion.id !== id) return send(res, 400, { error: 'Lección inválida' });
+      const db = readDb(usuario);
+      if (apunte !== undefined) {
+        if (typeof apunte !== 'string' || apunte.length > 4000 || typeof anterior !== 'string') {
+          return send(res, 400, { error: 'El apunte admite hasta 4000 caracteres.' });
+        }
+        if ((db.apuntes?.[id] || '') !== anterior) {
+          return send(res, 409, { error: 'El apunte cambió en otro dispositivo. Consulta la versión guardada antes de combinar los textos.' });
+        }
+        db.apuntes ??= {};
+        db.apuntes[id] = apunte;
+      } else {
+        if (!Number.isInteger(indice) || indice < 0 || indice >= leccion.clave.length ||
+            !Number.isInteger(nivel) || nivel < 0 || nivel > 6 ||
+            !Number.isSafeInteger(fecha) || fecha < 0 || fecha > Date.now() + 62 * 86400000) {
+          return send(res, 400, { error: 'Revisa la fecha y el nivel de la tarjeta.' });
+        }
+        db.repasos ??= {};
+        db.repasos[id] ??= {};
+        db.repasos[id][indice] = { nivel, fecha };
+      }
+      writeDb(usuario, db);
+      return send(res, 200, { ok: true });
+    }
+
     if (url.pathname === '/api/guide') return send(res, 200, GUIDE);
     if (url.pathname === '/api/lessons') return send(res, 200, progreso.lessonsView(readDb(usuario)));
 
