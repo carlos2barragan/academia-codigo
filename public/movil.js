@@ -106,11 +106,18 @@
   // Lo que solo existe en el ordenador (Cajos y los avisos de Windows) no se enseña en el móvil.
   if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) document.documentElement.classList.add('otro-equipo');
 
-  window.iphonePage = async () => {
+  // Al activarlo, el servidor tarda unos segundos en reconocer la red: la página se repasa sola hasta tener la dirección.
+  const ESPERA_MS = 2000, INTENTOS = 12;
+  let repaso;
+  window.iphonePage = async (intento = 0) => {
+    clearTimeout(repaso);
     nav('');
     document.title = 'Forja en el iPhone';
     const m = await api('/api/movil');
     const url = m.direcciones[0];
+    if (m.activo && !url) {
+      repaso = setTimeout(() => { if (location.hash === '#/iphone') iphonePage(intento + 1).catch(() => {}); }, intento < INTENTOS ? ESPERA_MS : 10_000);
+    }
     const pasos = `<ol class="steps">
       <li><b>Misma Wi-Fi</b><span>Conecta el iPhone a la misma red que este ordenador.</span></li>
       <li><b>Escanea</b><span>Abre la <strong>Cámara</strong>, apunta al código y toca el aviso. Se abre en Safari.</span></li>
@@ -121,13 +128,14 @@
       <h1>Forja en tu iPhone</h1>
       ${!m.activo ? `<p class="lead">Está apagado: ahora Forja solo funciona en este ordenador.</p>
         <div class="panel"><h2>Para activarlo</h2><p>En la carpeta de Forja, haz doble clic en <strong>Forja en el iPhone.bat</strong> y responde <strong>Sí</strong> cuando Windows pida permiso. Se abrirá esta página con un código para escanear.</p></div>`
+    : !url && intento < INTENTOS ? '<p class="lead" role="status">Preparando el código… Tarda unos segundos.</p>'
     : !url ? '<p class="lead">Está activado, pero no en esta red. Conecta el ordenador a la Wi-Fi donde lo activaste y espera unos segundos. Si has cambiado de red de casa, abre otra vez Forja en el iPhone.bat.</p>'
       : `<p class="lead">Escanea el código con la cámara. El ordenador tiene que estar encendido.</p>
         <div class="iphone-conecta"><div class="qr">${window.codigoQr(url)}<code>${esc(url)}</code></div>${pasos}</div>`}
-      ${m.activo ? `<div class="panel"><h2>Si no conecta</h2><ul>
+      ${m.activo && (url || intento >= INTENTOS) ? `<div class="panel"><h2>Si no conecta</h2><ul>
         <li>Comprueba que el ordenador no esté suspendido y que el iPhone use la Wi-Fi, no los datos móviles.</li>
         <li>Si ayer funcionaba y hoy no, la dirección pudo cambiar: escanea otra vez el código, o prueba con <code>${esc(m.nombre)}</code>, que no cambia.</li>
-        <li>En Windows, la red de tu casa tiene que estar marcada como <strong>privada</strong>.</li></ul>
+        <li>Si sigue sin conectar, marca la red de tu casa como <strong>privada</strong> en Windows: Configuración, Red e Internet, Propiedades.</li></ul>
         <p>Úsalo solo en tu red de casa: la conexión no va cifrada. «Decirlo» (el micrófono) no funciona en el iPhone por ese mismo motivo; escuchar sí.</p>
         <button type="button" class="btn" id="apagar-movil">Apagar el acceso desde el móvil</button></div>` : ''}
     </div>`;
