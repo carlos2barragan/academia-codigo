@@ -5,7 +5,7 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "start": "node src/servidor/server.js",
-    "test": "node --test pruebas/proyectos-extra.test.js pruebas/unidad.test.js pruebas/terminal.test.js pruebas/api.test.js pruebas/recorrido.test.js pruebas/ninos.test.js pruebas/aventura.test.js pruebas/recordatorio.test.js pruebas/reproductor.test.js pruebas/voz.test.js pruebas/trabajo.test.js pruebas/notas.test.js pruebas/ingles.test.js pruebas/juegos-ingles.test.js pruebas/arquitectura.test.js pruebas/banco.test.js pruebas/simulacro.test.js pruebas/fundamentos-web.test.js pruebas/perfil.test.js pruebas/movil.test.js pruebas/iphone.test.js pruebas/entrevistas.test.js pruebas/entrevistas-contenido.test.js",
+    "test": "node --test pruebas/proyectos-extra.test.js pruebas/repaso.test.js pruebas/unidad.test.js pruebas/terminal.test.js pruebas/api.test.js pruebas/recorrido.test.js pruebas/ninos.test.js pruebas/aventura.test.js pruebas/recordatorio.test.js pruebas/reproductor.test.js pruebas/voz.test.js pruebas/trabajo.test.js pruebas/notas.test.js pruebas/ingles.test.js pruebas/juegos-ingles.test.js pruebas/arquitectura.test.js pruebas/banco.test.js pruebas/simulacro.test.js pruebas/fundamentos-web.test.js pruebas/perfil.test.js pruebas/movil.test.js pruebas/iphone.test.js pruebas/entrevistas.test.js pruebas/entrevistas-contenido.test.js",
     "trazas": "node scripts/genera-trazas.js",
     "revisa:recorrido": "node scripts/revisa-recorrido.js",
     "iphone": "node scripts/construir-iphone.js",
