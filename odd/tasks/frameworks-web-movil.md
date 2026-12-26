@@ -12,14 +12,14 @@ Branch: frameworks-web-movil (from entrevistas-tecnicas) · Delivery: ask-on-ris
 - Assumption: the routes are "Parte 5", open from the start, count XP and do not change when Parte 2 opens.
 
 ## Tasks
-- [x] T0 shared wiring: languages, groups, stubs (S1-S4) · inline · 5fb0683
-- [x] T1 route `web` + lessons 77a-web-* (S3, S4, S6) · delegated (parallel writer) · 5fb0683
-- [x] T2 route `wp` + lessons 77b-wp-* (S3, S6) · delegated (parallel writer) · 5fb0683
-- [x] T3 route `fw` + lessons 77c-fw-* (S1, S6) · delegated (parallel writer) · 5fb0683
-- [x] T4 route `net` + lessons 77d-net-* (S2, S6) · delegated (parallel writer) · 5fb0683
-- [x] T5 route `oficio` + lessons 77e-oficio-* + tests (S4, S6) · delegated (parallel writer) · 5fb0683
+- [x] T0 shared wiring: languages, groups, stubs (S1-S4) · inline · 20ecbc6
+- [x] T1 route `web` + lessons 77a-web-* (S3, S4, S6) · delegated (parallel writer) · 20ecbc6
+- [x] T2 route `wp` + lessons 77b-wp-* (S3, S6) · delegated (parallel writer) · 20ecbc6
+- [x] T3 route `fw` + lessons 77c-fw-* (S1, S6) · delegated (parallel writer) · 20ecbc6
+- [x] T4 route `net` + lessons 77d-net-* (S2, S6) · delegated (parallel writer) · 20ecbc6
+- [x] T5 route `oficio` + lessons 77e-oficio-* + tests (S4, S6) · delegated (parallel writer) · 20ecbc6
 - [x] T6 iPhone: network launcher, phone layout, editor keys, live preview (S5) · inline · iPhone commit (branch head)
-- [x] T7 Parte 5 in home, guide, README, traces, full suite, browser walk (S1-S6) · inline · 5fb0683 and the iPhone commit
+- [x] T7 Parte 5 in home, guide, README, traces, full suite, browser walk (S1-S6) · inline · 20ecbc6 and the iPhone commit
 
 ## Log
 - L1 (2026-12-25): "claude quiero que en este proyecto agregues tambien lo que son frameworks  tambien sobre net tambien quiero que me ense;es tambien lo que es hacer landigs y cosa en  WordPress y el plugin Elementor esto tambien" + pasted list (quoted in S4) + "agrega todo esto porfa  y tambien quiero qeu lo hagas apliacion de movil porfa para usarlo en mi ipgone"
