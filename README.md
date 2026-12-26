@@ -88,7 +88,7 @@ No es una app de la App Store: eso exige un Mac y una cuenta de pago de Apple.
 Hay una segunda versión que vive entera en el iPhone: funciona con el ordenador apagado y sin internet. Es una carpeta de archivos que se sube una vez a una web con HTTPS (pensada para Cloudflare Pages) y se instala desde Safari.
 
 1. `npm run iphone` la construye en `dist/iphone` (la primera vez descarga Python para el navegador, unos 14 MB, y comprueba su huella). Con `node scripts/construir-iphone.js --probar` la ves antes en <http://localhost:4600>.
-2. En Cloudflare, crea un proyecto de Pages con **subida directa** y sube la carpeta `dist/iphone`. Para actualizarla, constrúyela y súbela otra vez.
+2. En Cloudflare, crea un proyecto de Pages con **subida directa** y sube la carpeta `dist/iphone`. Para actualizarla, constrúyela y súbela otra vez. También desde la terminal, con la sesión de Cloudflare iniciada: `npx wrangler pages deploy dist/iphone --project-name forja-codigo --branch main`.
 3. En el iPhone, abre la dirección en Safari y toca **Compartir → Añadir a pantalla de inicio**. Abre el icono nuevo con internet hasta que ponga «Lista».
 4. Para llevar tu progreso: en Forja del ordenador, **Usar en el iPhone → Descargar mi progreso**. En la app, **Mi app y mi progreso → Elegir el archivo**. Se copia una vez; después cada uno lleva el suyo.
 
