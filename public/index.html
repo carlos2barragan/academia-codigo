@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="/cuaderno.css">
 <link rel="stylesheet" href="/memoria.css">
 <link rel="stylesheet" href="/busqueda.css">
+<link rel="stylesheet" href="/tema.css">
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -80,28 +81,48 @@
     </button>
     <section id="panel-perfil" aria-label="Mi cuenta" hidden>
       <strong>Mi cuenta</strong>
-      <details>
-        <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Ajustes</summary>
-        <div class="opciones-perfil">
-          <label>Tamaño del texto
-            <select id="tamano-perfil"><option value="normal">Normal</option><option value="grande">Grande</option><option value="extra">Muy grande</option></select>
-          </label>
-          <label><input type="checkbox" id="movimiento-perfil"> Reducir animaciones</label>
-          <button id="instalar" type="button" hidden>Instalar app en el navegador</button>
-          <small role="status"></small>
-          <div id="recordatorio-perfil" hidden>
-            <label><input type="checkbox"> Avisarme en Windows si me queda algo</label>
-            <label>Hora <input type="time" required></label>
-            <button type="button">Probar el aviso</button>
-            <small role="status"></small>
-          </div>
-        </div>
-      </details>
+      <button type="button" id="abrir-ajustes" aria-haspopup="dialog" aria-controls="ajustes-perfil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Ajustes</button>
       <button type="button" id="notas-perfil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v12l-6 6H4ZM14 21v-6h6M8 8h8M8 12h5"/></svg>Mis notas</button>
       <a href="#/guia"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.01"/></svg>Guía de Forja</a>
       <a href="#/iphone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Usar en el iPhone</a>
       <button id="salir" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M8 12h13m-5-5 5 5-5 5"/></svg>Cerrar sesión</button>
     </section>
+    <dialog id="ajustes-perfil" aria-labelledby="titulo-ajustes">
+      <form method="dialog">
+        <h2 id="titulo-ajustes" data-en="Settings">Ajustes</h2>
+        <button aria-label="Cerrar ajustes" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </form>
+      <div class="opciones-perfil">
+        <fieldset>
+          <legend data-en="Appearance">Apariencia</legend>
+          <div class="temas-perfil">
+            <button type="button" data-tema="claro">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+              <span data-en="Light">Claro</span>
+            </button>
+            <button type="button" data-tema="oscuro">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
+              <span data-en="Dark">Oscuro</span>
+            </button>
+          </div>
+        </fieldset>
+        <label><span data-en="Language">Idioma</span>
+          <select id="idioma-perfil"><option value="es" lang="es">Español</option><option value="en" lang="en">English</option></select>
+        </label>
+        <label><span data-en="Text size">Tamaño del texto</span>
+          <select id="tamano-perfil"><option value="normal" data-en="Default">Normal</option><option value="grande" data-en="Large">Grande</option><option value="extra" data-en="Extra large">Muy grande</option></select>
+        </label>
+        <label><input type="checkbox" id="movimiento-perfil"><span data-en="Reduce motion">Reducir animaciones</span></label>
+        <button id="instalar" type="button" hidden data-en="Install the app from your browser">Instalar app en el navegador</button>
+        <small id="ajustes-estado" role="status"></small>
+        <div id="recordatorio-perfil" hidden>
+          <label><input type="checkbox"><span data-en="Remind me on Windows about unfinished lessons">Avisarme en Windows si me queda algo</span></label>
+          <label><span data-en="Time">Hora</span> <input type="time" required></label>
+          <button type="button" data-en="Test notification">Probar el aviso</button>
+          <small role="status"></small>
+        </div>
+      </div>
+    </dialog>
   </div>
 </header>
 <main id="main" tabindex="-1"></main>
@@ -115,6 +136,8 @@
 <script src="/cuaderno.js"></script>
 <script src="/memoria.js"></script>
 <script src="/estudio.js"></script>
+<script src="/idioma.js"></script>
+<script src="/tema.js"></script>
 <script src="/lessons-ui.js"></script>
 <script src="/recorrido.js"></script>
 <script src="/ninos.js"></script>
