@@ -1,6 +1,6 @@
 # Forja de código
 
-Academia de programación que corre en tu computadora como una app, con tu cuenta y tu racha diaria: retos con editor, pruebas reales, lecciones y una guía de experto. Incluye rutas de Python paso a paso, lógica, Git, Java, Python, estructuras de datos, Docker, la nube (AWS, Azure y Google Cloud), Kubernetes, Terraform, infraestructura, SQL, backend, IA y automatizaciones, agentes de IA y 9 proyectos para GitHub, además de una Parte 2 (Senior), una Parte 3 (Inglés, con módulos de manual básico, tiempos verbales, conversación, lectura, escritura, palabras más usadas y entrevista) y una Parte 4 (Arquitectura y APIs, y el gran proyecto Antojo) y una Parte 5 (HTML, CSS y landing pages, WordPress y Elementor, frameworks de Python y JavaScript, C# y .NET, y el oficio: APIs, pruebas, depuración, Scrum, Kanban y CI/CD). Todos los retos tienen su video: una animación dentro de la app, hecha para Forja, sin archivos de video ni enlaces externos.
+Academia de programación que corre en tu computadora como una app, con tu cuenta y tu racha diaria: retos con editor, pruebas reales, lecciones y una guía de experto. Incluye rutas de Python paso a paso, lógica, la terminal, Git, Java, Python, estructuras de datos, Docker, la nube (AWS, Azure y Google Cloud), Kubernetes, Terraform, infraestructura, SQL, backend, IA y automatizaciones, agentes de IA y 9 proyectos para GitHub, además de una Parte 2 (Senior), una Parte 3 (Inglés, con módulos de manual básico, tiempos verbales, conversación, lectura, escritura, palabras más usadas y entrevista) y una Parte 4 (Arquitectura y APIs, y el gran proyecto Antojo) y una Parte 5 (HTML, CSS y landing pages, WordPress y Elementor, frameworks de Python y JavaScript, C# y .NET, y el oficio: APIs, pruebas, depuración, Scrum, Kanban y CI/CD). Todos los retos tienen su video: una animación dentro de la app, hecha para Forja, sin archivos de video ni enlaces externos.
 
 El servidor no tiene dependencias de npm: solo necesitas Node.js para arrancarlo.
 
@@ -313,6 +313,7 @@ src/servidor/        El servidor
   rubrica.js           Reglas de la rúbrica (las comparten calificar.js y la revisión)
 src/ejecutores/      Ejecutan el código del estudiante
   runner*.js           Python, Java, SQL, Git e inglés
+  terminal_simulada.js La terminal de práctica: órdenes de bash sobre un disco en memoria, sin tocar el equipo
   lanzador_contenedor.py  Encierra Python y Java en un AppContainer de Windows
   jaula_python.py      Segunda capa dentro de Python (mensajes claros)
 src/contenido/       Lo que se aprende
