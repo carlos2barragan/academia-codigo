@@ -1,8 +1,38 @@
-// El recorrido de los proyectos para GitHub (pr-1 a pr-9). Cada entrega es un README, así que cada recorrido
+// El recorrido de los proyectos para GitHub. Cada entrega es un README, así que cada recorrido
 // enseña a hacer el proyecto y a documentarlo, siempre con un proyecto PARECIDO (otro tema, otros nombres).
 // El formato está en FORMATO.md. Los pasos de "Míralo funcionar" recorren un README o un archivo línea a línea.
 
+function practica(corto, ejemplos, pregunta, opciones, porque, hueco, respuesta, pista) {
+  return {
+    corto, min: 5,
+    video: ejemplos.map(([titulo, codigo, ...subtitulos]) => ({ titulo, codigo, subtitulos })),
+    traza: {
+      titulo: corto, ayuda: 'Compara cada caso con el anterior.',
+      codigo: ejemplos.map(e => e[1]).join('\n'),
+      pasos: ejemplos.map(([titulo, , nota], i) => ({ l: i + 1, m: [['Caso', titulo]], nota })),
+    },
+    quiz: { pregunta, opciones, correcta: 1, porque },
+    guiado: { enunciado: 'Completa el resultado esperado.', codigo: hueco, huecos: [{ok: [respuesta], pista}] },
+  };
+}
+
 module.exports = {
+  'pr-10': practica('Un recurso, dos respuestas', [
+    ['La ruta', 'GET /mesas/2', 'Pide la mesa dos.', 'El identificador forma parte de la ruta.'],
+    ['Existe', '200 {"mesa":2}', 'El servidor encontró la mesa.', 'Comprueba el identificador en el cuerpo.'],
+    ['No existe', 'GET /mesas/99 → 404', 'No hay mesa 99.', 'El cliente puede ofrecer otra mesa.'],
+    ['El error más común', '200 {"error":"ausente"}', 'El estado indica éxito por error.', 'Usa 404 si falta el recurso.'],
+  ], '¿Qué devuelves si la mesa no existe?', ['200','404','500'],
+  ['200 indica éxito.', '404 indica que falta el recurso.', '500 indica un fallo interno.'],
+  'GET /mesas/2 (existe) → ___', '200', 'Código HTTP de éxito para esta consulta.'),
+  'pr-11': practica('Protege al consumidor', [
+    ['Define la regla', '{"stock":4}', 'El stock es un entero.', 'El cliente le resta las ventas.'],
+    ['Amplía', '{"stock":4,"zona":"A"}', 'Zona es opcional.', 'El cliente ignora campos nuevos.'],
+    ['Cambia el tipo', '{"stock":"4"}', 'Ahora es texto.', 'La resta en Python fallaría.'],
+    ['El error más común', 'assert "stock" in datos', 'La presencia no asegura el tipo.', 'Comprueba también que sea entero.'],
+  ], '¿Qué cambio rompe la resta?', ['Añadir zona','Enviar texto','Enviar cero'],
+  ['La zona se ignora.', 'No se puede restar un entero a un texto.', 'Cero es un entero válido.'],
+  'assert type(datos["stock"]) is ___', 'int', 'Tipo entero de Python.'),
   'pr-1': {
     corto: 'Tu primer proyecto con README',
     min: 9,
