@@ -652,3 +652,9 @@ li.hecho .punto { border-color: transparent; background: #0F3B2E; color: var(--a
 .tutor-local pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .tutor-local small { color: var(--gris); line-height: 1.5; }
 .tutor-local :focus-visible { outline: 2px solid var(--amarillo); outline-offset: 3px; }
+.guion-clase { padding: 1rem; border-top: var(--borde); overflow-wrap: anywhere; }
+.guion-clase summary { color: var(--azul-texto); cursor: pointer; font-weight: 700; }
+.guion-clase pre { overflow-x: auto; }
+.guion-clase li { margin-block: .8rem; }
+.video .mandos { flex-wrap: wrap; }
+.video .mandos button[data-m="repetir"] { width: auto; padding-inline: .7rem; }
