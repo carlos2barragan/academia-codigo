@@ -645,6 +645,12 @@ for (const extra of [require('./challenges_arquitectura'), require('./challenges
   C.push(...extra.challenges);
 }
 
+// Parte 5: web, frameworks y herramientas del trabajo. Abierta desde el principio, y suma al rango.
+for (const extra of [require('./challenges_web'), require('./challenges_wordpress'), require('./challenges_frameworks'), require('./challenges_dotnet'), require('./challenges_oficio')]) {
+  TRACKS.push(extra.track);
+  C.push(...extra.challenges);
+}
+
 // Parte 3: Inglés. Va aparte: no bloquea ni cuenta para los rangos de programación.
 const INGLES = require('./challenges_ingles');
 TRACKS.push(...INGLES.tracks);

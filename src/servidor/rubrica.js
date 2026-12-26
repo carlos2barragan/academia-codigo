@@ -11,6 +11,12 @@ const COMENTARIO = {
   java: /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\/\/.*$|\/\*[\s\S]*?\*\//gm,
   // JavaScript y JSX: también las plantillas `...`; los comentarios de JSX {/* ... */} caen en el bloque /* */.
   javascript: /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|\/\/.*$|\/\*[\s\S]*?\*\//gm,
+  typescript: /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|\/\/.*$|\/\*[\s\S]*?\*\//gm,
+  csharp: /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\/\/.*$|\/\*[\s\S]*?\*\//gm,
+  // PHP admite // y #, pero #[Atributo] es código. HTML lleva sus comentarios y los de su <style>.
+  php: /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\/\/.*$|#(?!\[).*$|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/gm,
+  html: /<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g,
+  css: /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\/\*[\s\S]*?\*\//gm,
   // En estos lenguajes, # dentro de una línea puede ser parte del valor: solo se quitan las líneas enteras.
   bash: LINEA_ALMOHADILLA,
   yaml: LINEA_ALMOHADILLA,

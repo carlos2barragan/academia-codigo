@@ -458,6 +458,90 @@ grep -c "error" "$archivo"` },
   yaml: POR_RUTA.k8s,
   dockerfile: POR_RUTA.docker,
   hcl: POR_RUTA.terraform,
+  html: {
+    dibujo: { titulo: 'Las partes de una página', arte: `
+ ┌─ <header> ── logo ───── <nav> enlaces ─┐
+ ├─ <main> ───────────────────────────────┤
+ │   <section>  <h1> qué ofreces          │
+ │              <p> por qué te importa    │
+ │              <a> botón principal       │
+ │   <section>  <h2> beneficios           │
+ ├─ <footer> ── contacto y avisos ────────┤
+ └────────────────────────────────────────┘
+ HTML dice qué es cada cosa. CSS dice cómo se ve.` },
+    modelo: { titulo: 'Esqueleto de una página', codigo: `<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Título de la pestaña</title>
+  <style>
+    /* tus estilos */
+  </style>
+</head>
+<body>
+  <!-- tu contenido -->
+</body>
+</html>` },
+  },
+  css: {
+    dibujo: { titulo: 'El modelo de caja', arte: `
+ ┌──────── margin: espacio por fuera ───────┐
+ │  ┌────── border: el borde ────────────┐  │
+ │  │  ┌─── padding: aire por dentro ─┐  │  │
+ │  │  │        contenido             │  │  │
+ │  │  └──────────────────────────────┘  │  │
+ │  └────────────────────────────────────┘  │
+ └──────────────────────────────────────────┘` },
+    modelo: { titulo: 'Plantilla de una regla', codigo: `.selector {
+  propiedad: valor;
+}
+
+@media (min-width: 700px) {
+  .selector { propiedad: otro-valor; }
+}` },
+  },
+  php: {
+    dibujo: { titulo: 'Cómo WordPress arma una página', arte: `
+ visita ─▶ WordPress ─▶ plugins ─▶ tema ─▶ plantilla ─▶ HTML
+              │            │
+              │            └─ se enganchan con add_action y add_filter
+              └─ base de datos: páginas, entradas y ajustes` },
+    modelo: { titulo: 'Plantilla para engancharse a WordPress', codigo: `<?php
+function miweb_hacer_algo() {
+    // tu código
+}
+add_action( 'nombre_del_gancho', 'miweb_hacer_algo' );` },
+  },
+  csharp: {
+    dibujo: { titulo: 'Del código al programa', arte: `
+ Program.cs ──dotnet build──▶ .dll ──dotnet run──▶ CLR ──▶ tu programa
+  (C#)          compila        (IL)                (el motor de .NET)
+ Si no compila, no se ejecuta: el compilador te avisa antes que el cliente.` },
+    modelo: { titulo: 'Plantilla de una clase', codigo: `public class Nombre
+{
+    public string Propiedad { get; set; } = "";
+
+    public int Metodo(int dato)
+    {
+        return dato;
+    }
+}` },
+  },
+  typescript: {
+    dibujo: { titulo: 'TypeScript es JavaScript con tipos', arte: `
+ archivo.ts ──▶ comprobar tipos ──▶ quitar tipos ──▶ JavaScript ──▶ navegador
+                     │
+                     └─ error aquí = no llega al usuario` },
+    modelo: { titulo: 'Plantilla con tipos', codigo: `interface Dato {
+  id: number;
+  nombre: string;
+}
+
+function describe(dato: Dato): string {
+  return dato.nombre;
+}` },
+  },
   markdown: {
     dibujo: { titulo: 'Estructura de un documento técnico', arte: `
  ## Contexto      ← qué problema hay y por qué importa

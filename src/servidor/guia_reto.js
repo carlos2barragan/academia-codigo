@@ -130,6 +130,66 @@ const POR_TEMA = {
       'Olvidar qué pasa cuando algo falla.',
     ],
   },
+  html: {
+    trucos: [
+      'Escribe primero la estructura sin estilos: si se entiende así, el CSS solo la mejora.',
+      'Mira la vista previa después de cada cambio, y pruébala también en ancho de móvil.',
+      'En el navegador, F12 te deja ver y tocar el HTML y el CSS de cualquier página.',
+    ],
+    trampas: [
+      'Una etiqueta sin cerrar descoloca todo lo que viene después.',
+      'Sin la línea del viewport, el móvil enseña la página diminuta.',
+      'El título más grande es un h1, y solo uno: no uses h1 a h6 por su tamaño.',
+    ],
+  },
+  css: {
+    trucos: [
+      'Cambia una propiedad cada vez y mira qué pasa.',
+      'Para saber qué ocupa una caja, ponle un borde de color un momento.',
+      'Usa clases (.tarjeta) mejor que ids (#tarjeta): se reutilizan.',
+    ],
+    trampas: [
+      'Cada declaración termina en punto y coma: si falta una, se pierde también la siguiente.',
+      'Las medidas llevan unidad: 16px o 1rem. Solo el 0 va sin ella.',
+      'Si un estilo no se aplica, casi siempre gana otro selector más específico.',
+    ],
+  },
+  php: {
+    trucos: [
+      'En WordPress, busca siempre primero la función en developer.wordpress.org: casi todo ya existe.',
+      'Activa WP_DEBUG en tu copia local para ver los errores en pantalla.',
+      'Ponles un prefijo tuyo a tus funciones (miweb_estilos) para no chocar con otros plugins.',
+    ],
+    trampas: [
+      'Las variables llevan $ y cada instrucción termina en punto y coma.',
+      'Todo lo que se imprime se escapa: esc_html, esc_attr o esc_url.',
+      'No edites el tema padre ni un plugin ajeno: la siguiente actualización borra tus cambios.',
+    ],
+  },
+  csharp: {
+    trucos: [
+      'dotnet watch run vuelve a arrancar el programa cada vez que guardas.',
+      'Empieza por la firma del método: qué recibe y qué devuelve.',
+      'Usa var cuando el tipo se vea claro a la derecha.',
+    ],
+    trampas: [
+      'Los nombres de clases, métodos y propiedades empiezan en mayúscula.',
+      '7 / 2 da 3: la división entre enteros descarta los decimales. Usa 2.0 o decimal.',
+      'Un método async se espera con await; si lo olvidas, sigues sin el resultado.',
+    ],
+  },
+  typescript: {
+    trucos: [
+      'Lee el error del compilador de abajo arriba: la última línea suele decir qué tipo esperaba.',
+      'Escribe el tipo de lo que recibe y devuelve una función; el resto lo deduce solo.',
+      'Describe la forma de tus datos con interface o type antes de usarlos.',
+    ],
+    trampas: [
+      'any apaga las comprobaciones: evítalo.',
+      'Los tipos desaparecen al ejecutar: los datos de una API hay que validarlos igual.',
+      'Un valor que puede ser undefined hay que comprobarlo antes de usarlo.',
+    ],
+  },
   texto: {
     trucos: ['Escribe una línea por elemento, igual que en el enunciado.', 'Marca en el enunciado cada punto a medida que lo cubres.'],
     trampas: ['Un nombre mal escrito cuenta como otra cosa: copia los nombres exactos.', 'No añadas cosas que el enunciado no pide.'],
