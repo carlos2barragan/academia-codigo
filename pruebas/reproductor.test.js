@@ -129,3 +129,15 @@ test('reproductor: muestra el guion completo y repite el capítulo actual', () =
   r.pasan(1);
   assert.ok(r.q('.codigo-anim').innerHTML.length > 0);
 });
+
+test('las nuevas clases de Python incluyen ejemplos, vídeo y repaso', () => {
+  const { lecciones } = require('../src/contenido/lecciones/lessons');
+  const videos = require('../public/clases-python');
+  assert.equal(Object.keys(videos).length, 3);
+  for (const [id, caps] of Object.entries(videos)) {
+    const l = lecciones.find(x => x.id === id);
+    assert.ok(l.clave.length >= 3 && l.cuerpo.includes('~~~'));
+    assert.equal(caps.length, 4);
+    for (const c of caps) assert.ok(c.codigo && c.titulo && c.subtitulos.length >= 2);
+  }
+});
