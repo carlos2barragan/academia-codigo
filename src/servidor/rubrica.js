@@ -19,6 +19,7 @@ const COMENTARIO = {
   css: /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\/\*[\s\S]*?\*\//gm,
   // En estos lenguajes, # dentro de una línea puede ser parte del valor: solo se quitan las líneas enteras.
   bash: LINEA_ALMOHADILLA,
+  powershell: LINEA_ALMOHADILLA,
   yaml: LINEA_ALMOHADILLA,
   dockerfile: LINEA_ALMOHADILLA,
   hcl: /^\s*(?:#|\/\/).*$|\/\*[\s\S]*?\*\//gm,

@@ -45,7 +45,7 @@ function prose(text) {
 }
 
 // Colores del código: highlight.js (carpeta /vendor). Si no cargara, el código se ve en un solo color y todo sigue funcionando.
-const HL_LANG = { python: 'python', java: 'java', javascript: 'javascript', sql: 'sql', bash: 'bash', yaml: 'yaml', dockerfile: 'dockerfile', hcl: 'ini', json: 'json', markdown: 'markdown', html: 'xml', css: 'css', php: 'php', csharp: 'csharp', typescript: 'typescript' };
+const HL_LANG = { python: 'python', java: 'java', javascript: 'javascript', sql: 'sql', bash: 'bash', powershell: 'bash', yaml: 'yaml', dockerfile: 'dockerfile', hcl: 'ini', json: 'json', markdown: 'markdown', html: 'xml', css: 'css', php: 'php', csharp: 'csharp', typescript: 'typescript' };
 const hlLang = (lang) => (typeof hljs !== 'undefined' && HL_LANG[lang] && hljs.getLanguage(HL_LANG[lang]) ? HL_LANG[lang] : null);
 function pintaCodigo(texto, lang) {
   const l = hlLang(lang);

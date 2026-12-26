@@ -75,7 +75,7 @@ for (const id of Object.keys(TESTS)) if (!idsReto.has(id)) avisos.push(`Hay prue
 paso('Rúbricas de los retos');
 const { PASS, aplicarRubrica, notaDe } = rubrica;
 const notaRubrica = (c, code) => notaDe(aplicarRubrica(c.checks, langOf(c), code).fraccion);
-const MARCA_COMENTARIO = { python: '# ', bash: '# ', yaml: '# ', dockerfile: '# ', hcl: '# ', sql: '-- ', java: '// ', javascript: '// ', typescript: '// ', csharp: '// ', php: '// ' };
+const MARCA_COMENTARIO = { python: '# ', bash: '# ', powershell: '# ', yaml: '# ', dockerfile: '# ', hcl: '# ', sql: '-- ', java: '// ', javascript: '// ', typescript: '// ', csharp: '// ', php: '// ' };
 for (const c of CHALLENGES) {
   if (!c.checks?.length) continue;
   const sol = notaRubrica(c, c.solution);
@@ -93,7 +93,7 @@ for (const c of CHALLENGES) {
   // Un carácter de control dentro de una regex o un texto no se ve en el diff y rompe la comprobación.
   for (const k of c.checks) if (/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(k[0].source)) errores.push(`${c.id}: la comprobación "${k[1]}" tiene un carácter de control invisible`);
 }
-for (const [id, t] of Object.entries(TESTS)) if (t.lang !== 'english' && t.lang !== 'git' && !t.code) errores.push(`Las pruebas de ${id} están vacías`);
+for (const [id, t] of Object.entries(TESTS)) if (t.lang !== 'english' && t.lang !== 'git' && t.lang !== 'terminal' && !t.code) errores.push(`Las pruebas de ${id} están vacías`);
 
 // ── 4. Archivos que nunca deben subirse ───────────────────
 paso(STAGED ? 'Archivos prohibidos en el commit' : 'Archivos prohibidos en el repositorio');
