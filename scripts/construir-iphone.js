@@ -111,6 +111,10 @@ const CSP = ["default-src 'self'", "script-src 'self' 'wasm-unsafe-eval'", "work
 const CABECERAS = {
   'Content-Security-Policy': CSP, 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex, nofollow', // que no salga en los buscadores
+  'Strict-Transport-Security': 'max-age=31536000', // siempre por HTTPS
+  // Ninguna otra web puede abrirla con control sobre ella, ni usar sus archivos.
+  'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Resource-Policy': 'same-origin',
+  'Permissions-Policy': 'camera=(), geolocation=(), payment=(), usb=(), microphone=(self)', // el micrófono es para «Decirlo»
 };
 
 async function construir() {
@@ -125,7 +129,7 @@ async function construir() {
   if (!nuevo.includes('/motor.js') || !nuevo.includes('/pagina.js')) throw new Error('public/index.html cambió: no encuentro dónde poner el motor.');
   escribe('index.html', nuevo);
   escribe('404.html', '<!doctype html><html lang="es"><meta charset="utf-8"><title>No encontrado</title><p>Esta página no existe. <a href="/">Ir a Forja</a></p></html>');
-  escribe('_headers', `/*\n${Object.entries(CABECERAS).map(([k, v]) => `  ${k}: ${v}`).join('\n')}\n`);
+  escribe('_headers', `/*\n${Object.entries(CABECERAS).map(([k, v]) => `  ${k}: ${v}`).join('\n')}\n  ! Access-Control-Allow-Origin\n`);
   for (const f of DE_PYODIDE) { fs.mkdirSync(path.join(DESTINO, 'python'), { recursive: true }); fs.copyFileSync(path.join(py, f), path.join(DESTINO, 'python', f)); }
   escribe('python/worker.js', lee('iphone/python.worker.js'));
 
@@ -161,7 +165,7 @@ function servir(puerto) {
   });
 }
 
-module.exports = { construir, servir, motor, DESTINO };
+module.exports = { construir, servir, motor, DESTINO, CABECERAS };
 
 if (require.main === module) {
   // Se publica lo que hay en la carpeta, no lo del último commit: mejor avisar.

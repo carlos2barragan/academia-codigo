@@ -155,3 +155,21 @@ test('Python del iPhone: todas las soluciones de Python y SQL pasan sus pruebas'
   assert.match(traza, /SyntaxError/);
   assert.doesNotMatch(traza, /_ejecutar/);
 });
+
+test('lo publicado son solo archivos y lleva las cabeceras de seguridad', { skip: !fs.existsSync(path.join(RAIZ, 'dist', 'iphone', 'index.html')) && 'ejecuta antes "npm run iphone"' }, async () => {
+  const { CABECERAS, servir } = require('../scripts/construir-iphone');
+  assert.match(CABECERAS['Strict-Transport-Security'], /max-age=31536000/);
+  assert.equal(CABECERAS['Cross-Origin-Opener-Policy'], 'same-origin');
+  assert.equal(CABECERAS['Cross-Origin-Resource-Policy'], 'same-origin');
+  for (const p of ['camera', 'geolocation', 'payment', 'usb']) assert.match(CABECERAS['Permissions-Policy'], new RegExp(`\\b${p}=\\(\\)`));
+  assert.match(CABECERAS['Permissions-Policy'], /microphone=\(self\)/); // "Decirlo" lo necesita
+  const csp = CABECERAS['Content-Security-Policy'];
+  assert.doesNotMatch(csp.match(/script-src[^;]*/)[0], /unsafe-inline|'unsafe-eval'|https?:|\*/);
+  assert.match(csp, /frame-ancestors 'none'/);
+  for (const [k, v] of Object.entries(CABECERAS)) assert.ok(`  ${k}: ${v}`.length < 2000, k); // límite de Cloudflare
+  const srv = await servir(0);
+  try {
+    const r = await fetch(`http://localhost:${srv.address().port}/`);
+    for (const k of Object.keys(CABECERAS)) assert.equal(r.headers.get(k), CABECERAS[k], k);
+  } finally { srv.close(); srv.closeAllConnections(); }
+});
