@@ -11,7 +11,7 @@ objetivos:
 - Contar una rutina de la mañana a la noche.
 clave:
 - so da la consecuencia, because da la causa y although da el contraste.
-- say no lleva persona detrás; tell sí.
+- Para indicar a quién hablas, usa say something to someone o tell someone something.
 - borrow es pedir prestado y lend es prestar.
 - Con tres conectores tus frases sueltas se convierten en un relato.
 ---
@@ -66,6 +66,8 @@ Dos trampas:
 | `do your best` dar lo mejor | `make noise` hacer ruido |
 
 ## say o tell
+¿Le contaste algo a Ana? Compara `I said hello to Ana` con `I told Ana the news`. Con `say`, el destinatario va detrás de `to`. Con `tell`, suele ir directamente tras el verbo. Expresiones como `tell a story` también funcionan sin mencionar a nadie.
+
 ~~~
 He said that he was tired.                  Dijo que estaba cansado.
 He told us that he was tired.               Nos dijo que estaba cansado.

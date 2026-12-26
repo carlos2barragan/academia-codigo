@@ -446,7 +446,7 @@ Cuando cuentas lo que alguien dijo, **el tiempo retrocede un paso**:
 
 - Preguntas sí/no: «Do you like jazz?» → «She asked **if / whether** I liked jazz.»
 - Órdenes: «Close the door.» → «He told me **to close** the door.»
-- say no lleva persona; tell sí: «He said that...» / «He told me that...».
+- Para indicar el destinatario, compara «say it to me» y «tell me». Ejemplos: «He said that...» / «He told me that...».
 
 ## Oraciones de relativo
 | Palabra | Se refiere a |
