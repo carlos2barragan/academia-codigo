@@ -270,6 +270,7 @@
           <button class="btn practicar-en">Pasar a los juegos ↓</button>
         </aside>
       </div>
+      <details class="guion-clase"><summary>Transcripción bilingüe</summary><ol>${frases.map(f => `<li><strong lang="en">${f.en}</strong><br>${f.es}</li>`).join("")}</ol></details>
       <div class="juegos-en" tabindex="-1"></div>
       <a class="btn" href="#/ingles/${siguiente || ids[0]}">${siguiente ? 'Siguiente video · ' + episodios[siguiente].titulo : 'Volver al primer video'}</a>
     </section>`;
