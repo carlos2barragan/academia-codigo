@@ -1,7 +1,8 @@
-// Ejecuta los ejercicios en el iPhone: Python y SQL en un hilo con Pyodide; el inglés se compara igual que en el
-// ordenador. Java y Git necesitan programas de verdad: aquí se corrigen con las reglas, y se dice.
+// Ejecuta los ejercicios en el iPhone: Python y SQL en un hilo con Pyodide; el inglés y la terminal simulada van igual que
+// en el ordenador. Java y Git necesitan programas de verdad: aquí se corrigen con las reglas, y se dice.
 const TESTS = require('../../src/contenido/pruebas/tests');
 const { runEnglish } = require('../../src/ejecutores/runner_ingles');
+const { runTerminal } = require('../../src/ejecutores/terminal_simulada');
 const { errorPython, PY_EJEMPLOS, leerEjecucion, SQL_SETUP } = require('../../src/ejecutores/comun');
 const { sinRuta } = require('../../src/ejecutores/runner_util');
 
@@ -53,6 +54,7 @@ async function correrYa(tarea) {
 
 async function correrPruebas(t, code) {
   if (t.lang === 'english') return runEnglish(code, t);
+  if (t.lang === 'terminal') return runTerminal(code, t);
   if (NOTA[t.lang]) return { nota: NOTA[t.lang] };
   const sql = t.lang === 'sql';
   const r = await correr(sql ? { alumno: '', pruebas: `${SQL_SETUP}\n${t.code}\n`, archivos: { 'consulta.sql': code } } : { alumno: code, pruebas: t.code });

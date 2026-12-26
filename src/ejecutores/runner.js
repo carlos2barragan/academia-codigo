@@ -1,4 +1,4 @@
-// Ejecuta el código del estudiante contra pruebas reales (Python, SQL, Java, Git e inglés).
+// Ejecuta el código del estudiante contra pruebas reales (Python, SQL, Java, Git, terminal e inglés).
 // Python, SQL y Java corren dentro de un AppContainer de Windows (lanzador_contenedor.py): es el sistema
 // operativo quien les niega la red y los archivos de fuera de la carpeta del ejercicio, y un Job Object
 // limita memoria y procesos. Por encima, una segunda capa: jaula_python.py y la política de Java.
@@ -202,11 +202,20 @@ async function runGitAparte(id, code, dir) {
   try { return JSON.parse(r.stdout.trim().split(/\r?\n/).pop()); } catch { return { error: 'No se pudieron ejecutar las órdenes de git.' }; }
 }
 
+// ── Terminal ──────────────────────────────────────────────
+// Un simulador propio (sin programas ni disco reales), en otro proceso para poder cortarlo por tiempo.
+async function runTerminalAparte(id, code) {
+  const r = await run(process.execPath, ['--max-old-space-size=256', path.join(__dirname, 'terminal_simulada.js'), id], { input: code, timeout: 10_000, env: envSeguro() });
+  if (r.timedOut) return { error: 'Tus órdenes tardaron demasiado. Prueba con un patrón de búsqueda más sencillo.' };
+  try { return JSON.parse(r.stdout); } catch { return { error: 'No se pudieron ejecutar las órdenes.' }; }
+}
+
 const runTests = async (id, code) => (TESTS[id] ? correrPruebas(TESTS[id], code, id) : null);
 
 // `t` es { lang, code }: las pruebas de un reto o las de un ejercicio de entrevista.
 async function correrPruebas(t, code, id = '') {
   if (t.lang === 'english') return runEnglish(code, t);
+  if (t.lang === 'terminal') return runTerminalAparte(id, code);
   const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'forja-')));
   try {
     if (t.lang === 'java') return await runJava(code, t.code, dir);

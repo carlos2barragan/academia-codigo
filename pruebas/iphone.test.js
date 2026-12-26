@@ -145,7 +145,7 @@ test('Python del iPhone: todas las soluciones de Python y SQL pasan sus pruebas'
   const mal = [];
   for (const c of CHALLENGES) {
     const t = TESTS[c.id];
-    if (!t || ['english', 'java', 'git'].includes(t.lang)) continue;
+    if (!t || ['english', 'java', 'git', 'terminal'].includes(t.lang)) continue;
     const r = t.lang === 'sql' ? corre('', `${SQL_SETUP}\n${t.code}\n`, { 'consulta.sql': c.solution }) : corre(c.solution, t.code);
     if (!r.tests?.length || !r.tests.every((x) => x.ok)) mal.push(c.id);
   }
