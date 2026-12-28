@@ -1,0 +1,114 @@
+.rp-personal {
+  --route-color: var(--menta, var(--amarillo));
+  max-width: 61rem;
+  margin: auto;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.rp-personal h1 { font-size: clamp(1.9rem,4vw,2.7rem); }
+.rp-personal h2 { margin: 1.4rem 0 .6rem; }
+.rp-personal p { max-width: 68ch; }
+.rp-personal a:not(.btn) { text-underline-offset: .2em; color: var(--amarillo-2); }
+.rp-personal :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; }
+.rp-personal progress { accent-color: var(--route-color); width: 100%; }
+.rp-personal summary { padding: 1rem 0; cursor: pointer; }
+.rp-personal details { border-block-end: 1px solid var(--linea); }
+.rp-personal details[open] { padding-bottom: .75rem; }
+.rp-personal summary strong { margin-right: .5rem; }
+.rp-personal details[open] summary { color: var(--route-color); }
+.rp-lead {
+  padding: clamp(1rem, 3vw, 2rem);
+  background: color-mix(in srgb, var(--route-color) 8%, var(--papel));
+  border-inline-start: 4px solid var(--route-color);
+  border-radius: 0 1rem 1rem 0;
+  margin-block: 1.25rem;
+}
+.rp-lead h2 { margin: 0; }
+.rp-buttons { display: flex; flex-wrap: wrap; gap: .65rem; margin: 1rem 0; }
+.rp-buttons .btn { white-space: normal; }
+.rp-routine, .rp-awards { list-style: none; padding: 0; margin: 0; }
+.rp-routine li, .rp-awards li {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  padding: .75rem 0;
+  border-bottom: 1px solid var(--linea);
+  min-height: 3.6rem;
+}
+.rp-routine li:has(:checked) a, .rp-routine li:has(:checked) button {
+  color: var(--gris);
+  text-decoration: line-through;
+}
+.rp-routine input { accent-color: var(--route-color); width: 1.45rem; height: 1.45rem; flex: none; }
+.rp-routine span, .rp-awards b { flex: none; color: var(--route-color); font-variant-numeric: tabular-nums; }
+.rp-routine span { min-width: 3.5rem; }
+.rp-routine button {
+  background: transparent;
+  color: var(--amarillo-2);
+  text-align: left;
+  padding: 0;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.rp-personal label { display: grid; gap: .4rem; margin-block: 1rem; }
+.rp-personal textarea, .rp-personal input:not([type=checkbox]) {
+  width: 100%;
+  min-width: 0;
+  padding: .8rem;
+  color: var(--texto);
+  background: var(--papel-2);
+  border: 1px solid var(--gris);
+  border-radius: .75rem;
+  font: 1rem/1.6 var(--font);
+}
+.rp-personal textarea { resize: vertical; }
+.rp-personal textarea[translate=no] { font-family: var(--mono); }
+.rp-awards li { justify-content: space-between; }
+.rp-tree {
+  display: grid;
+  justify-items: center;
+  gap: .85rem;
+  background: linear-gradient(var(--linea),var(--linea)) center / 2px 100% no-repeat;
+  margin: 2rem 0;
+}
+.rp-tree > b { background: var(--papel); padding: .6rem; }
+.rp-tree > div {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: .3rem;
+  position: relative;
+}
+.rp-tree > div::before {
+  position: absolute;
+  inset: 0 16.5%;
+  border-block: 2px solid var(--linea);
+  content: "";
+  pointer-events: none;
+}
+.rp-tree section {
+  display: grid;
+  justify-items: center;
+  background: linear-gradient(var(--linea),var(--linea)) center / 2px 100% no-repeat;
+  padding: 1rem 0;
+  gap: 1.15rem;
+}
+.rp-tree section:first-child { --route-color: var(--cielo); }
+.rp-tree section:last-child { --route-color: var(--lila); }
+.rp-tree a:not(.btn) {
+  border: 2px solid var(--route-color);
+  border-radius: .9rem;
+  padding: .65rem clamp(.25rem, 2vw, 1.3rem);
+  background: var(--papel);
+  text-align: center;
+  text-decoration: none;
+  font-weight: 700;
+  color: var(--texto);
+}
+.rp-tree a:hover { box-shadow: 0 0 0 .24rem color-mix(in srgb,var(--route-color) 30%,transparent); }
+.rp-tree small { display: block; color: var(--route-color); font-weight: 500; }
+@media(max-width: 450px) {
+  .rp-routine li { gap: .5rem; }
+  .rp-tree section { font-size: .92rem; }
+}

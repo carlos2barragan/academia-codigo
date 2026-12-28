@@ -266,6 +266,44 @@ test('arrancar hace la copia del día sin sesiones', async () => {
   }
 });
 
+test('an independent assessment preserves grading, failed attempts cannot claim mastery', async () => {
+  await conServidor({}, async ({ base }) => {
+    const cookie = cookieDe(await registrar(base,'demuestra'));
+    const id = 'pr-2';
+    const challenge = require('../src/servidor/catalogo').CHALLENGES.find(x=>x.id===id);
+    const attempt = code => post(base,'/api/submit',{id,code,explorar:true,examen:true},cookie).then(r=>r.json());
+    const failed = await attempt('# Sin documentación suficiente');
+    assert.equal(failed.challenge.status,'locked');
+    assert.equal(failed.challenge.solution,null);
+    assert.equal(failed.challenge.attempts,0);
+    const passed = await attempt(challenge.solution);
+    assert.equal(passed.result.source,'local');
+    assert.equal(passed.challenge.status,'done');
+    assert.equal(passed.challenge.attempts,1);
+    assert.equal(passed.challenge.solution,null);
+    assert.equal(passed.challenge.solutionUnlocked,false);
+    assert.equal(passed.challenge.hints.length,0);
+  });
+});
+
+test('exploration opens a locked exercise explicitly without revealing its solution or inventing a score', async () => {
+  await conServidor({}, async ({ base }) => {
+    const route = '/api/challenge/pb-2';
+    assert.equal((await fetch(base + route + '?explorar=1')).status, 401);
+    const cookie = cookieDe(await registrar(base, 'explora'));
+    const get = url => fetch(base + url, { headers: { cookie } });
+    assert.equal((await get(route)).status, 403);
+    const view = await (await get(route + '?explorar=1')).json();
+    assert.equal(view.id, 'pb-2');
+    assert.equal(view.solution, null);
+    assert.equal(view.attempts, 0);
+    assert.equal((await get('/api/recorrido/pb-2?explorar=1')).status, 200);
+    assert.equal((await post(base, '/api/run', {id:'pb-2', code:'print(1)'}, cookie)).status, 403);
+    assert.equal((await post(base, '/api/submit', {id:'pb-2', code:'print(1)'}, cookie)).status, 403);
+    assert.equal((await get(route)).status, 403);
+  });
+});
+
 test('ejecutar: corre el código, muestra lo impreso y no cuenta como intento', async () => {
   await conServidor({}, async ({ base }) => {
     const sinSesion = await post(base, '/api/run', { id: 'pb-1', code: 'print(1)' });

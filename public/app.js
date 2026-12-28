@@ -140,6 +140,7 @@ async function salir() {
 }
 
 async function authPage(modo) {
+  window.ForjaEspacio.leave();
   document.body.classList.add('sin-sesion');
   window.ocultarAviso();
   $('#rank').innerHTML = '';
@@ -435,10 +436,17 @@ function ejecucionBlock(r) {
 
 async function challengePage(id) {
   nav('home');
+  const personal = window.ForjaEspacio.current();
+  const exam = personal.mode === 'examen';
+  const started = Date.now();
+  const helpKey = 'help:' + id;
+  let helped = personal.read(helpKey,false);
+  const markHelp = () => { helped = true; personal.write(helpKey,true); };
   let c;
-  try { c = await api(`/api/challenge/${id}`); } catch (e) { toast(e.message); location.hash = '#/'; return; }
+  try { c = await api(`/api/challenge/${encodeURIComponent(id)}?explorar=1&examen=${exam ? 1 : 0}`); } catch (e) { toast(e.message); location.hash = '#/practicar'; return; }
+  if (window.ForjaEspacio.current() !== personal) return;
   // La primera vez se entra por el recorrido: antes de escribir hay que haberlo visto funcionar.
-  if (c.recorrido && !c.attempts && !yaVisto(c.id)) { location.replace(`#/aprende/${c.id}`); return; }
+  if (c.recorrido && !exam && c.status !== 'locked' && !c.attempts && !yaVisto(c.id)) { location.replace(`#/aprende/${c.id}`); return; }
   const t = track(c.track);
   document.title = `${c.title} · Forja de código`;
   let shownHints = 0;
@@ -458,7 +466,9 @@ async function challengePage(id) {
     : `<div class="prose mision">${prose(c.brief)}</div>`}
         <div id="voz"></div>
         ${c.checks?.length ? `<ul class="lista-ok" aria-label="Tu código ya tiene">${c.checks.map((k) => `<li><span class="marca" aria-hidden="true"></span>${esc(k.label)}<span class="sr"></span></li>`).join('')}</ul>` : ''}
-        ${guiaHtml(c)}
+        ${c.status === 'locked' ? '<p class="nota">Prueba de nivel · Para acreditar el reto debes obtener ' + state.pass + '/10. Puedes explorar sin cambiar tu progreso.</p>' : ''}
+        ${exam ? '' : guiaHtml(c)}
+        ${exam ? '' : '<div class="fp-actions"><a id="fp-ask" class="btn" href="#/profesor">Consultar al profesor</a><a href="#/laboratorio">Depurar</a><a href="#/tecnico">Leer el error en inglés</a></div>'}
         <section class="tutor-local" aria-label="Tutor Cajos">
           <h2>Tu siguiente paso</h2>
           <p></p>
@@ -499,8 +509,27 @@ async function challengePage(id) {
     </div>`;
 
   const ta = $('#code'), gutter = $('#gutter');
+  function remember(code, error = '') {
+    personal.write('draft',{code,id:c.id,title:c.title,error:String(error).slice(0,400)});
+  }
+  function evidence(code,ok,error,kind,score) {
+    remember(code,error);
+    const method = /\bdef\s+(\w+)\s*\([^)]*\)[\s\S]*\b\1\s*\(/.test(code) ? 'recursion'
+      : /\[[^\]]+\bfor\b[^\]]+\]/.test(code) ? 'comprehension'
+      : /\b(for|while)\b/.test(code) ? 'loop' : /\b(sum|max|min|map|filter|sorted)\(/.test(code) ? 'builtins' : 'direct';
+    personal.record({kind,id:c.id,title:c.title,concept:c.learn?.[0] || c.title,ok,help:helped,method,
+      seconds:(Date.now()-started)/1000,error:window.ForjaEspacio.diagnosis(error),score});
+  }
+  $('#fp-ask')?.addEventListener('click', () => {
+    markHelp();
+    const draft = personal.read('draft',{});
+    remember(ta.value,draft.id === c.id ? draft.error : '');
+  });
+  $('.brief').addEventListener('click', e => {
+    if (e.target.closest('.tutor-local a, details:not(:has(.mision)) summary')) markHelp();
+  });
   // Lo escrito sin enviar se guarda en este navegador: ir a la lección y volver no lo borra.
-  const claveBorrador = `forja:${state.usuario}:${c.id}`;
+  const claveBorrador = `forja:${state.usuario}:${c.id}` + (exam ? ':examen' : '');
   const borrador = {
     leer() { try { return localStorage.getItem(claveBorrador); } catch { return null; } },
     guardar(texto) { try { localStorage.setItem(claveBorrador, texto); } catch { /* sin almacenamiento */ } },
@@ -567,6 +596,8 @@ async function challengePage(id) {
   document.documentElement.style.setProperty('--top-h', `${$('.top')?.offsetHeight || 84}px`);
 
   $('#hintBtn')?.addEventListener('click', () => {
+    if (exam) return;
+    markHelp();
     if (shownHints < c.hints.length) {
       $('#hints').insertAdjacentHTML('beforeend', `<div class="hint">${esc(c.hints[shownHints++])}</div>`);
     }
@@ -579,9 +610,14 @@ async function challengePage(id) {
 
   // La solución es un botón pequeño: no ocupa sitio hasta que la pides.
   function renderSolution(ch, fresh) {
+    if (exam || (personal.mode === 'entrenamiento' && ch.status !== 'done')) {
+      $('#sol').textContent = exam ? 'Examen sin pistas ni soluciones.' : 'Practica con el profesor antes de comparar una solución.';
+      return;
+    }
     $('#sol').innerHTML = ch.solutionUnlocked
       ? `<details class="pliegue solution"><summary>Ver una solución para comparar</summary><pre class="${fresh ? 'reveal' : ''}"><code>${esc(ch.solution)}</code></pre></details>`
       : `<p class="sol-cerrada">${lockIcon}<span>La solución se abre con tu primer intento.</span></p>`;
+    $('#sol details')?.addEventListener('toggle', e => { if (e.target.open) markHelp(); });
   }
   function renderNext(ch) {
     const btn = $('#nextBtn');
@@ -600,6 +636,10 @@ async function challengePage(id) {
   if (c.last) renderResult(c.last, false);
 
   function renderResult(r, animate) {
+    if (exam) {
+      $('#out').textContent = r.empty ? 'Entrega una respuesta.' : 'Resultado de examen · ' + r.score + '/10';
+      return;
+    }
     lastGrade = r;
     updateStep();
     const pass = aprobado();
@@ -638,7 +678,9 @@ async function challengePage(id) {
     const btn = $('#run');
     btn.disabled = true; btn.textContent = 'Ejecutando…';
     try {
-      const r = await postJson('/api/run', { id: c.id, code: ta.value });
+      const code = ta.value;
+      const r = await postJson('/api/run', { id: c.id, code, explorar:true });
+      if (r.error && !r.unavailable) evidence(code,false,r.error,'run');
       if (ta.isConnected) { $('#out').innerHTML = ejecucionBlock(r); $('.consola').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'nearest' }); }
     } catch (e) {
       if (e instanceof SinSesion) { authPage(); return; }
@@ -654,8 +696,14 @@ async function challengePage(id) {
     btn.disabled = true; btn.textContent = 'Corrigiendo…';
     try {
       const rachaAntes = state.hoy.racha;
-      const { result, challenge, state: st } = await postJson('/api/submit', { id: c.id, code: ta.value });
-      borrador.borrar();
+      const code = ta.value;
+      const { result, challenge, state: st } = await postJson('/api/submit', { id: c.id, code, explorar:true, examen:exam });
+      if (!result.empty && Number.isFinite(result.score)) {
+        const ok = result.score >= st.pass;
+        evidence(code,ok,result.runError || (ok ? '' : 'Resultado incorrecto'),'challenge',result.score);
+        if (ok) personal.write(helpKey,false);
+      }
+      if (!exam && challenge.code === code && ta.value === code) borrador.borrar();
       // Corregir tarda: si mientras tanto te fuiste a otra página, el resultado no se pinta en ella.
       if (!ta.isConnected) {
         refresh().catch(() => {});
@@ -779,9 +827,10 @@ async function route() {
     // Con un progreso dañado no hay estado que enseñar, pero la página del iPhone tiene que abrirse: ahí se recupera.
     if (window.forjaMovil && location.hash === '#/iphone') await refresh().catch(() => {}); else await refresh();
     if (!state) { await iphonePage(); return; }
-    window.avisoDeHoy(state);
     const h = location.hash.replace(/^#\/?/, '');
-    if (h.startsWith('reto/')) await challengePage(h.slice(5));
+    const custom = await window.ForjaEspacio.enter(h,{main,state,esc,api,postJson,nav,toast,decir,todayHtml});
+    if (custom) { /* Rendered by the personal workspace. */ }
+    else if (h.startsWith('reto/')) await challengePage(h.slice(5));
     else if (h.startsWith('aprende/')) await aprendePage(h.slice(8));
     else if (h.startsWith('practica/')) await practicaPage(h.slice(9));
     else if (h === 'ninos' || h.startsWith('ninos/')) await ninosPage(h.split('/').slice(1));
@@ -806,7 +855,8 @@ async function route() {
     else if (h.startsWith('repasar/')) await lessonPage(h.slice(8));
     else if (h === 'aprender') await lessonsPage();
     else if (h.startsWith('leccion/')) await lessonPage(h.slice(8));
-    else home();
+    else { location.replace('#/dia'); return; }
+    window.ForjaEspacio.after();
   } catch (e) {
     if (e instanceof SinSesion) authPage();
     else main.innerHTML = `<div class="panel"><h2>No se pudo cargar</h2><p>${esc(e.message)}${window.forjaMovil ? '</p><p><a class="btn" href="#/iphone">Recuperar mi progreso</a>' : '. Comprueba que Forja esté encendida: ábrela desde su acceso directo o con iniciar.bat.'}</p></div>`;

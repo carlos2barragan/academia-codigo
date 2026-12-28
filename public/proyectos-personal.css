@@ -1,0 +1,101 @@
+.pj {
+  --accent: var(--menta, var(--amarillo));
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  font-size: 1rem;
+  color: var(--texto);
+}
+.pj h1 { font-size: clamp(1.9rem,4vw,2.8rem); margin-bottom: .45em; letter-spacing: -.024em; }
+.pj h2 { margin: .5rem 0; font-size: clamp(1.3rem,3vw,1.7rem); }
+.pj h3 { margin: 0 0 .85rem; font-size: 1.05rem; }
+.pj p, .pj li { max-width: 72ch; margin-block: .8rem; }
+.pj nav { display: flex; flex-wrap: wrap; gap: .25rem 1.4rem; margin: 0 0 1.6rem; border-bottom: 1px solid var(--linea); }
+.pj nav a { text-decoration: none; color: var(--azul-texto); padding-block: .65rem; font-weight: 650; }
+.pj nav a[aria-current] { border-bottom: 3px solid; color: var(--accent); }
+.pj :is(a,summary) { color: var(--amarillo); }
+.pj summary { cursor: pointer; padding: .55rem 0; font-weight: 650; }
+.pj small { font-size: .92rem; color: var(--gris); }
+.pj :is(label,form) { display: grid; gap: .55rem; margin: .75rem 0; font-weight: 600; }
+.pj :is(select,input,textarea) {
+  min-width: 0;
+  max-width: 100%;
+  padding: .68rem .85rem;
+  background: var(--papel-2);
+  border-radius: 10px;
+  color: var(--texto);
+  border: 1px solid var(--gris);
+  font: 1rem/1.5 var(--font);
+}
+.pj textarea { min-height: 7rem; resize: vertical; }
+.pj pre {
+  background: var(--pizarra, #07101d);
+  color: #d9f7ff;
+  border-radius: 14px;
+  border-left: 4px solid var(--accent);
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 1rem;
+  font: 1rem/1.7 var(--mono);
+  tab-size: 4;
+  white-space: pre-wrap;
+}
+.pj .pj-choice { display:flex; align-items:center; flex-wrap:wrap; margin-bottom:1.25rem; }
+.pj .pj-progress { display: flex; gap: 1rem; align-items: center; font-weight: 600; }
+.pj progress { flex: 1; height: .8rem; min-width: 0; accent-color: var(--accent); }
+.pj-work { display: grid; gap: 1.75rem; grid-template-columns: minmax(12rem,1fr) minmax(0,3fr); margin-top: 1.6rem; align-items: start; }
+.pj-work aside { display:grid; gap:.25rem; }
+.pj-work aside button, .pj-board button {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  color: var(--texto);
+  padding: .65rem;
+  background: none;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-weight: 600;
+  text-align: left;
+  min-height: 44px;
+}
+.pj-work aside b {
+  font: bold .92rem var(--mono);
+  display: grid;
+  place-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  color: var(--accent);
+  background: var(--papel);
+}
+.pj-work aside button:disabled { cursor: default; color: var(--gris); }
+.pj-work aside button[aria-current], .pj-board button[aria-current] {
+  background: color-mix(in srgb, var(--accent) 12%, var(--papel));
+  border-color: var(--accent);
+}
+.pj article { min-width: 0; background: var(--papel); padding: clamp(1rem,2vw,2rem); border-radius: 18px; }
+.pj > article { margin-block: 1.5rem; }
+.pj .btn { justify-self: start; margin: .3rem .4rem .3rem 0; }
+.pj :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; }
+.pj [role=status]:not(:empty) { font-weight: 600; color: var(--oro,var(--texto)); margin: .8rem 0; }
+.pj-demo:not(:empty) { border-top: 1px solid var(--linea); margin-top: 1.5rem; padding-top: 1.5rem; }
+.pj-demo meter { width: 100%; height: 1.15rem; }
+.pj-board { display: grid; gap: .9rem; grid-template-columns: repeat(4,minmax(0,1fr)); padding-top: .6rem; }
+.pj-board section { --accent: var(--cielo); border-top: 3px solid var(--accent); padding-top: .85rem; }
+.pj-board section:nth-child(2) { --accent: var(--oro); }
+.pj-board section:nth-child(3) { --accent: var(--lila); }
+.pj-board section:nth-child(4) { --accent: var(--menta); }
+.pj-board button { display: grid; gap: .2rem; width: 100%; margin-bottom: .5rem; background: var(--papel); }
+.pj-board small { color: var(--accent); }
+.pj-ticket { border-left: 4px solid var(--oro); }
+.pj-ticket:focus { outline-offset: 4px; }
+@media (hover:hover) {
+  .pj-board button:hover, .pj-work aside button:not(:disabled):hover { border-color: var(--accent); }
+  .pj nav a:hover { color: var(--accent); }
+}
+@media (max-width: 760px) {
+  .pj-work { grid-template-columns: minmax(0,1fr); gap: 1rem; }
+  .pj-work aside { display: flex; overflow-x: auto; padding: .3rem .3rem .6rem; }
+  .pj-work aside button { white-space: nowrap; }
+  .pj-board { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .pj nav { gap: .1rem .8rem; }
+}

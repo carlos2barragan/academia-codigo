@@ -282,6 +282,10 @@ async function lessonPage(id) {
       if (err instanceof SinSesion) authPage(); else toast(err.message);
       return;
     }
+    const personal = window.ForjaEspacio?.current();
+    if (personal?.state.usuario === cuenta && next) {
+      personal.record({kind:'read', id:l.id, concept:l.titulo, title:l.titulo, ok:true});
+    }
     btn.setAttribute('aria-pressed', String(next));
     btn.textContent = next ? 'Marcada como leída ✓' : 'Marcar como leída';
     const eraMision = state.hoy.misiones.some((m) => m.id === l.id && !m.done);

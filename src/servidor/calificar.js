@@ -42,7 +42,7 @@ Escribe en español. NO reveles ni copies la solución de referencia en tu respu
   return { score, bien: arr(json.bien), mejorar: arr(json.mejorar), aprender: arr(json.aprender), buscar: arr(json.buscar), source: 'claude' };
 }
 
-async function grade(c, code) {
+async function grade(c, code, { localOnly = false } = {}) {
   if (norm(code) === norm(c.starter) || norm(code).length < 15) {
     return { score: 1, bien: [], mejorar: ['Aún no hay una solución. Escribe tu intento y vuelve a calificar.'], source: 'local', empty: true };
   }
@@ -50,7 +50,7 @@ async function grade(c, code) {
   // `nota`: en el iPhone hay retos que no se pueden ejecutar y se corrigen solo con la rúbrica.
   const usable = run && !run.unavailable && !run.nota ? run : null;
   let result;
-  if (API_KEY && c.materia !== 'ingles') { // el inglés se corrige solo con las pruebas, que son exactas
+  if (!localOnly && API_KEY && c.materia !== 'ingles') {
     try {
       result = await gradeClaude(c, code, usable);
       if (usable?.tests?.length) { // las pruebas reales pesan más que la opinión

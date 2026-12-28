@@ -133,5 +133,8 @@
   }
 
   if (typeof module !== 'undefined') module.exports = { programar, ronda, hueco, montarMemoria };
-  else window.montarMemoria = montarMemoria;
+  else {
+    window.montarMemoria = montarMemoria;
+    window.programarMemoria = programar;
+  }
 })();

@@ -21,9 +21,9 @@ function caminoHtml(r) {
   const min = r.lecciones.filter((l) => !l.hecho).reduce((s, l) => s + l.min, 0);
   const item = (l) => {
     const actual = l.id === r.id;
-    const cuerpo = `<span class="punto" aria-hidden="true">${l.hecho ? '✓' : ''}</span><span>${esc(l.corto)}</span>${actual ? '<em>Estás aquí</em>' : ''}<span class="sr">${l.hecho ? ' (hecha)' : l.abierto ? '' : ' (cerrada)'}</span>`;
-    const cls = `${l.hecho ? 'hecho' : ''} ${actual ? 'actual' : ''} ${l.abierto ? '' : 'cerrado'}`;
-    return `<li class="${cls}">${l.abierto ? `<a href="#/aprende/${l.id}" ${actual ? 'aria-current="page"' : ''}>${cuerpo}</a>` : `<span>${cuerpo}</span>`}</li>`;
+    const cuerpo = `<span class="punto" aria-hidden="true">${l.hecho ? '✓' : ''}</span><span>${esc(l.corto)}</span>${actual ? '<em>Estás aquí</em>' : ''}<span class="sr">${l.hecho ? ' (hecha)' : l.abierto ? '' : ' (explorar)'}</span>`;
+    const cls = `${l.hecho ? 'hecho' : ''} ${actual ? 'actual' : ''}`;
+    return `<li class="${cls}"><a href="#/aprende/${l.id}" ${actual ? 'aria-current="page"' : ''}>${cuerpo}</a></li>`;
   };
   const meta = r.meta?.reto;
   return `<aside class="camino" aria-label="Tu camino">
@@ -43,7 +43,7 @@ const frasesDe = (codigo) => codigo.split('\n').map((l) => l.split('#')[0].trim(
 
 async function cargaRecorrido(id) {
   nav('home');
-  try { return await api(`/api/recorrido/${id}`); } catch (e) {
+  try { return await api(`/api/recorrido/${encodeURIComponent(id)}?explorar=1`); } catch (e) {
     if (e instanceof SinSesion) throw e;
     toast(e.message); location.hash = '#/'; return null;
   }
