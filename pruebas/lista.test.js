@@ -1,0 +1,106 @@
+// The "Listo para aplicar" route: calendar, links, progress map, applications and the BusTicket deliveries.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { semanas, temas, ESTADOS, CAMPOS, indiceDe, dia, cuenta, postulacion } = require('../public/lista');
+const visuales = require('../public/visual-lista');
+const { corregir } = require('../public/leccion-visual');
+const bus = require('../public/busticket');
+const { LESSONS } = require('../src/servidor/catalogo');
+const ids = new Set(LESSONS.lecciones.map((l) => l.id));
+
+test('el calendario va del 28 de diciembre de 2026 al 31 de enero de 2027', () => {
+  assert.equal(semanas.length, 5);
+  assert.equal(indiceDe(new Date(2026, 11, 28, 23, 59)), 0);
+  assert.equal(indiceDe(new Date(2027, 0, 31, 0, 1)), 34);
+  assert.equal(dia(0).fecha.getDay(), 1, 'empieza en lunes');
+  assert.equal(dia(34).fecha.toDateString(), new Date(2027, 0, 31).toDateString());
+  assert.equal(dia(-1), null);
+  assert.equal(dia(35), null);
+});
+
+test('cada día tiene lección, BusTicket e inglés, y cada semana cierra con entrega y simulacro', () => {
+  for (let i = 0; i < 35; i++) {
+    const d = dia(i);
+    for (const l of [...d.lecciones, d.ingles]) assert.ok(ids.has('l-' + l), `día ${i + 1}: ${l}`);
+    assert.match(d.ingles, /^en-/);
+    assert.ok(d.bus);
+    assert.equal(d.cierre, i % 7 === 6);
+    if (!d.cierre) assert.ok(d.lecciones.length);
+  }
+  for (const s of semanas) assert.ok(s.dias.length === 6 && s.entrega && s.simulacro.length >= 4);
+});
+
+test('solo hay 6 lecciones nuevas y el mapa rápido, y todas están en el plan', () => {
+  const nuevas = LESSONS.lecciones.filter((l) => l.grupo === 'lista').map((l) => l.id);
+  assert.deepEqual(nuevas, [...Object.keys(visuales), 'l-app-mapa']);
+  assert.equal(Object.keys(visuales).length, 6);
+  const plan = semanas.flatMap((s) => s.dias.flatMap(([l]) => l));
+  for (const id of nuevas) assert.ok(plan.includes(id.slice(2)), id);
+});
+
+test('el mapa rápido explica cada tema: qué es, cuándo y una pregunta con respuesta', () => {
+  const texto = LESSONS.lecciones.find((l) => l.id === 'l-app-mapa').cuerpo;
+  const pedidos = ['Kafka', 'RabbitMQ', 'WebSockets', 'SSE', 'gRPC', 'GraphQL', 'Nginx', 'Elasticsearch', 'Observabilidad', 'Throttling', 'Circuit breaker', 'Replicación', 'Sharding', 'CAP'];
+  assert.deepEqual(temas.at(-1)[1].map((t) => t[1]), pedidos);
+  for (const t of pedidos) {
+    const bloque = texto.split(new RegExp(`\\n\\*\\*${t}[^\\n]*\\*\\*\\n`))[1]?.split('\n\n')[0];
+    assert.ok(bloque, t);
+    for (const parte of [/Qué es:/, /Cuándo usarl[oa]:/, /Pregunta:/, /Respuesta:/]) assert.match(bloque, parte, t);
+  }
+});
+
+test('los enlaces de las lecciones nuevas llevan a lecciones que existen', () => {
+  for (const l of LESSONS.lecciones.filter((x) => x.grupo === 'lista')) {
+    const enlaces = [...l.cuerpo.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]);
+    assert.ok(enlaces.length >= 2, l.id);
+    for (const e of enlaces) assert.ok(ids.has(e.replace('#/leccion/', '')), `${l.id}: ${e}`);
+  }
+});
+
+test('el mapa de progreso tiene tres estados y todo empieza en «Después»', () => {
+  assert.deepEqual(ESTADOS.map((e) => e[1]), ['Lo domino', 'Lo entiendo', 'Después']);
+  const todos = temas.flatMap(([, l]) => l);
+  assert.equal(new Set(todos.map((t) => t[0])).size, todos.length);
+  for (const [, , leccion] of todos) assert.ok(ids.has('l-' + leccion), leccion);
+  assert.deepEqual(cuenta({}), { domino: 0, entiendo: 0, despues: todos.length });
+  assert.deepEqual(cuenta({ n1: 'domino', acid: 'entiendo', cors: 'inventado' }), { domino: 1, entiendo: 1, despues: todos.length - 2 });
+});
+
+test('una postulación guarda los siete campos y exige empresa y cargo', () => {
+  assert.deepEqual(CAMPOS.map((c) => c[1]), ['Empresa', 'Cargo', 'Stack', 'Salario', 'Fecha', 'Estado', 'Siguiente paso']);
+  assert.equal(postulacion({ empresa: ' ', cargo: 'Dev' }), null);
+  const p = postulacion({ empresa: ' Acme ', cargo: 'Dev', fecha: 'mañana', estado: 'x', extra: 1 });
+  assert.deepEqual(p, { empresa: 'Acme', cargo: 'Dev', stack: '', salario: '', fecha: '', estado: 'Por enviar', paso: '' });
+});
+
+test('BusTicket: los cambios de cada entrega encajan en lo que dejó la anterior', () => {
+  const proyecto = {};
+  for (const [id, { proyecto: p }] of Object.entries(visuales)) {
+    for (const a of p.archivos) {
+      assert.equal(proyecto[a.nombre], undefined, `${id}: ${a.nombre} ya existía`);
+      assert.equal(a.texto, bus[a.nombre]);
+      proyecto[a.nombre] = a.texto;
+    }
+    for (const c of p.cambios || []) {
+      assert.equal(proyecto[c.archivo].split(c.busca).length, 2, `${id}: «${c.busca}» en ${c.archivo}`);
+      proyecto[c.archivo] = proyecto[c.archivo].replace(c.busca, () => c.cambia || `${c.busca}\n${c.pon}`);
+    }
+    assert.ok(p.pasos.length && p.rotulo.startsWith('BusTicket, entrega'));
+    if (process.env.BUSTICKET_DIR) {
+      const dir = path.join(process.env.BUSTICKET_DIR, id);
+      fs.mkdirSync(dir, { recursive: true });
+      for (const [n, t] of Object.entries(proyecto)) fs.writeFileSync(path.join(dir, n), t);
+    }
+  }
+  assert.deepEqual(Object.keys(proyecto).sort(), Object.keys(bus).sort());
+});
+
+test('C# y SQL: un comentario no cuenta como código', () => {
+  const reto = visuales['l-app-modelo'].modulos[1].reto;
+  assert.equal(corregir(reto, reto.solucion.replace('await tx.Commit', '// await tx.Commit')).ok, false);
+  const indice = visuales['l-app-rendimiento'].modulos[2].reto;
+  assert.equal(corregir(indice, indice.solucion.replace(/^/gm, '-- ')).ok, false);
+  assert.match(corregir(indice, 'CREATE INDEX ix_tiquetes_viaje_creado ON tiquetes (creado DESC, viaje_id);').aviso, /al revés/);
+});

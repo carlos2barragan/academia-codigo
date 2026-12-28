@@ -187,6 +187,7 @@
     const total=stages.filter(s=>demonstrated(s,events)).length;
     const links=[link('nivel','Prueba de nivel',true)];
     if(!exam&&!calm) links.push(link('logros','Árbol de habilidades'));
+    if(!exam) links.push(link('lista','Listo para aplicar: 5 semanas'));
     if(!exam) links.push(link('proyectos','Proyecto de '+goal(ctx)));
     ctx.main.innerHTML=box('Mi ruta','<p>'+total+' de 12 etapas con evidencia. El tiempo es orientativo. Puedes explorar cualquier etapa. El dominio profesional también requiere experiencia real.</p>'+
       actions(links)+
