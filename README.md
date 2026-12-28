@@ -4,6 +4,8 @@ Academia de programación que corre en tu computadora como una app, con tu cuent
 
 El servidor no tiene dependencias de npm: solo necesitas Node.js para arrancarlo.
 
+En la cabecera, elige el sol para el modo claro o la luna para el oscuro. El selector de idioma está al lado, incluso antes de iniciar sesión. También puedes usar **Mi cuenta → Ajustes**. El tema y el idioma se guardan en el navegador. Cambiar el idioma recarga la página. Guarda antes tu trabajo. La traducción de algunas clases al inglés depende del traductor local del navegador.
+
 ## Requisitos
 
 | Programa | ¿Obligatorio? | Para qué |
@@ -61,6 +63,8 @@ El servidor en reposo gasta muy poco (unos 50 MB de memoria). Para quitarlo, vue
 > **¿Y Docker?** No sirve para esto: Docker en Windows ejecuta Linux, y la jaula que aísla los retos de Python y SQL solo funciona en Windows (ver [Seguridad](#seguridad)). Además, Docker Desktop tendría que estar siempre abierto.
 
 En una pestaña de Edge o Chrome, si el navegador permite instalar la aplicación, encontrarás la opción en **Tu nombre → Ajustes → Instalar app en el navegador**. La ventana del acceso directo de Windows y la aplicación instalada ocultan esta opción. La versión del navegador necesita que el servidor esté encendido. Inícialo con el acceso directo o con `iniciar.bat`.
+
+En **Mis notas**, escribe el tema y tus apuntes. Pulsa **Recordar sin mirar** para ocultar el material y escribir de memoria (blurting). Pulsa **Comparar con mis apuntes** para corregirte. **Finalizar repaso** y **Nueva nota** guardan el repaso con fecha en el historial y abren una nota en blanco. El borrador y el historial se guardan por perfil solo en este navegador.
 
 Pulsa el avatar o tu nombre para abrir **Ajustes**, **Mis notas**, **Guía de Forja** o **Cerrar sesión**. Puedes ampliar el texto y reducir las animaciones. Las preferencias se guardan por cuenta en este navegador. Pulsa Escape para cerrar el menú.
 
@@ -198,6 +202,22 @@ data/progreso/<usuario>.json   El progreso de cada cuenta
 ```
 
 Para que una cuenta empiece de cero, detén el servidor y borra su archivo de `data/progreso/`. Haz copia de seguridad de `data/` si no quieres perder tu racha.
+
+## Tu espacio personal
+
+El menú lateral (en el móvil, el botón de las tres líneas) reúne todo:
+
+- **Mi día** y **Mi ruta**: plan de dos horas, diario y doce etapas con prueba de nivel. Puedes explorar cualquier reto; para acreditarlo hay que superarlo.
+- **Profesor**: ocho modos. Da cuatro pistas antes de la solución y después pide un ejercicio parecido sin ayuda. Funciona con reglas, sin conexión. Si tu navegador trae un modelo de IA local, también puede hacerte preguntas; no se envía nada fuera.
+- **Repasar**: a los 1, 3, 7, 14, 30 y 60 días, cada vez con un tipo de ejercicio distinto. Un fallo vuelve en diez minutos.
+- **Practicar**: simulador que avanza y retrocede línea a línea, y laboratorio de errores.
+- **Proyectos** y **Empresa virtual**: proyectos según tu meta, encargos de una cafetería en un tablero y portafolio.
+- **Arquitectura → Simulador de sistemas**: compra un café y mira qué pasa cuando algo falla.
+- **Estadísticas**: mapa de conocimientos, errores que repites y resumen de la semana. Leer una clase no suma dominio.
+
+Arriba eliges el modo: **Libre**, **Entrenamiento** (sin soluciones antes de superar el reto) o **Examen** (sin ayudas). Atajos: `Ctrl + K` busca, `Alt + F` concentra y `Alt + M` abre el menú.
+
+Estas evidencias se guardan **solo en el navegador donde estudias**, separadas por cuenta: no pasan a otro dispositivo ni entran en las copias de seguridad. Los retos superados sí se guardan en tu cuenta, como siempre.
 
 ## Recordatorio de cada día
 
@@ -358,7 +378,9 @@ Practica esas frases en **Traduce**, **Ordena** y **Dictado**. El marcador de la
 
 El módulo **El manual básico** sigue los temas del "Manual básico para aprender inglés" de Hanna Jaff Bosdet: 9 lecciones (`80-en-manual-*.md`), 9 videos y 9 retos. Los textos y ejercicios están escritos para Forja y el PDF original no se incluye.
 
-En **Arquitectura**, empieza por el monolito modular. Sigue el pedido de dos cafés con **Siguiente paso** y **Anterior**. Compara después el mismo pedido por capas, con puertos y adaptadores, entre microservicios y mediante eventos. Intenta responder la pregunta de cada recorrido antes de abrir la solución.
+En **Arquitectura**, sigue el pedido de dos cafés. Empieza por el monolito modular y pulsa **Ver en carpetas**. En **Recorrido**, elige un componente o archivo para ver su responsabilidad y la línea que ejecuta el paso. Compara los nueve diseños. Los fragmentos omiten partes del proyecto, como importaciones y configuración. Los adaptadores SQL y en memoria son alternativas y los consumidores de eventos trabajan de forma independiente.
+
+En **Práctica**, arma el árbol de archivos y resuelve un cambio de requisitos. En **Blurting**, reconstruye las rutas de memoria y compara tus explicaciones con el modelo. Copia tu respuesta en **Mis notas** si quieres conservarla al cambiar de arquitectura.
 
 ## Software y desarrollo web
 

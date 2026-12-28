@@ -1,6 +1,6 @@
 # Software curriculum in 100 lessons
 feature/estudio-guiado | feature-branch-chain | node scripts/revisar.js and catalog assertions
-Forecast 2400 authored lines. Preserve existing lessons and working tree.
+T1–T4 commit b9216ed, 2805 insertions. Preserve existing lessons and working tree.
 ## Specs
 S1 1. Fundamentos y lógica (1–12)
 1. Pensamiento algorítmico y descomposición de problemas
@@ -252,3 +252,4 @@ L3 T1 verified all 33 titles, lesson structure, answers and cards. Native assess
 L4 T2 verified 33 lessons and code fences. Existing exercises untouched.
 L5 T3 completed. Across the route the loader and UI rendered 100 lessons with exact titles, 200 usable review cards and 400 estimated minutes.
 L6 Existing repaso test required three ideas. Added a third to all 100 lessons and the eight prior local lessons (kept separate). Final count 300 route cards, 301 total lessons, 374 challenges. Focused 33 pass, 3 skipped. Full suite 166 pass, 5 skip, 5 failures (api:145,269, entrevistas-contenido:59, recorrido:13,17). One catalog slice to keep all ten groups, ordering test and required content consistent.
+L7 Local commit b9216ed passed staged validation (293 lessons without eight prior untracked lessons). Native review unavailable, immutable_review_transport_unsupported. No settings changed. No publication.
