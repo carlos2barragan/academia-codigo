@@ -43,6 +43,7 @@ const grupos = [
   { id: 'frameworks', nombre: 'Frameworks de Python y JavaScript', texto: 'Qué es un framework y cómo se trabaja con Flask, FastAPI, Django, Vue, Next.js y Angular.' },
   { id: 'dotnet', nombre: 'C# y .NET', texto: 'El lenguaje C#, LINQ, APIs con ASP.NET Core, Entity Framework y pruebas con xUnit.' },
   { id: 'oficio', nombre: 'El oficio: APIs, pruebas, depuración y equipo', texto: 'Consumir APIs sin sustos, probar, leer, depurar y documentar código, trabajar con Scrum y Kanban, y CI/CD.' },
+  { id: 'lista', nombre: 'Listo para aplicar: .NET con BusTicket', texto: 'Seis lecciones para completar lo que piden las ofertas de backend, aplicadas en un mismo proyecto, y un mapa rápido de tecnologías para la entrevista.' },
   { id: 'ruta-01', nombre: 'Ruta 100 · Fundamentos y lógica (1–12)', texto: 'Descompón un problema, sigue los valores en memoria y compara el coste de dos soluciones.' },
   { id: 'ruta-02', nombre: 'Ruta 100 · Estructuras de datos y algoritmos (13–24)', texto: 'Elige cómo guardar, recorrer, buscar y ordenar los datos según la operación que más repites.' },
   { id: 'ruta-03', nombre: 'Ruta 100 · Lenguajes y entorno de desarrollo (25–33)', texto: 'Prepara el entorno, colabora con Git y adapta una aplicación a distintos idiomas.' },

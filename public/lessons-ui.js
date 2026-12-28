@@ -1,6 +1,8 @@
 // Páginas de tutoriales. Se carga antes de app.js y usa sus helpers ($, main, esc, api, nav, toast) en tiempo de ejecución.
 
-const inlineMd = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+// Los enlaces solo pueden ir a otra lección: [texto](#/leccion/id).
+const inlineMd = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+  .replace(/\[([^\]]+)\]\((#\/leccion\/[\w-]+)\)/g, '<a href="$2">$1</a>');
 
 // Markdown mínimo: ## y ### títulos, listas con "- ", tablas con |, bloques ~~~ y **negrita**
 function lessonBody(text) {
