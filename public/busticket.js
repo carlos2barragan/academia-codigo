@@ -241,6 +241,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
+using Npgsql;
 
 public record NuevaRuta(string Origen, string Destino);
 
@@ -272,7 +273,11 @@ public static class Rutas
             if (string.IsNullOrWhiteSpace(datos.Origen) || string.IsNullOrWhiteSpace(datos.Destino)) return Results.BadRequest("Faltan datos.");
             var ruta = new Ruta { Origen = datos.Origen.Trim(), Destino = datos.Destino.Trim() };
             db.Rutas.Add(ruta);
-            await db.SaveChangesAsync();
+            try { await db.SaveChangesAsync(); }
+            catch (DbUpdateException e) when (e.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+            {
+                return Results.Conflict("Esa ruta ya existe.");
+            }
             await cache.RemoveAsync(Clave);
             return Results.Created($"/rutas/{ruta.Id}", new { ruta.Id });
         }).RequireAuthorization("admin");

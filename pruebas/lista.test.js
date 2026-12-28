@@ -97,6 +97,13 @@ test('BusTicket: los cambios de cada entrega encajan en lo que dejó la anterior
   assert.deepEqual(Object.keys(proyecto).sort(), Object.keys(bus).sort());
 });
 
+test('BusTicket no choca con otro PostgreSQL y una ruta repetida es un 409', () => {
+  const pasos = visuales['l-app-modelo'].proyecto.pasos.join('\n');
+  assert.match(pasos, /-p 127\.0\.0\.1:5433:5432/);
+  assert.match(pasos, /Host=localhost;Port=5433;/);
+  assert.match(bus['Rutas.cs'], /UniqueViolation \}\)\s*\{\s*return Results\.Conflict/);
+});
+
 test('C# y SQL: un comentario no cuenta como código', () => {
   const reto = visuales['l-app-modelo'].modulos[1].reto;
   assert.equal(corregir(reto, reto.solucion.replace('await tx.Commit', '// await tx.Commit')).ok, false);
