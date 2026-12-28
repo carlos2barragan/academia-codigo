@@ -21,12 +21,15 @@ function openPreferences({reduced = false, blocked = false} = {}) {
     dataset: { tema }, setAttribute(k, v) { this[k] = v; },
     getBoundingClientRect: () => ({left: 20, top: 60, width: 80, height: 40})
   }));
-  const language = {};
+  const language = {}, quickLanguage = {};
+  const quickChoices = choices.map(button => ({ ...button, querySelector: () => ({}) }));
+  const quick = {querySelectorAll: () => quickChoices};
   const dialog = {querySelectorAll: () => choices};
   const root = {dataset: {}, classList: {contains: () => false}, style: {setProperty() {}}};
   const document = {
     documentElement: root, querySelector: sel => ({
-      '#ajustes-perfil': dialog, '#idioma-perfil': language, '#ajustes-estado': {}
+      '#ajustes-perfil': dialog, '#idioma-perfil': language, '#ajustes-estado': {},
+      '#preferencias-rapidas': quick, '#idioma-rapido': quickLanguage
     })[sel], startViewTransition(change) { document.transitions++; change(); }, transitions: 0
   };
   const window = {
@@ -38,8 +41,24 @@ function openPreferences({reduced = false, blocked = false} = {}) {
     matchMedia: () => ({matches: reduced})
   };
   vm.runInNewContext(source('tema.js'), {document, window});
-  return {window, document, choices, root, data, language};
+  return {window, document, choices, root, data, language, quickLanguage, quickChoices};
 }
+
+test('language and both themes are outside the account menu and share settings', async () => {
+  const header = source('index.html').split('<div class="cuenta-forja"')[0];
+  assert.match(header, /id="idioma-rapido"/);
+  for (const theme of ['claro', 'oscuro']) assert.ok(header.includes('data-tema="' + theme + '"'));
+  const {window, choices, quickChoices, quickLanguage} = openPreferences();
+  assert.equal(quickChoices[1]['aria-pressed'], 'true');
+  quickChoices[0].onclick();
+  assert.equal(choices[0]['aria-pressed'], 'true');
+  choices[1].onclick();
+  assert.equal(quickChoices[1]['aria-pressed'], 'true');
+  quickLanguage.value = 'en';
+  await quickLanguage.onchange();
+  assert.equal(window.lang, 'en');
+  assert.equal(quickLanguage.value, 'es');
+});
 
 test('theme restores, animates and persists while language uses the shared switch', () => {
   const {root, choices, document, window, data, language} = openPreferences();

@@ -114,3 +114,260 @@ body:has(#ajustes-perfil[open]) { overflow: hidden; }
   from { clip-path: circle(0 at var(--tema-x) var(--tema-y)); }
   to { clip-path: circle(150vmax at var(--tema-x) var(--tema-y)); }
 }
+
+/* Quick preferences stay in the header even before sign-in. */
+header.top {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "marca progreso preferencias cuenta" "menu menu menu menu";
+  column-gap: clamp(10px, 1.6vw, 24px);
+}
+body.sin-sesion header.top { grid-template-areas: "marca . preferencias preferencias"; }
+#preferencias-rapidas {
+  grid-area: preferencias;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--texto);
+  font: 600 .88rem/1.2 var(--font);
+}
+#preferencias-rapidas :is(.modos,.idiomas) {
+  display: flex;
+  align-items: center;
+  background: var(--papel-2);
+  border: 1px solid color-mix(in srgb, var(--gris) 42%, transparent);
+  border-radius: 14px;
+}
+.modos { padding: 3px; }
+#preferencias-rapidas svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.modos button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  min-width: 40px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--azul-texto);
+}
+.modos button:hover { background: var(--amarillo-claro); }
+.modos [aria-pressed=true] { background: #433972; color: #f1edff; }
+.modos [aria-pressed=true] svg { color: #d8cbff; }
+.modos [data-tema=claro][aria-pressed=true] { background: #ffdda0; color: #643400; }
+.modos [data-tema=claro] svg { color: var(--racha); }
+.idiomas { position: relative; }
+.idiomas svg { position: absolute; left: 10px; pointer-events: none; color: var(--amarillo); }
+#idioma-rapido {
+  appearance: auto;
+  border: none;
+  margin: 0;
+  padding: 0 5px 0 34px;
+  width: auto;
+  min-height: 42px;
+  border-radius: 13px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+#idioma-rapido option { background: var(--papel); color: var(--texto); }
+#preferencias-rapidas :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+@media (max-width: 1050px) {
+  .modos button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .modos button { padding: 0; min-height: 40px; }
+  #preferencias-rapidas { gap: 5px; }
+  .cuenta-forja button.user .who-name { max-width: 11vw; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 760px) {
+  header.top { grid-template-areas: "marca . preferencias cuenta" "progreso progreso progreso progreso"; column-gap: 6px; }
+  .cuenta-forja button.user :is(.who-name,svg) { display: none; }
+  .cuenta-forja button.user { padding: 4px; }
+  .top .rank { width: 100%; }
+  .top .rank .who { flex: 1; }
+}
+@media (max-width: 460px) {
+  header.top { padding-inline: 8px; column-gap: 3px; }
+  .top .brand { gap: 4px; font-size: 1.15rem; }
+  .top .brand-chispa { width: 21px; }
+  #preferencias-rapidas .idiomas svg { display: none; }
+  #idioma-rapido { padding-left: 6px; max-width: 90px; }
+}
+@media (max-width: 360px) {
+  body:not(.sin-sesion) .brand span:last-child { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+}
+
+/* Section colors follow the same ink, surface and feedback colors as Home. */
+:root {
+  --menta: #5ce4bd;
+  --lila: #c0a9ff;
+  --coral: #ffa391;
+  --cielo: #77ccff;
+  --oro: #ffd16b;
+  --acento: var(--amarillo);
+}
+:root[data-tema="claro"] {
+  --menta: #00745e;
+  --lila: #6940b5;
+  --coral: #ab4134;
+  --cielo: #155a99;
+  --oro: #915100;
+}
+body:has(main > .guide) { --acento: var(--lila); }
+body:has(main .buscador-clases), body:has(main > .lesson) { --acento: var(--cielo); }
+body:has(main > .estudio), body:has(main > .leccion) { --acento: var(--menta); }
+body:has(main > .arq), body:has(main > .iphone) { --acento: var(--lila); }
+body:has(main > .trabajo), body:has(main > .aventura) { --acento: var(--oro); }
+body:has(.top [data-nav="ninos"][aria-current]) { --acento: var(--coral); }
+body:has(.top [data-nav="aventura"][aria-current]) { --acento: var(--oro); }
+body {
+  background-image:
+    radial-gradient(ellipse at 80% 0%, color-mix(in srgb, var(--acento) 13%, transparent), transparent 65%),
+    radial-gradient(ellipse at 5% 0%, color-mix(in srgb, var(--pista) 7%, transparent), transparent 55%);
+  background-size: 100% 42rem;
+  background-repeat: no-repeat;
+}
+.top .rank small { color: var(--gris); }
+.top .rank .flamita:not(.on) { background: var(--papel-2); color: var(--texto); }
+.top .xpbar { background: var(--linea); }
+.top .nav #abrir-notas { color: var(--oro); }
+.top .nav a[aria-current="page"] {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: var(--negro);
+}
+.top .nav a[aria-current="page"] small { color: inherit; }
+.top .nav a:not([aria-current]):hover, #panel-perfil :is(button,a):hover {
+  color: var(--texto);
+  background: var(--papel-2);
+}
+.aviso-hoy {
+  background: var(--papel);
+  color: var(--texto);
+  border-color: var(--oro);
+  box-shadow: 0 14px 36px #030f2533;
+}
+@media (max-width:760px) {
+  body:not(.sin-sesion) .aviso-hoy { bottom: calc(86px + env(safe-area-inset-bottom)); }
+}
+
+/* Give headings and lesson groups a recognizable rhythm without changing their markup. */
+main :is(.guide,.lesson,.arq,.estudio,.trabajo,.iphone,.leccion,.auth) > h1 {
+  letter-spacing: -.028em;
+  margin-bottom: .65rem;
+}
+main :is(.guide,.lesson,.arq,.estudio,.trabajo,.iphone,.leccion) > h1::before {
+  content: "";
+  display: block;
+  width: 2.6rem;
+  height: .32rem;
+  border-radius: 1rem;
+  background: var(--acento);
+  box-shadow: 3rem 0 var(--menta), 6rem 0 var(--coral);
+  margin: .35rem 0 .95rem;
+}
+main .guide > h1 { max-width: 26ch; font-size: clamp(1.8rem, 4vw, 2.85rem); }
+@media (min-width: 820px) {
+  .guide:has(> .buscador-clases)::before {
+    content: "";
+    float: right;
+    width: 26%;
+    height: clamp(135px, 15vw, 180px);
+    margin-inline-start: 2rem;
+    background: url("/libro-forja.svg") center / contain no-repeat;
+  }
+  .guide .plan-hoy { clear: both; }
+}
+main .guide .lead, main .lesson .lead { color: var(--azul-texto); }
+main .guide .plan-hoy, .lesson .goals, .arq .arq-paso, .sala aside, .leccion .nota,
+main .auth, .trabajo .panel, .guide .verdict-box, .iphone .panel, .ninos .nrepaso {
+  background: linear-gradient(115deg, color-mix(in srgb, var(--acento) 12%, var(--papel)), var(--papel) 80%);
+  border: 1px solid color-mix(in srgb, var(--acento) 32%, var(--linea));
+  border-inline-start: 4px solid var(--acento);
+  border-radius: 18px;
+  box-shadow: 0 8px 26px #0819340a;
+}
+.arq .arq-paso, .sala aside { padding: clamp(1rem, 2vw, 1.5rem); }
+.guide .plan-hoy { margin-top: 1.5rem; }
+.guide .plan-hoy :is(h2,h3), .lesson .goals h2, .arq .arq-paso h3,
+.trabajo h2, .estudio .guion-clase h2, .iphone h2, .leccion h2,
+.guide > section:not(.grupo-clases) > h2 { color: var(--acento); }
+.guide .grupo-clases { --grupo: var(--cielo); }
+.guide .grupo-clases:nth-child(5n+2) { --grupo: var(--lila); }
+.guide .grupo-clases:nth-child(5n+3) { --grupo: var(--menta); }
+.guide .grupo-clases:nth-child(5n+4) { --grupo: var(--oro); }
+.guide .grupo-clases:nth-child(5n+5) { --grupo: var(--coral); }
+.guide .grupo-clases > h2 { color: var(--grupo); }
+.grupo-clases .ltitle {
+  background: color-mix(in srgb, var(--grupo) 4%, var(--papel));
+  border-color: color-mix(in srgb, var(--grupo) 20%, var(--linea));
+}
+.grupo-clases .ltitle:is(:hover,:focus-visible) {
+  border-color: var(--grupo);
+  background: color-mix(in srgb, var(--grupo) 10%, var(--papel));
+}
+.grupo-clases li:not(.read) .num {
+  background: color-mix(in srgb, var(--grupo) 15%, var(--papel));
+  color: var(--grupo);
+  border: none;
+}
+.lesson .reading-step { border-bottom-color: color-mix(in srgb, var(--acento) 24%, var(--linea)); }
+.lesson .reading-step summary span { color: var(--acento); }
+.lesson .reading-step[open] summary { color: var(--acento); }
+.lesson .reading-step:nth-of-type(3n+2) { --acento: var(--menta); }
+.lesson .reading-step:nth-of-type(3n+3) { --acento: var(--lila); }
+.arq nav a[aria-current], .trabajo nav a[aria-current] {
+  color: var(--negro);
+  background: var(--acento);
+  border-radius: .75rem;
+  box-shadow: none;
+}
+.arq .arq-decision summary { color: var(--acento); }
+.arq .arq-decision p { border-color: var(--lila); }
+.arq .arq-decision p:last-child { border-color: var(--menta); }
+.trabajo a, .estudio .sala aside a { color: var(--amarillo-2); }
+.trabajo :is(summary,output), .mini-en .me-ayuda, .mini-en summary { color: var(--oro); }
+.estudio .subtitulos { color: var(--azul-texto); }
+.estudio .subtitulos strong { color: var(--texto); }
+.estudio .sala article, .ninos .ncuento-btn, main .brief, main .panel {
+  border-color: color-mix(in srgb, var(--acento) 25%, var(--linea));
+}
+[data-tema="claro"] .top .nav a:not([aria-current]):hover { background: var(--papel-2); }
+[data-tema="claro"] :is(.arq,.trabajo,.ninos,.estudio) :focus-visible { outline-color: var(--pista); }
+[data-tema="claro"] :is(.temas-prueba button,.ent-pistas p,.pistas-opcion p,.ent-marca,.aprog,.ahuecos code,.nisla b) {
+  color: var(--texto);
+  background: var(--papel-2);
+}
+[data-tema="claro"] .temas-prueba small { color: var(--gris); }
+[data-tema="claro"] :is(.banco pre,.escena,.mandos,.lineas,.pantalla,.con-huecos,.arq-plano) {
+  --texto: #e6edf7;
+  --gris: #bdcde3;
+  --amarillo: #62e5f5;
+  --azul-texto: #d0def5;
+  --negro: #091626;
+  color: var(--texto);
+}
+[data-tema="claro"] .lineas li.activa { color: #14253d; }
+[data-tema="claro"] .auth input { background: var(--papel); color: var(--texto); }
+[data-tema="claro"] .auth input:focus-visible { border-color: var(--amarillo); }
+[data-tema="claro"] .trail header { color: #102038; }
+[data-tema="claro"] .filtros-prueba { background: var(--papel-2); }
+[data-tema="claro"] .mandos { --linea: #304563; }
+[data-tema="claro"] .mandos button:not([aria-pressed=true]) {
+  background: var(--linea);
+  color: var(--texto);
+}
+[data-tema="claro"] .mandos button[aria-pressed=true] {
+  color: #071b2b;
+  background: var(--amarillo);
+}
+[data-tema="claro"] .top .nav a:not([aria-current]):hover small { color: var(--azul-texto); }

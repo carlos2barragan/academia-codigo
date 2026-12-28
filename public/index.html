@@ -73,6 +73,25 @@
     </span>
   </nav>
   <div class="rank" id="rank"></div>
+  <div id="preferencias-rapidas" translate="no">
+    <div class="modos" role="group" aria-label="Apariencia">
+      <button type="button" data-tema="claro" title="Modo claro">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        <span>Claro</span>
+      </button>
+      <button type="button" data-tema="oscuro" title="Modo oscuro">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
+        <span>Oscuro</span>
+      </button>
+    </div>
+    <label class="idiomas">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+      <select id="idioma-rapido" aria-label="Idioma">
+        <option lang="es" value="es">Español</option>
+        <option lang="en" value="en">English</option>
+      </select>
+    </label>
+  </div>
   <div class="cuenta-forja" hidden>
     <button class="user" id="user" type="button" aria-expanded="false" aria-controls="panel-perfil">
       <span class="avatar-forja" aria-hidden="true"></span>
