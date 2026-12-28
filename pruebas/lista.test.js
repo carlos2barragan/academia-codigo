@@ -7,6 +7,7 @@ const { semanas, temas, ESTADOS, CAMPOS, indiceDe, dia, cuenta, postulacion } = 
 const visuales = require('../public/visual-lista');
 const { corregir } = require('../public/leccion-visual');
 const bus = require('../public/busticket');
+const guiadas = require('../public/entregas');
 const { LESSONS } = require('../src/servidor/catalogo');
 const ids = new Set(LESSONS.lecciones.map((l) => l.id));
 
@@ -76,8 +77,13 @@ test('una postulación guarda los siete campos y exige empresa y cargo', () => {
 });
 
 test('BusTicket: los cambios de cada entrega encajan en lo que dejó la anterior', () => {
-  const proyecto = {};
-  for (const [id, { proyecto: p }] of Object.entries(visuales)) {
+  // La semana 3 va entre la entrega 4 y la 9. El .csproj lo crea `dotnet new web`.
+  const csproj = 'BusTicket.csproj';
+  const proyecto = { [csproj]: '<Project Sdk="Microsoft.NET.Sdk.Web">\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n  </PropertyGroup>\n</Project>\n' };
+  const lecciones = Object.entries(visuales).map(([id, l]) => [id, l.proyecto]);
+  const orden = [...lecciones.slice(0, 4), ...Object.entries(guiadas), ...lecciones.slice(4)];
+  assert.deepEqual(orden.map(([, p]) => p.rotulo), orden.map((_, i) => `BusTicket, entrega ${i + 1}`));
+  for (const [id, p] of orden) {
     for (const a of p.archivos) {
       assert.equal(proyecto[a.nombre], undefined, `${id}: ${a.nombre} ya existía`);
       assert.equal(a.texto, bus[a.nombre]);
@@ -91,10 +97,28 @@ test('BusTicket: los cambios de cada entrega encajan en lo que dejó la anterior
     if (process.env.BUSTICKET_DIR) {
       const dir = path.join(process.env.BUSTICKET_DIR, id);
       fs.mkdirSync(dir, { recursive: true });
-      for (const [n, t] of Object.entries(proyecto)) fs.writeFileSync(path.join(dir, n), t);
+      for (const [n, t] of Object.entries(proyecto)) {
+        if (n === csproj) continue;
+        fs.mkdirSync(path.dirname(path.join(dir, n)), { recursive: true });
+        fs.writeFileSync(path.join(dir, n), t);
+      }
     }
   }
-  assert.deepEqual(Object.keys(proyecto).sort(), Object.keys(bus).sort());
+  assert.deepEqual(Object.keys(proyecto).sort(), [csproj, ...Object.keys(bus)].sort());
+});
+
+test('la semana 3 enlaza sus cuatro entregas guiadas y ninguna lleva claves reales', () => {
+  const dias = semanas[2].dias.map((d) => d[3]);
+  assert.deepEqual(dias, [5, 5, 6, 6, 7, 8]);
+  assert.deepEqual([...new Set(dias)].map(String), Object.keys(guiadas));
+  assert.equal(dia(14).guia, 5);
+  assert.equal(dia(0).guia, undefined);
+  // Las contraseñas de Compose salen de .env, que no se sube ni entra en la imagen.
+  assert.equal(bus['compose.yaml'].match(/\$\{POSTGRES_PASSWORD:\?/g).length, 3);
+  assert.doesNotMatch(bus['compose.yaml'], /practica/);
+  assert.match(bus['.dockerignore'], /^\.env$/m);
+  // La API es la última etapa (la que se publica) y no se ejecuta como administrador.
+  assert.match(bus.Dockerfile.split('\nFROM ').at(-1), / AS api\n[\s\S]*USER \$APP_UID/);
 });
 
 test('BusTicket no choca con otro PostgreSQL y una ruta repetida es un 409', () => {

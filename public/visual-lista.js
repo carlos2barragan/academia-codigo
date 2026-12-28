@@ -675,11 +675,11 @@ await cache.RemoveAsync("rutas:v1");`, 'Rutas.cs'),
       pregunta('Redis se apaga. ¿Qué debería hacer tu API?', 0, [['Leer de la base de datos y seguir', 'La caché acelera, pero no debería ser imprescindible.'], ['Responder siempre 500', 'Un acelerador averiado no debería tirar el servicio.'], ['Inventar los datos', 'Nunca.']]),
     ],
     proyecto: {
-      rotulo: 'BusTicket, entrega 5', titulo: 'responder más rápido', explicacion: 'Añades `GET /rutas` con copia en Redis y ETag, y `POST /rutas`, que borra la copia. Si Redis no está encendido, esta versión sencilla falla: resolverlo es tu mejora opcional.',
+      rotulo: 'BusTicket, entrega 9', titulo: 'responder más rápido', explicacion: 'Añades `GET /rutas` con copia en Redis y ETag, y `POST /rutas`, que borra la copia. Si no hay una conexión de Redis configurada, guarda la copia en la memoria de la API: así funcionan las pruebas y tu despliegue sin otro servicio.',
       comandos: 'dotnet add package Microsoft.Extensions.Caching.StackExchangeRedis --version "10.0.*"',
       archivos: entrega(['Rutas.cs']),
       cambios: [
-        { archivo: 'Program.cs', busca: 'builder.Services.AddProteccion();', pon: 'builder.Services.AddStackExchangeRedisCache(o => o.Configuration = builder.Configuration.GetConnectionString("Redis"));' },
+        { archivo: 'Program.cs', busca: 'builder.Services.AddProteccion();', pon: 'string? redis = builder.Configuration.GetConnectionString("Redis");\nif (redis is null) builder.Services.AddDistributedMemoryCache();\nelse builder.Services.AddStackExchangeRedisCache(o => o.Configuration = redis);' },
         { archivo: 'Program.cs', busca: 'app.MapCuentas();', pon: 'app.MapRutas();' },
       ],
       pasos: [
@@ -687,7 +687,7 @@ await cache.RemoveAsync("rutas:v1");`, 'Rutas.cs'),
         'Guarda la conexión: `dotnet user-secrets set "ConnectionStrings:Redis" "localhost:6379"`.',
         'Pide `/rutas` con `curl -i` y copia el ETag. Repite con `-H \'If-None-Match: "…"\'`: debes recibir 304.',
         'Crea una ruta como administrador y vuelve a pedir el listado: tiene que aparecer, con otro ETag. Si la creas dos veces, la segunda responde 409.',
-        'Anota en el README qué guardas en caché, cuánto dura y cuándo se borra. Haz commit y sube la entrega.',
+        'Ejecuta `dotnet test BusTicket.Tests` para comprobar que nada se ha roto. Anota en el README qué guardas en caché, cuánto dura y cuándo se borra. Haz commit y sube la entrega.',
       ],
     },
   };
@@ -816,12 +816,12 @@ var r = await ia.GetResponseAsync(mensajes, opciones);`, 'Asistente.cs'),
       pregunta('¿Dónde va la clave del proveedor de IA?', 0, [['En el servidor, fuera del código', 'Por ejemplo, en user-secrets o en un gestor de secretos.'], ['En el JavaScript de la página', 'Cualquiera podría copiarla y gastar tu dinero.'], ['En el README', 'Acabaría publicada en GitHub.']]),
     ],
     proyecto: {
-      rotulo: 'BusTicket, entrega 6', titulo: 'un asistente con datos reales', explicacion: 'Añades `/asistente`, que busca viajes de verdad y responde por partes. Funciona con un modelo de prueba, así que no gastas nada. Cambiar a un proveedor real es una línea.',
+      rotulo: 'BusTicket, entrega 10', titulo: 'un asistente con datos reales', explicacion: 'Añades `/asistente`, que busca viajes de verdad y responde por partes. Funciona con un modelo de prueba, así que no gastas nada. Cambiar a un proveedor real es una línea.',
       comandos: 'dotnet add package Microsoft.Extensions.AI --version "10.*"',
       archivos: entrega(['Asistente.cs', 'ClienteDePrueba.cs']),
       cambios: [
         { archivo: 'Program.cs', busca: 'using Microsoft.EntityFrameworkCore;', pon: 'using Microsoft.Extensions.AI;' },
-        { archivo: 'Program.cs', busca: 'builder.Services.AddStackExchangeRedisCache(o => o.Configuration = builder.Configuration.GetConnectionString("Redis"));', pon: 'builder.Services.AddChatClient(new ClienteDePrueba()).UseFunctionInvocation();' },
+        { archivo: 'Program.cs', busca: 'else builder.Services.AddStackExchangeRedisCache(o => o.Configuration = redis);', pon: 'builder.Services.AddChatClient(new ClienteDePrueba()).UseFunctionInvocation();' },
         { archivo: 'Program.cs', busca: 'app.MapRutas();', pon: 'app.MapAsistente();' },
       ],
       pasos: [

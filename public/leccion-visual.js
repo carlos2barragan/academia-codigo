@@ -241,6 +241,34 @@ ${l.modulos.map((m, i) => `<section><h2>${i + 1}. ${escapa(m.titulo)}</h2><p>${r
   }
 
   // ── Las secciones ───────────────────────────────────────
+  function descarga(nombre, texto, tipo) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([texto], { type: `${tipo};charset=utf-8` }));
+    a.download = nombre;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  // Proyecto o entrega. op: { pinta(texto, lenguaje), hecha, alMarcar(si) }
+  function pintaEntrega(c, p, op = {}) {
+    const pinta = op.pinta || escapa;
+    const cambio = (x) => `<li><p>En <code>${escapa(x.archivo)}</code>, ${x.cambia ? 'cambia esto' : 'busca esta línea'}:</p><pre>${escapa(x.busca.trim())}</pre>
+      <p>${x.cambia ? 'por esto' : 'y añade debajo'}:</p><pre>${escapa((x.cambia || x.pon).trim())}</pre></li>`;
+    c.innerHTML = `<h2>${escapa(p.rotulo || 'Proyecto final')}: ${escapa(p.titulo)}</h2><p class="lv-explica">${rico(p.explicacion)}</p>
+      ${p.comandos ? `<h3>Prepara el proyecto</h3><pre class="lv-comandos">${escapa(p.comandos)}</pre>` : ''}
+      ${p.reto || !p.archivos.length ? '' : '<h3>Archivos nuevos</h3>'}<div class="lv-archivos">${p.archivos.map((a, i) => `<details><summary>${escapa(a.nombre)}</summary><pre><code>${pinta(a.texto, a.lenguaje)}</code></pre>
+        <button type="button" class="btn" data-baja="${i}">Descargar ${escapa(a.nombre)}</button></details>`).join('')}</div>
+      ${p.cambios ? `<h3>Cambios en lo que ya tienes</h3><ol class="lv-cambios">${p.cambios.map(cambio).join('')}</ol>` : ''}
+      ${p.reto ? '<section class="lv-reto"></section>' : ''}
+      <section class="lv-pruebalo"><h3>Pruébalo en tu equipo</h3><ol>${p.pasos.map((x) => `<li>${rico(x)}</li>`).join('')}</ol></section>
+      ${p.reto ? '' : `<label class="lv-entrega"><input type="checkbox" ${op.hecha ? 'checked' : ''}> Funciona en mi equipo y está en GitHub</label>`}`;
+    c.querySelectorAll('[data-baja]').forEach((b) => {
+      const a = p.archivos[b.dataset.baja];
+      b.onclick = () => descarga(a.nombre.split('/').pop(), a.texto, 'text/plain');
+    });
+    if (!p.reto) c.querySelector('.lv-entrega input').onchange = (e) => op.alMarcar?.(e.target.checked);
+  }
+
   // op: { pinta(texto, lenguaje), mascota, lee(), guarda(texto), ejecuta(codigo, expresiones) }
   function montar(raiz, l, op = {}) {
     const pinta = op.pinta || escapa;
@@ -493,36 +521,18 @@ ${l.modulos.map((m, i) => `<section><h2>${i + 1}. ${escapa(m.titulo)}</h2><p>${r
       c.querySelector('[data-otra]').onclick = () => ir(actual);
     }
 
-    function descarga(nombre, texto, tipo) {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([texto], { type: `${tipo};charset=utf-8` }));
-      a.download = nombre;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    }
-
     function proyecto(c) {
       const p = l.proyecto;
-      const cambio = (x) => `<li><p>En <code>${escapa(x.archivo)}</code>, ${x.cambia ? 'cambia esto' : 'busca esta línea'}:</p><pre>${escapa(x.busca.trim())}</pre>
-        <p>${x.cambia ? 'por esto' : 'y añade debajo'}:</p><pre>${escapa((x.cambia || x.pon).trim())}</pre></li>`;
-      c.innerHTML = `<h2>${escapa(p.rotulo || 'Proyecto final')}: ${escapa(p.titulo)}</h2><p class="lv-explica">${rico(p.explicacion)}</p>
-        ${p.comandos ? `<h3>Prepara el proyecto</h3><pre class="lv-comandos">${escapa(p.comandos)}</pre>` : ''}
-        ${p.reto ? '' : '<h3>Archivos nuevos</h3>'}<div class="lv-archivos">${p.archivos.map((a, i) => `<details><summary>${escapa(a.nombre)}</summary><pre><code>${pinta(a.texto, a.lenguaje)}</code></pre>
-          <button type="button" class="btn" data-baja="${i}">Descargar ${escapa(a.nombre)}</button></details>`).join('')}</div>
-        ${p.cambios ? `<h3>Cambios en lo que ya tienes</h3><ol class="lv-cambios">${p.cambios.map(cambio).join('')}</ol>` : ''}
-        ${p.reto ? '<section class="lv-reto"></section>' : ''}
-        <section class="lv-pruebalo"><h3>Pruébalo en tu equipo</h3><ol>${p.pasos.map((x) => `<li>${rico(x)}</li>`).join('')}</ol></section>
-        ${p.reto ? '' : `<label class="lv-entrega"><input type="checkbox" ${hechos.has('proyecto') ? 'checked' : ''}> Funciona en mi equipo y está en GitHub</label>`}`;
-      c.querySelectorAll('[data-baja]').forEach((b) => {
-        b.onclick = () => descarga(p.archivos[b.dataset.baja].nombre, p.archivos[b.dataset.baja].texto, 'text/plain');
-      });
-      if (p.reto) return reto(c.querySelector('.lv-reto'), p.reto, 'proyecto');
+      if (p.reto) {
+        pintaEntrega(c, p, { pinta });
+        return reto(c.querySelector('.lv-reto'), p.reto, 'proyecto');
+      }
       // Una entrega se hace fuera de Forja: la marca quien la hizo.
-      c.querySelector('.lv-entrega input').onchange = (e) => {
-        if (e.target.checked) hechos.add('proyecto'); else hechos.delete('proyecto');
+      pintaEntrega(c, p, { pinta, hecha: hechos.has('proyecto'), alMarcar: (si) => {
+        if (si) hechos.add('proyecto'); else hechos.delete('proyecto');
         op.guarda?.(JSON.stringify({ hechos: [...hechos] }));
         marcador();
-      };
+      } });
     }
 
     function hoja(c) {
@@ -539,5 +549,5 @@ ${l.modulos.map((m, i) => `<section><h2>${i + 1}. ${escapa(m.titulo)}</h2><p>${r
   }
 
   window.leccionesVisuales ??= {};
-  window.LeccionVisual = { montar, piezas };
+  window.LeccionVisual = { montar, piezas, pintaEntrega };
 })();

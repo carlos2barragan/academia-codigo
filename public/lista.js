@@ -6,7 +6,7 @@
   const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
   const REPARTO = [['1 h', 'Lección'], ['1 h 40 min', 'BusTicket'], ['20 min', 'Inglés']];
 
-  // Cada día: [lecciones, trabajo en BusTicket, lección de inglés]. El domingo es la entrega y el simulacro.
+  // Cada día: [lecciones, trabajo en BusTicket, lección de inglés, entrega guiada (opcional, de entregas.js)]. El domingo es la entrega y el simulacro.
   const semanas = [
     {
       titulo: 'ASP.NET Core, PostgreSQL y EF Core',
@@ -39,12 +39,12 @@
     {
       titulo: 'Pruebas, Docker, CI/CD y despliegue',
       dias: [
-        [['ruta-076', 'ruta-077'], 'Crea `BusTicket.Tests` con xUnit y prueba las reglas que no necesitan base de datos.', 'en-perfect'],
-        [['ruta-078', 'of-depurar'], 'Prueba la API entera con `WebApplicationFactory`: lista, 404, 401, 403 y compra sin puestos.', 'en-escritura-2'],
-        [['docker-5-conceptos'], 'Escribe el `Dockerfile` de BusTicket.', 'en-phrasal'],
-        [['docker-compose'], 'Levanta la API, PostgreSQL y Redis con un solo `docker compose up`.', 'en-escuchar'],
-        [['of-cicd', 'ruta-079'], 'Haz que GitHub Actions compile y ejecute las pruebas en cada push.', 'en-lectura-2'],
-        [['cloud-desplegar'], 'Despliega en un servicio con capa gratuita. Antes, lee los límites y pon una alerta de gasto.', 'en-collocations'],
+        [['ruta-076', 'ruta-077'], 'Entrega 5, primera parte: crea `BusTicket.Tests` con xUnit y prueba las reglas que no necesitan base de datos.', 'en-perfect', 5],
+        [['ruta-078', 'of-depurar'], 'Entrega 5, segunda parte: prueba la API entera con `WebApplicationFactory`. Cubre lista, 404, 401, 403 y compra sin puestos.', 'en-escritura-2', 5],
+        [['docker-5-conceptos'], 'Entrega 6, primera parte: escribe el `Dockerfile` de BusTicket.', 'en-phrasal', 6],
+        [['docker-compose'], 'Entrega 6, segunda parte: levanta la API, PostgreSQL y Redis con un solo `docker compose up`.', 'en-escuchar', 6],
+        [['of-cicd', 'ruta-079'], 'Entrega 7: haz que GitHub Actions compile y ejecute las pruebas en cada push.', 'en-lectura-2', 7],
+        [['cloud-desplegar'], 'Entrega 8: despliega en un servicio con capa gratuita y consigue tu URL pública. Antes, lee sus límites.', 'en-collocations', 8],
       ],
       entrega: 'Pruebas en verde en GitHub y BusTicket en una URL pública.',
       simulacro: ['¿Qué diferencia hay entre una prueba unitaria y una de integración?', '¿Qué pasa desde que haces push hasta que el cambio está publicado?', '¿Qué diferencia hay entre una imagen y un contenedor?', 'Un despliegue falla. ¿Qué haces primero?'],
@@ -53,9 +53,9 @@
     {
       titulo: 'IA, logs y Redis',
       dias: [
-        [['app-cache'], 'Entrega 5: la lista de rutas con Redis y ETag.', 'en-condicionales'],
+        [['app-cache'], 'Entrega 9: la lista de rutas con Redis y ETag.', 'en-condicionales'],
         [['ruta-074'], 'Añade logs con campos a la compra. No registres claves, tokens ni correos.', 'en-escritura-3'],
-        [['app-ia'], 'Entrega 6: el asistente, con el modelo de prueba.', 'en-pronun'],
+        [['app-ia'], 'Entrega 10: el asistente, con el modelo de prueba.', 'en-pronun'],
         [['ruta-094', 'sen-ia'], 'Haz que el asistente responda dudas de equipaje a partir de un documento tuyo y cite la parte que usó.', 'en-hablar'],
         [['ag-llm-herramientas', 'ruta-095'], 'Escribe 10 preguntas de prueba para el asistente. Incluye dos que intenten saltarse las normas.', 'en-lectura-1'],
         [['app-mapa'], 'Escribe `docs/decisiones.md` con tres tecnologías del mapa: cuáles no usas todavía y por qué.', 'en-palabras-2'],
@@ -103,8 +103,8 @@
     const semana = Math.floor(i / 7), n = i % 7, s = semanas[semana];
     const fecha = new Date(INICIO[0], INICIO[1], INICIO[2] + i);
     if (n === 6) return { i, semana, n, fecha, cierre: true, lecciones: [], bus: s.entrega, ingles: s.ingles };
-    const [lecciones, bus, ingles] = s.dias[n];
-    return { i, semana, n, fecha, cierre: false, lecciones, bus, ingles };
+    const [lecciones, bus, ingles, guia] = s.dias[n];
+    return { i, semana, n, fecha, cierre: false, lecciones, bus, ingles, guia };
   }
   function cuenta(mapa) {
     const total = { domino: 0, entiendo: 0, despues: 0 };
@@ -121,7 +121,20 @@
     return p;
   }
 
+  function pintaGuia(ctx, numero, entrega) {
+    const { main, read, write } = ctx;
+    const guardadas = read('lista:entregas', {}), hechas = guardadas && typeof guardadas === 'object' ? guardadas : {};
+    document.title = `BusTicket, entrega ${numero} · Forja`;
+    main.innerHTML = '<div class="li"><p><a href="#/lista">Volver a Listo para aplicar</a></p><h1>BusTicket · Semana 3</h1><section class="lv"></section></div>';
+    window.LeccionVisual.pintaEntrega(main.querySelector('.lv'), entrega, {
+      pinta: window.pintaCodigo, hecha: hechas[numero] === true,
+      alMarcar: (si) => write('lista:entregas', { ...read('lista:entregas', {}), [numero]: si }),
+    });
+  }
+
   async function mount(ctx) {
+    const numero = ctx.parts[0]?.match(/^entrega-(\d+)$/)?.[1], guiada = window.entregasBusTicket[numero];
+    if (guiada) return pintaGuia(ctx, numero, guiada);
     const { main, read, write, esc } = ctx;
     const { lecciones } = await ctx.api('/api/lessons');
     // Si se cambió de página mientras cargaba, no se pinta encima de la nueva.
@@ -136,7 +149,7 @@
 
     const tareas = (d) => (d.cierre
       ? [['Entrega en GitHub', rico(d.bus)], ['Simulacro de entrevista', `<ol>${semanas[d.semana].simulacro.map((p) => `<li>${esc(p)}</li>`).join('')}</ol><p>Responde en voz alta, sin mirar, dos minutos por pregunta. Grábate y anota qué te costó.</p>`], ['Inglés · 20 min', enlace(d.ingles)]]
-      : [[`Lección · ${REPARTO[0][0]}`, d.lecciones.map(enlace).join('<br>')], [`BusTicket · ${REPARTO[1][0]}`, rico(d.bus)], [`Inglés · ${REPARTO[2][0]}`, enlace(d.ingles)]]);
+      : [[`Lección · ${REPARTO[0][0]}`, d.lecciones.map(enlace).join('<br>')], [`BusTicket · ${REPARTO[1][0]}`, rico(d.bus) + (d.guia ? `<br><a href="#/lista/entrega-${d.guia}">Abrir la entrega ${d.guia} paso a paso</a>` : '')], [`Inglés · ${REPARTO[2][0]}`, enlace(d.ingles)]]);
     const casillas = (d) => `<ul class="li-tareas">${tareas(d).map(([nombre, html], k) => `<li><input type="checkbox" id="li-${d.i}-${k}" data-tarea="${d.i}-${k}" ${hechos[`${d.i}-${k}`] ? 'checked' : ''}>
       <div><label for="li-${d.i}-${k}">${nombre}</label><div>${html}</div></div></li>`).join('')}</ul>`;
     const nombreDia = (d) => `${DIAS[d.n]} ${fecha(d.fecha)}`;

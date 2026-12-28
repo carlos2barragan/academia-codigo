@@ -1,5 +1,5 @@
-// El código de BusTicket (.NET 10), el proyecto de la ruta "Listo para aplicar". Cada lección entrega parte de estos archivos.
-// Son textos que se muestran y se descargan: Forja no los ejecuta. Los cambios entre entregas están en visual-lista.js.
+// El código de BusTicket (.NET 10), el proyecto de la ruta "Listo para aplicar". Cada entrega usa parte de estos archivos.
+// Son textos que se muestran y se descargan: Forja no los ejecuta. Los cambios entre entregas están en visual-lista.js y en entregas.js (semana 3).
 (() => {
   'use strict';
   const archivos = {
@@ -359,6 +359,271 @@ public class ClienteDePrueba : IChatClient
     public object? GetService(Type tipo, object? clave = null) => tipo.IsInstanceOfType(this) ? this : null;
     public void Dispose() { }
 }
+`,
+    'Reglas.cs': `using System.Text;
+
+// Reglas puras: reciben datos y responden sí o no. Al no tocar la base de datos, se prueban en milisegundos.
+public static class Reglas
+{
+    public static bool ViajeValido(NuevoViaje viaje) => viaje.Precio > 0 && viaje.Puestos is >= 1 and <= 60;
+
+    // bcrypt solo mira los primeros 72 bytes: mejor rechazar una clave más larga que cortarla en silencio.
+    public static bool ClaveValida(string clave) => clave.Length >= 12 && Encoding.UTF8.GetByteCount(clave) <= 72;
+}
+`,
+    'BusTicket.Tests/ReglasTests.cs': `public class ReglasTests
+{
+    [Theory]
+    [InlineData(50000, 1, true)]
+    [InlineData(50000, 60, true)]
+    [InlineData(50000, 0, false)]
+    [InlineData(50000, 61, false)]
+    [InlineData(0, 20, false)]
+    public void Un_viaje_necesita_precio_y_entre_1_y_60_puestos(int precio, int puestos, bool esperado)
+    {
+        var viaje = new NuevoViaje(1, DateTime.UtcNow, precio, puestos);
+
+        Assert.Equal(esperado, Reglas.ViajeValido(viaje));
+    }
+
+    [Fact]
+    public void Una_clave_de_12_caracteres_vale_y_una_de_11_no()
+    {
+        Assert.True(Reglas.ClaveValida("doce letras."));
+        Assert.False(Reglas.ClaveValida("once letras"));
+    }
+
+    [Fact]
+    public void El_limite_de_bcrypt_se_cuenta_en_bytes()
+    {
+        Assert.True(Reglas.ClaveValida(new string('a', 72)));
+        Assert.False(Reglas.ClaveValida(new string('ñ', 37))); // 37 letras, pero 74 bytes
+    }
+}
+`,
+    'BusTicket.Tests/ApiDePrueba.cs': `using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Testcontainers.PostgreSql;
+
+// Arranca la API completa en memoria, con un PostgreSQL de usar y tirar en Docker.
+public class ApiDePrueba : WebApplicationFactory<Program>, IAsyncLifetime
+{
+    readonly PostgreSqlContainer postgres = new PostgreSqlBuilder("postgres:17").Build();
+
+    protected override void ConfigureWebHost(IWebHostBuilder web)
+    {
+        // Con un entorno propio no se leen tus user-secrets ni se siembran los datos de práctica.
+        web.UseEnvironment("Pruebas");
+        web.UseSetting("ConnectionStrings:Bus", postgres.GetConnectionString());
+    }
+
+    public async Task InitializeAsync()
+    {
+        await postgres.StartAsync();
+        await ConBase(db => db.Database.MigrateAsync());
+    }
+
+    public async Task ConBase(Func<BusContext, Task> accion)
+    {
+        using var ambito = Services.CreateScope();
+        await accion(ambito.ServiceProvider.GetRequiredService<BusContext>());
+    }
+
+    // Cada prueba crea su propio viaje: así no dependen unas de otras.
+    public async Task<int> CrearViaje(int libres)
+    {
+        var viaje = new Viaje
+        {
+            Ruta = new Ruta { Origen = $"Origen {Guid.NewGuid()}", Destino = "Pasto" },
+            Salida = DateTime.UtcNow.AddDays(1), Precio = 50000, Libres = libres,
+        };
+        await ConBase(db => { db.Viajes.Add(viaje); return db.SaveChangesAsync(); });
+        return viaje.Id;
+    }
+
+    async Task IAsyncLifetime.DisposeAsync()
+    {
+        await base.DisposeAsync();
+        await postgres.DisposeAsync();
+    }
+}
+`,
+    'BusTicket.Tests/ApiTests.cs': `using System.Net;
+using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
+
+public class ApiTests(ApiDePrueba api) : IClassFixture<ApiDePrueba>
+{
+    [Fact]
+    public async Task El_listado_trae_los_viajes_y_rechaza_la_pagina_0()
+    {
+        int id = await api.CrearViaje(libres: 5);
+        var cliente = api.CreateClient();
+
+        var viajes = await cliente.GetFromJsonAsync<List<ViajeDto>>("/viajes");
+        var mala = await cliente.GetAsync("/viajes?pagina=0");
+
+        Assert.Contains(viajes!, v => v.Id == id && v.Libres == 5);
+        Assert.Equal(HttpStatusCode.BadRequest, mala.StatusCode);
+    }
+
+    [Fact]
+    public async Task Con_2_puestos_y_50_compras_a_la_vez_se_venden_2()
+    {
+        int id = await api.CrearViaje(libres: 2);
+        var cliente = api.CreateClient();
+
+        var respuestas = await Task.WhenAll(Enumerable.Range(1, 50)
+            .Select(n => cliente.PostAsJsonAsync($"/viajes/{id}/tiquetes", new NuevoTiquete($"Pasajero {n}"))));
+
+        Assert.Equal(2, respuestas.Count(r => r.StatusCode == HttpStatusCode.Created));
+        Assert.Equal(48, respuestas.Count(r => r.StatusCode == HttpStatusCode.Conflict));
+        await api.ConBase(async db =>
+        {
+            Assert.Equal(2, await db.Tiquetes.CountAsync(t => t.ViajeId == id));
+            Assert.Equal(0, (await db.Viajes.SingleAsync(v => v.Id == id)).Libres);
+        });
+    }
+
+    [Fact]
+    public async Task Crear_un_viaje_exige_sesion_y_rol_de_administrador()
+    {
+        int rutaId = 0;
+        int viajeId = await api.CrearViaje(libres: 1);
+        await api.ConBase(async db => rutaId = (await db.Viajes.SingleAsync(v => v.Id == viajeId)).RutaId);
+        var viaje = new NuevoViaje(rutaId, DateTime.UtcNow.AddDays(2), 45000, 20);
+
+        var sinSesion = await api.CreateClient().PostAsJsonAsync("/viajes", viaje);
+        var comoCliente = await (await Entrar("cliente")).PostAsJsonAsync("/viajes", viaje);
+        var comoAdmin = await (await Entrar("admin")).PostAsJsonAsync("/viajes", viaje);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, sinSesion.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, comoCliente.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, comoAdmin.StatusCode);
+    }
+
+    // Se registra y entra de verdad: el cliente de prueba guarda la cookie como un navegador.
+    async Task<HttpClient> Entrar(string rol)
+    {
+        var cliente = api.CreateClient();
+        var datos = new Credenciales($"{Guid.NewGuid()}@ejemplo.test", "una clave de prueba");
+        (await cliente.PostAsJsonAsync("/registro", datos)).EnsureSuccessStatusCode();
+        await api.ConBase(db => db.Usuarios.Where(u => u.Correo == datos.Correo)
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.Rol, rol)));
+        (await cliente.PostAsJsonAsync("/login", datos)).EnsureSuccessStatusCode();
+        return cliente;
+    }
+}
+`,
+    'Salud.cs': `public static class Salud
+{
+    // Responde 200 solo si la API llega a la base de datos. No cuenta por qué falla.
+    public static void MapSalud(this WebApplication app) =>
+        app.MapGet("/salud", async (BusContext db, CancellationToken corte) =>
+            await db.Database.CanConnectAsync(corte) ? Results.Ok("bien") : Results.StatusCode(StatusCodes.Status503ServiceUnavailable));
+}
+`,
+    'Dockerfile': `# 1. Compila con el SDK. Primero solo el .csproj: si no cambian los paquetes, Docker reutiliza esa capa.
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS compila
+WORKDIR /src
+COPY BusTicket.csproj ./
+RUN dotnet restore
+COPY . .
+RUN dotnet publish -c Release -o /app --no-restore
+
+# 2. Empaqueta las migraciones en un programa que se ejecuta una vez y termina.
+FROM compila AS empaqueta
+RUN dotnet tool install dotnet-ef --tool-path /herramientas --version "10.0.*"
+RUN /herramientas/dotnet-ef migrations bundle -o /migrar
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS migraciones
+WORKDIR /app
+COPY --from=empaqueta /migrar ./migrar
+USER $APP_UID
+ENTRYPOINT ["./migrar"]
+
+# 3. La imagen de la API va la última: es la que se construye si no eliges otra. No lleva SDK ni código fuente.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS api
+WORKDIR /app
+COPY --from=compila /app .
+USER $APP_UID
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "BusTicket.dll"]
+`,
+    '.dockerignore': `**/bin
+**/obj
+.git
+.github
+.env
+BusTicket.Tests
+`,
+    'compose.yaml': `services:
+  api:
+    build:
+      context: .
+      target: api
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Bus: Host=db;Database=bus;Username=postgres;Password=\${POSTGRES_PASSWORD:?Falta en .env}
+      ConnectionStrings__Redis: redis:6379
+    depends_on:
+      migraciones:
+        condition: service_completed_successfully
+      redis:
+        condition: service_started
+
+  migraciones:
+    build:
+      context: .
+      target: migraciones
+    environment:
+      ConnectionStrings__Bus: Host=db;Database=bus;Username=postgres;Password=\${POSTGRES_PASSWORD:?Falta en .env}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: bus
+      POSTGRES_PASSWORD: \${POSTGRES_PASSWORD:?Falta en .env}
+    volumes:
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d bus"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7
+
+volumes:
+  datos:
+`,
+    '.github/workflows/ci.yml': `name: CI
+
+on: push
+
+# El trabajo solo necesita leer el código.
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet test BusTicket.Tests -c Release
+      - run: docker build -t busticket .
+      - run: docker build --target migraciones -t busticket-migraciones .
 `,
   };
   if (typeof module !== 'undefined') module.exports = archivos;
