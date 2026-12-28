@@ -320,6 +320,18 @@ test('ejecutar: corre el código, muestra lo impreso y no cuenta como intento', 
     assert.equal((await post(base, '/api/run', { id: 'pb-2', code: 'print(1)' }, cookie)).status, 403);
     assert.equal((await post(base, '/api/run', { id: 'pb-1', code: 'x'.repeat(20_001) }, cookie)).status, 413);
     assert.equal((await post(base, '/api/run', { id: 'pb-1' }, cookie)).status, 400);
+    // Lecciones visuales: código sin reto, con las mismas protecciones.
+    const libre = (cuerpo, c = cookie) => post(base, '/api/run', { libre: true, ...cuerpo }, c);
+    assert.equal((await libre({ code: 'x = 2', ejemplos: [] }, '')).status, 401);
+    for (const cuerpo of [{ ejemplos: [] }, { code: 'x = 2' }, { code: 'x = 2', ejemplos: [1] }, { code: 'x = 2', ejemplos: Array(13).fill('x') }, { code: 'x = 2', ejemplos: ['x'.repeat(201)] }]) {
+      assert.equal((await libre(cuerpo)).status, 400, JSON.stringify(cuerpo).slice(0, 60));
+    }
+    assert.equal((await libre({ code: 'x'.repeat(20_001), ejemplos: [] })).status, 413);
+    if (process.platform === 'win32') {
+      const l = await (await libre({ code: 'x = 2\nprint("sí")', ejemplos: ['x * 21'] })).json();
+      assert.equal(l.salida, 'sí');
+      assert.equal(l.llamadas[0].valor, '42');
+    }
   });
 });
 

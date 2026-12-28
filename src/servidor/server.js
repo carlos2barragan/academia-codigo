@@ -131,13 +131,24 @@ async function entrar(res, usuario, clave, origen) {
 }
 
 // "Ejecutar": probar el código sin corregirlo. No guarda nada.
-async function probar(res, usuario, { id, code, explorar }) {
+// Con "libre" no hay reto: es el código de una lección visual, con las expresiones que quiere ver evaluadas.
+async function probar(res, usuario, { id, code, explorar, libre, ejemplos }) {
+  if (libre === true) {
+    const validos = Array.isArray(ejemplos) && ejemplos.length <= 12 && ejemplos.every((e) => typeof e === 'string' && e.length <= 200);
+    if (typeof code !== 'string' || !validos) return send(res, 400, { error: 'Datos inválidos' });
+    if (code.length > MAX_CODIGO) return send(res, 413, { error: `Tu código es demasiado largo (el máximo son ${MAX_CODIGO} caracteres).` });
+    return ejecutarUno(res, usuario, code, ejemplos);
+  }
   const c = CHALLENGES.find((x) => x.id === id);
   if (!c || typeof code !== 'string' || langOf(c) !== 'python') return send(res, 400, { error: 'Datos inválidos' });
   if (code.length > MAX_CODIGO) return send(res, 413, { error: `Tu código es demasiado largo (el máximo son ${MAX_CODIGO} caracteres).` });
   if (explorar !== true && progreso.statusOf(readDb(usuario), c) === 'locked') return send(res, 403, { error: 'Reto bloqueado' });
+  return ejecutarUno(res, usuario, code, c.ejemplos || []);
+}
+
+async function ejecutarUno(res, usuario, code, ejemplos) {
   if (!ejecuciones.tomar(usuario)) return send(res, 429, { error: 'Todavía se está ejecutando lo anterior. Espera a que termine y vuelve a probar.' });
-  try { return send(res, 200, await ejecutar(code, c.ejemplos || [])); } finally { ejecuciones.soltar(usuario); }
+  try { return send(res, 200, await ejecutar(code, ejemplos)); } finally { ejecuciones.soltar(usuario); }
 }
 
 // Partida de un minijuego (inglés para niños o aventura del código): guarda estrellas y lo que toca repasar.
