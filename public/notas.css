@@ -56,3 +56,40 @@
 }
 #bloc-forja small { color: #695c41; padding: 10px 18px; font-size: 12px; }
 #bloc-forja :focus-visible { outline: 2px solid #855c00; outline-offset: -4px; }
+
+#bloc-forja { width: min(420px, 96vw); height: min(590px, 86dvh); }
+#bloc-forja.recalling:not([hidden]) {
+  z-index: 10000;
+  box-shadow: 0 0 0 200vmax #15202a;
+}
+#bloc-forja .round { overflow: auto; padding: 14px; flex: 1; }
+#bloc-forja .round [hidden] { display: none; }
+#bloc-forja .round input, #bloc-forja .round textarea {
+  box-sizing: border-box;
+  padding: 10px;
+  width: 100%;
+  background: white;
+  color: #302918;
+  border: 1px solid #cdbf9e;
+  border-radius: 10px;
+  font-size: 16px;
+}
+#bloc-forja .round textarea { height: 145px; resize: vertical; }
+#bloc-forja .guide { font-size: 14px; margin: 12px 0; color: inherit; }
+#bloc-forja .round button {
+  font: 600 14px system-ui;
+  width: 100%;
+  background: #ffda71;
+  border-radius: 10px;
+  margin-top: 6px;
+}
+#bloc-forja .round .new-note { background: #f2ecd9; }
+#bloc-forja summary { cursor: pointer; padding: 14px 0; }
+#bloc-forja pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: inherit;
+  background: #faf3dd;
+  padding: 12px;
+  font: 14px/1.5 system-ui;
+}
