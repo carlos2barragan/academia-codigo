@@ -67,7 +67,7 @@ public static class Compras
     {
         app.MapPost("/viajes/{id:int}/tiquetes", async (int id, NuevoTiquete datos, BusContext db) =>
         {
-            if (string.IsNullOrWhiteSpace(datos.Pasajero)) return Results.BadRequest("Falta el pasajero.");
+            if (string.IsNullOrWhiteSpace(datos.Pasajero) || datos.Pasajero.Length > 100) return Results.BadRequest("El nombre debe tener entre 1 y 100 caracteres.");
 
             await using var tx = await db.Database.BeginTransactionAsync();
             int cambiados = await db.Viajes
@@ -162,7 +162,9 @@ public static class Acceso
     'Cuentas.cs': String.raw`using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using BC = BCrypt.Net.BCrypt;
 
 public class Usuario
@@ -188,11 +190,15 @@ public static class Cuentas
             // bcrypt solo mira los primeros 72 bytes: mejor rechazar una clave más larga que cortarla en silencio.
             if (!correo.Contains('@') || datos.Clave.Length < 12 || Encoding.UTF8.GetByteCount(datos.Clave) > 72)
                 return Results.BadRequest("Revisa el correo. La clave debe tener entre 12 caracteres y 72 bytes.");
-            if (await db.Usuarios.AnyAsync(u => u.Correo == correo)) return Results.Conflict("No se pudo crear la cuenta.");
             db.Usuarios.Add(new Usuario { Correo = correo, ClaveHash = BC.HashPassword(datos.Clave, workFactor: 12) });
-            await db.SaveChangesAsync();
+            // El índice único decide: así dos registros a la vez no crean dos cuentas ni un error 500.
+            try { await db.SaveChangesAsync(); }
+            catch (DbUpdateException e) when (e.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+            {
+                return Results.Conflict("No se pudo crear la cuenta.");
+            }
             return Results.Created();
-        });
+        }).RequireRateLimiting("acceso");
 
         app.MapPost("/login", async (Credenciales datos, BusContext db, HttpContext http) =>
         {
@@ -204,7 +210,23 @@ public static class Cuentas
             Claim[] datosSesion = [new(ClaimTypes.Name, usuario.Correo), new(ClaimTypes.Role, usuario.Rol)];
             await http.SignInAsync("Cookies", new ClaimsPrincipal(new ClaimsIdentity(datosSesion, "Cookies")));
             return Results.NoContent();
+        }).RequireRateLimiting("acceso");
+
+        app.MapPost("/logout", async (HttpContext http) =>
+        {
+            await http.SignOutAsync("Cookies");
+            return Results.NoContent();
         });
+    }
+
+    // La cookie no se fía de lo que era cierto al entrar: la cuenta debe existir y conservar su rol.
+    public static async Task RevisarSesion(CookieValidatePrincipalContext sesion)
+    {
+        var db = sesion.HttpContext.RequestServices.GetRequiredService<BusContext>();
+        string? correo = sesion.Principal?.Identity?.Name, rol = sesion.Principal?.FindFirstValue(ClaimTypes.Role);
+        if (await db.Usuarios.AnyAsync(u => u.Correo == correo && u.Rol == rol)) return;
+        sesion.RejectPrincipal();
+        await sesion.HttpContext.SignOutAsync("Cookies");
     }
 }
 `,
@@ -217,6 +239,12 @@ public static class Cuentas
             .WithMethods("GET", "POST")
             .WithHeaders("content-type")
             .AllowCredentials()));
+        // Si al JSON le falta un campo o trae null, responde 400 en vez de llegar a tu código.
+        servicios.ConfigureHttpJsonOptions(o =>
+        {
+            o.SerializerOptions.RespectNullableAnnotations = true;
+            o.SerializerOptions.RespectRequiredConstructorParameters = true;
+        });
     }
 
     public static void UseProteccion(this WebApplication app)
@@ -234,6 +262,24 @@ public static class Cuentas
         });
         app.UseCors();
     }
+}
+`,
+    'Limites.cs': `using System.Threading.RateLimiting;
+
+public static class Limites
+{
+    public static void AddLimites(this IServiceCollection servicios, IConfiguration ajustes)
+    {
+        servicios.AddRateLimiter(o =>
+        {
+            o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            // Registro y entrada: 10 intentos por minuto desde cada dirección IP.
+            o.AddPolicy("acceso", http => PorMinuto(http.Connection.RemoteIpAddress?.ToString(), ajustes.GetValue("Limites:Acceso", 10)));
+        });
+    }
+
+    static RateLimitPartition<string> PorMinuto(string? quien, int maximo) =>
+        RateLimitPartition.GetFixedWindowLimiter(quien ?? "desconocido", _ => new() { PermitLimit = maximo, Window = TimeSpan.FromMinutes(1) });
 }
 `,
     'Rutas.cs': String.raw`using System.Security.Cryptography;
@@ -303,7 +349,7 @@ public static class Asistente
             if (NoVale(p)) return Results.BadRequest("Escribe entre 1 y 500 caracteres.");
             var r = await ia.GetResponseAsync<Busqueda>($"Extrae origen y destino de este texto: {p.Texto}", cancellationToken: corte);
             return r.TryGetResult(out var busqueda) ? Results.Ok(busqueda) : Results.UnprocessableEntity("No entendí la búsqueda.");
-        }).RequireAuthorization("cliente");
+        }).RequireAuthorization("cliente").RequireRateLimiting("asistente");
 
         // Function calling y streaming: el modelo pide los datos, tu código los busca y la respuesta llega por partes.
         app.MapPost("/asistente", (Pregunta p, IChatClient ia, BusContext db, CancellationToken corte) =>
@@ -321,7 +367,7 @@ public static class Asistente
             List<ChatMessage> mensajes = [new(ChatRole.System, Normas), new(ChatRole.User, p.Texto)];
             var trozos = ia.GetStreamingResponseAsync(mensajes, opciones, corte).Select(t => t.Text).Where(t => t != "");
             return Results.ServerSentEvents(trozos);
-        }).RequireAuthorization("cliente");
+        }).RequireAuthorization("cliente").RequireRateLimiting("asistente");
     }
 
     static bool NoVale(Pregunta p) => string.IsNullOrWhiteSpace(p.Texto) || p.Texto.Length > 500;
@@ -417,6 +463,7 @@ public class ApiDePrueba : WebApplicationFactory<Program>, IAsyncLifetime
         // Con un entorno propio no se leen tus user-secrets ni se siembran los datos de práctica.
         web.UseEnvironment("Pruebas");
         web.UseSetting("ConnectionStrings:Bus", postgres.GetConnectionString());
+        web.UseSetting("Limites:Acceso", "1000"); // el límite tiene su propia prueba
     }
 
     public async Task InitializeAsync()
@@ -452,6 +499,7 @@ public class ApiDePrueba : WebApplicationFactory<Program>, IAsyncLifetime
 `,
     'BusTicket.Tests/ApiTests.cs': `using System.Net;
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 
 public class ApiTests(ApiDePrueba api) : IClassFixture<ApiDePrueba>
@@ -473,7 +521,7 @@ public class ApiTests(ApiDePrueba api) : IClassFixture<ApiDePrueba>
     public async Task Con_2_puestos_y_50_compras_a_la_vez_se_venden_2()
     {
         int id = await api.CrearViaje(libres: 2);
-        var cliente = api.CreateClient();
+        var cliente = await Entrar("cliente");
 
         var respuestas = await Task.WhenAll(Enumerable.Range(1, 50)
             .Select(n => cliente.PostAsJsonAsync($"/viajes/{id}/tiquetes", new NuevoTiquete($"Pasajero {n}"))));
@@ -502,6 +550,58 @@ public class ApiTests(ApiDePrueba api) : IClassFixture<ApiDePrueba>
         Assert.Equal(HttpStatusCode.Unauthorized, sinSesion.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, comoCliente.StatusCode);
         Assert.Equal(HttpStatusCode.Created, comoAdmin.StatusCode);
+    }
+
+    [Fact]
+    public async Task Comprar_exige_sesion_y_no_pasa_de_5_tiquetes_por_viaje()
+    {
+        int id = await api.CrearViaje(libres: 30);
+        var cliente = await Entrar("cliente");
+        var datos = new NuevoTiquete("Ana");
+
+        var sinSesion = await api.CreateClient().PostAsJsonAsync($"/viajes/{id}/tiquetes", datos);
+        var compras = await Task.WhenAll(Enumerable.Range(1, 10).Select(_ => cliente.PostAsJsonAsync($"/viajes/{id}/tiquetes", datos)));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, sinSesion.StatusCode);
+        Assert.Equal(5, compras.Count(r => r.StatusCode == HttpStatusCode.Created));
+        await api.ConBase(async db => Assert.Equal(25, (await db.Viajes.SingleAsync(v => v.Id == id)).Libres));
+    }
+
+    [Fact]
+    public async Task La_sesion_deja_de_valer_si_cambia_el_rol_o_al_salir()
+    {
+        var admin = await Entrar("admin");
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsJsonAsync("/viajes", new NuevoViaje(1, DateTime.UtcNow, 0, 0))).StatusCode);
+        await api.ConBase(db => db.Usuarios.Where(u => u.Rol == "admin").ExecuteUpdateAsync(s => s.SetProperty(u => u.Rol, "cliente")));
+        Assert.Equal(HttpStatusCode.Unauthorized, (await admin.PostAsJsonAsync("/viajes", new NuevoViaje(1, DateTime.UtcNow, 0, 0))).StatusCode);
+
+        var cliente = await Entrar("cliente");
+        await cliente.PostAsync("/logout", null);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await cliente.PostAsJsonAsync("/viajes/1/tiquetes", new NuevoTiquete("Ana"))).StatusCode);
+    }
+
+    [Fact]
+    public async Task Los_datos_incompletos_o_repetidos_no_dan_error_500()
+    {
+        var cliente = api.CreateClient();
+        var datos = new Credenciales($"{Guid.NewGuid()}@ejemplo.test", "una clave de prueba");
+
+        var vacio = await cliente.PostAsJsonAsync("/login", new { });
+        var registros = await Task.WhenAll(Enumerable.Range(1, 5).Select(_ => cliente.PostAsJsonAsync("/registro", datos)));
+
+        Assert.Equal(HttpStatusCode.BadRequest, vacio.StatusCode);
+        Assert.Equal(1, registros.Count(r => r.StatusCode == HttpStatusCode.Created));
+        Assert.Equal(4, registros.Count(r => r.StatusCode == HttpStatusCode.Conflict));
+    }
+
+    [Fact]
+    public async Task El_cuarto_intento_de_entrar_se_frena_si_el_limite_es_3()
+    {
+        var cliente = api.WithWebHostBuilder(web => web.UseSetting("Limites:Acceso", "3")).CreateClient();
+        var codigos = new List<HttpStatusCode>();
+        for (int i = 0; i < 4; i++) codigos.Add((await cliente.PostAsJsonAsync("/login", new Credenciales("nadie@ejemplo.test", "clave equivocada"))).StatusCode);
+
+        Assert.Equal([HttpStatusCode.Unauthorized, HttpStatusCode.Unauthorized, HttpStatusCode.Unauthorized, HttpStatusCode.TooManyRequests], codigos);
     }
 
     // Se registra y entra de verdad: el cliente de prueba guarda la cookie como un navegador.

@@ -19,9 +19,9 @@ Branch: feature/estudio-guiado · Delivery: ask-on-risk · Runner: `npm test`
 - T1 lessons: public/visual-lista.js, public/busticket.js, 79lista-*.md (S1-S3, S6) · inline · done · d6b5f40
 - T2 route page: public/lista.{js,css}, #/lista (S4, S5, S7, S8) · inline · done · 0c1cf04
 - T3 run BusTicket against real PostgreSQL and Redis containers · done, fixes in a5f4e38
-- T4 (S9) guided deliveries 5-8: public/entregas.js, #/lista/entrega-N · inline · done, awaiting commit approval
-- T5 (S10) Ley 1581 section in 79lista-4-seguridad.md · inline · done, awaiting commit approval
-- T6 (S11) BusTicket security review · findings reported; fixes wait for the user
+- T4 (S9) guided deliveries 5-8: public/entregas.js, #/lista/entrega-N · inline · done
+- T5 (S10) Ley 1581 section in 79lista-4-seguridad.md · inline · done
+- T6 (S11) BusTicket security review · findings 1-6 fixed with tests (14 of 14); 7-9 (registration reveals an e-mail, sessions lost with the container, unpinned versions) stay documented here
 
 ## Log
 - L1 (2026-12-28): the specs quote the user's pasted requests. Assumption, told to the user: this message approved the merged route.

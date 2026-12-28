@@ -29,7 +29,7 @@
         [['ruta-049', 'ruta-050'], 'Prueba tu API sin token, como cliente y como administrador. Guarda las tres peticiones en un archivo `.http`.', 'en-pasado'],
         [['app-seguridad'], 'Entrega 4: registro y entrada con bcrypt.', 'en-escritura-1'],
         [['ruta-087', 'seguridad'], 'Escribe una consulta vulnerable a inyección SQL en una rama local, demuéstralo con una prueba y corrígela.', 'en-modales'],
-        [['ruta-051', 'ruta-052'], 'Valida todas las entradas y limita los intentos de `/login`.', 'en-lectura-3'],
+        [['ruta-051', 'ruta-052'], 'Comprueba qué pasa con datos vacíos, enormes o repetidos, y prueba el límite de intentos de `/login`.', 'en-lectura-3'],
         [['ruta-084', 'ruta-091', 'cloud-iam-redes'], 'Comprueba que no hay secretos en Git y revisa las dependencias con `dotnet list package --vulnerable`.', 'en-vocab'],
       ],
       entrega: 'BusTicket con cuentas, roles y una sección "Seguridad" en el README.',
