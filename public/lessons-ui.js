@@ -235,6 +235,8 @@ async function lessonPage(id) {
   let l;
   try { l = await api('/api/lesson/' + id); } catch (e) { toast(e.message); location.hash = '#/aprender'; return; }
   document.title = l.titulo + ' · Forja de código';
+  // Si la lección tiene versión visual, va primero. Con `lectura`, el texto completo queda debajo.
+  const visual = window.leccionesVisuales?.[l.id];
   const nb = (x, txt) => (x ? `<a class="btn" href="#/leccion/${x.id}">${txt} ${esc(x.titulo)}</a>` : '');
   main.innerHTML = `<article class="lesson">
     <nav class="crumbs" aria-label="Ruta"><a href="#/aprender">Aprender</a><span aria-hidden="true">/</span><span>${l.min} min de lectura</span></nav>
@@ -249,7 +251,9 @@ async function lessonPage(id) {
     ${l.id.startsWith('l-arq') ? '<a class="btn primary" href="#/arquitectura">Explorar diagramas paso a paso</a>' : ''}
     ${l.objetivos?.length ? `<aside class="goals"><h2>Al terminar sabrás</h2><ul>${l.objetivos.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></aside>` : ''}
     ${window.clasesPython?.[l.id] ? '<section class="tarjeta video" id="clase-python" aria-label="Videoclase de Python"></section>' : ''}
-    <div class="lbody">${readingSteps(lessonBody(l.cuerpo), cuenta, l.id)}</div>
+    ${visual ? '<section id="leccion-visual" aria-label="Lección visual"></section>' : ''}
+    ${visual?.lectura ? '<h2>La lección por escrito</h2>' : ''}
+    ${!visual || visual.lectura ? `<div class="lbody">${readingSteps(lessonBody(l.cuerpo), cuenta, l.id)}</div>` : ''}
     <section id="memoria" tabindex="-1" aria-label="Repaso espaciado"></section>
     <section class="repaso" aria-label="Repaso de la lección" tabindex="-1"></section>
     <details class="keybox"><summary>Para recordar · Ver resumen</summary><ul>${l.clave.map((k) => `<li>${esc(k)}</li>`).join('')}</ul></details>
@@ -265,6 +269,13 @@ async function lessonPage(id) {
   });
   if (l.grupo.startsWith('en-')) makeSpeakable($('.lbody'));
   if (window.clasesPython?.[l.id]) reproductor($('#clase-python'), window.clasesPython[l.id], 'python');
+  if (visual) {
+    window.LeccionVisual.montar($('#leccion-visual'), visual, {
+      pinta: pintaCodigo, mascota: chispa(true),
+      lee: () => marcaLocal(`${l.id}:visual`), guarda: (texto) => marcaLocal(`${l.id}:visual`, texto),
+      ejecuta: (code, ejemplos) => postJson('/api/run', { libre: true, code, ejemplos }),
+    });
+  }
   const repaso = main.querySelector('.repaso');
   window.montarRepaso(repaso, l, esc);
   $('#irRepaso').onclick = () => { repaso.focus(); repaso.scrollIntoView({block: 'start'}); };
