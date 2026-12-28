@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { estadoEn, corregir, corregirPython, llamadasDe, rutasYaml, hojaHtml, avance, dibujo } = require('../public/leccion-visual');
-const LECCIONES = { ...require('../public/visual-docker') };
+const LECCIONES = { ...require('../public/visual-docker'), ...require('../public/visual-fundamentos'), ...require('../public/visual-fundamentos-2') };
 const { ejecutar } = require('../src/ejecutores/runner');
 const retosDe = (l) => [...l.modulos.map((m) => m.reto), l.proyecto?.reto].filter(Boolean);
 const { LESSONS } = require('../src/servidor/catalogo');
@@ -178,4 +178,9 @@ test('Python: compara valores, salida y código, y explica el fallo', () => {
   const roto = corregirPython(reto, 'x', { salida: '', error: 'línea 1\nNameError: x' });
   assert.deepEqual(roto.pruebas, [false, false, false]);
   assert.match(roto.aviso, /NameError/);
+});
+
+test('la hoja de Fundamentos habla de código, no de comandos', () => {
+  assert.match(hojaHtml(LECCIONES['l-fund-variables']), /<th>Código<\/th>/);
+  assert.match(hojaHtml(LECCIONES['l-docker-5-conceptos']), /<th>Comando<\/th>/);
 });
