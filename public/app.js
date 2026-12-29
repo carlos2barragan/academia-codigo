@@ -486,7 +486,7 @@ async function challengePage(id) {
       </div>
       <div class="work">
         <div class="editor">
-          <div class="bar"><span>${esc(c.lang)}</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> para corregir</span></div>
+          <div class="bar"><span>${esc(c.lang)} · ${c.runnable ? 'se comprueba ejecutándolo' : 'se revisa con reglas, sin ejecutarlo'}</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> para corregir</span></div>
           <div class="code">
             <div class="gutter" id="gutter" aria-hidden="true"></div>
             <div class="area"><pre class="hl" aria-hidden="true"><code id="hl"></code></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Tu solución" aria-describedby="tabhelp"></textarea></div>

@@ -1,5 +1,5 @@
 // Ejecuta los ejercicios en el iPhone: Python y SQL en un hilo con Pyodide; el inglés y la terminal simulada van igual que
-// en el ordenador. Java y Git necesitan programas de verdad: aquí se corrigen con las reglas, y se dice.
+// en el ordenador. Java, C# y Git necesitan programas de verdad: aquí se corrigen con las reglas, y se dice.
 const TESTS = require('../../src/contenido/pruebas/tests');
 const { runEnglish } = require('../../src/ejecutores/runner_ingles');
 const { runTerminal } = require('../../src/ejecutores/terminal_simulada');
@@ -11,6 +11,7 @@ const TIEMPO = 15_000, TIEMPO_CARGA = 90_000;
 const SIN_PYTHON = 'No se pudo preparar Python en este iPhone. La primera vez hace falta internet para descargarlo: conéctate, espera un momento y vuelve a probar.';
 const NOTA = {
   java: 'En el iPhone no se puede ejecutar Java: este reto se corrige leyendo tu código con reglas. En el ordenador, Forja sí lo compila y lo prueba.',
+  csharp: 'En el iPhone no se puede ejecutar C#: este reto se corrige leyendo tu código con reglas. En el ordenador, Forja sí lo compila y lo prueba.',
   git: 'En el iPhone no se pueden ejecutar órdenes de Git: este reto se corrige leyendo tus órdenes con reglas. En el ordenador, Forja sí las ejecuta.',
 };
 

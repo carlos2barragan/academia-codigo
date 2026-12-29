@@ -1,5 +1,5 @@
-// Ejecuta el código del estudiante contra pruebas reales (Python, SQL, Java, Git, terminal e inglés).
-// Python, SQL y Java corren dentro de un AppContainer de Windows (lanzador_contenedor.py): es el sistema
+// Ejecuta el código del estudiante contra pruebas reales (Python, SQL, Java, C#, Git, terminal e inglés).
+// Python, SQL, Java y C# corren dentro de un AppContainer de Windows (lanzador_contenedor.py): es el sistema
 // operativo quien les niega la red y los archivos de fuera de la carpeta del ejercicio, y un Job Object
 // limita memoria y procesos. Por encima, una segunda capa: jaula_python.py y la política de Java.
 require('../servidor/config'); // carga .env antes de leer JDK_HOME
@@ -10,6 +10,7 @@ const crypto = require('node:crypto');
 const TESTS = require('../contenido/pruebas/tests');
 const { runEnglish } = require('./runner_ingles');
 const { run, envSeguro, tidy, sinRuta } = require('./runner_util');
+const { runCSharp } = require('./runner_csharp');
 const { errorPython, PY_EJEMPLOS, leerEjecucion, SQL_SETUP } = require('./comun');
 
 const JDK = process.env.JDK_HOME || path.join(os.homedir(), 'tools', 'jdk-21');
@@ -45,10 +46,10 @@ const SIN_JAULA = 'No se pudo preparar el aislamiento de Windows para ejecutar t
 
 // Ejecuta un programa del estudiante dentro del AppContainer. El lanzador corre con el Python de confianza
 // (-I: sin rutas ni variables del usuario) y corta por tiempo un poco antes que run().
-async function enContenedor(programa, args, { dir, megas, input = '', env }) {
+async function enContenedor(programa, args, { dir, megas, input = '', env, estricto = false }) {
   const py = await pythonExe();
   if (!py) return { unavailable: 'No encuentro Python 3, que Forja necesita para aislar los ejercicios. Instálalo y reinicia el servidor.' };
-  const r = await run(py, ['-I', LANZADOR, dir, String(megas), '14', '--', programa, ...args], { cwd: dir, input, env });
+  const r = await run(py, ['-I', LANZADOR, dir, String(megas), '14', ...(estricto ? ['--estricto'] : []), '--', programa, ...args], { cwd: dir, input, env });
   if (r.err?.code === FALLO_JAULA || r.stderr.includes('@@FORJA_JAULA@@')) return { unavailable: SIN_JAULA };
   if (r.err?.code === TIEMPO_AGOTADO) r.timedOut = true;
   // Un error de Windows al arrancar (0xC0000…) sin ninguna salida: el contenedor no pudo leer la instalación
@@ -219,6 +220,7 @@ async function correrPruebas(t, code, id = '') {
   const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'forja-')));
   try {
     if (t.lang === 'java') return await runJava(code, t.code, dir);
+    if (t.lang === 'csharp') return await runCSharp(code, t, dir, { enContenedor, nuevaMarca, leerResultados });
     if (t.lang === 'sql') return await runSql(code, t.code, dir);
     if (t.lang === 'git') return await runGitAparte(id, code, dir);
     return await runPython(code, t.code, dir);

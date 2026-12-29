@@ -182,10 +182,10 @@ Los retos **ejecutan el código que escribes**, así que el servidor solo escuch
 
 Si de verdad necesitas abrirlo a la red, define `HOST` (por ejemplo `HOST=0.0.0.0`) y un código `FORJA_INVITACION`, que se pedirá para crear cualquier cuenta, también la primera. Sin código, solo se puede crear la primera cuenta. Con `FORJA_HOSTS` añades los nombres por los que se entra. El servidor avisará al arrancar: cualquiera con una cuenta podrá ejecutar código en tu equipo. Los retos de Git, además, no corren dentro de la jaula de Python.
 
-El código de los retos de Python, SQL y Java se ejecuta en dos capas de aislamiento:
+El código de los retos de Python, SQL, Java y C# se ejecuta aislado:
 
-1. **Un AppContainer de Windows** (`src/ejecutores/lanzador_contenedor.py`), la misma "caja" que usan las apps de la Microsoft Store, sin ningún permiso: Windows le niega la red (internet y también `localhost`) y todos tus archivos, salvo la carpeta temporal del ejercicio. Un Job Object limita la memoria, prohíbe lanzar otros programas y lo mata todo si el tiempo se agota.
-2. **Por encima**, la jaula de Python (`jaula_python.py`) y la política de seguridad de Java, que dan mensajes claros cuando un ejercicio intenta algo prohibido.
+1. **Un AppContainer de Windows** (`src/ejecutores/lanzador_contenedor.py`), la misma "caja" que usan las apps de la Microsoft Store, sin ningún permiso: Windows le niega la red (internet y también `localhost`) y todos tus archivos, salvo la carpeta temporal del ejercicio. Cada ejecución estrena caja y la borra al acabar, así que un ejercicio no ve a otro, y corre en un escritorio aparte, sin tu pantalla ni tu portapapeles. Un Job Object limita la memoria, prohíbe lanzar otros programas y lo mata todo si el tiempo se agota.
+2. **Por encima**, la jaula de Python (`jaula_python.py`) y la política de seguridad de Java, que dan mensajes claros cuando un ejercicio intenta algo prohibido. C# no tiene esta segunda capa: a cambio, su caja es más estricta y tampoco puede leer el registro de Windows. Por eso, dentro de un reto, `TimeZoneInfo.FindSystemTimeZoneById` no funciona.
 
 Para que Python y Java puedan arrancar dentro de la caja, sus carpetas de instalación necesitan permiso de **solo lectura** para las apps encerradas (como ya tiene `C:Program Files`). El instalador lo hace solo; a mano: `npm run preparar-jaula`. Para deshacerlo: `icacls "<carpeta>" /remove *S-1-15-2-1`. Si falta el permiso o la caja no se puede crear, Forja no ejecuta el código y lo dice.
 
@@ -263,7 +263,7 @@ El contenido está en `src/contenido/ninos/mundos.js`.
 
 En los retos de HTML, la página se dibuja debajo del editor mientras escribes, a todo el ancho o como en un móvil. Va en un marco aislado: no ejecuta scripts.
 
-Los retos de WordPress, C# y los frameworks se corrigen por rúbrica: Forja no ejecuta PHP ni .NET, y cada primera lección explica cómo ejecutarlo en tu ordenador.
+Los retos de C# se compilan y ejecutan con el SDK de .NET (8 o más nuevo), dentro de la misma caja de Windows (ver «Seguridad»). `net-11` va por rúbrica porque Entity Framework no viene con el SDK, y sin el SDK todos van por rúbrica. Los de WordPress y los frameworks se corrigen siempre por rúbrica: Forja no ejecuta PHP ni esos frameworks, y cada primera lección explica cómo ejecutarlo en tu ordenador.
 
 ## Cómo se aprende cada reto
 

@@ -66,7 +66,7 @@ Si sale un número que empieza por 10, está listo. Para escribir código tienes
 - **Visual Studio Community**. Es un programa grande solo para desarrollo, muy usado en empresas con .NET. Al instalarlo, marca "Desarrollo de ASP.NET y web". Ojo: no es lo mismo que Visual Studio Code.
 
 ## Cómo ejecutar los retos de esta ruta
-**Forja no ejecuta C#.** Lee tu código y comprueba que tenga las piezas que pide el reto. Para verlo funcionar de verdad, usa tu PC:
+**Forja compila y ejecuta tus retos de C#** si tienes instalado el SDK de .NET. Hazlo también a mano en tu PC, que es como se trabaja:
 
 ~~~
 dotnet new console -n Practica -f net10.0

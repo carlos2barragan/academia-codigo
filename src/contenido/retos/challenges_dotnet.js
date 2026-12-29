@@ -1,5 +1,5 @@
 // C# y .NET: el lenguaje, los objetos y LINQ, APIs con ASP.NET Core, Entity Framework Core y pruebas con xUnit.
-// Forja no ejecuta C#: estos retos se corrigen por rúbrica. Las soluciones están compiladas y probadas con .NET 10 (LTS).
+// Se compilan y ejecutan con el SDK de .NET (runner_csharp.js), salvo net-11, que necesita Entity Framework Core y va por rúbrica.
 // Cada reto trae su "Aprende cómo" (c.aprende): la idea y un ejemplo parecido resuelto.
 
 const track = {
