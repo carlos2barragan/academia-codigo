@@ -849,7 +849,7 @@ async function route() {
     else if (h === 'ingles' || h.startsWith('ingles/')) {
       nav('ingles');
       document.title = 'Inglés · Forja de código';
-      window.mostrarIngles(main, h.split('/')[1]);
+      window.mostrarIngles(main, h.split('/')[1], state.tracks);
     }
     else if (h === 'arquitectura' || h.startsWith('arquitectura/')) {
       nav('arquitectura');
