@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { estadoEn, corregir, corregirPython, llamadasDe, rutasYaml, hojaHtml, avance, dibujo } = require('../public/leccion-visual');
 const LECCIONES = { ...require('../public/visual-docker'), ...require('../public/visual-fundamentos'), ...require('../public/visual-fundamentos-2'),
-  ...require('../public/visual-lista') };
+  ...require('../public/visual-lista'), ...require('../public/visual-sql') };
 const { ejecutar } = require('../src/ejecutores/runner');
 const retosDe = (l) => [...l.modulos.map((m) => m.reto), l.proyecto?.reto].filter(Boolean);
 const { LESSONS } = require('../src/servidor/catalogo');

@@ -38,4 +38,33 @@ r = consulta()
 check("devuelve solo Ana y Pedro", lambda: sorted(f[0] for f in r) == ["Ana", "Pedro"])
 check("una sola columna", lambda: len(r) > 0 and all(len(f) == 1 for f in r))
 `),
+  'sql-7': sql(`
+_db.executescript("CREATE TABLE clientes(id INTEGER PRIMARY KEY, nombre TEXT, email TEXT, ciudad TEXT);")
+_db.executemany("INSERT INTO clientes(nombre, email, ciudad) VALUES (?, ?, ?)", [("n%d" % i, "c%d@correo.com" % i, "Cali") for i in range(20000)])
+_db.commit()
+script()
+def _rechaza():
+    try:
+        _db.execute("INSERT INTO clientes(nombre, email, ciudad) VALUES ('Otra', 'c5@correo.com', 'Cali')")
+    except sqlite3.IntegrityError:
+        return True
+    return False
+_plan = " ".join(f[3] for f in _db.execute("EXPLAIN QUERY PLAN SELECT nombre FROM clientes WHERE email = 'c5@correo.com'"))
+check("la consulta va directa (SEARCH con tu índice)", lambda: "SEARCH" in _plan and "INDEX" in _plan)
+check("la tabla conserva sus 20000 clientes", lambda: _db.execute("SELECT COUNT(*) FROM clientes").fetchone()[0] == 20000)
+check("basta con un índice", lambda: _db.execute("SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND tbl_name = 'clientes'").fetchone()[0] == 1)
+check("rechaza un email repetido", _rechaza)
+`),
+  'sql-8': sql(`
+_db.executescript("CREATE TABLE pedidos(id INTEGER PRIMARY KEY, cliente TEXT, fecha TEXT, total REAL); CREATE INDEX idx_pedidos_fecha ON pedidos(fecha);")
+_db.executemany("INSERT INTO pedidos(cliente, fecha, total) VALUES (?, ?, ?)", [("c%d" % (i % 90), "2025-%02d-%02d %02d:30" % (1 + i % 12, 1 + i % 31 if i % 12 in (0, 2, 4, 6, 7, 9, 11) else 1 + i % 28, i % 24), i % 97) for i in range(12000)])
+_db.commit()
+_bien = sorted(_db.execute("SELECT id, total FROM pedidos WHERE strftime('%Y-%m', fecha) = '2025-03'").fetchall())
+r = consulta()
+_plan = " ".join(f[3] for f in _db.execute("EXPLAIN QUERY PLAN\\n" + _sql))
+check("devuelve id y total de los pedidos de marzo", lambda: len(r) > 0 and all(len(f) == 2 for f in r) and set(r) <= set(_bien))
+check("no falta ninguno, tampoco los del día 31", lambda: sorted(r) == _bien)
+check("usa el índice de fecha (SEARCH, no SCAN)", lambda: "SEARCH" in _plan and "SCAN" not in _plan)
+check("no crea índices nuevos", lambda: _db.execute("SELECT COUNT(*) FROM sqlite_master WHERE type = 'index'").fetchone()[0] == 1)
+`),
 };

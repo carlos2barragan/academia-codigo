@@ -57,6 +57,8 @@ SELECT nombre FROM cadena WHERE nivel > 0 ORDER BY nivel;
 Tres partes: el **caso base**, `UNION ALL` y el **paso recursivo**, que se repite hasta no devolver filas nuevas. Cuidado con ciclos (A es jefe de B y B de A): un contador de nivel y un tope los detecta.
 
 ## Índices: cómo piensa la base de datos
+Si es tu primera vez con ellos, empieza por [Índices: encontrar sin leer toda la tabla](#/leccion/l-sql-indices).
+
 Sin índice, buscar una fila obliga a leer **toda la tabla** (*full scan*). Un índice B-tree es como el índice de un libro: ordenado, permite saltar al punto.
 
 Reglas para un **índice compuesto** `(a, b, c)`:
