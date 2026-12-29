@@ -162,14 +162,15 @@ async function partida(res, usuario, cuerpo, mapa = ninos) {
   return send(res, 200, { estrellas, ...mapa.vista(db) });
 }
 
-function studentView(db, challenge, exam) {
-  const view = progreso.challengeView(db, challenge);
-  if (!exam) return view;
+// En examen y de memoria se empieza en blanco: sin tu código, sin pistas y sin solución.
+function studentView(db, challenge, exam, memoria = false) {
+  const view = { ...progreso.challengeView(db, challenge), memoria };
+  if (!exam && !memoria) return view;
   return { ...view, solution:null, solutionUnlocked:false, checks:[], hints:[], guia:null,
     last:null, voz:null, code:challenge.starter, lesson:null };
 }
 
-async function corregir(res, usuario, { id, code, explorar, examen }) {
+async function corregir(res, usuario, { id, code, explorar, examen, memoria }) {
   const c = CHALLENGES.find((x) => x.id === id);
   if (!c || typeof code !== 'string') return send(res, 400, { error: 'Datos inválidos' });
   if (code.length > MAX_CODIGO) return send(res, 413, { error: `Tu código es demasiado largo (el máximo son ${MAX_CODIGO} caracteres).` });
@@ -182,23 +183,31 @@ async function corregir(res, usuario, { id, code, explorar, examen }) {
   if (exam) result = {score:result.score, source:result.source, empty:result.empty};
   // Se vuelve a leer después de corregir: mientras corregía pudo guardarse otra cosa (otra pestaña, una lección).
   const db = readDb(usuario);
+  const superado = result.score >= PASS;
+  const deMemoria = memoria === true && !exam && db.attempts[c.id]?.best >= PASS;
   // Sin un intento real no se guarda nada: "Empezar de nuevo" y corregir no borra tu último código ni tu nota.
   // An unsuccessful placement attempt grants neither progress nor solution access.
-  if (result.empty || (placement && !(result.score >= PASS))) {
-    return send(res, 200, { result, challenge: studentView(db, c, exam), state: { ...progreso.stateView(db), usuario } });
+  if (result.empty || (placement && !superado)) {
+    return send(res, 200, { result, challenge: studentView(db, c, exam, deMemoria), state: { ...progreso.stateView(db), usuario } });
   }
   const a = db.attempts[c.id] || { best: 0, count: 0, unlocked: false };
   a.count += 1;
   a.best = Math.max(a.best, result.score);
-  a.code = code;
-  a.last = { ...result, at: new Date().toISOString() };
+  const ultimo = { ...result, at: new Date().toISOString() };
+  if (superado) a.superado ||= progreso.dayKey();
+  if (deMemoria) {
+    a.memoriaDia = progreso.dayKey();
+    if (superado) a.memoria = a.memoriaDia;
+  }
+  // Un intento fallido de memoria no pisa el código con el que lo superaste.
+  if (!deMemoria || superado) { a.code = code; a.last = ultimo; }
   if (result.score >= 3) a.unlocked = true; // un intento real desbloquea la solución
   db.attempts[c.id] = a;
   progreso.part2State(db); // antes de guardar: si este reto abre la Parte 2, queda anotado
   progreso.ensureDaily(db);
-  progreso.markActivity(db, result.score >= PASS ? c.id : null); // cualquier intento real cuenta para la racha
+  progreso.markActivity(db, superado ? c.id : null); // cualquier intento real cuenta para la racha
   writeDb(usuario, db);
-  return send(res, 200, { result: a.last, challenge: studentView(db, c, exam), state: { ...progreso.stateView(db), usuario } });
+  return send(res, 200, { result: ultimo, challenge: studentView(db, c, exam, deMemoria && !superado), state: { ...progreso.stateView(db), usuario } });
 }
 
 // ── Entrevistas técnicas ──
@@ -420,7 +429,8 @@ async function manejar(req, res) {
       if (!c) return send(res, 404, { error: 'Reto no encontrado' });
       const db = readDb(usuario);
       if (url.searchParams.get('explorar') !== '1' && progreso.statusOf(db, c) === 'locked') return send(res, 403, { error: progreso.lockReason(db, c) === 'part' ? 'La Parte 2 (Senior) se abre al superar todos los retos de la Parte 1.' : 'Completa el reto anterior para abrir este.' });
-      return send(res, 200, studentView(db, c, url.searchParams.get('examen') === '1'));
+      return send(res, 200, studentView(db, c, url.searchParams.get('examen') === '1',
+        url.searchParams.get('memoria') === '1' && db.attempts[c.id]?.best >= PASS));
     }
 
     const rec = url.pathname.match(/^\/api\/recorrido\/([\w-]+)$/);

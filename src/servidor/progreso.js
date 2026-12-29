@@ -110,6 +110,18 @@ function misionIngles(db, hoy) {
   return repaso ? { tipo: 'reto', id: repaso.id, repaso: true } : null;
 }
 
+// Reescribir de memoria: el último reto de código superado antes de hoy que aún no has vuelto a escribir sin mirar.
+// Intentarlo cierra el paso de hoy; si no salió, vuelve al día siguiente.
+const superadoEl = (a) => a.superado || (a.last?.at ? dayKey(new Date(a.last.at)) : '');
+function deMemoria(db, hoy = dayKey()) {
+  const intentados = CODE_CHALLENGES.map((c) => [c, db.attempts[c.id]]).filter(([, a]) => a?.best >= PASS);
+  const deHoy = intentados.find(([, a]) => a.memoriaDia === hoy);
+  if (deHoy) return { id: deHoy[0].id, titulo: deHoy[0].title, hecho: true };
+  const [sig] = intentados.filter(([, a]) => !a.memoria && superadoEl(a) && superadoEl(a) < hoy)
+    .sort(([, a], [, b]) => superadoEl(b).localeCompare(superadoEl(a)));
+  return sig ? { id: sig[0].id, titulo: sig[0].title, hecho: false } : null;
+}
+
 // Devuelve true si ha creado las misiones de hoy (hay que guardar).
 function ensureDaily(db) {
   const hoy = dayKey();
@@ -145,7 +157,7 @@ function dailyView(db) {
     const t = c && TRACKS.find((y) => y.id === c.track);
     return c && { tipo: 'reto', id: c.id, titulo: c.title, ruta: t.name, track: t.id, color: t.color, repaso: Boolean(x.repaso), done };
   }).filter(Boolean);
-  return { racha, hoyHecho: Boolean(days[dayKey()]), semana, misiones };
+  return { racha, hoyHecho: Boolean(days[dayKey()]), semana, misiones, memoria: deMemoria(db) };
 }
 
 // ── Lo que ve el navegador ────────────────────────────────
@@ -235,6 +247,6 @@ function challengeView(db, c) {
 }
 
 module.exports = {
-  part2State, statusOf, lockReason, totalXp, rankOf, lessonById, lessonRead, seeded, pickDaily, ensureDaily,
+  part2State, statusOf, lockReason, totalXp, rankOf, lessonById, lessonRead, seeded, pickDaily, ensureDaily, deMemoria, dayKey,
   markActivity, dailyView, stateView, lessonsView, lessonView, challengeView, recorridoView,
 };

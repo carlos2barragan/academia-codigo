@@ -434,7 +434,8 @@ function ejecucionBlock(r) {
   return `<div class="runlog"><h3>Ejecutado (no cuenta como intento)</h3>${llamadas}${salida}${!llamadas && !salida ? '<p>No imprimió nada. Añade un <code>print(...)</code> al final para ver un resultado.</p>' : ''}</div>`;
 }
 
-async function challengePage(id) {
+async function challengePage(ruta) {
+  const [id, modo] = ruta.split('/');
   nav('home');
   const personal = window.ForjaEspacio.current();
   const exam = personal.mode === 'examen';
@@ -443,8 +444,10 @@ async function challengePage(id) {
   let helped = personal.read(helpKey,false);
   const markHelp = () => { helped = true; personal.write(helpKey,true); };
   let c;
-  try { c = await api(`/api/challenge/${encodeURIComponent(id)}?explorar=1&examen=${exam ? 1 : 0}`); } catch (e) { toast(e.message); location.hash = '#/practicar'; return; }
+  try { c = await api(`/api/challenge/${encodeURIComponent(id)}?explorar=1&examen=${exam ? 1 : 0}&memoria=${!exam && modo === 'memoria' ? 1 : 0}`); } catch (e) { toast(e.message); location.hash = '#/practicar'; return; }
   if (window.ForjaEspacio.current() !== personal) return;
+  const memoria = c.memoria === true;
+  const ciego = exam || memoria; // sin guía, pistas ni solución a la vista
   // La primera vez se entra por el recorrido: antes de escribir hay que haberlo visto funcionar.
   if (c.recorrido && !exam && c.status !== 'locked' && !c.attempts && !yaVisto(c.id)) { location.replace(`#/aprende/${c.id}`); return; }
   const t = track(c.track);
@@ -457,7 +460,7 @@ async function challengePage(id) {
 
   main.innerHTML = `
     <nav class="crumbs" aria-label="Ruta"><a href="#/">Inicio</a><span aria-hidden="true">/</span><span>${esc(t.name)}</span><span aria-hidden="true">/</span><span>${lvl(t, c.level)}</span></nav>
-    ${c.recorrido ? rutaHtml('mision', c.id) : ''}
+    ${c.recorrido && !memoria ? rutaHtml('mision', c.id) : ''}
     <div class="challenge" style="--c:${t.color}">
       <div class="brief">
         <p class="sitio">${sitio}${c.best ? ` · <span id="best">Mejor nota: ${esc(c.best)}/10</span>` : ' <span id="best"></span>'}</p>
@@ -466,10 +469,11 @@ async function challengePage(id) {
     : `<div class="prose mision">${prose(c.brief)}</div>`}
         <div id="voz"></div>
         ${c.checks?.length ? `<ul class="lista-ok" aria-label="Tu código ya tiene">${c.checks.map((k) => `<li><span class="marca" aria-hidden="true"></span>${esc(k.label)}<span class="sr"></span></li>`).join('')}</ul>` : ''}
+        ${memoria ? `<p class="nota"><b>De memoria.</b> Ya lo superaste: escríbelo otra vez sin mirar. Si te atascas 15 minutos, <a href="#/reto/${c.id}">mira tu código</a> y mañana lo repites.</p>` : ''}
         ${c.status === 'locked' ? '<p class="nota">Prueba de nivel · Para acreditar el reto debes obtener ' + state.pass + '/10. Puedes explorar sin cambiar tu progreso.</p>' : ''}
-        ${exam ? '' : guiaHtml(c)}
-        ${exam ? '' : '<div class="fp-actions"><a id="fp-ask" class="btn" href="#/profesor">Consultar al profesor</a><a href="#/laboratorio">Depurar</a><a href="#/tecnico">Leer el error en inglés</a></div>'}
-        <section class="tutor-local" aria-label="Tutor Cajos">
+        ${ciego ? '' : guiaHtml(c)}
+        ${ciego ? '' : '<div class="fp-actions"><a id="fp-ask" class="btn" href="#/profesor">Consultar al profesor</a><a href="#/laboratorio">Depurar</a><a href="#/tecnico">Leer el error en inglés</a></div>'}
+        <section class="tutor-local" aria-label="Tutor Cajos"${memoria ? ' hidden' : ''}>
           <h2>Tu siguiente paso</h2>
           <p></p>
           <label>Quiero
@@ -529,7 +533,7 @@ async function challengePage(id) {
     if (e.target.closest('.tutor-local a, details:not(:has(.mision)) summary')) markHelp();
   });
   // Lo escrito sin enviar se guarda en este navegador: ir a la lección y volver no lo borra.
-  const claveBorrador = `forja:${state.usuario}:${c.id}` + (exam ? ':examen' : '');
+  const claveBorrador = `forja:${state.usuario}:${c.id}` + (exam ? ':examen' : memoria ? ':memoria' : '');
   const borrador = {
     leer() { try { return localStorage.getItem(claveBorrador); } catch { return null; } },
     guardar(texto) { try { localStorage.setItem(claveBorrador, texto); } catch { /* sin almacenamiento */ } },
@@ -610,6 +614,7 @@ async function challengePage(id) {
 
   // La solución es un botón pequeño: no ocupa sitio hasta que la pides.
   function renderSolution(ch, fresh) {
+    if (ch.memoria) { $('#sol').textContent = ''; return; }
     if (exam || (personal.mode === 'entrenamiento' && ch.status !== 'done')) {
       $('#sol').textContent = exam ? 'Examen sin pistas ni soluciones.' : 'Practica con el profesor antes de comparar una solución.';
       return;
@@ -621,7 +626,7 @@ async function challengePage(id) {
   }
   function renderNext(ch) {
     const btn = $('#nextBtn');
-    btn.hidden = !(ch.best >= state.pass && ch.next);
+    btn.hidden = memoria || !(ch.best >= state.pass && ch.next);
     if (ch.next) btn.href = ch.recorridoSiguiente ? `#/aprende/${ch.next}` : `#/reto/${ch.next}`;
     $('#best').textContent = ch.best ? `Mejor nota: ${ch.best}/10` : '';
   }
@@ -646,7 +651,8 @@ async function challengePage(id) {
     const col = r.score >= pass ? 'var(--azul)' : r.score >= 4 ? 'var(--racha)' : 'var(--rojo)';
     const verdict = r.score >= 9 ? '¡Como un profesional!' : r.score >= pass ? '¡Reto superado!' : r.score >= 4 ? 'Casi, sigue puliendo' : 'Todavía no';
     const fallan = r.tests ? r.tests.filter((x) => !x.ok).length : 0;
-    const sub = r.score >= pass ? 'Se abrió el siguiente reto. Compara con la solución y busca qué harías distinto.'
+    const sub = r.score >= pass && memoria ? 'Lo escribiste sin mirar: ya es tuyo.'
+      : r.score >= pass ? 'Se abrió el siguiente reto. Compara con la solución y busca qué harías distinto.'
       : r.runError ? 'Tu código no llegó a ejecutarse. Casi siempre es un paréntesis, una comilla o la sangría.'
         : fallan ? `Fallan ${fallan} pruebas. Arregla solo la primera ✗ y vuelve a corregir.` : `Con ${pass} o más superas el reto. Arregla una cosa de "Qué mejorar" y vuelve a corregir.`;
     const list = (arr, empty) => (arr && arr.length ? `<ul>${arr.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p class="none">${empty}</p>`);
@@ -658,6 +664,7 @@ async function challengePage(id) {
         </div>
         <div class="verdict"><h3>${verdict}</h3><p>${sub}</p></div>
       </div>
+      ${memoria ? `<p><a class="btn${r.score >= pass ? ' primary' : ''}" href="#/dia">Seguir con lo de hoy</a></p>` : ''}
       ${testsBlock(r)}
       <details class="pliegue"${r.score >= pass ? '' : ' open'}><summary>Qué mejorar y qué aprender</summary>
         <div class="feedback">
@@ -697,13 +704,13 @@ async function challengePage(id) {
     try {
       const rachaAntes = state.hoy.racha;
       const code = ta.value;
-      const { result, challenge, state: st } = await postJson('/api/submit', { id: c.id, code, explorar:true, examen:exam });
+      const { result, challenge, state: st } = await postJson('/api/submit', { id: c.id, code, explorar:true, examen:exam, memoria });
       if (!result.empty && Number.isFinite(result.score)) {
         const ok = result.score >= st.pass;
-        evidence(code,ok,result.runError || (ok ? '' : 'Resultado incorrecto'),'challenge',result.score);
+        evidence(code,ok,result.runError || (ok ? '' : 'Resultado incorrecto'),memoria ? 'memoria' : 'challenge',result.score);
         if (ok) personal.write(helpKey,false);
       }
-      if (!exam && challenge.code === code && ta.value === code) borrador.borrar();
+      if (!exam && (memoria ? result.score >= st.pass : challenge.code === code) && ta.value === code) borrador.borrar();
       // Corregir tarda: si mientras tanto te fuiste a otra página, el resultado no se pinta en ella.
       if (!ta.isConnected) {
         refresh().catch(() => {});
@@ -711,7 +718,8 @@ async function challengePage(id) {
         return;
       }
       const wasUnlocked = c.solutionUnlocked;
-      c = { ...c, ...challenge };
+      // De memoria no hay lista de comprobaciones en pantalla: al aprobar tampoco se añade.
+      c = { ...c, ...challenge, ...(memoria ? { checks: c.checks } : {}) };
       renderResult(result, true);
       renderSolution(challenge, !wasUnlocked && challenge.solutionUnlocked);
       renderNext(challenge);

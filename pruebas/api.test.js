@@ -266,6 +266,29 @@ test('arrancar hace la copia del día sin sesiones', async () => {
   }
 });
 
+test('de memoria: empieza en blanco, no pisa tu código y solo vale con un reto superado', async () => {
+  await conServidor({}, async ({ base }) => {
+    const cookie = cookieDe(await registrar(base, 'memo'));
+    const reto = require('../src/servidor/catalogo').CHALLENGES.find((x) => x.id === 'pr-2');
+    const ver = (q) => fetch(`${base}/api/challenge/pr-2?explorar=1&${q}`, { headers: { cookie } }).then((r) => r.json());
+    const enviar = (code, memoria) => post(base, '/api/submit', { id: 'pr-2', code, explorar: true, memoria }, cookie).then((r) => r.json());
+    assert.equal((await ver('memoria=1')).memoria, false, 'sin superarlo se abre normal');
+    assert.equal((await enviar(reto.solution, false)).challenge.status, 'done');
+    const vista = await ver('memoria=1');
+    assert.equal(vista.memoria, true);
+    assert.equal(vista.code, reto.starter);
+    assert.equal(vista.solution, null);
+    assert.deepEqual([vista.hints, vista.checks, vista.last], [[], [], null]);
+    const mal = await enviar('# Un intento de memoria que no llega', true);
+    assert.ok(mal.result.score < 7);
+    assert.equal(mal.challenge.solution, null, 'fallar no enseña la solución');
+    assert.equal((await ver('')).code, reto.solution, 'tu código bueno sigue guardado');
+    assert.equal((await ver('')).best, vista.best);
+    const bien = await enviar(reto.solution, true);
+    assert.equal(bien.challenge.solution, reto.solution, 'al lograrlo vuelve la vista normal');
+  });
+});
+
 test('an independent assessment preserves grading, failed attempts cannot claim mastery', async () => {
   await conServidor({}, async ({ base }) => {
     const cookie = cookieDe(await registrar(base,'demuestra'));
