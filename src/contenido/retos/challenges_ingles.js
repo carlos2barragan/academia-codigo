@@ -71,7 +71,7 @@ function D(id, track, level, title, lesson, intro, items, opts = {}) {
     brief: `${intro}\n\n${comoResponder}\n- Para superar el reto deben salir bien todas las líneas.\n- Si una línea falla, la prueba te dice cuál.`,
     starter: `# Escribe tu respuesta después de =>\n${rows.map((r) => `${r.n}) ${enunciado(r)}  =>`).join('\n')}\n`,
     solution: `${rows.map((r) => `${r.n}) ${opts.dictado ? `Frase ${r.n}` : r.q}  => ${show(r)}`).join('\n')}\n`,
-    checks: [[/=>\s*\S/, 'Escribes tus respuestas', 'Escribe tu respuesta en cada línea.']],
+    checks: [[/=>[ \t]*\S/, 'Escribes tus respuestas', 'Escribe tu respuesta en cada línea.']],
     hints: [opts.tip || 'Lee primero la lección enlazada: sus ejemplos contienen el patrón que se pide.', opts.dictado ? 'Las palabras pequeñas (a, the, to, of, is) casi no se oyen: si falta una, deduce cuál pide la gramática.' : 'Si una línea falla, revisa el tiempo verbal, el orden de las palabras y la forma exacta del verbo.'],
     learn: opts.learn || ['Repasa la lección enlazada', 'Anota en un cuaderno los errores y vuelve a escribirlos bien', 'Di cada frase en voz alta'],
     search: SEARCH[track],

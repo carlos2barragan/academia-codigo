@@ -28,3 +28,11 @@ test('cambiar una respuesta no toca las demás, y no se cuela otra línea ni otr
   assert.match(t, /^# nota\n/);
   assert.equal(leerHoja(ponerRespuesta(t, 2, ''))[1].a, '');
 });
+
+test('la lista no se marca con la hoja vacía y sí con una respuesta', () => {
+  for (const c of challenges) {
+    const [regla] = c.checks[0];
+    assert.equal(regla.test(c.starter), false, c.id);
+    assert.equal(regla.test(ponerRespuesta(c.starter, 1, 'x')), true, c.id);
+  }
+});

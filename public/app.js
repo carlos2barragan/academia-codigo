@@ -371,19 +371,20 @@ function guiaHtml(c) {
 function renderVoz(c) {
   const box = $('#voz');
   if (!box || !c.voz) return;
+  if (esDictado(c) && !c.solutionUnlocked) { box.innerHTML = ''; return; } // se oye desde cada casilla de la hoja
   const filas = c.voz.map((v) => `<li data-n="${v.n}">
       <span class="voz-n">${v.n}</span>
-      <span class="voz-txt">${esDictado(c) && !c.solutionUnlocked ? `Frase ${v.n}` : esc(v.texto)}</span>
+      <span class="voz-txt">${esc(v.texto)}</span>
       <span class="voz-btns">
         <button class="btn mini" type="button" data-oir="1">Oír</button>
         <button class="btn mini" type="button" data-oir="0.6">Lento</button>
-        ${esDictado(c) && !c.solutionUnlocked ? '' : '<button class="btn mini" type="button" data-decir>Decirlo</button>'}
+        <button class="btn mini" type="button" data-decir>Decirlo</button>
       </span>
       <span class="voz-res" aria-live="polite"></span>
     </li>`).join('');
   box.innerHTML = `<div class="panel voz">
     <h2>Escucha y habla</h2>
-    <p>${esDictado(c) && !c.solutionUnlocked ? 'Pulsa <b>Oír</b> y escribe la frase en el editor. Usa <b>Lento</b> si va rápido. Cuando envíes tu intento podrás repetirlas en voz alta.' : esDictado(c) ? 'Ya ves cada frase. Compárala con lo que escribiste, óyela otra vez y repítela con <b>Decirlo</b>.' :'Oye cada frase correcta y repítela con <b>Decirlo</b>: el navegador te escucha y marca las palabras que no entendió.'}</p>
+    <p>${esDictado(c) ? 'Ya ves cada frase. Compárala con lo que escribiste, óyela otra vez y repítela con <b>Decirlo</b>.' :'Oye cada frase correcta y repítela con <b>Decirlo</b>: el navegador te escucha y marca las palabras que no entendió.'}</p>
     ${c.voz.length ? `<ol class="voz-list">${filas}</ol>` : ''}
     ${c.vozBloqueada ? '<p class="voz-lock">Cuando envíes tu primer intento, aquí podrás oír y repetir cada frase correcta.</p>' : ''}
     <small>Decirlo funciona en Chrome y Edge; el audio lo procesa el servicio de voz del navegador.</small>
@@ -596,7 +597,7 @@ async function challengePage(ruta) {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); }
   });
   ta.addEventListener('blur', () => { escaped = false; });
-  const hoja = ingles ? window.ForjaHojaIngles($('.editor'), ta, { esc, inicio: c.starter, enviar: () => submit() }) : null;
+  const hoja = ingles ? window.ForjaHojaIngles($('.editor'), ta, { esc, inicio: c.starter, enviar: () => submit(), oir: c.dictado ? (n, ritmo) => speak(c.voz.find((v) => v.n === n).texto, ritmo) : null }) : null;
   if (!hoja) tecladoMovil(ta, c.lang);
   if (c.lang === 'html') vistaPrevia($('#vista-previa'), ta);
   document.documentElement.style.setProperty('--top-h', `${$('.top')?.offsetHeight || 84}px`);

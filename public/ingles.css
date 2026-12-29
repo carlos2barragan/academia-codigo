@@ -11,6 +11,7 @@
 .hoja-en label::before { content: counter(hoja) ". "; color: #9fb2d0; }
 .hoja-en input { width: 100%; min-height: 46px; padding: .5rem .8rem; font: inherit; font-size: 1.08rem; color: #fff; background: #16233c; border: 1px solid #5f7ba6; border-radius: 10px; }
 .hoja-en input:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 1px; }
+.hoja-oir { display: flex; gap: .5rem; }
 .hoja-en small:empty { display: none; }
 .hoja-en .bien input { border-color: #58d6a5; }
 .hoja-en .bien small { color: #58d6a5; }
