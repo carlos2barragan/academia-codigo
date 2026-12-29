@@ -4,18 +4,23 @@
 #    archivos y claves del registro que no den permiso expreso a las apps encerradas.
 #  - Solo la carpeta del ejercicio recibe permiso (para este contenedor); las instalaciones de Python y del JDK,
 #    solo lectura para "ALL APPLICATION PACKAGES" (lo prepara scripts/preparar-jaula.js).
+#  - Cada ejecución estrena contenedor y lo borra al acabar: un ejercicio no ve la carpeta ni el proceso de otro.
+#  - Escritorio aparte, sin pantalla: no ve el portapapeles, las ventanas ni el teclado de quien usa el equipo.
+#  - Con --estricto (C#), el contenedor tampoco recibe lo que Windows abre a todas las apps, como el registro del usuario.
 #  - Un Job Object: memoria máxima, un solo proceso (no puede lanzar otros) y, si el lanzador muere, el hijo muere.
 # Si algo falla al preparar todo esto, el programa NO se ejecuta (sale con código 97 y lo explica en stderr).
 #
-# Uso: python -I lanzador_contenedor.py <carpeta> <MB> <segundos> -- <programa> [argumentos...]
+# Uso: python -I lanzador_contenedor.py <carpeta> <MB> <segundos> [--estricto] -- <programa> [argumentos...]
 # La entrada, la salida y los errores del hijo son los del lanzador. Sale con el código de salida del hijo.
 import ctypes
 import os
+import secrets
 import subprocess
 import sys
+import time
 from ctypes import wintypes as w
 
-NOMBRE = 'Forja.Ejercicios'
+NOMBRE = f'Forja.Ejercicio.{secrets.token_hex(8)}'
 FALLO_JAULA = 97
 TIEMPO_AGOTADO = 124
 
@@ -29,12 +34,17 @@ def fallar(que):
 k32 = ctypes.WinDLL('kernel32', use_last_error=True)
 adv = ctypes.WinDLL('advapi32', use_last_error=True)
 env = ctypes.WinDLL('userenv', use_last_error=True)
+u32 = ctypes.WinDLL('user32', use_last_error=True)
 H = w.HANDLE
 
 
 class SECURITY_CAPABILITIES(ctypes.Structure):
     _fields_ = [('AppContainerSid', ctypes.c_void_p), ('Capabilities', ctypes.c_void_p),
                 ('CapabilityCount', w.DWORD), ('Reserved', w.DWORD)]
+
+
+class SECURITY_ATTRIBUTES(ctypes.Structure):
+    _fields_ = [('nLength', w.DWORD), ('lpSecurityDescriptor', ctypes.c_void_p), ('bInheritHandle', w.BOOL)]
 
 
 class STARTUPINFOW(ctypes.Structure):
@@ -65,8 +75,8 @@ class EXT(ctypes.Structure):
 
 env.CreateAppContainerProfile.restype = ctypes.c_long
 env.CreateAppContainerProfile.argtypes = [w.LPCWSTR, w.LPCWSTR, w.LPCWSTR, ctypes.c_void_p, w.DWORD, ctypes.POINTER(ctypes.c_void_p)]
-env.DeriveAppContainerSidFromAppContainerName.restype = ctypes.c_long
-env.DeriveAppContainerSidFromAppContainerName.argtypes = [w.LPCWSTR, ctypes.POINTER(ctypes.c_void_p)]
+env.DeleteAppContainerProfile.restype = ctypes.c_long
+env.DeleteAppContainerProfile.argtypes = [w.LPCWSTR]
 adv.ConvertSidToStringSidW.argtypes = [ctypes.c_void_p, ctypes.POINTER(w.LPWSTR)]
 k32.InitializeProcThreadAttributeList.argtypes = [ctypes.c_void_p, w.DWORD, w.DWORD, ctypes.POINTER(ctypes.c_size_t)]
 k32.UpdateProcThreadAttribute.argtypes = [ctypes.c_void_p, w.DWORD, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_void_p]
@@ -83,19 +93,53 @@ k32.GetExitCodeProcess.argtypes = [H, ctypes.POINTER(w.DWORD)]
 k32.GetStdHandle.restype = H
 k32.GetStdHandle.argtypes = [w.DWORD]
 k32.SetHandleInformation.argtypes = [H, w.DWORD, w.DWORD]
+adv.ConvertStringSecurityDescriptorToSecurityDescriptorW.argtypes = [w.LPCWSTR, w.DWORD, ctypes.POINTER(ctypes.c_void_p), ctypes.c_void_p]
+u32.CreateWindowStationW.restype = H
+u32.CreateWindowStationW.argtypes = [w.LPCWSTR, w.DWORD, w.DWORD, ctypes.POINTER(SECURITY_ATTRIBUTES)]
+u32.SetProcessWindowStation.argtypes = [H]
+u32.CreateDesktopW.restype = H
+u32.CreateDesktopW.argtypes = [w.LPCWSTR, w.LPCWSTR, ctypes.c_void_p, w.DWORD, w.DWORD, ctypes.POINTER(SECURITY_ATTRIBUTES)]
+u32.GetUserObjectInformationW.argtypes = [H, ctypes.c_int, ctypes.c_void_p, w.DWORD, ctypes.POINTER(w.DWORD)]
 
 
 def sid_del_contenedor():
+    # Si varios ejercicios arrancan juntos, Windows puede negarse a crear dos perfiles a la vez (0x80070020): se reintenta.
     sid = ctypes.c_void_p()
-    hr = env.CreateAppContainerProfile(NOMBRE, NOMBRE, 'Ejercicios de Forja, sin red ni archivos', None, 0, ctypes.byref(sid))
-    if hr == ctypes.c_long(0x800700B7).value:  # ya existe: se deriva su SID del nombre
-        hr = env.DeriveAppContainerSidFromAppContainerName(NOMBRE, ctypes.byref(sid))
-    if hr != 0 or not sid:
+    for intento in range(8):
+        hr = env.CreateAppContainerProfile(NOMBRE, NOMBRE, 'Ejercicio de Forja, sin red ni archivos', None, 0, ctypes.byref(sid))
+        if hr == 0 and sid:
+            break
+        time.sleep(0.05 * (intento + 1))
+    else:
         fallar(f'perfil del contenedor, 0x{hr & 0xFFFFFFFF:08X}')
     texto = w.LPWSTR()
     if not adv.ConvertSidToStringSidW(sid, ctypes.byref(texto)):
         fallar('SID del contenedor')
     return sid, texto.value
+
+
+def borrar_perfil():
+    for intento in range(8):
+        if env.DeleteAppContainerProfile(NOMBRE) == 0:
+            return
+        time.sleep(0.05 * (intento + 1))
+
+
+def borrar_abandonados():
+    # Si Forja corta un ejercicio a la fuerza (escribe demasiado), este programa muere sin borrar su contenedor.
+    # Lo borra el siguiente. Dos minutos es mucho más de lo que dura cualquier ejercicio.
+    # La carpeta se le pide a Windows: el entorno que llega aquí es el del alumno y no la trae.
+    local = ctypes.create_unicode_buffer(260)
+    if ctypes.WinDLL('shell32').SHGetFolderPathW(None, 0x1C, None, 0, local) != 0:
+        return
+    carpeta = os.path.join(local.value, 'Packages')
+    try:
+        viejos = [e.name for e in os.scandir(carpeta)
+                  if e.name.lower().startswith('forja.ejercicio.') and time.time() - e.stat().st_ctime > 120]
+    except OSError:
+        return
+    for nombre in viejos:
+        env.DeleteAppContainerProfile(nombre)
 
 
 def dar_permiso(carpeta, sid_texto):
@@ -104,6 +148,26 @@ def dar_permiso(carpeta, sid_texto):
                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     if r.returncode != 0:
         fallar('permiso en la carpeta del ejercicio')
+
+
+def escritorio_aparte():
+    # Una estación de ventanas sin nombre no es interactiva: tiene su propio portapapeles y ninguna pantalla.
+    # Los ejercicios simultáneos la comparten; los límites de interfaz del job les impiden usar su portapapeles.
+    sa = SECURITY_ATTRIBUTES(ctypes.sizeof(SECURITY_ATTRIBUTES), None, False)
+    sddl = 'D:(A;;GA;;;OW)(A;;GA;;;SY)(A;;GA;;;AU)(A;;GA;;;S-1-15-2-1)(A;;GA;;;S-1-15-2-2)S:(ML;;NW;;;LW)'
+    descriptor = ctypes.c_void_p()
+    if not adv.ConvertStringSecurityDescriptorToSecurityDescriptorW(sddl, 1, ctypes.byref(descriptor), None):
+        fallar('permisos del escritorio')
+    sa.lpSecurityDescriptor = descriptor
+    estacion = u32.CreateWindowStationW(None, 0, 0x02000000, ctypes.byref(sa))  # MAXIMUM_ALLOWED
+    if not estacion or not u32.SetProcessWindowStation(estacion):
+        fallar(f'estación de ventanas, error {ctypes.get_last_error()}')
+    if not u32.CreateDesktopW('forja', None, None, 0, 0x02000000, ctypes.byref(sa)):
+        fallar(f'escritorio, error {ctypes.get_last_error()}')
+    nombre = ctypes.create_unicode_buffer(256)
+    if not u32.GetUserObjectInformationW(estacion, 2, nombre, ctypes.sizeof(nombre), None):
+        fallar('nombre de la estación')
+    return f'{nombre.value}\\forja'
 
 
 def crear_job(megas):
@@ -117,6 +181,9 @@ def crear_job(megas):
     info.ProcessMemoryLimit = megas * 1024 * 1024
     if not k32.SetInformationJobObject(job, 9, ctypes.byref(info), ctypes.sizeof(info)):
         fallar('límites del job')
+    interfaz = w.DWORD(0xFF)  # sin portapapeles, sin ventanas ajenas, sin cambiar de escritorio ni cerrar la sesión
+    if not k32.SetInformationJobObject(job, 4, ctypes.byref(interfaz), ctypes.sizeof(interfaz)):
+        fallar('límites de interfaz')
     return job
 
 
@@ -124,6 +191,7 @@ def main():
     try:
         sep = sys.argv.index('--')
         carpeta, megas, segundos = sys.argv[1], int(sys.argv[2]), float(sys.argv[3])
+        estricto = '--estricto' in sys.argv[4:sep]
         orden = sys.argv[sep + 1:]
     except (ValueError, IndexError):
         fallar('argumentos')
@@ -132,6 +200,15 @@ def main():
     carpeta = os.path.abspath(carpeta)
 
     sid, sid_texto = sid_del_contenedor()
+    try:
+        codigo = ejecutar(orden, carpeta, megas, segundos, estricto, sid, sid_texto)
+    finally:
+        borrar_perfil()
+        borrar_abandonados()
+    sys.exit(codigo)
+
+
+def ejecutar(orden, carpeta, megas, segundos, estricto, sid, sid_texto):
     dar_permiso(carpeta, sid_texto)
     job = crear_job(megas)
 
@@ -147,18 +224,23 @@ def main():
             asas.append(a)
     lista_asas = (H * len(asas))(*asas)
 
+    total = 3 if estricto else 2
     tam = ctypes.c_size_t()
-    k32.InitializeProcThreadAttributeList(None, 2, 0, ctypes.byref(tam))
+    k32.InitializeProcThreadAttributeList(None, total, 0, ctypes.byref(tam))
     atributos = ctypes.create_string_buffer(tam.value)
-    if not k32.InitializeProcThreadAttributeList(atributos, 2, 0, ctypes.byref(tam)):
+    if not k32.InitializeProcThreadAttributeList(atributos, total, 0, ctypes.byref(tam)):
         fallar('atributos')
     if not k32.UpdateProcThreadAttribute(atributos, 0, 0x00020009, ctypes.byref(capacidades), ctypes.sizeof(capacidades), None, None):
         fallar('capacidades')
     if not k32.UpdateProcThreadAttribute(atributos, 0, 0x00020002, lista_asas, ctypes.sizeof(lista_asas), None, None):
         fallar('lista de asas')
+    solo_lo_suyo = w.DWORD(1)  # ALL_APPLICATION_PACKAGES_OPT_OUT
+    if estricto and not k32.UpdateProcThreadAttribute(atributos, 0, 0x0002000F, ctypes.byref(solo_lo_suyo), ctypes.sizeof(solo_lo_suyo), None, None):
+        fallar('contenedor estricto')
 
     si = STARTUPINFOEXW()
     si.StartupInfo.cb = ctypes.sizeof(STARTUPINFOEXW)
+    si.StartupInfo.lpDesktop = escritorio_aparte()
     si.StartupInfo.dwFlags = 0x100  # STARTF_USESTDHANDLES
     si.StartupInfo.hStdInput, si.StartupInfo.hStdOutput, si.StartupInfo.hStdError = (k32.GetStdHandle(n) for n in (-10, -11, -12))
     si.lpAttributeList = ctypes.cast(atributos, ctypes.c_void_p)
@@ -178,10 +260,10 @@ def main():
     if k32.WaitForSingleObject(pi.hProcess, int(segundos * 1000)) != 0:
         k32.TerminateJobObject(job, TIEMPO_AGOTADO)
         k32.WaitForSingleObject(pi.hProcess, 5000)
-        sys.exit(TIEMPO_AGOTADO)
+        return TIEMPO_AGOTADO
     codigo = w.DWORD()
     k32.GetExitCodeProcess(pi.hProcess, ctypes.byref(codigo))
-    sys.exit(codigo.value)
+    return codigo.value
 
 
 if __name__ == '__main__':
