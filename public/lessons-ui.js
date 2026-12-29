@@ -231,6 +231,35 @@ function readingSteps(html, account, id) {
   }).join('');
 }
 
+// La lección empieza en cartas; el texto completo queda a un clic y Forja recuerda cuál prefieres.
+function leccionEnCartas(l, marcaLeida) {
+  const root = $('#cartas'), cambia = $('#cambiaLectura'), texto = $('#texto-leccion');
+  const reto = l.retos.find((r) => r.status !== 'done') || l.retos[0];
+  let yaLeida = l.leida;
+  window.ForjaCartas.montar(root, l, {
+    pinta: lessonBody, inline: inlineMd, esc, mascota: chispa(true),
+    lee: () => marcaLocal(l.id + ':carta'), guarda: (n) => marcaLocal(l.id + ':carta', n),
+    alPintar: (carta) => { if (l.grupo.startsWith('en-')) makeSpeakable(carta.querySelector('.lbody')); },
+    termina: async () => {
+      if (yaLeida) return false;
+      const mision = await marcaLeida(true, false);
+      yaLeida = true;
+      if (root.isConnected) confetti();
+      return mision;
+    },
+    final: () => (reto ? `<a class="btn primary" href="#/reto/${reto.id}">Ahora hazlo tú: ${esc(reto.title)}</a>` : '')
+      + (l.siguiente ? `<a class="btn ${reto ? '' : 'primary'}" href="#/leccion/${l.siguiente.id}">Siguiente lección</a>` : ''),
+  });
+  const muestra = (completo) => {
+    root.hidden = completo;
+    texto.hidden = !completo;
+    cambia.textContent = completo ? 'Ver la lección en cartas' : 'Prefiero leer el texto completo';
+  };
+  let completo = marcaLocal('lectura') === 'texto';
+  muestra(completo);
+  cambia.onclick = () => { completo = !completo; marcaLocal('lectura', completo ? 'texto' : 'cartas'); muestra(completo); };
+}
+
 async function lessonPage(id) {
   const cuenta = state.usuario;
   nav('aprender');
@@ -241,30 +270,31 @@ async function lessonPage(id) {
   const visual = window.leccionesVisuales?.[l.id];
   const nb = (x, txt) => (x ? `<a class="btn" href="#/leccion/${x.id}">${txt} ${esc(x.titulo)}</a>` : '');
   main.innerHTML = `<article class="lesson">
-    <nav class="crumbs" aria-label="Ruta"><a href="#/aprender">Aprender</a><span aria-hidden="true">/</span><span>${l.min} min de lectura</span></nav>
+    <nav class="crumbs" aria-label="Ruta"><a href="#/aprender">Aprender</a>${visual ? `<span aria-hidden="true">/</span><span>${l.min} min</span>` : ''}</nav>
     <h1>${esc(l.titulo)}</h1>
-    <p class="lead">${esc(l.resumen)}</p>
-    <div class="enfoque"></div>
-    <div class="inicio-estudio"><button type="button" class="btn" id="irMemoria">Repasar con tarjetas</button>
-    <button type="button" class="btn" id="irCuaderno">Apuntes y ficha sin conexión</button>
-    <a href="#/guia">Guía de estudio</a></div>
-    <button type="button" class="btn" id="irRepaso">Ir al miniquiz y los juegos</button>
+    ${visual ? `<p class="lead">${esc(l.resumen)}</p>` : ''}
     ${l.grupo.startsWith('en-') ? `<a class="btn primary" href="#/ingles/${l.id}">Ver video y jugar</a>` : ''}
     ${l.id.startsWith('l-arq') ? '<a class="btn primary" href="#/arquitectura">Explorar diagramas paso a paso</a>' : ''}
-    ${l.objetivos?.length ? `<aside class="goals"><h2>Al terminar sabrás</h2><ul>${l.objetivos.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></aside>` : ''}
     ${window.clasesPython?.[l.id] ? '<section class="tarjeta video" id="clase-python" aria-label="Videoclase de Python"></section>' : ''}
     ${visual ? '<section id="leccion-visual" aria-label="Lección visual"></section>' : ''}
     ${visual?.lectura ? '<h2>La lección por escrito</h2>' : ''}
-    ${!visual || visual.lectura ? `<div class="lbody">${readingSteps(lessonBody(l.cuerpo), cuenta, l.id)}</div>` : ''}
-    <section id="memoria" tabindex="-1" aria-label="Repaso espaciado"></section>
-    <section class="repaso" aria-label="Repaso de la lección" tabindex="-1"></section>
-    <details class="keybox"><summary>Para recordar · Ver resumen</summary><ul>${l.clave.map((k) => `<li>${esc(k)}</li>`).join('')}</ul></details>
+    ${visual ? '' : '<section id="cartas" aria-label="Lección en cartas"></section><button type="button" class="cambia-lectura" id="cambiaLectura"></button>'}
+    ${!visual || visual.lectura ? `<div class="lbody" id="texto-leccion">${readingSteps(lessonBody(l.cuerpo), cuenta, l.id)}</div>` : ''}
     ${l.retos.length ? `<aside class="practice"><h2>Ahora practícalo</h2><div class="retolinks">${l.retos.map(retoLink).join('')}</div></aside>` : ''}
-    <div id="cuaderno" tabindex="-1"></div>
     <div class="actions lesson-actions">
       <button class="btn" id="readBtn" type="button" aria-pressed="${l.leida}">${l.leida ? 'Marcada como leída ✓' : 'Marcar como leída'}</button>
     </div>
     <div class="actions">${nb(l.anterior, '←')}${nb(l.siguiente, 'Siguiente:')}</div>
+    <details class="extras"${location.hash.startsWith('#/repasar/') ? ' open' : ''}>
+      <summary>Repasar y tomar apuntes <small>Juegos, tarjetas, apuntes y temporizador</small></summary>
+      <section class="repaso" aria-label="Repaso de la lección" tabindex="-1"></section>
+      <section id="memoria" tabindex="-1" aria-label="Repaso espaciado"></section>
+      <div id="cuaderno" tabindex="-1"></div>
+      ${l.objetivos?.length ? `<aside class="goals"><h2>Al terminar sabrás</h2><ul>${l.objetivos.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></aside>` : ''}
+      <details class="keybox"><summary>Para recordar · Ver resumen</summary><ul>${l.clave.map((k) => `<li>${esc(k)}</li>`).join('')}</ul></details>
+      <div class="enfoque"></div>
+      <a href="#/guia">Guía de estudio</a>
+    </details>
   </article>`;
   main.querySelectorAll('.reading-step').forEach((step, i) => {
     step.ontoggle = () => { if (step.open) saveReadingStep(cuenta, l.id, i); };
@@ -280,30 +310,26 @@ async function lessonPage(id) {
   }
   const repaso = main.querySelector('.repaso');
   window.montarRepaso(repaso, l, esc);
-  $('#irRepaso').onclick = () => { repaso.focus(); repaso.scrollIntoView({block: 'start'}); };
-  for (const id of ['Memoria','Cuaderno']) {
-    $('#ir' + id).onclick = () => {
-      const panel = $('#' + id.toLowerCase());
-      panel.focus();
-      panel.scrollIntoView();
-    };
-  }
-  $('#readBtn').addEventListener('click', async (e) => {
-    const btn = e.currentTarget;
-    const next = btn.getAttribute('aria-pressed') !== 'true';
-    try { await postJson('/api/lesson-read', { id: l.id, leida: next }); } catch (err) {
-      if (err instanceof SinSesion) authPage(); else toast(err.message);
-      return;
-    }
+  const marcaLeida = async (next, avisa = true) => {
+    const btn = $('#readBtn');
+    await postJson('/api/lesson-read', { id: l.id, leida: next });
     const personal = window.ForjaEspacio?.current();
     if (personal?.state.usuario === cuenta && next) {
       personal.record({kind:'read', id:l.id, concept:l.titulo, title:l.titulo, ok:true});
     }
+    const eraMision = state.hoy.misiones.some((m) => m.id === l.id && !m.done);
+    if (!btn?.isConnected) return eraMision;
     btn.setAttribute('aria-pressed', String(next));
     btn.textContent = next ? 'Marcada como leída ✓' : 'Marcar como leída';
-    const eraMision = state.hoy.misiones.some((m) => m.id === l.id && !m.done);
     refresh().catch(() => {});
-    if (next) toast(eraMision ? '¡Misión cumplida! Lección leída' : 'Lección marcada como leída');
+    if (next && avisa) toast(eraMision ? '¡Misión cumplida! Lección leída' : 'Lección marcada como leída');
+    return next && eraMision;
+  };
+  $('#readBtn').addEventListener('click', async (e) => {
+    try { await marcaLeida(e.currentTarget.getAttribute('aria-pressed') !== 'true'); } catch (err) {
+      if (err instanceof SinSesion) authPage(); else toast(err.message);
+    }
   });
+  if (!visual) leccionEnCartas(l, marcaLeida);
   await window.estudio.clase(main.querySelector('.lesson'), l, cuenta);
 }

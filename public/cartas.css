@@ -1,0 +1,76 @@
+/* La lección en cartas. Cian = seguir, verde = correcto, coral = la que no era. */
+/* Con las cartas delante, el título deja sitio: el botón de seguir tiene que verse sin bajar. */
+.lesson:has(> #cartas:not([hidden])) > h1 { font-size: clamp(1.25rem, 2.4vw, 1.6rem); }
+.ct { --alto: clamp(17rem, 42vh, 27rem); margin-block: .5rem; scroll-margin-top: 6rem; }
+#cartas[hidden], #texto-leccion[hidden] { display: none; }
+
+.ct-barra { position: relative; height: 10px; margin: 2.6rem 1.1rem 1rem; border-radius: 99px; background: var(--linea); }
+.ct-barra i { position: absolute; inset: 0; border-radius: inherit; background: var(--amarillo); transform: scaleX(var(--av)); transform-origin: left; transition: transform .35s var(--ease-out); }
+.ct-barra > span { position: absolute; bottom: 0; left: calc(var(--av) * 100%); width: 2.1rem; translate: -50% 0; transition: left .35s var(--ease-out); }
+.ct-barra svg { display: block; width: 100%; height: auto; }
+
+.ct-carta {
+  display: flex; flex-direction: column; justify-content: center;
+  min-height: var(--alto); padding: clamp(1.25rem, 3vw, 2.25rem);
+  background: var(--papel); border: var(--borde); border-radius: 24px;
+  overflow-wrap: anywhere;
+}
+.ct-carta > * { flex: none; }
+.ct-carta h2 { margin: 0 0 .75rem; font: 700 clamp(1.35rem, 3vw, 1.75rem)/1.25 var(--display); text-wrap: balance; }
+.ct-carta h2:focus { outline: none; }
+.ct-carta .lbody { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: 1.15rem; line-height: 1.65; }
+.ct-carta .lbody > :last-child { margin-bottom: 0; }
+.ct-carta .lbody pre { max-width: 100%; font-size: .95rem; }
+.ct-carta code { padding: .1em .35em; border-radius: 6px; font-family: var(--mono); font-size: .9em; color: var(--azul-texto); background: var(--azul-claro); }
+.ct-carta pre code { padding: 0; color: inherit; background: none; font-size: 1em; }
+.ct-portada h2 { font-size: clamp(1.45rem, 3.4vw, 2rem); }
+.ct-portada p { margin: 0; color: var(--gris); }
+
+.ct-tipo { margin-bottom: .4rem; color: var(--racha); font-weight: 700; }
+.ct-dato { margin: 0 0 1.25rem; font-size: 1.2rem; line-height: 1.55; }
+.ct-ops { display: grid; gap: .6rem; }
+.ct-op {
+  min-height: 52px; padding: .75rem 1rem; text-align: left; font: 500 1.05rem/1.4 var(--font);
+  color: var(--texto); background: var(--papel-2); border: 2px solid var(--linea); border-radius: 14px; cursor: pointer;
+  transition: border-color .15s, transform .12s var(--ease-out);
+}
+.ct-op:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+.ct-op:active:not(:disabled) { transform: scale(.985); }
+.ct-op:disabled { cursor: default; }
+.ct-op.bien { border-color: var(--azul); background: color-mix(in srgb, var(--azul) 16%, var(--papel)); }
+.ct-op.mal { border-color: var(--rojo); background: var(--rojo-claro); }
+.ct-op.fuera { color: var(--gris); }
+.ct-nota { min-height: 1.6em; margin: .75rem 0 0; }
+
+.ct-pie { display: flex; align-items: center; gap: .75rem; margin-top: 1rem; }
+.ct-pie .btn.primary { min-width: 9rem; }
+.ct-paso { margin-right: auto; color: var(--gris); font-variant-numeric: tabular-nums; }
+
+.ct.ct-portada .ct-pie, .ct.ct-fin .ct-pie { flex-wrap: wrap; }
+.ct-sabes { display: grid; gap: .6rem; margin: 1rem 0 0; padding: 0; list-style: none; font-size: 1.1rem; }
+.ct-sabes li { position: relative; padding-left: 1.9rem; }
+.ct-sabes li::before { content: "✓"; position: absolute; left: 0; color: var(--azul); font-weight: 700; }
+.ct-error { color: var(--rojo-texto); }
+
+.cambia-lectura { display: block; min-height: 44px; margin: 0 0 1.5rem; padding: 0; border: 0; background: none; color: var(--gris); font: inherit; font-size: .95rem; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
+.cambia-lectura:hover { color: var(--texto); }
+.cambia-lectura:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+
+.extras { margin-top: 2.5rem; border-top: 1px solid var(--linea); }
+.extras > summary { padding: 1.1rem 0; font-weight: 700; cursor: pointer; }
+.extras > summary small { margin-left: .6rem; color: var(--gris); font-weight: 400; }
+
+.rp-poco { display: block; margin-bottom: 1.5rem; padding: 1rem 1.25rem; border: 1px solid var(--linea); border-radius: 1rem; background: var(--papel); text-decoration: none; transition: border-color .15s; }
+.rp-poco span { display: block; color: var(--gris); }
+@media (hover: hover) { .ct-op:hover:not(:disabled), .rp-poco:hover { border-color: var(--amarillo); } }
+
+@media (max-width: 520px) {
+  .ct { --alto: 21rem; }
+  .ct-carta { border-radius: 18px; }
+  .ct-pie .btn.primary { flex: 1; }
+  .extras > summary small { display: block; margin: .2rem 0 0 1.1rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.menos-movimiento) :is(.ct-idea .lbody, .ct-pregunta:not(.ct-vista) .ct-dato) { animation: ct-entra .22s var(--ease-out); }
+  @keyframes ct-entra { from { opacity: 0; transform: translateX(14px); } }
+}

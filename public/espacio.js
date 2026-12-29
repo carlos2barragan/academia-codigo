@@ -349,7 +349,8 @@
       else item.removeAttribute('aria-current');
       item.hidden = !canVisit(item.dataset.section,mode) && item.dataset.section !== 'ajustes';
     }
-    if (mode === 'examen' || kids || route === 'dia') window.ocultarAviso();
+    // Mientras lees o resuelves algo, nada te invita a irte a otra parte.
+    if (mode === 'examen' || kids || ['dia','leccion','repasar','reto'].includes(route)) window.ocultarAviso();
     else window.avisoDeHoy(c.state);
     const key = Object.keys(modules).find(k=>modules[k].includes(route));
     if (!['practicar','clasificacion'].includes(route) && !key) return false;
@@ -384,7 +385,8 @@
     if (pair && !c.main.querySelector('.fp-link')) {
       const a = document.createElement('a');
       a.href = '#/'+pair[0]; a.className = 'btn fp-link'; a.textContent = pair[1];
-      c.main.querySelector('h1')?.after(a);
+      const extras = c.main.querySelector('.lesson > .extras');
+      if (extras) extras.append(a); else c.main.querySelector('h1')?.after(a);
     }
     const saved = c.read('resume',null);
     if (saved?.hash === c.hash) requestAnimationFrame(() => {

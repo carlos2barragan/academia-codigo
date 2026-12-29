@@ -163,7 +163,7 @@
     box.innerHTML=`<summary>Inglés técnico de esta clase</summary>
       <dl class="tec-words">${words(subset)}</dl><a href="#/tecnico">Practicar una conversación</a>`;
     box.onclick=e=>{if(e.target.dataset.say) say(ctx,e.target.dataset.say);};
-    node.insertBefore(box,node.querySelector(':scope > .lbody'));
+    (node.querySelector('.extras') || node).append(box);
   }
 
   function technical(ctx) {
