@@ -4,7 +4,8 @@
   const episodios = {};
   const temas = {
     manual: 'Manual básico', conversa: 'Conversación', tiempos: 'Tiempos verbales', lectura: 'Lectura',
-    palabras: 'Vocabulario', escritura: 'Escritura', entrevista: 'Entrevistas'
+    palabras: 'Vocabulario', escritura: 'Escritura', entrevista: 'Entrevistas',
+    avanzado: 'Del B2 al C1'
   };
   function serie(grupo, capitulos) {
     capitulos.forEach(([titulo, consejo, ...lineas], i) => {
@@ -166,6 +167,57 @@
       'What are the next steps?|¿Cuáles son los próximos pasos?']
   ]);
 
+  serie('avanzado', [
+    ['Un plan que salió mal',
+      'Fíjate en have: después de should, must y might casi no se oye.',
+      'I wish we had left earlier.|Ojalá hubiéramos salido antes.',
+      'There must have been an accident.|Seguro que hubo un accidente.',
+      'You should have checked the map.|Debiste mirar el mapa.',
+      'If we had, we would be there by now.|Si lo hubiéramos hecho, ya estaríamos allí.'],
+    ['Dos opiniones sobre un piso',
+      'Escucha dónde hace la pausa el conector.',
+      'Although it is small, I love it.|Aunque es pequeño, me encanta.',
+      'Despite the price, it sold quickly.|A pesar del precio, se vendió rápido.',
+      'You need light, whereas I need silence.|Tú necesitas luz, mientras que yo necesito silencio.',
+      'We can share it as long as you cook.|Podemos compartirlo siempre que cocines.'],
+    ['Costumbres que cambian',
+      'Compara used to con be used to.',
+      'I used to eat meat every day.|Antes comía carne todos los días.',
+      'I stopped buying it last year.|Dejé de comprarla el año pasado.',
+      'Now I am used to cooking vegetables.|Ahora estoy acostumbrado a cocinar verduras.',
+      'My sister suggested taking a course.|Mi hermana sugirió hacer un curso.'],
+    ['Casi no se oye',
+      'Repite cada frase de un tirón, sin separar las palabras.',
+      'I was going to tell you.|Iba a decírtelo.',
+      'You could have called me.|Podrías haberme llamado.',
+      'It turned out to be a kind of joke.|Resultó ser una especie de broma.',
+      'Let me think about it for a minute.|Déjame pensarlo un minuto.'],
+    ['Una crítica muy educada',
+      'Busca la palabra que cambia el rumbo.',
+      'Admittedly, the acting is excellent.|Hay que admitir que la actuación es excelente.',
+      'Yet the story barely makes sense.|Sin embargo, la historia apenas tiene sentido.',
+      'It is not without its moments.|Tiene sus buenos momentos.',
+      'Perhaps the book was better.|Quizá el libro era mejor.'],
+    ['Contarlo con fuerza',
+      'Sube la voz en la palabra que destacas.',
+      'What I remember is the silence.|Lo que recuerdo es el silencio.',
+      'Never had I felt so small.|Nunca me había sentido tan pequeño.',
+      'It was the sea that calmed me.|Fue el mar lo que me calmó.',
+      'Only then did I start to laugh.|Solo entonces empecé a reír.'],
+    ['Dos formas de decirlo',
+      'La misma noticia, a un amigo y a un cliente.',
+      'Sorry, we have to cancel.|Lo siento, tenemos que cancelar.',
+      'We regret to announce a cancellation.|Lamentamos anunciar una cancelación.',
+      'Bookings tend to fall in winter.|Las reservas suelen bajar en invierno.',
+      'This appears to be a temporary problem.|Parece que es un problema temporal.'],
+    ['Discrepar sin pelear',
+      'Reconoce, matiza y propone. Después inventa tu propia respuesta.',
+      'I would argue that we should wait.|Yo diría que deberíamos esperar.',
+      'I take your point, but time is short.|Te entiendo, pero hay poco tiempo.',
+      'That is fair, although I see it differently.|Es razonable, aunque yo lo veo de otra forma.',
+      'On balance, your plan is safer.|En conjunto, tu plan es más seguro.']
+  ]);
+
   function reproductor(total, pintar) {
     let i = 0, revision = 0, activo = false, terminado = false;
     function mostrar() {
@@ -199,7 +251,8 @@
     lectura: ['📱 🐌 🛠️ 🚀', '🔍 📄 📂 ▶️', '📊 📑 🕛 📩'],
     palabras: ['🏠 🍲 🛋️ 😊', '🕘 ✈️ 📅 🏡', '📋 🛠️ 📣 👋'],
     escritura: ['🐛 💥 🔎 🙋', '🔑 🛡️ ✅ 👀', '📨 📎 📬 🙏'],
-    entrevista: ['👋 💻 🎟️ 🤝', '🐌 ⏱️ 🖼️ 🚀', '🎧 💬 💰 📆']
+    entrevista: ['👋 💻 🎟️ 🤝', '🐌 ⏱️ 🖼️ 🚀', '🎧 💬 💰 📆'],
+    avanzado: ['⏰ 🚧 🗺️ 🏁', '🏠 💶 🤫 🍳', '🥩 🛒 🥦 📚', '🤭 📞 🃏 🤔', '🎭 🧩 ✨ 📖', '🤫 🏔️ 🌊 😂', '🍻 📜 ❄️ 🔧', '⏳ 👂 🤝 ⚖️']
   };
 
   function personaje(x, habla, pelo, camisa, piel) {
@@ -234,7 +287,7 @@
     </svg>`;
   }
 
-  window.mostrarIngles = (main, slug) => {
+  window.mostrarIngles = (main, slug, rutas = []) => {
     const ids = Object.keys(episodios);
     const id = ids.includes(slug) ? slug : ids[0];
     const { grupo, titulo, frases, consejo } = episodios[id];
@@ -242,6 +295,7 @@
     const siguiente = ids[ids.indexOf(id)+1];
     main.innerHTML = `<section class="estudio">
       <h1>Inglés</h1>
+      ${slug || !window.ForjaCaminoIngles ? '' : window.ForjaCaminoIngles(rutas, esc) + '<h2>Videos y juegos</h2>'}
       <label>Elige un video
         <select>${Object.entries(temas).map(([clave,nombre]) => `<optgroup label="${nombre}">
           ${ids.filter(k => episodios[k].grupo === clave).map(k =>

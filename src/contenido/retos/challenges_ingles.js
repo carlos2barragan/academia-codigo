@@ -17,6 +17,7 @@ const tracks = [
   { id: 'ing-escritura', part: 3, name: 'Escritura: mensajes, emails y PRs', lang: 'inglés', color: '#4ADE80', levels: LV, blurb: 'Escribir claro en el chat, el correo, los commits y las pull requests.' },
   { id: 'ing-palabras', part: 3, name: 'Las palabras más usadas', lang: 'inglés', color: '#F87171', levels: LV, blurb: 'El vocabulario que aparece en todas partes, por temas y en frases.' },
   { id: 'ing-entrevista', part: 3, name: 'Entrevista y trabajo remoto', lang: 'inglés', color: '#2DD4BF', levels: LV, blurb: 'Contar tu experiencia, responder entrevistas técnicas y trabajar en un equipo en inglés.' },
+  { id: 'ing-avanzado', part: 3, name: 'Del B2 al C1', lang: 'inglés', color: '#E879F9', levels: { 1: 'Nivel B2', 2: 'Nivel C1' }, blurb: 'Matizar, conectar, dar énfasis, leer entre líneas y argumentar, con una prueba al final de cada nivel.' },
 ];
 
 const SEARCH = {
@@ -31,6 +32,7 @@ const SEARCH = {
   'ing-lectura': ['developer.mozilla.org (en inglés)', 'breakingnewsenglish.com', 'dictionary.cambridge.org'],
   'ing-escritura': ['cbea.ms/git-commit (mensajes de commit)', 'learnenglish.britishcouncil.org: Writing', 'grammarly.com/blog'],
   'ing-palabras': ['dictionary.cambridge.org', 'newgeneralservicelist.org', 'ludwig.guru'],
+  'ing-avanzado': ['learnenglish.britishcouncil.org (niveles B2 y C1)', 'dictionary.cambridge.org', 'youglish.com'],
   'ing-entrevista': ['techinterviewhandbook.org', 'bbc.co.uk/learningenglish: Business', 'youglish.com'],
 };
 
@@ -575,5 +577,6 @@ D('ing-sonido-9', 'ing-sonido', 3, 'Dictado: frases de trabajo', 'l-en-escuchar'
 require('./ingles_mas_a')(D);
 require('./ingles_mas_b')(D);
 require('./ingles_manual')(D);
+require('./ingles_avanzado')(D);
 
 module.exports = { tracks, challenges, tests };
