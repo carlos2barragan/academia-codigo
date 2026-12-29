@@ -1,8 +1,11 @@
 (() => {
   const root = document.documentElement;
   const dialog = document.querySelector('#ajustes-perfil');
-  const buttons = dialog.querySelectorAll('button[data-tema]');
+  const quick = document.querySelector('#preferencias-rapidas');
+  const shortcuts = quick.querySelectorAll('button[data-tema]');
+  const buttons = [...dialog.querySelectorAll('button[data-tema]'), ...shortcuts];
   const language = document.querySelector('#idioma-perfil');
+  const quickLanguage = document.querySelector('#idioma-rapido');
   const status = document.querySelector('#ajustes-estado');
   const key = 'forja:tema';
 
@@ -18,8 +21,27 @@
   let stored;
   try { stored = window.localStorage.getItem(key); } catch { /* Storage may be restricted. */ }
   render(stored === 'claro' ? 'claro' : 'oscuro');
-  language.value = window.forjaEN ? 'en' : 'es';
-  language.onchange = () => window.forjaIdioma(language.value);
+  if (window.forjaEN) {
+    quick.querySelector('.modos').setAttribute('aria-label', 'Appearance');
+    quickLanguage.setAttribute('aria-label', 'Language');
+    for (const button of shortcuts) {
+      const label = button.dataset.tema === 'claro' ? 'Light' : 'Dark';
+      button.querySelector('span').textContent = label;
+      button.title = label + ' mode';
+    }
+  }
+  for (const select of [language, quickLanguage]) {
+    select.value = window.forjaEN ? 'en' : 'es';
+    select.onchange = async () => {
+      language.disabled = quickLanguage.disabled = true;
+      try { await window.forjaIdioma(select.value); }
+      finally {
+        // A cancelled language pack or blocked storage leaves the current locale active.
+        select.value = window.forjaEN ? 'en' : 'es';
+        language.disabled = quickLanguage.disabled = false;
+      }
+    };
+  }
 
   for (const button of buttons) {
     button.onclick = () => {

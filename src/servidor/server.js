@@ -13,6 +13,7 @@ const { RECORRIDO } = require('../contenido/retos/recorrido');
 const progreso = require('./progreso');
 const ninos = require('./ninos');
 const aventura = require('./aventura');
+const llama = require('./llama');
 const recordatorio = require('./recordatorio');
 const movil = require('./movil');
 const { grade } = require('./calificar');
@@ -131,13 +132,24 @@ async function entrar(res, usuario, clave, origen) {
 }
 
 // "Ejecutar": probar el código sin corregirlo. No guarda nada.
-async function probar(res, usuario, { id, code }) {
+// Con "libre" no hay reto: es el código de una lección visual, con las expresiones que quiere ver evaluadas.
+async function probar(res, usuario, { id, code, explorar, libre, ejemplos }) {
+  if (libre === true) {
+    const validos = Array.isArray(ejemplos) && ejemplos.length <= 12 && ejemplos.every((e) => typeof e === 'string' && e.length <= 200);
+    if (typeof code !== 'string' || !validos) return send(res, 400, { error: 'Datos inválidos' });
+    if (code.length > MAX_CODIGO) return send(res, 413, { error: `Tu código es demasiado largo (el máximo son ${MAX_CODIGO} caracteres).` });
+    return ejecutarUno(res, usuario, code, ejemplos);
+  }
   const c = CHALLENGES.find((x) => x.id === id);
   if (!c || typeof code !== 'string' || langOf(c) !== 'python') return send(res, 400, { error: 'Datos inválidos' });
   if (code.length > MAX_CODIGO) return send(res, 413, { error: `Tu código es demasiado largo (el máximo son ${MAX_CODIGO} caracteres).` });
-  if (progreso.statusOf(readDb(usuario), c) === 'locked') return send(res, 403, { error: 'Reto bloqueado' });
+  if (explorar !== true && progreso.statusOf(readDb(usuario), c) === 'locked') return send(res, 403, { error: 'Reto bloqueado' });
+  return ejecutarUno(res, usuario, code, c.ejemplos || []);
+}
+
+async function ejecutarUno(res, usuario, code, ejemplos) {
   if (!ejecuciones.tomar(usuario)) return send(res, 429, { error: 'Todavía se está ejecutando lo anterior. Espera a que termine y vuelve a probar.' });
-  try { return send(res, 200, await ejecutar(code, c.ejemplos || [])); } finally { ejecuciones.soltar(usuario); }
+  try { return send(res, 200, await ejecutar(code, ejemplos)); } finally { ejecuciones.soltar(usuario); }
 }
 
 // Partida de un minijuego (inglés para niños o aventura del código): guarda estrellas y lo que toca repasar.
@@ -151,30 +163,64 @@ async function partida(res, usuario, cuerpo, mapa = ninos) {
   return send(res, 200, { estrellas, ...mapa.vista(db) });
 }
 
-async function corregir(res, usuario, { id, code }) {
+// Nivel de "Mueve la llama": el servidor vuelve a ejecutar el programa en el intérprete del juego antes de dar las estrellas.
+async function partidaLlama(res, usuario, cuerpo) {
+  const db = readDb(usuario);
+  progreso.ensureDaily(db);
+  const resultado = llama.anotar(db, cuerpo);
+  if (!resultado) return send(res, 400, { error: 'Datos inválidos' });
+  if (!resultado.ok) return send(res, 422, { error: resultado.error });
+  progreso.markActivity(db, null);
+  writeDb(usuario, db);
+  return send(res, 200, { ...resultado, ...llama.vista(db) });
+}
+
+// En examen y de memoria se empieza en blanco: sin tu código, sin pistas y sin solución.
+function studentView(db, challenge, exam, memoria = false) {
+  const view = { ...progreso.challengeView(db, challenge), memoria };
+  if (!exam && !memoria) return view;
+  return { ...view, solution:null, solutionUnlocked:false, checks:[], hints:[], guia:null,
+    last:null, voz:null, code:challenge.starter, lesson:null };
+}
+
+async function corregir(res, usuario, { id, code, explorar, examen, memoria }) {
   const c = CHALLENGES.find((x) => x.id === id);
   if (!c || typeof code !== 'string') return send(res, 400, { error: 'Datos inválidos' });
   if (code.length > MAX_CODIGO) return send(res, 413, { error: `Tu código es demasiado largo (el máximo son ${MAX_CODIGO} caracteres).` });
-  if (progreso.statusOf(readDb(usuario), c) === 'locked') return send(res, 403, { error: 'Reto bloqueado' });
+  const placement = progreso.statusOf(readDb(usuario), c) === 'locked';
+  if (placement && explorar !== true) return send(res, 403, { error: 'Reto bloqueado' });
   if (!correcciones.tomar(usuario)) return send(res, 429, { error: 'Ya hay varias correcciones en marcha. Espera a que terminen y vuelve a probar.' });
   let result;
-  try { result = await grade(c, code); } finally { correcciones.soltar(usuario); }
+  const exam = examen === true;
+  try { result = await grade(c, code, {localOnly:exam}); } finally { correcciones.soltar(usuario); }
+  if (exam) result = {score:result.score, source:result.source, empty:result.empty};
   // Se vuelve a leer después de corregir: mientras corregía pudo guardarse otra cosa (otra pestaña, una lección).
   const db = readDb(usuario);
+  const superado = result.score >= PASS;
+  const deMemoria = memoria === true && !exam && db.attempts[c.id]?.best >= PASS;
   // Sin un intento real no se guarda nada: "Empezar de nuevo" y corregir no borra tu último código ni tu nota.
-  if (result.empty) return send(res, 200, { result, challenge: progreso.challengeView(db, c), state: { ...progreso.stateView(db), usuario } });
+  // An unsuccessful placement attempt grants neither progress nor solution access.
+  if (result.empty || (placement && !superado)) {
+    return send(res, 200, { result, challenge: studentView(db, c, exam, deMemoria), state: { ...progreso.stateView(db), usuario } });
+  }
   const a = db.attempts[c.id] || { best: 0, count: 0, unlocked: false };
   a.count += 1;
   a.best = Math.max(a.best, result.score);
-  a.code = code;
-  a.last = { ...result, at: new Date().toISOString() };
+  const ultimo = { ...result, at: new Date().toISOString() };
+  if (superado) a.superado ||= progreso.dayKey();
+  if (deMemoria) {
+    a.memoriaDia = progreso.dayKey();
+    if (superado) a.memoria = a.memoriaDia;
+  }
+  // Un intento fallido de memoria no pisa el código con el que lo superaste.
+  if (!deMemoria || superado) { a.code = code; a.last = ultimo; }
   if (result.score >= 3) a.unlocked = true; // un intento real desbloquea la solución
   db.attempts[c.id] = a;
   progreso.part2State(db); // antes de guardar: si este reto abre la Parte 2, queda anotado
   progreso.ensureDaily(db);
-  progreso.markActivity(db, result.score >= PASS ? c.id : null); // cualquier intento real cuenta para la racha
+  progreso.markActivity(db, superado ? c.id : null); // cualquier intento real cuenta para la racha
   writeDb(usuario, db);
-  return send(res, 200, { result: a.last, challenge: progreso.challengeView(db, c), state: { ...progreso.stateView(db), usuario } });
+  return send(res, 200, { result: ultimo, challenge: studentView(db, c, exam, deMemoria && !superado), state: { ...progreso.stateView(db), usuario } });
 }
 
 // ── Entrevistas técnicas ──
@@ -395,8 +441,9 @@ async function manejar(req, res) {
       const c = CHALLENGES.find((x) => x.id === m[1]);
       if (!c) return send(res, 404, { error: 'Reto no encontrado' });
       const db = readDb(usuario);
-      if (progreso.statusOf(db, c) === 'locked') return send(res, 403, { error: progreso.lockReason(db, c) === 'part' ? 'La Parte 2 (Senior) se abre al superar todos los retos de la Parte 1.' : 'Completa el reto anterior para abrir este.' });
-      return send(res, 200, progreso.challengeView(db, c));
+      if (url.searchParams.get('explorar') !== '1' && progreso.statusOf(db, c) === 'locked') return send(res, 403, { error: progreso.lockReason(db, c) === 'part' ? 'La Parte 2 (Senior) se abre al superar todos los retos de la Parte 1.' : 'Completa el reto anterior para abrir este.' });
+      return send(res, 200, studentView(db, c, url.searchParams.get('examen') === '1',
+        url.searchParams.get('memoria') === '1' && db.attempts[c.id]?.best >= PASS));
     }
 
     const rec = url.pathname.match(/^\/api\/recorrido\/([\w-]+)$/);
@@ -404,7 +451,7 @@ async function manejar(req, res) {
       const c = CHALLENGES.find((x) => x.id === rec[1]);
       if (!c || !RECORRIDO[c.id]) return send(res, 404, { error: 'Este reto aún no tiene recorrido' });
       const db = readDb(usuario);
-      if (progreso.statusOf(db, c) === 'locked') return send(res, 403, { error: 'Completa el reto anterior para abrir este.' });
+      if (url.searchParams.get('explorar') !== '1' && progreso.statusOf(db, c) === 'locked') return send(res, 403, { error: 'Completa el reto anterior para abrir este.' });
       return send(res, 200, progreso.recorridoView(db, c));
     }
 
@@ -440,6 +487,10 @@ async function manejar(req, res) {
       return send(res, 200, { forja: 'progreso', version: 1, usuario, fecha, progreso: readDb(usuario) }, undefined, { 'content-disposition': `attachment; filename="forja-progreso-${fecha.slice(0, 10)}.json"` });
     }
     if (url.pathname === '/api/aventura') return send(res, 200, aventura.vista(readDb(usuario)));
+    if (url.pathname === '/api/aventura/llama') {
+      if (req.method !== 'POST') return send(res, 200, llama.vista(readDb(usuario)));
+      return await partidaLlama(res, usuario, await readBody(req, res));
+    }
     if (url.pathname === '/api/aventura/partida' && req.method === 'POST') return await partida(res, usuario, await readBody(req, res), aventura);
 
     if (url.pathname === '/api/entrevistas') return send(res, 200, entrevistas.vista(readDb(usuario), Boolean(API_KEY)));

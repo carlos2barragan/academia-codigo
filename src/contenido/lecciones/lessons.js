@@ -630,7 +630,7 @@ ORDER BY pedidos DESC;
 Varias operaciones que deben ocurrir **todas o ninguna** (restar saldo aquí y sumarlo allá). Si algo falla a mitad, la transacción se deshace (rollback). Sin transacciones, un fallo deja los datos a medias.
 
 ## Índices
-Un índice acelera búsquedas por una columna, a cambio de espacio y de hacer más lentas las escrituras. Indexa las columnas por las que filtras o unes a menudo. Para ver cómo ejecuta la base una consulta usa \`EXPLAIN\`.
+Un índice acelera búsquedas por una columna, a cambio de espacio y de hacer más lentas las escrituras. Indexa las columnas por las que filtras o unes a menudo. Para ver cómo ejecuta la base una consulta usa \`EXPLAIN\`. Lo tienes paso a paso en [Índices](#/leccion/l-sql-indices).
 
 ## El problema N+1
 Pedir la lista de 100 usuarios y luego hacer 100 consultas, una por usuario, para sus pedidos. Se arregla con un JOIN o una consulta con IN. Es el problema de rendimiento más común en backends.

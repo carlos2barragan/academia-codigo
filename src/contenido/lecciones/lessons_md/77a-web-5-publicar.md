@@ -85,7 +85,8 @@ Esto es una base para practicar, no un consejo legal.
 | Teclado | Recorre la página con el tabulador. Se tiene que ver dónde estás. |
 | Letra grande | Amplía al 200 %. Se tiene que poder leer y usar todo. |
 | Textos | Léelos en voz alta. Busca faltas, y datos de ejemplo olvidados. |
-| Código | Pégalo en validator.w3.org y arregla los errores. |
+| Código | Pégalo en el revisor de [Antes de publicar](#/publicar). |
+| Seguridad | Sigue la lista de [Antes de publicar](#/publicar). |
 | Notas | Pasa Lighthouse y mira primero los avisos de accesibilidad. |
 
 Después, pide a otra persona que la use en su móvil. No la ayudes: donde dude, hay algo que mejorar.

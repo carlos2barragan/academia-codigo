@@ -4,6 +4,8 @@ Academia de programación que corre en tu computadora como una app, con tu cuent
 
 El servidor no tiene dependencias de npm: solo necesitas Node.js para arrancarlo.
 
+En la cabecera, elige el sol para el modo claro o la luna para el oscuro. El selector de idioma está al lado, incluso antes de iniciar sesión. También puedes usar **Mi cuenta → Ajustes**. El tema y el idioma se guardan en el navegador. Cambiar el idioma recarga la página. Guarda antes tu trabajo. La traducción de algunas clases al inglés depende del traductor local del navegador.
+
 ## Requisitos
 
 | Programa | ¿Obligatorio? | Para qué |
@@ -62,6 +64,14 @@ El servidor en reposo gasta muy poco (unos 50 MB de memoria). Para quitarlo, vue
 
 En una pestaña de Edge o Chrome, si el navegador permite instalar la aplicación, encontrarás la opción en **Tu nombre → Ajustes → Instalar app en el navegador**. La ventana del acceso directo de Windows y la aplicación instalada ocultan esta opción. La versión del navegador necesita que el servidor esté encendido. Inícialo con el acceso directo o con `iniciar.bat`.
 
+Las lecciones de texto se abren **en cartas**: una idea por pantalla y una pregunta rápida cada pocas cartas. Se guarda por dónde vas, las preguntas falladas vuelven al final y al terminar se marca como leída y te lleva al reto. **Prefiero leer el texto completo** cambia a la vista de siempre y lo recuerda. Los juegos, las tarjetas, los apuntes y el temporizador están debajo, en **Repasar y tomar apuntes**. Las cartas salen solas del texto de cada lección (`public/cartas.js`): una lección nueva no necesita nada más.
+
+**Recursos** (`#/recursos`, en el menú) reúne documentación, librerías, práctica e inspiración, con un buscador que abre tu pregunta en Stack Overflow, MDN, GitHub, PyPI, npm y otros. La lista está en `public/recursos.js`: para añadir un sitio basta una línea.
+
+**Antes de publicar** (`#/publicar`, desde Recursos) es una lista según el tipo de página: seguridad, datos personales, funcionamiento, accesibilidad, buscadores y qué hacer después. Incluye un revisor de HTML que trabaja en el navegador: lo que pegas no se envía ni se guarda.
+
+En **Mis notas**, escribe el tema y tus apuntes. Pulsa **Recordar sin mirar** para ocultar el material y escribir de memoria (blurting). Pulsa **Comparar con mis apuntes** para corregirte. **Finalizar repaso** y **Nueva nota** guardan el repaso con fecha en el historial y abren una nota en blanco. El borrador y el historial se guardan por perfil solo en este navegador.
+
 Pulsa el avatar o tu nombre para abrir **Ajustes**, **Mis notas**, **Guía de Forja** o **Cerrar sesión**. Puedes ampliar el texto y reducir las animaciones. Las preferencias se guardan por cuenta en este navegador. Pulsa Escape para cerrar el menú.
 
 ### Forja en el iPhone
@@ -75,7 +85,7 @@ Forja se puede usar desde el iPhone (o cualquier móvil) como una app, con la mi
 
 El código también está en **Tu nombre → Usar en el iPhone**. Para apagarlo, vuelve a abrir el `.bat` o usa el botón de esa página.
 
-En el móvil hay una barra inferior, una fila de teclas para programar encima del teclado, y las comillas y guiones que el iPhone cambia solo se corrigen.
+En el móvil hay una barra inferior (Mi día, Aprender, Practicar, Inglés y Menú), una fila de teclas para programar encima del teclado, y las comillas y guiones que el iPhone cambia solo se corrigen.
 
 - **Seguridad:** está apagado hasta que lo actives, y solo escucha en la red donde lo activaste: en la Wi-Fi de un café se queda cerrado. Solo usa en direcciones privadas, hace falta una cuenta y desde el móvil no se pueden crear cuentas nuevas. La conexión es HTTP, sin cifrar: úsalo solo en tu red de casa.
 - **Límites:** el micrófono («Decirlo») no funciona, porque Safari exige HTTPS; escuchar sí. No funciona sin conexión con el ordenador.
@@ -172,10 +182,10 @@ Los retos **ejecutan el código que escribes**, así que el servidor solo escuch
 
 Si de verdad necesitas abrirlo a la red, define `HOST` (por ejemplo `HOST=0.0.0.0`) y un código `FORJA_INVITACION`, que se pedirá para crear cualquier cuenta, también la primera. Sin código, solo se puede crear la primera cuenta. Con `FORJA_HOSTS` añades los nombres por los que se entra. El servidor avisará al arrancar: cualquiera con una cuenta podrá ejecutar código en tu equipo. Los retos de Git, además, no corren dentro de la jaula de Python.
 
-El código de los retos de Python, SQL y Java se ejecuta en dos capas de aislamiento:
+El código de los retos de Python, SQL, Java y C# se ejecuta aislado:
 
-1. **Un AppContainer de Windows** (`src/ejecutores/lanzador_contenedor.py`), la misma "caja" que usan las apps de la Microsoft Store, sin ningún permiso: Windows le niega la red (internet y también `localhost`) y todos tus archivos, salvo la carpeta temporal del ejercicio. Un Job Object limita la memoria, prohíbe lanzar otros programas y lo mata todo si el tiempo se agota.
-2. **Por encima**, la jaula de Python (`jaula_python.py`) y la política de seguridad de Java, que dan mensajes claros cuando un ejercicio intenta algo prohibido.
+1. **Un AppContainer de Windows** (`src/ejecutores/lanzador_contenedor.py`), la misma "caja" que usan las apps de la Microsoft Store, sin ningún permiso: Windows le niega la red (internet y también `localhost`) y todos tus archivos, salvo la carpeta temporal del ejercicio. Cada ejecución estrena caja y la borra al acabar, así que un ejercicio no ve a otro, y corre en un escritorio aparte, sin tu pantalla ni tu portapapeles. Un Job Object limita la memoria, prohíbe lanzar otros programas y lo mata todo si el tiempo se agota.
+2. **Por encima**, la jaula de Python (`jaula_python.py`) y la política de seguridad de Java, que dan mensajes claros cuando un ejercicio intenta algo prohibido. C# no tiene esta segunda capa: a cambio, su caja es más estricta y tampoco puede leer el registro de Windows. Por eso, dentro de un reto, `TimeZoneInfo.FindSystemTimeZoneById` no funciona.
 
 Para que Python y Java puedan arrancar dentro de la caja, sus carpetas de instalación necesitan permiso de **solo lectura** para las apps encerradas (como ya tiene `C:Program Files`). El instalador lo hace solo; a mano: `npm run preparar-jaula`. Para deshacerlo: `icacls "<carpeta>" /remove *S-1-15-2-1`. Si falta el permiso o la caja no se puede crear, Forja no ejecuta el código y lo dice.
 
@@ -199,6 +209,22 @@ data/progreso/<usuario>.json   El progreso de cada cuenta
 
 Para que una cuenta empiece de cero, detén el servidor y borra su archivo de `data/progreso/`. Haz copia de seguridad de `data/` si no quieres perder tu racha.
 
+## Tu espacio personal
+
+El menú lateral (en el móvil, **Menú**, abajo a la derecha) reúne todo:
+
+- **Mi día** y **Mi ruta**: plan de dos horas, diario y doce etapas con prueba de nivel. Puedes explorar cualquier reto; para acreditarlo hay que superarlo.
+- **Profesor**: ocho modos. Da cuatro pistas antes de la solución y después pide un ejercicio parecido sin ayuda. Funciona con reglas, sin conexión. Si tu navegador trae un modelo de IA local, también puede hacerte preguntas; no se envía nada fuera.
+- **Repasar**: a los 1, 3, 7, 14, 30 y 60 días, cada vez con un tipo de ejercicio distinto. Un fallo vuelve en diez minutos.
+- **Practicar**: simulador que avanza y retrocede línea a línea, y laboratorio de errores.
+- **Proyectos** y **Empresa virtual**: proyectos según tu meta, encargos de una cafetería en un tablero y portafolio.
+- **Arquitectura → Simulador de sistemas**: compra un café y mira qué pasa cuando algo falla.
+- **Estadísticas**: mapa de conocimientos, errores que repites y resumen de la semana. Leer una clase no suma dominio.
+
+Arriba eliges el modo: **Libre**, **Entrenamiento** (sin soluciones antes de superar el reto) o **Examen** (sin ayudas). Atajos: `Ctrl + K` busca, `Alt + F` concentra y `Alt + M` abre el menú.
+
+Estas evidencias se guardan **solo en el navegador donde estudias**, separadas por cuenta: no pasan a otro dispositivo ni entran en las copias de seguridad. Los retos superados sí se guardan en tu cuenta, como siempre.
+
 ## Recordatorio de cada día
 
 - **Al abrir Forja**, un recuadro enseña cuántas actividades te quedan hoy y te lleva a la siguiente. «Luego» lo oculta hasta mañana.
@@ -217,6 +243,10 @@ En **Aventura** hay un mapa con diez mundos para aprender a programar jugando: o
 - Enlace a la lección y, si ya está abierto, a un reto para escribir código.
 
 El contenido está en `src/contenido/aventura/mundos.js`. `pruebas/aventura.test.js` ejecuta todos los programas para comprobar que las animaciones y las respuestas son correctas (necesita Python).
+
+### Mueve la llama
+
+Juego dentro de Aventura: escribes un programa en Python y la llama lo sigue por un mapa. Los niveles son datos en `src/contenido/aventura/llama/*.json`; para añadir un mundo, crea otro archivo y súmalo a la lista de `src/servidor/llama.js`. El motor (`public/llama-motor.js`) interpreta el código sin `eval`, en un Worker con límite de tiempo, y el servidor lo repite antes de dar las estrellas. `pruebas/llama.test.js` comprueba que todos los niveles se ganan con su solución.
 
 ## Inglés para niños
 
@@ -237,7 +267,7 @@ El contenido está en `src/contenido/ninos/mundos.js`.
 
 En los retos de HTML, la página se dibuja debajo del editor mientras escribes, a todo el ancho o como en un móvil. Va en un marco aislado: no ejecuta scripts.
 
-Los retos de WordPress, C# y los frameworks se corrigen por rúbrica: Forja no ejecuta PHP ni .NET, y cada primera lección explica cómo ejecutarlo en tu ordenador.
+Los retos de C# se compilan y ejecutan con el SDK de .NET (8 o más nuevo), dentro de la misma caja de Windows (ver «Seguridad»). `net-11` va por rúbrica porque Entity Framework no viene con el SDK, y sin el SDK todos van por rúbrica. Los de WordPress y los frameworks se corrigen siempre por rúbrica: Forja no ejecuta PHP ni esos frameworks, y cada primera lección explica cómo ejecutarlo en tu ordenador.
 
 ## Cómo se aprende cada reto
 
@@ -352,13 +382,17 @@ En cada reto, Tu siguiente paso usa la lista de comprobación y la corrección. 
 
 ## Inglés y arquitectura
 
-En **Inglés**, elige uno de los 27 videos animados. Cada video tiene cuatro frases. Puedes volver a una frase por su número, escucharla a velocidad lenta y ocultar la traducción. La voz depende del sintetizador del navegador. Si no está disponible, sigue los subtítulos. Desde una lección de inglés, **Ver video y jugar** abre su episodio.
+**Inglés** empieza con tu camino por niveles, de A1 a C1: cuántos retos llevas en cada uno y cuál toca ahora. La ruta **Del B2 al C1** (`82-en-avanzado-*.md` e `ingles_avanzado.js`) tiene 8 lecciones y 10 retos, con una prueba al final de cada nivel. Forja corrige gramática, vocabulario, lectura y dictados; no certifica un nivel ni evalúa cómo conversas. En los retos, cada frase tiene su casilla (`public/hoja-ingles.js`).
+
+Más abajo, elige uno de los 35 videos animados. Cada video tiene cuatro frases. Puedes volver a una frase por su número, escucharla a velocidad lenta y ocultar la traducción. La voz depende del sintetizador del navegador. Si no está disponible, sigue los subtítulos. Desde una lección de inglés, **Ver video y jugar** abre su episodio.
 
 Practica esas frases en **Traduce**, **Ordena** y **Dictado**. El marcador de la partida cuenta aciertos al primer intento. Puedes consultar la solución y volver a practicar.
 
 El módulo **El manual básico** sigue los temas del "Manual básico para aprender inglés" de Hanna Jaff Bosdet: 9 lecciones (`80-en-manual-*.md`), 9 videos y 9 retos. Los textos y ejercicios están escritos para Forja y el PDF original no se incluye.
 
-En **Arquitectura**, empieza por el monolito modular. Sigue el pedido de dos cafés con **Siguiente paso** y **Anterior**. Compara después el mismo pedido por capas, con puertos y adaptadores, entre microservicios y mediante eventos. Intenta responder la pregunta de cada recorrido antes de abrir la solución.
+En **Arquitectura**, sigue el pedido de dos cafés. Empieza por el monolito modular y pulsa **Ver en carpetas**. En **Recorrido**, elige un componente o archivo para ver su responsabilidad y la línea que ejecuta el paso. Compara los nueve diseños. Los fragmentos omiten partes del proyecto, como importaciones y configuración. Los adaptadores SQL y en memoria son alternativas y los consumidores de eventos trabajan de forma independiente.
+
+En **Práctica**, arma el árbol de archivos y resuelve un cambio de requisitos. En **Blurting**, reconstruye las rutas de memoria y compara tus explicaciones con el modelo. Copia tu respuesta en **Mis notas** si quieres conservarla al cambiar de arquitectura.
 
 ## Software y desarrollo web
 

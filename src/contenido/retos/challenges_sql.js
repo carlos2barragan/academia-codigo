@@ -1,7 +1,7 @@
 // Ruta de SQL. Se ejecuta de verdad con SQLite (ver runner.js y tests_sql.js).
 const DATA = 'Tablas: **deptos**(id, nombre) y **empleados**(id, nombre, depto_id, sueldo, jefe_id). El departamento Legal no tiene empleados.';
 
-const track = { id: 'sql', name: 'Bases de datos y SQL', lang: 'sql', color: '#F4D35E', blurb: 'Consultas, joins, agrupaciones y subconsultas.' };
+const track = { id: 'sql', name: 'Bases de datos y SQL', lang: 'sql', color: '#F4D35E', blurb: 'Consultas, joins, agrupaciones, subconsultas e índices.' };
 
 const challenges = [
   {
@@ -91,6 +91,34 @@ const challenges = [
     hints: ['Una subconsulta correlacionada se ejecuta por cada fila de la consulta externa.', 'Alternativa moderna: AVG(sueldo) OVER (PARTITION BY depto_id).'],
     learn: ['Subconsultas correlacionadas', 'CTEs (WITH)', 'Funciones de ventana', 'Índices y planes de ejecución (EXPLAIN)'],
     search: ['"sql window functions tutorial"', 'sqlite.org/windowfunctions.html', '"Use The Index, Luke"'],
+  },
+  {
+    id: 'sql-7', track: 'sql', level: 3, lesson: 'l-sql-indices', title: 'Tu primer índice',
+    brief: `La tabla **clientes**(id, nombre, email, ciudad) tiene 20 000 filas. Cada vez que alguien entra en la web se ejecuta:\n\nSELECT nombre FROM clientes WHERE email = 'ana@correo.com';\n\nHoy la base lee la tabla entera. Escribe **un solo índice** que consiga dos cosas:\n- La consulta va directa a la fila.\n- La base **rechaza** a un segundo cliente con el mismo email.\n\nSe comprueba con EXPLAIN QUERY PLAN y con un cliente repetido.`,
+    starter: `-- tu índice aquí\n`,
+    solution: `CREATE UNIQUE INDEX idx_clientes_email ON clientes (email);\n`,
+    checks: [
+      [/\bCREATE\s+(UNIQUE\s+)?INDEX\b/i, 'Creas un índice', 'La forma es CREATE INDEX nombre ON tabla (columna).', 2],
+      [/\bON\s+clientes\s*\(\s*email\s*\)/i, 'Sobre clientes (email)', 'El índice va sobre la columna del WHERE: ON clientes (email).', 3],
+      [/\bCREATE\s+UNIQUE\s+INDEX\b/i, 'Impides los repetidos', 'Un índice normal acelera, pero deja repetir. Hay una palabra que lo impide.', 3],
+    ],
+    hints: ['Mira qué columna aparece en el WHERE: esa es la que necesita el índice.', 'La palabra UNIQUE va entre CREATE e INDEX.'],
+    learn: ['Qué es un índice y cuándo se usa', 'Índices únicos: rapidez y una regla a la vez', 'EXPLAIN QUERY PLAN: SCAN frente a SEARCH'],
+    search: ['use-the-index-luke.com/es', 'sqlite.org/lang_createindex.html', 'postgresql.org/docs/current/indexes-unique.html'],
+  },
+  {
+    id: 'sql-8', track: 'sql', level: 3, lesson: 'l-sql-indices-2', title: 'La consulta que ignora el índice',
+    brief: `La tabla **pedidos**(id, cliente, fecha, total) tiene un índice en **fecha**, que guarda día y hora: '2025-03-31 18:30'. Esta consulta trae los pedidos de marzo de 2025 y es correcta, pero lee la tabla entera:\n\nSELECT id, total FROM pedidos WHERE strftime('%Y-%m', fecha) = '2025-03';\n\nReescríbela para que devuelva **los mismos pedidos** usando el índice. No crees índices nuevos. El orden de las filas da igual.`,
+    starter: `SELECT id, total\nFROM pedidos\nWHERE strftime('%Y-%m', fecha) = '2025-03';\n`,
+    solution: `SELECT id, total\nFROM pedidos\nWHERE fecha >= '2025-03-01'\n  AND fecha < '2025-04-01';\n`,
+    checks: [
+      [/^(?![\s\S]*\b(strftime|substr|substring|date|datetime|julianday)\s*\()[\s\S]*\bfecha\b/i, 'La columna fecha va sola', 'Quita la función que envuelve a fecha: con ella, el índice no sirve.', 4],
+      [/\bfecha\s*>=\s*'2025-03-01/i, 'Empieza el 1 de marzo', "Empieza el rango con fecha >= '2025-03-01'.", 2],
+      [/\bfecha\s*<\s*'2025-04-01/i, 'Termina antes del 1 de abril', 'Cierra el rango con "menor que" el primer día del mes siguiente.', 3],
+    ],
+    hints: ['Un mes es un rango: tiene un principio y un final.', "'2025-03-31 18:30' es mayor que '2025-03-31'. Por eso el final se escribe con el día siguiente y con <."],
+    learn: ['Por qué una función sobre la columna deja el índice sin usar', 'Rangos de fechas: incluye el inicio y excluye el final', 'El fallo de BETWEEN con fechas que llevan hora'],
+    search: ['use-the-index-luke.com/es', 'sqlite.org/queryplanner.html', '"sargable query"'],
   },
 ];
 

@@ -60,4 +60,4 @@ function crearMapa(clave, contenido, juegos, piezas) {
   return { vista, anotar, pendientes };
 }
 
-module.exports = { crearMapa, estrellasDe };
+module.exports = { crearMapa, estrellasDe, ESPERAS, dia, diaMas };

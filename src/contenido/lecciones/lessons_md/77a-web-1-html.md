@@ -157,4 +157,4 @@ Además, las comprobaciones del navegador son una ayuda, no una protección. Cua
 - Escribir en `head` algo que se tiene que ver.
 - Repetir un `id`.
 
-HTML no enseña mensajes de error: el navegador intenta arreglar lo que está mal. Para encontrar fallos, pega tu página en el validador oficial, en validator.w3.org.
+HTML no enseña mensajes de error: el navegador intenta arreglar lo que está mal. Para encontrar fallos, pega tu página en el revisor de [Antes de publicar](#/publicar).

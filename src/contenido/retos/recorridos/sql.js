@@ -1,4 +1,4 @@
-// El recorrido "Mira → Entiende → Practica guiado" de la ruta de SQL (sql-1 a sql-6).
+// El recorrido "Mira → Entiende → Practica guiado" de la ruta de SQL (sql-1 a sql-8).
 // Los ejemplos usan otras tablas (libros, mascotas, salas...), nunca las del reto. Forma: ver FORMATO.md.
 
 module.exports = {
@@ -651,6 +651,203 @@ WHERE p.precio ___ (
         { ok: ['<'], pista: 'El símbolo de "menor que".' },
         { ok: ['AVG', 'avg', 'Avg'], pista: 'La función del promedio.' },
         { ok: ['p.categoria'], pista: 'La categoría del producto de fuera, con su apodo p.' },
+      ],
+    },
+  },
+
+  'sql-7': {
+    corto: 'Tu primer índice',
+    min: 8,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: el índice de un libro',
+        codigo: `SELECT titulo FROM libros WHERE isbn = '978-3';
+
+libros (sin orden)        índice de isbn (ordenado)
+fila 1   978-7            978-1  ->  fila 3
+fila 2   978-3            978-3  ->  fila 2
+fila 3   978-1            978-7  ->  fila 1`,
+        subtitulos: [
+          'Sin índice, la base mira todas las filas: no sabe dónde está el libro.',
+          'El índice es otra lista, ordenada, que apunta a cada fila.',
+          'Como está ordenada, salta al sitio en vez de leerla entera.',
+        ],
+      },
+      {
+        titulo: 'Se crea con una línea',
+        codigo: `CREATE INDEX idx_libros_genero ON libros (genero);
+--           nombre               tabla  columna
+
+-- la consulta no cambia:
+SELECT titulo FROM libros WHERE genero = 'novela';`,
+        subtitulos: [
+          'Un nombre que explique qué es: idx, la tabla y la columna.',
+          'La columna es la que aparece en el WHERE.',
+          'Se crea una vez. La base lo mantiene al día y decide cuándo usarlo.',
+        ],
+      },
+      {
+        titulo: 'UNIQUE: rápido y sin repetidos',
+        codigo: `CREATE UNIQUE INDEX idx_libros_isbn ON libros (isbn);
+
+INSERT INTO libros (titulo, isbn) VALUES ('Copia', '978-3');
+-- UNIQUE constraint failed: libros.isbn`,
+        subtitulos: [
+          'Con UNIQUE, el índice cumple dos trabajos: acelera y prohíbe repetir.',
+          'La regla vive en la base: se cumple aunque tu código falle o lleguen dos peticiones a la vez.',
+          'Úsalo cuando el valor identifica algo: un ISBN, una matrícula, un documento.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `CREATE INDEX idx_a ON libros (titulo);
+CREATE INDEX idx_b ON libros (genero);
+CREATE INDEX idx_c ON libros (paginas);
+-- "por si acaso"
+
+EXPLAIN QUERY PLAN SELECT titulo FROM libros WHERE isbn = '978-3';
+-- SCAN libros`,
+        subtitulos: [
+          'El error más común: crear índices por si acaso, y ninguno en la columna que se busca.',
+          'Cada uno ocupa espacio y se actualiza en cada INSERT.',
+          'Parte de la consulta: mira su WHERE, crea ese índice y compruébalo con EXPLAIN QUERY PLAN.',
+        ],
+      },
+    ],
+    traza: {
+      titulo: 'La misma consulta, antes y después',
+      ayuda: 'La tabla coches tiene 20 000 filas.',
+      rotulo: 'Qué hace la base',
+      codigo: `SELECT modelo FROM coches WHERE matricula = 'KLM42';
+CREATE UNIQUE INDEX idx_coches_matricula ON coches (matricula);
+SELECT modelo FROM coches WHERE matricula = 'KLM42';
+INSERT INTO coches (modelo, matricula) VALUES ('Otro', 'KLM42');`,
+      pasos: [
+        { l: 1, m: [['plan', 'SCAN coches'], ['filas leídas', '20 000']], nota: 'Sin índice lee la tabla entera, aunque encuentre el coche al principio: podría haber otro igual.' },
+        { l: 2, m: [['índice', 'matrícula → fila'], ['repetidos', 'prohibidos']], nota: 'Ordena las matrículas una vez y guarda dónde está cada una.' },
+        { l: 3, m: [['plan', 'SEARCH ... USING INDEX'], ['filas leídas', '1']], s: 'Twingo', nota: 'La consulta es idéntica. Ahora va directa.' },
+        { l: 4, m: [['resultado', 'rechazado']], s: 'UNIQUE constraint failed: coches.matricula', nota: 'La matrícula ya existe: la base no guarda la segunda.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'La consulta lenta es SELECT * FROM facturas WHERE numero = 88. ¿Qué índice la acelera?',
+      opciones: ['Uno en facturas (id)', 'Uno en facturas (numero)', 'Uno en cada columna de facturas'],
+      correcta: 1,
+      porque: [
+        'La consulta no busca por id, y además la clave primaria ya se busca rápido.',
+        'Eso es: el índice va en la columna que filtra el WHERE.',
+        'Uno de ellos serviría, pero los demás solo frenarían las escrituras.',
+      ],
+    },
+    guiado: {
+      enunciado: 'En **alumnos**(id, nombre, documento), consigue que buscar por **documento** sea rápido y que no se pueda repetir.',
+      codigo: `CREATE ___ INDEX idx_alumnos_documento
+ON ___ (___);`,
+      huecos: [
+        { ok: ['UNIQUE', 'unique', 'Unique'], pista: 'La palabra que prohíbe los repetidos.' },
+        { ok: ['alumnos'], pista: 'La tabla.' },
+        { ok: ['documento'], pista: 'La columna por la que se busca.' },
+      ],
+    },
+  },
+
+  'sql-8': {
+    corto: 'Que use el índice',
+    min: 9,
+    ejemplos: [],
+    video: [
+      {
+        titulo: 'La idea: el índice guarda la columna tal cual',
+        codigo: `índice de dia (ordenado)
+2024-12-30 09:00
+2025-01-02 10:15
+2025-07-19 16:40
+2026-01-01 08:00
+
+WHERE strftime('%Y', dia) = '2025'   -- ¿dónde está "2025"?`,
+        subtitulos: [
+          'El índice tiene los días ordenados, no los años.',
+          'Al pasar la columna por una función, la base ya no puede usar ese orden.',
+          'Lee todas las filas y calcula la función en cada una.',
+        ],
+      },
+      {
+        titulo: 'Deja la columna sola: usa un rango',
+        codigo: `-- las citas de 2025
+SELECT id, paciente
+FROM citas
+WHERE dia >= '2025-01-01'
+  AND dia < '2026-01-01';
+
+-- SEARCH citas USING INDEX (dia>? AND dia<?)`,
+        subtitulos: [
+          'Un año es un rango: tiene un principio y un final.',
+          'La columna queda sola a la izquierda. Los valores, a la derecha.',
+          'La base salta al principio, lee en orden y para al llegar al final.',
+        ],
+      },
+      {
+        titulo: 'Por qué "menor que" el día siguiente',
+        codigo: `'2025-12-31 18:30' > '2025-12-31'    -- verdadero
+
+dia <= '2025-12-31'     deja fuera las 18:30
+dia <  '2026-01-01'     las incluye`,
+        subtitulos: [
+          'La columna guarda día y hora. Un día sin hora vale como su primer instante.',
+          'Por eso <= con el último día pierde casi todo ese día.',
+          'Con < y el primer día del periodo siguiente no se pierde nada, tenga el mes 28 días o 31.',
+        ],
+      },
+      {
+        titulo: 'El error más común',
+        codigo: `WHERE dia BETWEEN '2025-01-01' AND '2025-12-31'
+
+-- rápida, usa el índice...
+-- ...y le faltan las citas del 31 de diciembre`,
+        subtitulos: [
+          'El error más común: arreglar la velocidad y romper el resultado.',
+          'No sale ningún error: solo faltan filas.',
+          'Cuando reescribas una consulta, compara cuántas filas daba antes y cuántas da ahora.',
+        ],
+      },
+    ],
+    traza: {
+      titulo: 'De leer todo a ir directo',
+      ayuda: 'La tabla ventas tiene 12 000 filas y un índice en dia. Buscamos el 5 de junio.',
+      rotulo: 'Qué hace la base',
+      codigo: `SELECT id FROM ventas
+WHERE date(dia) = '2025-06-05';
+SELECT id FROM ventas
+WHERE dia >= '2025-06-05'
+  AND dia < '2025-06-06';`,
+      pasos: [
+        { l: 2, m: [['plan', 'SCAN ventas'], ['filas leídas', '12 000']], nota: 'date(dia) se calcula en cada fila: el índice no sirve.' },
+        { l: 4, m: [['salta a', '2025-06-05 00:00']], nota: 'Con la columna sola, el índice dice dónde empieza el día.' },
+        { l: 5, m: [['para en', '2025-06-06'], ['plan', 'SEARCH ventas USING INDEX']], nota: 'Lee en orden y se detiene al llegar al día siguiente.' },
+        { l: null, m: [['filas', 'las mismas'], ['filas leídas', 'solo las de ese día']], nota: 'Mismo resultado y mucho menos trabajo.' },
+      ],
+    },
+    quiz: {
+      pregunta: 'Hay un índice en precio. ¿Qué filtro puede usarlo?',
+      opciones: ['WHERE precio * 2 > 100', 'WHERE abs(precio) > 50', 'WHERE precio > 100 / 2'],
+      correcta: 2,
+      porque: [
+        'La columna está dentro de una cuenta: hay que calcularla en cada fila.',
+        'abs() envuelve la columna, así que el orden del índice ya no sirve.',
+        'Eso es: precio está solo. La cuenta se hace una vez, al otro lado.',
+      ],
+    },
+    guiado: {
+      enunciado: 'En **mensajes**(id, enviado), con índice en **enviado** (día y hora), trae los de **febrero de 2026** usando el índice.',
+      codigo: `SELECT id
+FROM mensajes
+WHERE enviado ___ '2026-02-01'
+  AND enviado ___ '___';`,
+      huecos: [
+        { ok: ['>='], pista: 'El 1 de febrero entra: mayor o igual.' },
+        { ok: ['<'], pista: 'El límite final no entra.' },
+        { ok: ['2026-03-01'], pista: 'El primer día del mes siguiente.' },
       ],
     },
   },

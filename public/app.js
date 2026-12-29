@@ -140,6 +140,7 @@ async function salir() {
 }
 
 async function authPage(modo) {
+  window.ForjaEspacio.leave();
   document.body.classList.add('sin-sesion');
   window.ocultarAviso();
   $('#rank').innerHTML = '';
@@ -370,19 +371,20 @@ function guiaHtml(c) {
 function renderVoz(c) {
   const box = $('#voz');
   if (!box || !c.voz) return;
+  if (esDictado(c) && !c.solutionUnlocked) { box.innerHTML = ''; return; } // se oye desde cada casilla de la hoja
   const filas = c.voz.map((v) => `<li data-n="${v.n}">
       <span class="voz-n">${v.n}</span>
-      <span class="voz-txt">${esDictado(c) && !c.solutionUnlocked ? `Frase ${v.n}` : esc(v.texto)}</span>
+      <span class="voz-txt">${esc(v.texto)}</span>
       <span class="voz-btns">
         <button class="btn mini" type="button" data-oir="1">Oír</button>
         <button class="btn mini" type="button" data-oir="0.6">Lento</button>
-        ${esDictado(c) && !c.solutionUnlocked ? '' : '<button class="btn mini" type="button" data-decir>Decirlo</button>'}
+        <button class="btn mini" type="button" data-decir>Decirlo</button>
       </span>
       <span class="voz-res" aria-live="polite"></span>
     </li>`).join('');
   box.innerHTML = `<div class="panel voz">
     <h2>Escucha y habla</h2>
-    <p>${esDictado(c) && !c.solutionUnlocked ? 'Pulsa <b>Oír</b> y escribe la frase en el editor. Usa <b>Lento</b> si va rápido. Cuando envíes tu intento podrás repetirlas en voz alta.' : esDictado(c) ? 'Ya ves cada frase. Compárala con lo que escribiste, óyela otra vez y repítela con <b>Decirlo</b>.' :'Oye cada frase correcta y repítela con <b>Decirlo</b>: el navegador te escucha y marca las palabras que no entendió.'}</p>
+    <p>${esDictado(c) ? 'Ya ves cada frase. Compárala con lo que escribiste, óyela otra vez y repítela con <b>Decirlo</b>.' :'Oye cada frase correcta y repítela con <b>Decirlo</b>: el navegador te escucha y marca las palabras que no entendió.'}</p>
     ${c.voz.length ? `<ol class="voz-list">${filas}</ol>` : ''}
     ${c.vozBloqueada ? '<p class="voz-lock">Cuando envíes tu primer intento, aquí podrás oír y repetir cada frase correcta.</p>' : ''}
     <small>Decirlo funciona en Chrome y Edge; el audio lo procesa el servicio de voz del navegador.</small>
@@ -433,33 +435,48 @@ function ejecucionBlock(r) {
   return `<div class="runlog"><h3>Ejecutado (no cuenta como intento)</h3>${llamadas}${salida}${!llamadas && !salida ? '<p>No imprimió nada. Añade un <code>print(...)</code> al final para ver un resultado.</p>' : ''}</div>`;
 }
 
-async function challengePage(id) {
+async function challengePage(ruta) {
+  const [id, modo] = ruta.split('/');
   nav('home');
+  const personal = window.ForjaEspacio.current();
+  const exam = personal.mode === 'examen';
+  const started = Date.now();
+  const helpKey = 'help:' + id;
+  let helped = personal.read(helpKey,false);
+  const markHelp = () => { helped = true; personal.write(helpKey,true); };
   let c;
-  try { c = await api(`/api/challenge/${id}`); } catch (e) { toast(e.message); location.hash = '#/'; return; }
+  try { c = await api(`/api/challenge/${encodeURIComponent(id)}?explorar=1&examen=${exam ? 1 : 0}&memoria=${!exam && modo === 'memoria' ? 1 : 0}`); } catch (e) { toast(e.message); location.hash = '#/practicar'; return; }
+  if (window.ForjaEspacio.current() !== personal) return;
+  const memoria = c.memoria === true;
+  const ciego = exam || memoria; // sin guía, pistas ni solución a la vista
   // La primera vez se entra por el recorrido: antes de escribir hay que haberlo visto funcionar.
-  if (c.recorrido && !c.attempts && !yaVisto(c.id)) { location.replace(`#/aprende/${c.id}`); return; }
+  if (c.recorrido && !exam && c.status !== 'locked' && !c.attempts && !yaVisto(c.id)) { location.replace(`#/aprende/${c.id}`); return; }
   const t = track(c.track);
   document.title = `${c.title} · Forja de código`;
   let shownHints = 0;
   const esMision = state.hoy.misiones.some((m) => m.id === c.id && !m.done);
   const delNivel = t.challenges.filter((x) => x.level === c.level);
   const sitio = `${lvl(t, c.level)} · Reto ${delNivel.findIndex((x) => x.id === c.id) + 1} de ${delNivel.length}${esMision ? ' · Misión de hoy' : ''}`;
-  const largo = c.brief.length > 600;
+  const ingles = c.lang === 'inglés';
+  const largo = !ingles && c.brief.length > 600; // en inglés puede traer el texto que hay que leer
 
   main.innerHTML = `
     <nav class="crumbs" aria-label="Ruta"><a href="#/">Inicio</a><span aria-hidden="true">/</span><span>${esc(t.name)}</span><span aria-hidden="true">/</span><span>${lvl(t, c.level)}</span></nav>
-    ${c.recorrido ? rutaHtml('mision', c.id) : ''}
+    ${c.recorrido && !memoria ? rutaHtml('mision', c.id) : ''}
     <div class="challenge" style="--c:${t.color}">
       <div class="brief">
         <p class="sitio">${sitio}${c.best ? ` · <span id="best">Mejor nota: ${esc(c.best)}/10</span>` : ' <span id="best"></span>'}</p>
         <h1>${esc(c.title)}</h1>
         ${largo ? `<p class="mision">${esc(misionCorta(c.brief))}</p><details class="pliegue"><summary>Enunciado completo</summary><div class="prose">${prose(c.brief)}</div></details>`
     : `<div class="prose mision">${prose(c.brief)}</div>`}
+        <button class="btn ir-editor" type="button">${ingles ? 'Ir a mis respuestas' : 'Ir a mi código'}</button>
         <div id="voz"></div>
         ${c.checks?.length ? `<ul class="lista-ok" aria-label="Tu código ya tiene">${c.checks.map((k) => `<li><span class="marca" aria-hidden="true"></span>${esc(k.label)}<span class="sr"></span></li>`).join('')}</ul>` : ''}
-        ${guiaHtml(c)}
-        <section class="tutor-local" aria-label="Tutor Cajos">
+        ${memoria ? `<p class="nota"><b>De memoria.</b> Ya lo superaste: escríbelo otra vez sin mirar. Si te atascas 15 minutos, <a href="#/reto/${c.id}">mira tu código</a> y mañana lo repites.</p>` : ''}
+        ${c.status === 'locked' ? '<p class="nota">Prueba de nivel · Para acreditar el reto debes obtener ' + state.pass + '/10. Puedes explorar sin cambiar tu progreso.</p>' : ''}
+        ${ciego ? '' : guiaHtml(c)}
+        ${ciego ? '' : '<div class="fp-actions"><a id="fp-ask" class="btn" href="#/profesor">Consultar al profesor</a><a href="#/laboratorio">Depurar</a><a href="#/tecnico">Leer el error en inglés</a></div>'}
+        <section class="tutor-local" aria-label="Tutor Cajos"${memoria ? ' hidden' : ''}>
           <h2>Tu siguiente paso</h2>
           <p></p>
           <label>Quiero
@@ -476,7 +493,7 @@ async function challengePage(id) {
       </div>
       <div class="work">
         <div class="editor">
-          <div class="bar"><span>${esc(c.lang)}</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> para corregir</span></div>
+          <div class="bar"><span>${esc(c.lang)} · ${ingles ? 'se corrige línea por línea' : c.runnable ? 'se comprueba ejecutándolo' : 'se revisa con reglas, sin ejecutarlo'}</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> para corregir</span></div>
           <div class="code">
             <div class="gutter" id="gutter" aria-hidden="true"></div>
             <div class="area"><pre class="hl" aria-hidden="true"><code id="hl"></code></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Tu solución" aria-describedby="tabhelp"></textarea></div>
@@ -485,22 +502,41 @@ async function challengePage(id) {
         <div id="vista-previa"></div>
         <div class="actions">
           ${c.ejecutable ? '<button class="btn" id="run" type="button">▶ Ejecutar</button>' : ''}
-          <button class="btn primary" id="grade" type="button">Corregir mi código</button>
+          <button class="btn primary" id="grade" type="button">${ingles ? 'Corregir' : 'Corregir mi código'}</button>
           <a class="btn" id="nextBtn" href="#/reto/${c.next || ''}" hidden>Siguiente reto</a>
           <button class="btn fantasma" id="reset" type="button" title="Empezar de nuevo (borra lo que escribiste)">↺ Empezar de nuevo</button>
         </div>
-        <p id="tabhelp"><small>Tab mete sangría. Para salir del editor con el teclado, pulsa Esc y luego Tab.</small></p>
+        <p id="tabhelp"${ingles ? ' hidden' : ''}><small>Tab mete sangría. Para salir del editor con el teclado, pulsa Esc y luego Tab.</small></p>
         <section class="consola" aria-label="Salida y pruebas">
           <h2>Salida y pruebas</h2>
-          <div id="out" aria-live="polite"><p class="vacia">Escribe tu código y pulsa <b>Corregir</b>.${c.ejecutable ? ' Con <b>Ejecutar</b> puedes probar sin que cuente.' : ''}</p></div>
+          <div id="out" aria-live="polite"><p class="vacia">Escribe ${ingles ? 'tus respuestas' : 'tu código'} y pulsa <b>Corregir</b>.${c.ejecutable ? ' Con <b>Ejecutar</b> puedes probar sin que cuente.' : ''}</p></div>
         </section>
         <div id="sol"></div>
       </div>
     </div>`;
 
   const ta = $('#code'), gutter = $('#gutter');
+  function remember(code, error = '') {
+    personal.write('draft',{code,id:c.id,title:c.title,error:String(error).slice(0,400)});
+  }
+  function evidence(code,ok,error,kind,score) {
+    remember(code,error);
+    const method = /\bdef\s+(\w+)\s*\([^)]*\)[\s\S]*\b\1\s*\(/.test(code) ? 'recursion'
+      : /\[[^\]]+\bfor\b[^\]]+\]/.test(code) ? 'comprehension'
+      : /\b(for|while)\b/.test(code) ? 'loop' : /\b(sum|max|min|map|filter|sorted)\(/.test(code) ? 'builtins' : 'direct';
+    personal.record({kind,id:c.id,title:c.title,concept:c.learn?.[0] || c.title,ok,help:helped,method,
+      seconds:(Date.now()-started)/1000,error:window.ForjaEspacio.diagnosis(error),score});
+  }
+  $('#fp-ask')?.addEventListener('click', () => {
+    markHelp();
+    const draft = personal.read('draft',{});
+    remember(ta.value,draft.id === c.id ? draft.error : '');
+  });
+  $('.brief').addEventListener('click', e => {
+    if (e.target.closest('.tutor-local a, details:not(:has(.mision)) summary')) markHelp();
+  });
   // Lo escrito sin enviar se guarda en este navegador: ir a la lección y volver no lo borra.
-  const claveBorrador = `forja:${state.usuario}:${c.id}`;
+  const claveBorrador = `forja:${state.usuario}:${c.id}` + (exam ? ':examen' : memoria ? ':memoria' : '');
   const borrador = {
     leer() { try { return localStorage.getItem(claveBorrador); } catch { return null; } },
     guardar(texto) { try { localStorage.setItem(claveBorrador, texto); } catch { /* sin almacenamiento */ } },
@@ -562,30 +598,41 @@ async function challengePage(id) {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); }
   });
   ta.addEventListener('blur', () => { escaped = false; });
-  tecladoMovil(ta, c.lang);
+  const hoja = ingles ? window.ForjaHojaIngles($('.editor'), ta, { esc, inicio: c.starter, enviar: () => submit(), oir: c.dictado ? (n, ritmo) => speak(c.voz.find((v) => v.n === n).texto, ritmo) : null }) : null;
+  if (!hoja) tecladoMovil(ta, c.lang);
   if (c.lang === 'html') vistaPrevia($('#vista-previa'), ta);
   document.documentElement.style.setProperty('--top-h', `${$('.top')?.offsetHeight || 84}px`);
 
   $('#hintBtn')?.addEventListener('click', () => {
+    if (exam) return;
+    markHelp();
     if (shownHints < c.hints.length) {
       $('#hints').insertAdjacentHTML('beforeend', `<div class="hint">${esc(c.hints[shownHints++])}</div>`);
     }
     if (shownHints >= c.hints.length) $('#hintBtn').hidden = true;
   });
+  $('.ir-editor').addEventListener('click', () => $('.work').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth' }));
   $('#reset').addEventListener('click', () => {
     if (ta.value !== c.starter && !confirm('¿Empezar de nuevo? Se borra lo que escribiste en este reto.')) return;
-    ta.value = c.starter; borrador.borrar(); lines(); lastGrade = null; marca(); updateStep(); ta.focus();
+    ta.value = c.starter; borrador.borrar(); lines(); lastGrade = null; marca(); updateStep();
+    if (hoja) { hoja.pinta(); hoja.primera(); } else ta.focus();
   });
 
   // La solución es un botón pequeño: no ocupa sitio hasta que la pides.
   function renderSolution(ch, fresh) {
+    if (ch.memoria) { $('#sol').textContent = ''; return; }
+    if (exam || (personal.mode === 'entrenamiento' && ch.status !== 'done')) {
+      $('#sol').textContent = exam ? 'Examen sin pistas ni soluciones.' : 'Practica con el profesor antes de comparar una solución.';
+      return;
+    }
     $('#sol').innerHTML = ch.solutionUnlocked
       ? `<details class="pliegue solution"><summary>Ver una solución para comparar</summary><pre class="${fresh ? 'reveal' : ''}"><code>${esc(ch.solution)}</code></pre></details>`
       : `<p class="sol-cerrada">${lockIcon}<span>La solución se abre con tu primer intento.</span></p>`;
+    $('#sol details')?.addEventListener('toggle', e => { if (e.target.open) markHelp(); });
   }
   function renderNext(ch) {
     const btn = $('#nextBtn');
-    btn.hidden = !(ch.best >= state.pass && ch.next);
+    btn.hidden = memoria || !(ch.best >= state.pass && ch.next);
     if (ch.next) btn.href = ch.recorridoSiguiente ? `#/aprende/${ch.next}` : `#/reto/${ch.next}`;
     $('#best').textContent = ch.best ? `Mejor nota: ${ch.best}/10` : '';
   }
@@ -600,13 +647,18 @@ async function challengePage(id) {
   if (c.last) renderResult(c.last, false);
 
   function renderResult(r, animate) {
+    if (exam) {
+      $('#out').textContent = r.empty ? 'Entrega una respuesta.' : 'Resultado de examen · ' + r.score + '/10';
+      return;
+    }
     lastGrade = r;
     updateStep();
     const pass = aprobado();
     const col = r.score >= pass ? 'var(--azul)' : r.score >= 4 ? 'var(--racha)' : 'var(--rojo)';
     const verdict = r.score >= 9 ? '¡Como un profesional!' : r.score >= pass ? '¡Reto superado!' : r.score >= 4 ? 'Casi, sigue puliendo' : 'Todavía no';
     const fallan = r.tests ? r.tests.filter((x) => !x.ok).length : 0;
-    const sub = r.score >= pass ? 'Se abrió el siguiente reto. Compara con la solución y busca qué harías distinto.'
+    const sub = r.score >= pass && memoria ? 'Lo escribiste sin mirar: ya es tuyo.'
+      : r.score >= pass ? 'Se abrió el siguiente reto. Compara con la solución y busca qué harías distinto.'
       : r.runError ? 'Tu código no llegó a ejecutarse. Casi siempre es un paréntesis, una comilla o la sangría.'
         : fallan ? `Fallan ${fallan} pruebas. Arregla solo la primera ✗ y vuelve a corregir.` : `Con ${pass} o más superas el reto. Arregla una cosa de "Qué mejorar" y vuelve a corregir.`;
     const list = (arr, empty) => (arr && arr.length ? `<ul>${arr.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p class="none">${empty}</p>`);
@@ -618,13 +670,14 @@ async function challengePage(id) {
         </div>
         <div class="verdict"><h3>${verdict}</h3><p>${sub}</p></div>
       </div>
+      ${memoria ? `<p><a class="btn${r.score >= pass ? ' primary' : ''}" href="#/dia">Seguir con lo de hoy</a></p>` : ''}
       ${testsBlock(r)}
       <details class="pliegue"${r.score >= pass ? '' : ' open'}><summary>Qué mejorar y qué aprender</summary>
         <div class="feedback">
           <div><h3>Lo que hiciste bien</h3>${list(r.bien, 'Todavía nada. Empieza por lo básico del enunciado.')}</div>
           <div><h3>Qué mejorar</h3>${list(r.mejorar, 'Nada pendiente en esta rúbrica.')}</div>
           <div><h3>Qué aprender</h3>${list(r.aprender, 'Sigue con el siguiente reto.')}</div>
-          <div><h3>Dónde buscar</h3>${list(r.buscar, 'Prueba la documentación oficial.')}</div>
+          <div><h3>Dónde buscar</h3>${r.buscar?.length ? `<ul>${r.buscar.map((x) => `<li><a href="${esc(window.ForjaRecursos.enlaceDe(x))}" target="_blank" rel="noopener noreferrer">${esc(x)}</a></li>`).join('')}</ul>` : '<p class="none">Prueba la documentación oficial.</p>'}<p><a href="#/recursos">Más sitios donde buscar</a></p></div>
         </div>
         <p class="fuente">${(r.source === 'claude' ? 'Te corrigió Claude (tu código se envió a Anthropic para corregirlo)' : 'Corrección local') + (r.executed ? ', ejecutando tu código.' : ' por rúbrica.')}</p>
       </details>`;
@@ -638,7 +691,9 @@ async function challengePage(id) {
     const btn = $('#run');
     btn.disabled = true; btn.textContent = 'Ejecutando…';
     try {
-      const r = await postJson('/api/run', { id: c.id, code: ta.value });
+      const code = ta.value;
+      const r = await postJson('/api/run', { id: c.id, code, explorar:true });
+      if (r.error && !r.unavailable) evidence(code,false,r.error,'run');
       if (ta.isConnected) { $('#out').innerHTML = ejecucionBlock(r); $('.consola').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'nearest' }); }
     } catch (e) {
       if (e instanceof SinSesion) { authPage(); return; }
@@ -654,8 +709,14 @@ async function challengePage(id) {
     btn.disabled = true; btn.textContent = 'Corrigiendo…';
     try {
       const rachaAntes = state.hoy.racha;
-      const { result, challenge, state: st } = await postJson('/api/submit', { id: c.id, code: ta.value });
-      borrador.borrar();
+      const code = ta.value;
+      const { result, challenge, state: st } = await postJson('/api/submit', { id: c.id, code, explorar:true, examen:exam, memoria });
+      if (!result.empty && Number.isFinite(result.score)) {
+        const ok = result.score >= st.pass;
+        evidence(code,ok,result.runError || (ok ? '' : 'Resultado incorrecto'),memoria ? 'memoria' : 'challenge',result.score);
+        if (ok) personal.write(helpKey,false);
+      }
+      if (!exam && (memoria ? result.score >= st.pass : challenge.code === code) && ta.value === code) borrador.borrar();
       // Corregir tarda: si mientras tanto te fuiste a otra página, el resultado no se pinta en ella.
       if (!ta.isConnected) {
         refresh().catch(() => {});
@@ -663,8 +724,10 @@ async function challengePage(id) {
         return;
       }
       const wasUnlocked = c.solutionUnlocked;
-      c = { ...c, ...challenge };
+      // De memoria no hay lista de comprobaciones en pantalla: al aprobar tampoco se añade.
+      c = { ...c, ...challenge, ...(memoria ? { checks: c.checks } : {}) };
       renderResult(result, true);
+      hoja?.marca(result.tests);
       renderSolution(challenge, !wasUnlocked && challenge.solutionUnlocked);
       renderNext(challenge);
       if (!wasUnlocked && challenge.solutionUnlocked) renderVoz(c);
@@ -678,7 +741,7 @@ async function challengePage(id) {
       if (e instanceof SinSesion) { authPage(); return; }
       toast(e.message);
     }
-    btn.disabled = false; btn.textContent = 'Corregir mi código';
+    btn.disabled = false; btn.textContent = ingles ? 'Corregir' : 'Corregir mi código';
   }
   $('#grade').addEventListener('click', submit);
 }
@@ -766,8 +829,9 @@ async function guidePage() {
 
     <section class="res">
       <h2>Dónde buscar</h2>
-      <p>Comprueba los enlaces al usarlos: los sitios cambian de dirección con el tiempo.</p>
-      ${g.buscar.map((gr) => `<h3>${esc(gr.grupo)}</h3><ul>${gr.items.map(([n, u, d]) => `<li><b>${esc(n)}</b>${u ? `<code>${esc(u)}</code>` : '<span></span>'}<p>${esc(d)}</p></li>`).join('')}</ul>`).join('')}
+      <p>Documentación, librerías, práctica e ideas para tus proyectos, con un buscador.</p>
+      <p><a class="btn primary" href="#/recursos">Abrir Recursos</a></p>
+      <h3>Libros que se quedan</h3><ul>${g.libros.map(([n, d]) => `<li><b>${esc(n)}</b><p>${esc(d)}</p></li>`).join('')}</ul>
     </section>
   </div>`;
 }
@@ -779,9 +843,10 @@ async function route() {
     // Con un progreso dañado no hay estado que enseñar, pero la página del iPhone tiene que abrirse: ahí se recupera.
     if (window.forjaMovil && location.hash === '#/iphone') await refresh().catch(() => {}); else await refresh();
     if (!state) { await iphonePage(); return; }
-    window.avisoDeHoy(state);
     const h = location.hash.replace(/^#\/?/, '');
-    if (h.startsWith('reto/')) await challengePage(h.slice(5));
+    const custom = await window.ForjaEspacio.enter(h,{main,state,esc,api,postJson,nav,toast,decir,todayHtml});
+    if (custom) { /* Rendered by the personal workspace. */ }
+    else if (h.startsWith('reto/')) await challengePage(h.slice(5));
     else if (h.startsWith('aprende/')) await aprendePage(h.slice(8));
     else if (h.startsWith('practica/')) await practicaPage(h.slice(9));
     else if (h === 'ninos' || h.startsWith('ninos/')) await ninosPage(h.split('/').slice(1));
@@ -791,7 +856,7 @@ async function route() {
     else if (h === 'ingles' || h.startsWith('ingles/')) {
       nav('ingles');
       document.title = 'Inglés · Forja de código';
-      window.mostrarIngles(main, h.split('/')[1]);
+      window.mostrarIngles(main, h.split('/')[1], state.tracks);
     }
     else if (h === 'arquitectura' || h.startsWith('arquitectura/')) {
       nav('arquitectura');
@@ -806,7 +871,8 @@ async function route() {
     else if (h.startsWith('repasar/')) await lessonPage(h.slice(8));
     else if (h === 'aprender') await lessonsPage();
     else if (h.startsWith('leccion/')) await lessonPage(h.slice(8));
-    else home();
+    else { location.replace('#/dia'); return; }
+    window.ForjaEspacio.after();
   } catch (e) {
     if (e instanceof SinSesion) authPage();
     else main.innerHTML = `<div class="panel"><h2>No se pudo cargar</h2><p>${esc(e.message)}${window.forjaMovil ? '</p><p><a class="btn" href="#/iphone">Recuperar mi progreso</a>' : '. Comprueba que Forja esté encendida: ábrela desde su acceso directo o con iniciar.bat.'}</p></div>`;

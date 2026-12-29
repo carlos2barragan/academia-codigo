@@ -266,6 +266,67 @@ test('arrancar hace la copia del día sin sesiones', async () => {
   }
 });
 
+test('de memoria: empieza en blanco, no pisa tu código y solo vale con un reto superado', async () => {
+  await conServidor({}, async ({ base }) => {
+    const cookie = cookieDe(await registrar(base, 'memo'));
+    const reto = require('../src/servidor/catalogo').CHALLENGES.find((x) => x.id === 'pr-2');
+    const ver = (q) => fetch(`${base}/api/challenge/pr-2?explorar=1&${q}`, { headers: { cookie } }).then((r) => r.json());
+    const enviar = (code, memoria) => post(base, '/api/submit', { id: 'pr-2', code, explorar: true, memoria }, cookie).then((r) => r.json());
+    assert.equal((await ver('memoria=1')).memoria, false, 'sin superarlo se abre normal');
+    assert.equal((await enviar(reto.solution, false)).challenge.status, 'done');
+    const vista = await ver('memoria=1');
+    assert.equal(vista.memoria, true);
+    assert.equal(vista.code, reto.starter);
+    assert.equal(vista.solution, null);
+    assert.deepEqual([vista.hints, vista.checks, vista.last], [[], [], null]);
+    const mal = await enviar('# Un intento de memoria que no llega', true);
+    assert.ok(mal.result.score < 7);
+    assert.equal(mal.challenge.solution, null, 'fallar no enseña la solución');
+    assert.equal((await ver('')).code, reto.solution, 'tu código bueno sigue guardado');
+    assert.equal((await ver('')).best, vista.best);
+    const bien = await enviar(reto.solution, true);
+    assert.equal(bien.challenge.solution, reto.solution, 'al lograrlo vuelve la vista normal');
+  });
+});
+
+test('an independent assessment preserves grading, failed attempts cannot claim mastery', async () => {
+  await conServidor({}, async ({ base }) => {
+    const cookie = cookieDe(await registrar(base,'demuestra'));
+    const id = 'pr-2';
+    const challenge = require('../src/servidor/catalogo').CHALLENGES.find(x=>x.id===id);
+    const attempt = code => post(base,'/api/submit',{id,code,explorar:true,examen:true},cookie).then(r=>r.json());
+    const failed = await attempt('# Sin documentación suficiente');
+    assert.equal(failed.challenge.status,'locked');
+    assert.equal(failed.challenge.solution,null);
+    assert.equal(failed.challenge.attempts,0);
+    const passed = await attempt(challenge.solution);
+    assert.equal(passed.result.source,'local');
+    assert.equal(passed.challenge.status,'done');
+    assert.equal(passed.challenge.attempts,1);
+    assert.equal(passed.challenge.solution,null);
+    assert.equal(passed.challenge.solutionUnlocked,false);
+    assert.equal(passed.challenge.hints.length,0);
+  });
+});
+
+test('exploration opens a locked exercise explicitly without revealing its solution or inventing a score', async () => {
+  await conServidor({}, async ({ base }) => {
+    const route = '/api/challenge/pb-2';
+    assert.equal((await fetch(base + route + '?explorar=1')).status, 401);
+    const cookie = cookieDe(await registrar(base, 'explora'));
+    const get = url => fetch(base + url, { headers: { cookie } });
+    assert.equal((await get(route)).status, 403);
+    const view = await (await get(route + '?explorar=1')).json();
+    assert.equal(view.id, 'pb-2');
+    assert.equal(view.solution, null);
+    assert.equal(view.attempts, 0);
+    assert.equal((await get('/api/recorrido/pb-2?explorar=1')).status, 200);
+    assert.equal((await post(base, '/api/run', {id:'pb-2', code:'print(1)'}, cookie)).status, 403);
+    assert.equal((await post(base, '/api/submit', {id:'pb-2', code:'print(1)'}, cookie)).status, 403);
+    assert.equal((await get(route)).status, 403);
+  });
+});
+
 test('ejecutar: corre el código, muestra lo impreso y no cuenta como intento', async () => {
   await conServidor({}, async ({ base }) => {
     const sinSesion = await post(base, '/api/run', { id: 'pb-1', code: 'print(1)' });
@@ -282,6 +343,18 @@ test('ejecutar: corre el código, muestra lo impreso y no cuenta como intento', 
     assert.equal((await post(base, '/api/run', { id: 'pb-2', code: 'print(1)' }, cookie)).status, 403);
     assert.equal((await post(base, '/api/run', { id: 'pb-1', code: 'x'.repeat(20_001) }, cookie)).status, 413);
     assert.equal((await post(base, '/api/run', { id: 'pb-1' }, cookie)).status, 400);
+    // Lecciones visuales: código sin reto, con las mismas protecciones.
+    const libre = (cuerpo, c = cookie) => post(base, '/api/run', { libre: true, ...cuerpo }, c);
+    assert.equal((await libre({ code: 'x = 2', ejemplos: [] }, '')).status, 401);
+    for (const cuerpo of [{ ejemplos: [] }, { code: 'x = 2' }, { code: 'x = 2', ejemplos: [1] }, { code: 'x = 2', ejemplos: Array(13).fill('x') }, { code: 'x = 2', ejemplos: ['x'.repeat(201)] }]) {
+      assert.equal((await libre(cuerpo)).status, 400, JSON.stringify(cuerpo).slice(0, 60));
+    }
+    assert.equal((await libre({ code: 'x'.repeat(20_001), ejemplos: [] })).status, 413);
+    if (process.platform === 'win32') {
+      const l = await (await libre({ code: 'x = 2\nprint("sí")', ejemplos: ['x * 21'] })).json();
+      assert.equal(l.salida, 'sí');
+      assert.equal(l.llamadas[0].valor, '42');
+    }
   });
 });
 
@@ -311,5 +384,20 @@ test('estudio: repaso y apuntes por cuenta entre sesiones, con validación', asy
     assert.deepEqual(await leer(otra), { tarjetas: {}, apunte: '' });
     const listado = await (await fetch(base + ruta, { headers: { cookie: ana } })).json();
     assert.deepEqual(listado, { [id]: { 0: tarjeta } });
+  });
+});
+
+test('api: "Mueve la llama" pide sesión, rechaza programas que no ganan y guarda las estrellas', async () => {
+  await conServidor({}, async ({ base }) => {
+    assert.equal((await fetch(`${base}/api/aventura/llama`)).status, 401);
+    const cookie = cookieDe(await registrar(base, 'llamita'));
+    const juega = (codigo) => post(base, '/api/aventura/llama', { nivel: 'laberinto-1', codigo, pistas: 0 }, cookie);
+    assert.equal((await juega('avanzar()')).status, 422);
+    assert.equal((await juega(5)).status, 400);
+    const bien = await juega('avanzar()\navanzar()\ngirar_derecha()\navanzar()\navanzar()');
+    assert.equal(bien.status, 200);
+    assert.equal((await bien.json()).estrellas, 3);
+    const vista = await (await fetch(`${base}/api/aventura/llama`, { headers: { cookie } })).json();
+    assert.equal(vista.mundos[0].niveles[0].estrellas, 3);
   });
 });

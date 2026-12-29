@@ -1,0 +1,63 @@
+.tec,.tec-mini {
+  --voice: var(--menta,var(--amarillo));
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  color: var(--texto);
+}
+.tec { max-width: 58rem; margin-inline: auto; }
+.tec p { margin-block: .75rem; max-width: 72ch; }
+.tec h1 { font-size: clamp(2rem, 5vw, 2.75rem); }
+.tec h2 { color: var(--voice); font-size: 1.5rem; }
+.tec nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+.tec button:not(.btn), .tec-words button {
+  background: var(--papel-2);
+  color: var(--azul-texto);
+  min-height: 44px;
+  border-radius: .75rem;
+  border: 1px solid var(--linea);
+  padding: .5rem .8rem;
+  font: 600 1rem/1.5 var(--font);
+}
+.tec nav [aria-current] { color: var(--voice); border-color: var(--voice); }
+.tec article {
+  margin: 1.25rem 0;
+  border-radius: 1.25rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  background: var(--papel);
+  border: var(--borde);
+}
+.tec blockquote {
+  margin: .75rem 0;
+  padding: 1rem;
+  border-left: 4px solid var(--voice);
+  font: 650 clamp(1.2rem, 2vw, 1.45rem)/1.5 var(--display);
+  background: color-mix(in srgb,var(--voice) 8%,var(--papel));
+}
+.tec pre { padding: .9rem; background: var(--pizarra); color: #c4eaff; white-space: pre-wrap; border-radius: .8rem; }
+.tec label { display: grid; gap: .5rem; font-weight: 600; margin: 1rem 0; }
+.tec textarea {
+  max-width: 100%;
+  min-width: 0;
+  color: var(--texto);
+  font: 1.05rem/1.55 var(--font);
+  padding: .85rem;
+  background: var(--papel-2);
+  border: 1px solid var(--gris);
+  border-radius: .7rem;
+  resize: vertical;
+}
+.tec .btn { margin-block: .25rem; }
+.tec .tec-me { margin-inline-start: auto; padding: .7rem 1rem; background: var(--amarillo-claro); border-radius: 1rem; width: fit-content; }
+.tec [role=status] { color: var(--oro,var(--texto)); }
+.tec-mini { margin-block: 1rem; border-block: 1px solid var(--linea); padding-bottom: .5rem; }
+.tec-mini summary, .tec summary { cursor: pointer; padding-block: .65rem; font-weight: 650; color: var(--voice); }
+.tec-words { margin: 0; }
+.tec-words div { display: grid; align-items: center; gap: .6rem; grid-template-columns: 1fr 1fr 2fr auto; padding-block: .55rem; border-top: var(--borde); }
+.tec-words dt { color: var(--voice); font-weight: 650; }
+.tec-words dd { margin: 0; }
+:is(.tec,.tec-mini) :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+@media (max-width: 700px) {
+  .tec-words div { grid-template-columns: minmax(0,1fr) auto; }
+  .tec nav { flex-wrap: nowrap; overflow-x:auto; padding: .4rem; }
+  .tec nav button { flex: none; }
+}

@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="/repaso.css">
 <link rel="stylesheet" href="/ninos.css">
 <link rel="stylesheet" href="/aventura.css">
+<link rel="stylesheet" href="/llama.css">
 <link rel="stylesheet" href="/aviso.css">
 <link rel="stylesheet" href="/trabajo.css">
 <link rel="stylesheet" href="/entrevista.css">
@@ -35,6 +36,18 @@
 <link rel="stylesheet" href="/memoria.css">
 <link rel="stylesheet" href="/busqueda.css">
 <link rel="stylesheet" href="/tema.css">
+<link rel="stylesheet" href="/espacio.css">
+<link rel="stylesheet" href="/lab.css">
+<link rel="stylesheet" href="/profesor.css">
+<link rel="stylesheet" href="/proyectos-personal.css">
+<link rel="stylesheet" href="/ruta-personal.css">
+<link rel="stylesheet" href="/lista.css">
+<link rel="stylesheet" href="/tecnico.css">
+<link rel="stylesheet" href="/sistemas.css">
+<link rel="stylesheet" href="/leccion-visual.css">
+<link rel="stylesheet" href="/cartas.css">
+<link rel="stylesheet" href="/recursos.css">
+<link rel="stylesheet" href="/publicar.css">
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -73,6 +86,25 @@
     </span>
   </nav>
   <div class="rank" id="rank"></div>
+  <div id="preferencias-rapidas" translate="no">
+    <div class="modos" role="group" aria-label="Apariencia">
+      <button type="button" data-tema="claro" title="Modo claro">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        <span>Claro</span>
+      </button>
+      <button type="button" data-tema="oscuro" title="Modo oscuro">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
+        <span>Oscuro</span>
+      </button>
+    </div>
+    <label class="idiomas">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+      <select id="idioma-rapido" aria-label="Idioma">
+        <option lang="es" value="es">Español</option>
+        <option lang="en" value="en">English</option>
+      </select>
+    </label>
+  </div>
   <div class="cuenta-forja" hidden>
     <button class="user" id="user" type="button" aria-expanded="false" aria-controls="panel-perfil">
       <span class="avatar-forja" aria-hidden="true"></span>
@@ -138,10 +170,20 @@
 <script src="/estudio.js"></script>
 <script src="/idioma.js"></script>
 <script src="/tema.js"></script>
+<script src="/leccion-visual.js"></script>
+<script src="/visual-docker.js"></script>
+<script src="/visual-fundamentos.js"></script>
+<script src="/visual-fundamentos-2.js"></script>
+<script src="/busticket.js"></script>
+<script src="/visual-lista.js"></script>
+<script src="/visual-sql.js"></script>
+<script src="/entregas.js"></script>
+<script src="/cartas.js"></script>
 <script src="/lessons-ui.js"></script>
 <script src="/recorrido.js"></script>
 <script src="/ninos.js"></script>
 <script src="/aventura.js"></script>
+<script src="/llama.js"></script>
 <script src="/aviso.js"></script>
 <script src="/tutor.js"></script>
 <script src="/banco.js"></script>
@@ -149,11 +191,25 @@
 <script src="/entrevista.js"></script>
 <script src="/trabajo.js"></script>
 <script src="/juegos-ingles.js"></script>
+<script src="/camino-ingles.js"></script>
+<script src="/hoja-ingles.js"></script>
 <script src="/ingles.js"></script>
+<script src="/arq-casos.js"></script>
+<script src="/arq-extra.js"></script>
 <script src="/arquitectura.js"></script>
 <script src="/perfil.js"></script>
 <script src="/qr.js"></script>
 <script src="/movil.js"></script>
+<script src="/lab.js"></script>
+<script src="/profesor.js"></script>
+<script src="/proyectos-personal.js"></script>
+<script src="/ruta-personal.js"></script>
+<script src="/lista.js"></script>
+<script src="/tecnico.js"></script>
+<script src="/sistemas.js"></script>
+<script src="/recursos.js"></script>
+<script src="/publicar.js"></script>
+<script src="/espacio.js"></script>
 <script src="/app.js"></script>
 <script src="/notas.js"></script>
 </body>

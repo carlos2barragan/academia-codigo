@@ -11,7 +11,18 @@
              aria-label="Mover notas con las flechas" title="Arrastra o usa las flechas">⠿ &nbsp;Mis notas</div>
         <button type="button" aria-label="Minimizar notas" title="Minimizar">−</button>
       </div>
-      <textarea aria-label="Mis apuntes" placeholder="Escribe o pega aquí…" spellcheck="false"></textarea>
+      <section class="round">
+        <input class="topic" placeholder="Tema del repaso" aria-label="Tema del repaso">
+        <p class="guide"></p>
+        <textarea aria-label="Mis apuntes" placeholder="Escribe o pega aquí…" spellcheck="false"></textarea>
+        <textarea class="answer" aria-label="Lo que recuerdo" placeholder="Escribe de memoria…"></textarea>
+        <textarea class="correction" aria-label="Correcciones" placeholder="¿Qué olvidaste o corregirías?"></textarea>
+        <button type="button" class="recall">Recordar sin mirar</button>
+        <button type="button" class="compare">Comparar con mis apuntes</button>
+        <button type="button" class="finish">Finalizar repaso</button>
+        <button type="button" class="new-note">Nueva nota</button>
+        <details><summary>Historial de repasos</summary><div class="history"></div></details>
+      </section>
       <small role="status"></small>`;
     document.body.append(panel);
     const editor = panel.querySelector('textarea');
@@ -27,6 +38,40 @@
       toggle.setAttribute('aria-expanded', 'false');
     }
 
+    const find = selector => panel.querySelector(selector);
+    const fields = { source: editor, topic: find('.topic'), answer: find('.answer'), correction: find('.correction') };
+    const history = find('.history');
+    let stage, records, snapshot, readable;
+
+    function show(step) {
+      stage = step;
+      const recalling = step === 'recall';
+      panel.classList.toggle('recalling', recalling);
+      editor.hidden = recalling;
+      fields.answer.hidden = step === 'study';
+      fields.correction.hidden = step !== 'compare';
+      find('details').hidden = recalling;
+      find('.recall').hidden = step !== 'study';
+      find('.compare').hidden = !recalling;
+      find('.guide').textContent = {
+        study: '1 · Blurting — Escribe o pega los apuntes que vas a estudiar.',
+        recall: '2 · Sin mirar — Explica lo que recuerdas con tus palabras.',
+        compare: '3 · Compara tus apuntes con lo que recordaste y anota las diferencias.'
+      }[step];
+    }
+
+    function render(draft) {
+      for (const [name, field] of Object.entries(fields)) field.value = draft[name] || '';
+      show(draft.stage || 'study');
+      find('details').open = false;
+      history.replaceChildren(...records.map(item => {
+        const entry = document.createElement('pre');
+        entry.textContent = [item.topic || 'Sin tema', new Date(item.date).toLocaleString('es-CO'),
+          'Apuntes', item.source, 'De memoria', item.answer, 'Correcciones', item.correction].join('\n');
+        return entry;
+      }));
+    }
+
     function syncProfile() {
       const name = document.querySelector('#user .who-name')?.textContent;
       const next = name ? 'forja:' + name + ':notas-personales' : null;
@@ -34,27 +79,67 @@
       hide();
       key = next;
       x = y = undefined;
-      editor.value = '';
+      records = [];
+      readable = false;
+      render({});
       status.textContent = 'Guardado automático en este navegador';
       if (!key) return;
       try {
-        editor.value = localStorage.getItem(key) || '';
+        snapshot = localStorage.getItem(key + ':blurting') ?? null;
+        const data = snapshot === null
+          ? { draft: { source: localStorage.getItem(key) }, records: [] }
+          : JSON.parse(snapshot);
+        records = data.records;
+        render(data.draft);
+        readable = true;
       } catch {
-        status.textContent = 'Sin almacenamiento. Copia tu texto antes de salir.';
+        status.textContent = 'No se pudieron abrir las notas. Copia tu texto antes de salir.';
       }
     }
     new MutationObserver(syncProfile).observe(document.querySelector('#user'), { childList: true, subtree: true });
     syncProfile();
 
-    editor.addEventListener('input', () => {
-      if (!key) return;
+    function save(archive = false) {
+      if (!key || !readable) return;
+      const draft = { stage };
+      for (const [name, field] of Object.entries(fields)) draft[name] = field.value;
+      if (archive && ![draft.source, draft.answer, draft.correction].some(text => text.trim())) {
+        status.textContent = 'Escribe algo antes de guardar el repaso.';
+        return;
+      }
       try {
-        localStorage.setItem(key, editor.value);
-        status.textContent = 'Guardado en este navegador';
+        if ((localStorage.getItem(key + ':blurting') ?? null) !== snapshot) {
+          status.textContent = 'Hay cambios en otra pestaña. Copia tu texto y recarga.';
+          return;
+        }
+        const updated = archive ? [{ ...draft, date: Date.now() }, ...records] : records;
+        const value = JSON.stringify({ draft: archive ? {} : draft, records: updated });
+        localStorage.setItem(key + ':blurting', value);
+        snapshot = value;
+        records = updated;
       } catch {
         status.textContent = 'No se guardó. Copia tu texto antes de salir.';
+        return;
       }
+      if (archive) {
+        render({});
+        fields.topic.focus();
+      }
+      status.textContent = archive ? 'Repaso guardado en el historial' : 'Guardado en este navegador';
+    }
+
+    for (const field of Object.values(fields)) field.addEventListener('input', () => save());
+    find('.recall').addEventListener('click', () => {
+      show('recall');
+      fields.answer.focus();
+      save();
     });
+    find('.compare').addEventListener('click', () => {
+      show('compare');
+      editor.focus();
+      save();
+    });
+    for (const button of ['.finish', '.new-note']) find(button).addEventListener('click', () => save(true));
 
     function move(left, top) {
       x = Math.max(0, Math.min(left, window.innerWidth - panel.offsetWidth));

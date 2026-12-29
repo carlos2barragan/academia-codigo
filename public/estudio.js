@@ -1,7 +1,7 @@
 (() => {
   const guia = `<section class="guia-estudio">
     <h2>Una sesión en 10 minutos</h2>
-    <p>En el celular, toca <strong>Clases</strong> para abrir Aprender y <strong>Más → Guía</strong> para volver aquí. El temporizador de la lección se cierra al cambiar de página.</p>
+    <p>En el celular, usa la barra de abajo; para volver a esta guía, toca tu inicial arriba a la derecha. El temporizador de la lección se cierra al cambiar de página.</p>
     <ol class="ruta-corta">
       <li><b>2 min · Recuerda</b>Sin abrir el resumen, intenta explicar la idea de ayer. Si te bloqueas, pide una pista.</li>
       <li><b>5 min · Hazlo</b>Cambia un dato del ejemplo, predice qué pasará y comprueba tu respuesta.</li>

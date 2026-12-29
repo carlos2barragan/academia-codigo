@@ -1,0 +1,226 @@
+/* Shared desktop workspace. The original toolbar remains the sign-in fallback. */
+body.fp-active {
+  --rail: 15rem;
+  --fp-top: 76px;
+  --fp-edge: color-mix(in srgb,var(--gris) 24%,var(--linea));
+  padding-left: var(--rail);
+  padding-bottom: 0;
+}
+body.fp-active header.top {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  grid-template-columns: minmax(0,1fr) auto auto auto;
+  grid-template-areas: "tools progreso preferencias cuenta";
+  padding: .75rem 1.35rem;
+  min-height: var(--fp-top);
+  gap: .8rem;
+  background: var(--papel);
+  color: var(--texto);
+  border-bottom: 1px solid var(--fp-edge);
+}
+body.fp-active header.top .nav { display: none; }
+body.fp-active .top .brand {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: var(--rail);
+  padding-left: 1.4rem;
+  height: var(--fp-top);
+  background: var(--papel);
+  border-right: 1px solid var(--fp-edge);
+  color: var(--texto);
+}
+#forja-menu {
+  position: fixed;
+  inset: var(--fp-top) auto 0 0;
+  width: var(--rail);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--papel);
+  padding: .55rem .8rem 2rem;
+  border-right: 1px solid var(--fp-edge);
+  z-index: 11;
+}
+#forja-menu :is(a,button) {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: flex-start;
+  gap: .78rem;
+  text-align: left;
+  padding: .7rem .8rem;
+  min-height: 44px;
+  font: 570 1rem/1.25 var(--font);
+  background: transparent;
+  color: var(--azul-texto);
+  border: none;
+  border-radius: .75rem;
+  text-decoration: none;
+}
+#forja-menu hr { border: 0; border-top: 1px solid var(--fp-edge); margin: .65rem .7rem; }
+#forja-menu :is(a,button):hover, #fp-tools button:hover { background: var(--papel-2); color: var(--texto); }
+#forja-menu a[aria-current] {
+  background: color-mix(in srgb,var(--acento) 15%,var(--papel));
+  color: var(--acento);
+  font-weight: 740;
+  box-shadow: inset 3px 0 var(--acento);
+}
+#forja-menu svg, #fp-tools svg, .fp-goals svg {
+  height: 1.24rem;
+  width: 1.24rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#forja-menu [data-section=profesor] svg { color: var(--lila); }
+#forja-menu [data-section=studio] svg { color: var(--oro); }
+#forja-menu [data-section=repasos] svg { color: var(--menta); }
+#fp-tools { grid-area: tools; display: flex; align-items: center; gap: .5rem; min-width: 0; }
+#fp-tools :is(select,button), #fp-query {
+  font: 570 .94rem/1.3 var(--font);
+  border: 1px solid var(--fp-edge);
+  border-radius: .75rem;
+  background: var(--papel-2);
+  color: var(--texto);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  min-height: 42px;
+  padding: .45rem .65rem;
+  min-width: 42px;
+  margin: 0;
+}
+#fp-tools select { width: auto; max-width: 11rem; }
+#fp-tools #fp-search { justify-content: flex-start; flex: 1; max-width: 20rem; }
+#fp-tools kbd { margin-left: auto; color: var(--gris); font: .85rem var(--font); }
+#fp-tools #fp-open { display: none; }
+body.fp-exam #fp-mode { border-color: var(--rojo); color: var(--rojo-texto); }
+#fp-finder {
+  width: min(38rem,94vw);
+  max-height: 78dvh;
+  border-radius: 1.4rem;
+  border: 1px solid var(--fp-edge);
+  color: var(--texto);
+  background: var(--papel);
+  padding: 1.3rem;
+}
+#fp-finder::backdrop { background: #050d20aa; backdrop-filter: blur(5px); }
+#fp-finder form { display: flex; align-items: center; justify-content: space-between; font-weight: 700; }
+#fp-finder form button { border: 0; background: transparent; font-size: 1.6rem; }
+#fp-query { width: 100%; margin: .9rem 0; min-height: 48px; font-size: 1rem; }
+#fp-results { overflow: auto; max-height: 48dvh; }
+#fp-results a, .fp-track a { display: block; padding: .8rem; border-bottom: 1px solid var(--fp-edge); text-decoration: none; }
+#fp-results a:hover, .fp-track a:hover { background: var(--amarillo-claro); }
+#fp-results small, .fp-track small { color: var(--acento); display: block; font-size: .92rem; }
+body.fp-active main { padding: clamp(1rem,3vw,2.5rem) clamp(1rem,3.4vw,3rem) 6rem; }
+body.fp-active main :is(.lead, .blurb, .ltitle small, .descripcion-grupo, .panel small) {
+  font-size: max(.97rem, 15px);
+  line-height: 1.6;
+}
+.fp-welcome { max-width: 52rem; margin: 5vh auto; }
+.fp-kicker { color: var(--menta); font-weight: bold; margin-bottom: .8rem; }
+.fp-welcome h1, .fp-practice h1 { font-size: clamp(2rem,4vw,3.25rem); }
+.fp-goals { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit,minmax(min(18rem,100%),1fr)); margin: 2rem 0; }
+.fp-goals button {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.4rem;
+  border: 1px solid var(--fp-edge);
+  border-radius: 1.1rem;
+  background: var(--papel);
+  color: var(--texto);
+  text-align: left;
+  font-weight: 650;
+}
+.fp-goals svg { color: var(--cielo); width: 1.65rem; height: 1.65rem; }
+.fp-goals button:nth-child(3n+2) svg { color: var(--lila); }
+.fp-goals button:nth-child(3n) svg { color: var(--menta); }
+.fp-goals button:hover { border-color: var(--acento); background: var(--amarillo-claro); }
+.fp-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-block: 1.2rem; }
+.fp-resume { display: block; color: var(--acento); margin-bottom: 1.25rem; font-weight: 700; }
+.fp-track { border-top: 1px solid var(--fp-edge); padding: .75rem 0; }
+.fp-track summary { cursor: pointer; font-weight: 700; font-size: 1.1rem; padding-block: .55rem; }
+.fp-track summary small { float: right; }
+.fp-link { margin-block: .75rem; }
+body.fp-calm :is(#rank,.nrepaso,[data-section=aventura],.confetti,.hearth,.badge,.xpbar),
+body.fp-exam :is(#notas-perfil,.tutor-local,.hints,#hintBtn,#hints,.lista-ok,#sol,.ruta,.fp-link,.guia-reto,.aviso-hoy),
+body.fp-focus :is(#forja-menu, .top .brand, #rank, #preferencias-rapidas, #fp-open, .aviso-hoy),
+#forja-menu .kids-links, body.fp-kids #forja-menu nav,
+body.fp-kids #fp-tools :is(#fp-mode,#fp-search) { display: none !important; }
+body.fp-kids #forja-menu .kids-links { display: block !important; }
+body.fp-kids { --acento: var(--coral); background-size: 100% 95vh; }
+body.fp-kids #forja-menu { background: linear-gradient(165deg,var(--papel),var(--amarillo-claro)); }
+body.fp-focus { padding-left: 0; }
+body.fp-focus header.top { position: relative; }
+body.fp-focus #fp-focus { background: var(--amarillo); color: var(--negro); }
+@media (max-width: 1450px) {
+  body.fp-active .top .rank .who, #fp-tools kbd, body.fp-active .top .who-name { display: none; }
+}
+@media (max-width: 1270px) {
+  body.fp-active .top .rank { display: none; }
+  body.fp-active .modos button span { position:absolute; clip-path: inset(50%); width:1px; overflow:hidden; }
+  body.fp-active .modos button { padding: 0; }
+}
+@media (max-width: 980px) {
+  body.fp-active { padding-left: 0; }
+  body.fp-active .top .brand { display: none; }
+  body.fp-active #fp-tools #fp-open { display: flex; }
+  #forja-menu { visibility: hidden; max-width: 92vw; }
+  body.fp-open #forja-menu { visibility: visible; box-shadow: 0 1rem 2rem #0004; }
+}
+#fp-barra { display: none; }
+@media (max-width: 760px) {
+  body.fp-active { --fp-top: calc(56px + env(safe-area-inset-top)); --fp-pie: calc(62px + env(safe-area-inset-bottom)); }
+  body.fp-active header.top {
+    grid-template-columns: auto minmax(0,1fr) auto;
+    grid-template-areas: "brand tools cuenta";
+    gap: 6px;
+    padding: calc(6px + env(safe-area-inset-top)) 10px 6px;
+  }
+  body.fp-active:not(.fp-focus) .top .brand {
+    display:flex; position: static; grid-area: brand; height: auto; width: auto; border: 0; padding: 0;
+  }
+  #fp-tools { gap: 5px; }
+  #fp-tools #fp-search { flex: 1; max-width: none; }
+  #fp-tools #fp-mode { max-width: 36vw; padding: .3rem; }
+  /* El tema, el idioma y el modo están en Ajustes; aquí solo cabe lo de cada día. */
+  body.fp-active #preferencias-rapidas, body.fp-active:not(.fp-kids) #fp-tools #fp-open,
+  body:not(.fp-exam) #fp-tools #fp-mode, body:not(.fp-focus) #fp-tools #fp-focus { display: none; }
+  body.fp-active #main { padding-inline: 1rem; }
+  body.fp-active main { padding-bottom: calc(var(--fp-pie) + 2.5rem); }
+  body:not(.fp-kids) #forja-menu { bottom: var(--fp-pie); }
+  body.fp-open .aviso-hoy { display: none; }
+  #fp-barra {
+    position: fixed; inset: auto 0 0; z-index: 13; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr);
+    height: var(--fp-pie); padding: 4px 4px env(safe-area-inset-bottom); background: var(--papel); border-top: 1px solid var(--fp-edge);
+  }
+  #fp-barra :is(a,button) {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; padding: 0;
+    border: 0; border-radius: 12px; background: transparent; color: var(--azul-texto); font: 600 .78rem/1.1 var(--font); text-decoration: none;
+  }
+  #fp-barra svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #fp-barra :is([aria-current],[aria-expanded="true"]) { color: var(--acento); background: var(--papel-2); }
+  #fp-barra :focus-visible { outline: 3px solid var(--amarillo); outline-offset: -3px; }
+  body:is(.escribiendo,.fp-focus,.fp-kids) #fp-barra { display: none; }
+  body.fp-active .toast { bottom: calc(var(--fp-pie) + 84px); width: max-content; max-width: calc(100vw - 32px); }
+  /* El aviso del día, en una línea: no puede tapar lo que estás leyendo. */
+  body.fp-active .aviso-hoy {
+    left: 8px; right: 8px; bottom: calc(var(--fp-pie) + 8px); width: auto; padding: 8px 8px 8px 14px;
+    grid-template-columns: minmax(0,1fr) auto; align-items: center; border-radius: 16px;
+  }
+  .aviso-hoy :is(.aviso-chispa, b, small, .aviso-windows) { display: none; }
+  .aviso-hoy p { display: -webkit-box; margin: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .92rem; line-height: 1.35; }
+  .aviso-hoy .aviso-botones { grid-column: auto; margin: 0; gap: 4px; }
+  .aviso-hoy .btn { min-height: 44px; padding: 6px 12px; }
+}
+@media (max-width: 425px) {
+  #fp-search span { position:absolute; width:1px; overflow:hidden; clip-path:inset(50%); }
+  #fp-tools #fp-search { justify-content:center; }
+}
+

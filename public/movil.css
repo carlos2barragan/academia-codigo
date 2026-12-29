@@ -89,3 +89,34 @@
 }
 .app-iphone :is(#salir, #instalar) { display: none; }
 .sin-instalar .aviso-hoy { display: none; }
+
+/* Con el dedo hace falta más sitio que con el ratón. */
+.ir-editor { display: none; }
+@media (max-width: 900px) { .ir-editor { display: inline-flex; margin-top: 1rem; } .work { scroll-margin-top: calc(var(--fp-top, 76px) + 8px); } }
+@media (pointer: coarse) {
+  main summary { min-height: 44px; padding-block: .6rem; }
+  main :is(input[type=checkbox], input[type=radio]) { min-width: 24px; min-height: 24px; }
+  main :is(.saltar, .enlace, .fp-practice li > a, .dia-lista a), .estudio .sala a { display: inline-flex; align-items: center; min-height: 44px; }
+  main input[type=range] { min-height: 44px; }
+  main .btn.mini, main .voz-btns .btn, .estudio .sala button, .arq button, .lab button { min-height: 44px; }
+  .ruta a { min-height: 44px; }
+  .rp-routine a { padding-block: .6rem; }
+  main .btn.mini { font-size: .92rem; }
+  .challenge .fp-actions a, .crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+@media (max-width: 760px) {
+  /* Los cuatro pasos, en una sola fila */
+  .ruta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .ruta li { min-width: 0; }
+  .ruta li + li::before { content: none; }
+  .ruta a { width: 100%; flex-direction: column; justify-content: center; gap: 4px; padding: 7px 2px; border-radius: 12px; font-size: .8rem; line-height: 1.15; text-align: center; }
+  .lec-cabecera > * { min-width: 0; max-width: 100%; }
+  .crumbs { flex-wrap: nowrap; margin-bottom: 6px; }
+  .crumbs span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .crumbs span[aria-hidden] { overflow: visible; }
+  .capitulos small { font-size: .78rem; }
+  .res li { grid-template-columns: minmax(0, 1fr); }
+  .guide .grupo-clases { margin-top: 0; border-top: 1px solid var(--linea); }
+  main .guide .grupo-clases h2 { font-size: 1.15rem; line-height: 1.3; margin: 0; }
+  .fp-practice form label input { display: block; width: 100%; min-height: 46px; margin-top: .4rem; }
+}

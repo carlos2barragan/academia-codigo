@@ -12,6 +12,28 @@ const { crearCupos, limitador } = require('../src/servidor/limites');
 const { CHALLENGES, TRACKS } = require('../src/servidor/catalogo');
 const progreso = require('../src/servidor/progreso');
 
+test('the software route exposes 100 ordered lessons with independent reading progress', () => {
+  const db = { attempts: {}, lessons: { 'l-ruta-012': true } };
+  const catalog = progreso.lessonsView(db);
+  const groups = catalog.grupos.filter(g => g.id.startsWith('ruta-'));
+  const lessons = catalog.lecciones.filter(l => l.id.startsWith('l-ruta-'));
+  const ends = [12, 24, 33, 45, 57, 66, 75, 86, 92, 100];
+  assert.equal(groups.length, ends.length);
+  assert.equal(lessons.length, 100);
+  for (const [i, lesson] of lessons.entries()) {
+    const number = i + 1;
+    assert.equal(lesson.id, 'l-ruta-' + String(number).padStart(3, '0'));
+    assert.equal(lesson.grupo, groups[ends.findIndex(end => number <= end)].id);
+    assert.ok(lesson.titulo.startsWith(number + '. '), lesson.titulo);
+    assert.equal(lesson.leida, number === 12);
+    const detail = progreso.lessonView(db, progreso.lessonById(lesson.id));
+    assert.ok(detail.objetivos.length && detail.clave.length >= 3, lesson.id);
+    assert.match(detail.cuerpo, /## Practica[\s\S]+## Solución[\s\S]+/);
+    if (i > 0) assert.equal(detail.anterior.id, lessons[i - 1].id);
+    if (number < lessons.length) assert.equal(detail.siguiente.id, lessons[i + 1].id);
+  }
+});
+
 const sinSalir = () => true;
 const git = (linea) => checkGitArgs(linea.split(' '), sinSalir);
 
