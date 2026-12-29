@@ -456,7 +456,8 @@ async function challengePage(ruta) {
   const esMision = state.hoy.misiones.some((m) => m.id === c.id && !m.done);
   const delNivel = t.challenges.filter((x) => x.level === c.level);
   const sitio = `${lvl(t, c.level)} · Reto ${delNivel.findIndex((x) => x.id === c.id) + 1} de ${delNivel.length}${esMision ? ' · Misión de hoy' : ''}`;
-  const largo = c.brief.length > 600;
+  const ingles = c.lang === 'inglés';
+  const largo = !ingles && c.brief.length > 600; // en inglés puede traer el texto que hay que leer
 
   main.innerHTML = `
     <nav class="crumbs" aria-label="Ruta"><a href="#/">Inicio</a><span aria-hidden="true">/</span><span>${esc(t.name)}</span><span aria-hidden="true">/</span><span>${lvl(t, c.level)}</span></nav>
@@ -490,7 +491,7 @@ async function challengePage(ruta) {
       </div>
       <div class="work">
         <div class="editor">
-          <div class="bar"><span>${esc(c.lang)} · ${c.runnable ? 'se comprueba ejecutándolo' : 'se revisa con reglas, sin ejecutarlo'}</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> para corregir</span></div>
+          <div class="bar"><span>${esc(c.lang)} · ${ingles ? 'se corrige línea por línea' : c.runnable ? 'se comprueba ejecutándolo' : 'se revisa con reglas, sin ejecutarlo'}</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> para corregir</span></div>
           <div class="code">
             <div class="gutter" id="gutter" aria-hidden="true"></div>
             <div class="area"><pre class="hl" aria-hidden="true"><code id="hl"></code></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Tu solución" aria-describedby="tabhelp"></textarea></div>
@@ -499,14 +500,14 @@ async function challengePage(ruta) {
         <div id="vista-previa"></div>
         <div class="actions">
           ${c.ejecutable ? '<button class="btn" id="run" type="button">▶ Ejecutar</button>' : ''}
-          <button class="btn primary" id="grade" type="button">Corregir mi código</button>
+          <button class="btn primary" id="grade" type="button">${ingles ? 'Corregir' : 'Corregir mi código'}</button>
           <a class="btn" id="nextBtn" href="#/reto/${c.next || ''}" hidden>Siguiente reto</a>
           <button class="btn fantasma" id="reset" type="button" title="Empezar de nuevo (borra lo que escribiste)">↺ Empezar de nuevo</button>
         </div>
-        <p id="tabhelp"><small>Tab mete sangría. Para salir del editor con el teclado, pulsa Esc y luego Tab.</small></p>
+        <p id="tabhelp"${ingles ? ' hidden' : ''}><small>Tab mete sangría. Para salir del editor con el teclado, pulsa Esc y luego Tab.</small></p>
         <section class="consola" aria-label="Salida y pruebas">
           <h2>Salida y pruebas</h2>
-          <div id="out" aria-live="polite"><p class="vacia">Escribe tu código y pulsa <b>Corregir</b>.${c.ejecutable ? ' Con <b>Ejecutar</b> puedes probar sin que cuente.' : ''}</p></div>
+          <div id="out" aria-live="polite"><p class="vacia">Escribe ${ingles ? 'tus respuestas' : 'tu código'} y pulsa <b>Corregir</b>.${c.ejecutable ? ' Con <b>Ejecutar</b> puedes probar sin que cuente.' : ''}</p></div>
         </section>
         <div id="sol"></div>
       </div>
@@ -595,7 +596,8 @@ async function challengePage(ruta) {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); }
   });
   ta.addEventListener('blur', () => { escaped = false; });
-  tecladoMovil(ta, c.lang);
+  const hoja = ingles ? window.ForjaHojaIngles($('.editor'), ta, { esc, inicio: c.starter, enviar: () => submit() }) : null;
+  if (!hoja) tecladoMovil(ta, c.lang);
   if (c.lang === 'html') vistaPrevia($('#vista-previa'), ta);
   document.documentElement.style.setProperty('--top-h', `${$('.top')?.offsetHeight || 84}px`);
 
@@ -609,7 +611,8 @@ async function challengePage(ruta) {
   });
   $('#reset').addEventListener('click', () => {
     if (ta.value !== c.starter && !confirm('¿Empezar de nuevo? Se borra lo que escribiste en este reto.')) return;
-    ta.value = c.starter; borrador.borrar(); lines(); lastGrade = null; marca(); updateStep(); ta.focus();
+    ta.value = c.starter; borrador.borrar(); lines(); lastGrade = null; marca(); updateStep();
+    if (hoja) { hoja.pinta(); hoja.primera(); } else ta.focus();
   });
 
   // La solución es un botón pequeño: no ocupa sitio hasta que la pides.
@@ -721,6 +724,7 @@ async function challengePage(ruta) {
       // De memoria no hay lista de comprobaciones en pantalla: al aprobar tampoco se añade.
       c = { ...c, ...challenge, ...(memoria ? { checks: c.checks } : {}) };
       renderResult(result, true);
+      hoja?.marca(result.tests);
       renderSolution(challenge, !wasUnlocked && challenge.solutionUnlocked);
       renderNext(challenge);
       if (!wasUnlocked && challenge.solutionUnlocked) renderVoz(c);
@@ -734,7 +738,7 @@ async function challengePage(ruta) {
       if (e instanceof SinSesion) { authPage(); return; }
       toast(e.message);
     }
-    btn.disabled = false; btn.textContent = 'Corregir mi código';
+    btn.disabled = false; btn.textContent = ingles ? 'Corregir' : 'Corregir mi código';
   }
   $('#grade').addEventListener('click', submit);
 }

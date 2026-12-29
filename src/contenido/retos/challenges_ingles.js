@@ -64,14 +64,14 @@ function D(id, track, level, title, lesson, intro, items, opts = {}) {
   for (const r of rows) if (!show(r)) throw new Error(`${id} #${r.n}: falta un ejemplo para la solución`);
   const enunciado = (r) => (opts.dictado ? `Frase ${r.n} (pulsa Oír ${r.n})` : r.q);
   const comoResponder = opts.dictado
-    ? '**Cómo responder:** pulsa **Oír** en cada frase (o **Lento** si va rápido) y escribe lo que oyes después de "=>". Da igual mayúsculas, la puntuación y las contracciones (don\'t = do not).'
-    : '**Cómo responder:** escribe tu respuesta en cada línea, después de "=>". Responde solo lo que se pide: la palabra que falta o la frase completa, según el enunciado. Da igual mayúsculas, el punto final y las contracciones (don\'t = do not).';
+    ? '**Cómo responder:** pulsa **Oír** en cada frase (o **Lento** si va rápido) y escribe lo que oyes. Da igual mayúsculas, la puntuación y las contracciones (don\'t = do not).'
+    : '**Cómo responder:** escribe una respuesta en cada línea. Responde solo lo que se pide: la palabra que falta o la frase completa, según el enunciado. Da igual mayúsculas, el punto final y las contracciones (don\'t = do not).';
   challenges.push({
     id, track, level, title, lesson, materia: 'ingles',
     brief: `${intro}\n\n${comoResponder}\n- Para superar el reto deben salir bien todas las líneas.\n- Si una línea falla, la prueba te dice cuál.`,
     starter: `# Escribe tu respuesta después de =>\n${rows.map((r) => `${r.n}) ${enunciado(r)}  =>`).join('\n')}\n`,
     solution: `${rows.map((r) => `${r.n}) ${opts.dictado ? `Frase ${r.n}` : r.q}  => ${show(r)}`).join('\n')}\n`,
-    checks: [[/=>\s*\S/, 'Escribes respuestas después de =>', 'Escribe tu respuesta después de "=>" en cada línea.']],
+    checks: [[/=>\s*\S/, 'Escribes tus respuestas', 'Escribe tu respuesta en cada línea.']],
     hints: [opts.tip || 'Lee primero la lección enlazada: sus ejemplos contienen el patrón que se pide.', opts.dictado ? 'Las palabras pequeñas (a, the, to, of, is) casi no se oyen: si falta una, deduce cuál pide la gramática.' : 'Si una línea falla, revisa el tiempo verbal, el orden de las palabras y la forma exacta del verbo.'],
     learn: opts.learn || ['Repasa la lección enlazada', 'Anota en un cuaderno los errores y vuelve a escribirlos bien', 'Di cada frase en voz alta'],
     search: SEARCH[track],

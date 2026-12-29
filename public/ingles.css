@@ -4,6 +4,18 @@
   color: var(--texto); background: var(--papel); border: 1px solid #51698c;
   padding: .6rem; border-radius: 12px; font: inherit; max-width: 100%; min-width: 0;
 }
+.hoja-en { list-style: none; margin: 0; padding: .4rem 1.2rem 1.2rem; counter-reset: hoja; }
+.hoja-en li { display: grid; gap: .5rem; padding: 1rem 0; counter-increment: hoja; color: #eef4ff; }
+.hoja-en li + li { border-top: 1px solid #2b3b58; }
+.hoja-en label { font-size: 1.08rem; line-height: 1.5; }
+.hoja-en label::before { content: counter(hoja) ". "; color: #9fb2d0; }
+.hoja-en input { width: 100%; min-height: 46px; padding: .5rem .8rem; font: inherit; font-size: 1.08rem; color: #fff; background: #16233c; border: 1px solid #5f7ba6; border-radius: 10px; }
+.hoja-en input:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 1px; }
+.hoja-en small:empty { display: none; }
+.hoja-en .bien input { border-color: #58d6a5; }
+.hoja-en .bien small { color: #58d6a5; }
+.hoja-en .mal input { border-color: #ff9a86; }
+.hoja-en .mal small { color: #ff9a86; }
 .camino-en { margin: 0 0 2.5rem; }
 .camino-en > h2 { margin: .1rem 0 .9rem; font-size: clamp(1.7rem, 4.5vw, 2.4rem); }
 .camino-en > p:first-child { margin: 0; color: var(--pista); }

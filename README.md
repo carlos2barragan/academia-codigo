@@ -378,7 +378,9 @@ En cada reto, Tu siguiente paso usa la lista de comprobación y la corrección. 
 
 ## Inglés y arquitectura
 
-En **Inglés**, elige uno de los 27 videos animados. Cada video tiene cuatro frases. Puedes volver a una frase por su número, escucharla a velocidad lenta y ocultar la traducción. La voz depende del sintetizador del navegador. Si no está disponible, sigue los subtítulos. Desde una lección de inglés, **Ver video y jugar** abre su episodio.
+**Inglés** empieza con tu camino por niveles, de A1 a C1: cuántos retos llevas en cada uno y cuál toca ahora. La ruta **Del B2 al C1** (`82-en-avanzado-*.md` e `ingles_avanzado.js`) tiene 8 lecciones y 10 retos, con una prueba al final de cada nivel. Forja corrige gramática, vocabulario, lectura y dictados; no certifica un nivel ni evalúa cómo conversas. En los retos, cada frase tiene su casilla (`public/hoja-ingles.js`).
+
+Más abajo, elige uno de los 35 videos animados. Cada video tiene cuatro frases. Puedes volver a una frase por su número, escucharla a velocidad lenta y ocultar la traducción. La voz depende del sintetizador del navegador. Si no está disponible, sigue los subtítulos. Desde una lección de inglés, **Ver video y jugar** abre su episodio.
 
 Practica esas frases en **Traduce**, **Ordena** y **Dictado**. El marcador de la partida cuenta aciertos al primer intento. Puedes consultar la solución y volver a practicar.
 
