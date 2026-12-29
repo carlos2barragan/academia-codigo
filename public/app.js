@@ -664,7 +664,7 @@ async function challengePage(id) {
           <div><h3>Lo que hiciste bien</h3>${list(r.bien, 'Todavía nada. Empieza por lo básico del enunciado.')}</div>
           <div><h3>Qué mejorar</h3>${list(r.mejorar, 'Nada pendiente en esta rúbrica.')}</div>
           <div><h3>Qué aprender</h3>${list(r.aprender, 'Sigue con el siguiente reto.')}</div>
-          <div><h3>Dónde buscar</h3>${list(r.buscar, 'Prueba la documentación oficial.')}</div>
+          <div><h3>Dónde buscar</h3>${r.buscar?.length ? `<ul>${r.buscar.map((x) => `<li><a href="${esc(window.ForjaRecursos.enlaceDe(x))}" target="_blank" rel="noopener noreferrer">${esc(x)}</a></li>`).join('')}</ul>` : '<p class="none">Prueba la documentación oficial.</p>'}<p><a href="#/recursos">Más sitios donde buscar</a></p></div>
         </div>
         <p class="fuente">${(r.source === 'claude' ? 'Te corrigió Claude (tu código se envió a Anthropic para corregirlo)' : 'Corrección local') + (r.executed ? ', ejecutando tu código.' : ' por rúbrica.')}</p>
       </details>`;
@@ -814,8 +814,9 @@ async function guidePage() {
 
     <section class="res">
       <h2>Dónde buscar</h2>
-      <p>Comprueba los enlaces al usarlos: los sitios cambian de dirección con el tiempo.</p>
-      ${g.buscar.map((gr) => `<h3>${esc(gr.grupo)}</h3><ul>${gr.items.map(([n, u, d]) => `<li><b>${esc(n)}</b>${u ? `<code>${esc(u)}</code>` : '<span></span>'}<p>${esc(d)}</p></li>`).join('')}</ul>`).join('')}
+      <p>Documentación, librerías, práctica e ideas para tus proyectos, con un buscador.</p>
+      <p><a class="btn primary" href="#/recursos">Abrir Recursos</a></p>
+      <h3>Libros que se quedan</h3><ul>${g.libros.map(([n, d]) => `<li><b>${esc(n)}</b><p>${esc(d)}</p></li>`).join('')}</ul>
     </section>
   </div>`;
 }

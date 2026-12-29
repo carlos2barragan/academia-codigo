@@ -133,35 +133,12 @@ module.exports = {
       ['Refactoring', 'Martin Fowler. Mejorar código sin romperlo, con pruebas como red.'],
     ],
   },
-  buscar: [
-    { grupo: 'Práctica diaria', items: [
-      ['Exercism', 'exercism.org', 'Retos con mentoría gratis en Java, Python y más.'],
-      ['NeetCode', 'neetcode.io', 'Estructuras y algoritmos en orden lógico, con explicación.'],
-      ['LeetCode', 'leetcode.com', 'Entrevistas técnicas. Empieza en Easy y sube.'],
-    ] },
-    { grupo: 'Rutas y documentación', items: [
-      ['roadmap.sh', 'roadmap.sh', 'Mapas de aprendizaje por rol: backend, DevOps, IA.'],
-      ['dev.java', 'dev.java/learn', 'Documentación oficial moderna de Java.'],
-      ['Python docs', 'docs.python.org/3/tutorial', 'El tutorial oficial es excelente y se lee en un fin de semana.'],
-    ] },
-    { grupo: 'Infraestructura', items: [
-      ['Docker docs', 'docs.docker.com', 'Guías oficiales y buenas prácticas de imágenes.'],
-      ['Kubernetes docs', 'kubernetes.io/docs/tutorials', 'Tutoriales oficiales paso a paso.'],
-      ['Killercoda', 'killercoda.com', 'Laboratorios interactivos gratis de Kubernetes y Linux.'],
-      ['Terraform tutorials', 'developer.hashicorp.com/terraform/tutorials', 'Tutoriales oficiales de HashiCorp.'],
-    ] },
-    { grupo: 'Agentes de IA', items: [
-      ['Anthropic: Building effective agents', 'anthropic.com/engineering/building-effective-agents', 'Patrones de workflows y agentes, escrito por quien los construye.'],
-      ['Docs de Claude', 'platform.claude.com/docs', 'Messages API, tool use y buenas prácticas.'],
-      ['Model Context Protocol', 'modelcontextprotocol.io', 'Estándar abierto para conectar herramientas a agentes.'],
-      ['Hugging Face Learn', 'huggingface.co/learn', 'Cursos gratuitos de agentes y modelos abiertos.'],
-    ] },
-    { grupo: 'Libros que se quedan', items: [
-      ['Effective Java', '', 'Joshua Bloch. Cómo escribir Java idiomático.'],
-      ['Fluent Python', '', 'Luciano Ramalho. Python profundo y bien explicado.'],
-      ['Designing Data-Intensive Applications', '', 'Martin Kleppmann. Base de todo diseño de sistemas.'],
-      ['Site Reliability Engineering', '', 'Google. Gratis en línea. Cómo operar sistemas de verdad.'],
-      ['The Pragmatic Programmer', '', 'Hunt y Thomas. Oficio y hábitos.'],
-    ] },
+  // Los sitios web están en public/recursos.js.
+  libros: [
+    ['Effective Java', 'Joshua Bloch. Cómo escribir Java idiomático.'],
+    ['Fluent Python', 'Luciano Ramalho. Python profundo y bien explicado.'],
+    ['Designing Data-Intensive Applications', 'Martin Kleppmann. Base de todo diseño de sistemas.'],
+    ['Site Reliability Engineering', 'Google. Gratis en línea. Cómo operar sistemas de verdad.'],
+    ['The Pragmatic Programmer', 'Hunt y Thomas. Oficio y hábitos.'],
   ],
 };

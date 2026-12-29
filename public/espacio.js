@@ -105,6 +105,7 @@
     ['trabajo','Entrevistas','M5 21v-3q0-4 7-4t7 4v3M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0'],
     ['apuntes','Apuntes','M4 3h16v12l-6 6H4ZM14 21v-6h6M8 8h8M8 12h5'],
     ['estadisticas','Estadísticas','M4 3v18h17M9 16v-5m5 5V5m5 11V8'],
+    ['recursos','Recursos','M10 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm5 12 6 6M7 10h6m-3-3v6'],
     ['ajustes','Ajustes','M3 6h6m4 0h8M3 18h10m4 0h4M9 4h4v4H9Zm4 12h4v4h-4Z']
   ];
   const extra = [
@@ -318,7 +319,8 @@
     ForjaSistemas:['sistemas'],
     ForjaRuta:['dia','ruta','nivel','logros','jefe','examen'],
     ForjaTecnico:['tecnico'],
-    ForjaLista:['lista']
+    ForjaLista:['lista'],
+    ForjaRecursos:['recursos']
   };
   async function enter(hash,base) {
     archive(ctx);
@@ -350,7 +352,7 @@
       item.hidden = !canVisit(item.dataset.section,mode) && item.dataset.section !== 'ajustes';
     }
     // Mientras lees o resuelves algo, nada te invita a irte a otra parte.
-    if (mode === 'examen' || kids || ['dia','leccion','repasar','reto'].includes(route)) window.ocultarAviso();
+    if (mode === 'examen' || kids || ['dia','leccion','repasar','reto','recursos','publicar'].includes(route)) window.ocultarAviso();
     else window.avisoDeHoy(c.state);
     const key = Object.keys(modules).find(k=>modules[k].includes(route));
     if (!['practicar','clasificacion'].includes(route) && !key) return false;

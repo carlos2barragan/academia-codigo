@@ -66,6 +66,8 @@ En una pestaña de Edge o Chrome, si el navegador permite instalar la aplicació
 
 Las lecciones de texto se abren **en cartas**: una idea por pantalla y una pregunta rápida cada pocas cartas. Se guarda por dónde vas, las preguntas falladas vuelven al final y al terminar se marca como leída y te lleva al reto. **Prefiero leer el texto completo** cambia a la vista de siempre y lo recuerda. Los juegos, las tarjetas, los apuntes y el temporizador están debajo, en **Repasar y tomar apuntes**. Las cartas salen solas del texto de cada lección (`public/cartas.js`): una lección nueva no necesita nada más.
 
+**Recursos** (`#/recursos`, en el menú) reúne documentación, librerías, práctica e inspiración, con un buscador que abre tu pregunta en Stack Overflow, MDN, GitHub, PyPI, npm y otros. La lista está en `public/recursos.js`: para añadir un sitio basta una línea.
+
 En **Mis notas**, escribe el tema y tus apuntes. Pulsa **Recordar sin mirar** para ocultar el material y escribir de memoria (blurting). Pulsa **Comparar con mis apuntes** para corregirte. **Finalizar repaso** y **Nueva nota** guardan el repaso con fecha en el historial y abren una nota en blanco. El borrador y el historial se guardan por perfil solo en este navegador.
 
 Pulsa el avatar o tu nombre para abrir **Ajustes**, **Mis notas**, **Guía de Forja** o **Cerrar sesión**. Puedes ampliar el texto y reducir las animaciones. Las preferencias se guardan por cuenta en este navegador. Pulsa Escape para cerrar el menú.

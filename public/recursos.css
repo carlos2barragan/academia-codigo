@@ -1,0 +1,33 @@
+/* Recursos: un buscador, un filtro y la lista. */
+.rec { max-width: 64rem; margin: auto; line-height: 1.55; overflow-wrap: anywhere; }
+.rec h1 { font-size: clamp(1.9rem, 4vw, 2.7rem); }
+.rec h2 { font-size: 1.5rem; }
+.rec h3 { margin: 1.75rem 0 .25rem; font-size: 1.15rem; }
+.rec-busca { display: grid; gap: .5rem; margin-top: 1.25rem; color: var(--gris); }
+.rec-busca input { width: 100%; min-height: 56px; padding: 0 1.1rem; font: 500 1.15rem var(--font); color: var(--texto); background: var(--papel); border: 2px solid var(--linea); border-radius: 16px; }
+.rec-busca input:focus { outline: none; border-color: var(--amarillo); }
+.rec-fuera { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; margin-top: .75rem; }
+.rec-fuera[hidden] { display: none; }
+.rec-fuera a { display: inline-flex; align-items: center; min-height: 44px; color: var(--azul-texto); font-weight: 600; }
+.rec-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
+.rec-chips button { min-height: 44px; padding: 0 1rem; font-weight: 600; color: var(--texto); background: var(--papel); border: 2px solid var(--linea); border-radius: 99px; }
+.rec-chips button[aria-pressed=true] { color: var(--negro); background: var(--amarillo); border-color: var(--amarillo); }
+.rec-publicar { display: flex; flex-wrap: wrap; gap: .1rem .6rem; margin-top: 1.25rem; padding: .9rem 1.1rem; text-decoration: none; border: 2px solid var(--racha); border-radius: 16px; }
+.rec-publicar span { color: var(--gris); }
+.rec-publicar:hover b { text-decoration: underline; text-underline-offset: .25em; }
+.rec-cuenta { min-height: 1.5rem; margin-top: 1rem; color: var(--gris); }
+.rec-lista section { margin-bottom: 2.5rem; }
+.rec-lista section > p { color: var(--gris); }
+.rec-lista ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: .75rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.rec-lista li a { display: grid; grid-template-columns: 1fr auto; align-content: start; gap: .3rem .75rem; height: 100%; padding: 1rem 1.1rem; text-decoration: none; background: var(--papel); border: var(--borde); border-radius: 16px; transition: border-color .15s; }
+.rec-lista li a:hover { border-color: var(--amarillo); }
+.rec-lista li b { font-weight: 700; text-decoration: underline; text-decoration-color: var(--linea); text-underline-offset: .25em; }
+.rec-lista li small { color: var(--gris); }
+.rec-lista li span { grid-column: 1 / -1; color: var(--gris); font-size: .97rem; }
+.rec-tabla { margin-top: .75rem; overflow-x: auto; }
+.rec-tabla table { width: 100%; min-width: 36rem; border-collapse: collapse; }
+.rec-tabla :is(th, td) { padding: .7rem .75rem .7rem 0; text-align: left; border-bottom: 1px solid var(--linea); }
+.rec-tabla td a { color: var(--azul-texto); }
+.rec :is(a, button, [tabindex]):focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+.rec-pie { padding-top: 1rem; border-top: 1px solid var(--linea); color: var(--gris); }
+.rec-pie a { color: var(--azul-texto); }
