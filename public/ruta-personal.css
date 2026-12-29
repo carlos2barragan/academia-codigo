@@ -16,6 +16,12 @@
 .rp-personal details[open] { padding-bottom: .75rem; }
 .rp-personal summary strong { margin-right: .5rem; }
 .rp-personal details[open] summary { color: var(--route-color); }
+.rp-hoy {
+  margin-block: 1.5rem 2.5rem;
+}
+.rp-hoy h2 { margin: .15rem 0 .35rem; font-size: clamp(2rem, 6vw, 3rem); }
+.rp-hoy > p { max-width: 60ch; }
+.rp-hoy > .btn { margin: 1rem 0 2rem; padding: 1rem 2.4rem; font-size: 1.2rem; }
 .rp-lead {
   padding: clamp(1rem, 3vw, 2rem);
   background: color-mix(in srgb, var(--route-color) 8%, var(--papel));

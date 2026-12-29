@@ -289,7 +289,7 @@
       link.className = 'fp-resume';
       link.href = '#/' + saved.hash;
       link.textContent = 'Continuar · ' + saved.title;
-      c.main.prepend(link);
+      (c.main.querySelector('[data-mas]') || c.main).append(link);
     }
   }
   function archive(c) {

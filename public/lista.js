@@ -257,5 +257,5 @@
   }
 
   if (typeof module !== 'undefined') module.exports = { semanas, temas, ESTADOS, CAMPOS, FASES, indiceDe, dia, cuenta, postulacion };
-  else window.ForjaLista = mount;
+  else { window.ForjaLista = mount; window.ForjaListaDia = (fecha) => dia(indiceDe(fecha)); }
 })();

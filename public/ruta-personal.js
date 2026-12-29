@@ -121,6 +121,33 @@
     for(const area of ctx.main.querySelectorAll('[data-journal]')) area.oninput=()=>ctx.write(area.dataset.journal,area.value);
   }
 
+  // Para el día sin ganas: una sola lección corta en cartas, sin plan ni casillas.
+  function sinGanas({state,esc},stage) {
+    const pendiente=(state.hoy?.misiones||[]).find(m=>m.tipo==='leccion'&&!m.done);
+    const id=pendiente?.id||stage.lesson;
+    return '<a class="rp-poco" href="#/leccion/'+esc(id)+'"><b>¿Hoy no tienes ganas? Lee solo tres cartas</b>'+
+      '<span>'+(pendiente?esc(pendiente.titulo)+'. ':'')+'Para cuando quieras: se guarda por dónde vas.</span></a>';
+  }
+
+  // Los pasos de hoy, en orden. En las cinco semanas de "Listo para aplicar" son los de ese plan y comparten sus marcas;
+  // fuera de esas fechas, la rutina de siempre. `leidas` es null mientras no se sabe qué lecciones están leídas.
+  function pasosDeHoy({memoria,dia,hechos,leidas,done,labels,href=(p)=>p}) {
+    const recordar=memoria?[{id:'memoria',min:10,nombre:'De memoria',detalle:memoria.titulo,href:'reto/'+memoria.id+'/memoria',hecho:memoria.hecho}]:[];
+    if(!dia) {
+      return [...(labels.includes(0)?recordar:[]),...labels.filter(i=>i||!memoria).map(i=>{
+        const [min,nombre,path]=routine[i];
+        return {id:i,min,nombre,detalle:'',href:href(path),hecho:done.includes(i)};
+      })];
+    }
+    const paso=(k,min,nombre,detalle,destino,hecho=false)=>({id:dia.i+'-'+k,min,nombre,detalle,href:destino,hecho:hecho||Boolean(hechos[dia.i+'-'+k])});
+    const ingles=paso(2,20,'Inglés','','leccion/l-'+dia.ingles);
+    if(dia.cierre) return [...recordar,paso(0,45,'Entrega',dia.bus,'lista'),paso(1,30,'Simulacro','Responde en voz alta y grábate.','lista'),ingles];
+    const falta=dia.lecciones.find(id=>!leidas?.has('l-'+id));
+    return [...recordar,
+      {...paso(0,25,'Lección','','leccion/l-'+(falta||dia.lecciones[0]),!falta),leccion:'l-'+(falta||dia.lecciones[0])},
+      paso(1,65,'BusTicket',dia.bus,dia.guia?'lista/entrega-'+dia.guia:'lista'),ingles];
+  }
+
   function daily(ctx) {
     const {main,read,write,esc,state}=ctx;
     const now=new Date();
@@ -128,54 +155,53 @@
     const day=now.getDay();
     const events=read('events',[]);
     const stage=stages[next(events)];
-    const exam=ctx.mode==='examen';
     const labels=day===0 && !read(key+':full',false) ? [0,6] : [0,1,2,3,4,5,6];
-    const done=read(key,[]);
     const missed=events.slice().reverse().find(e=>e.ok===false&&e.kind==='challenge'&&/^[\w-]+$/.test(e.id)&&
       !events.some(later=>later.id===e.id&&later.ok&&later.at>e.at));
     const route=(path)=>({leccion:'leccion/'+stage.lesson,reto:'reto/'+(missed?.id||stage.challenge),
       diario:'',proyectos:day===6?'jefe/'+stage.id:'proyectos'})[path]??path;
-    const greeting='Mi día';
-    const intro='<p>'+esc(state.usuario)+', '+now.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})+' · '+week[day]+'</p>';
-    if (exam) {
-      main.innerHTML=box(greeting,intro+'<p>El modo examen mantiene las ayudas cerradas.</p>'+link('jefe/'+stage.id,'Abrir desafío sin pistas',true));
+    const intro='<p>'+esc(state.usuario)+', '+now.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})+'</p>';
+    if (ctx.mode==='examen') {
+      main.innerHTML=box('Mi día',intro+'<p>El modo examen mantiene las ayudas cerradas.</p>'+link('jefe/'+stage.id,'Abrir desafío sin pistas',true));
       return;
     }
-    const total=labels.reduce((s,i)=>s+routine[i][0],0);
-    const current=labels.find(i=>!done.includes(i));
-    const primary=current===undefined ? link('ruta','Ver mi progreso') :
-      current===6 ? '<button class="btn primary" data-reflect>Escribir mi reflexión</button>' :
-      link(route(routine[current][2]),'Continuar · '+routine[current][1],true);
-    main.innerHTML=box(greeting,intro+
-      '<section class="rp-lead"><h2>'+stage.title+'</h2><p>Etapa '+stage.id+' · '+goal(ctx)+'</p>'+
-      actions([primary,link('nivel','Medir mi nivel'),link('ruta','Mi ruta')])+'</section>'+
-      '<section><h2>Plan de hoy</h2><p><output></output> de '+total+' minutos completados. Marca cada bloque al terminar.</p>'+
-      (day===0?'<button type="button" class="btn" data-sunday>'+(labels.length===2?'Ver las dos horas':'Volver al repaso ligero')+'</button>':'')+
-      '<ol class="rp-routine">'+labels.map(i=>{
-        const [min,name,path]=routine[i];
-        const text=i===2&&missed?'Reintentar · '+esc(missed.title||missed.id):name;
-        return '<li><input type="checkbox" data-task="'+i+'" aria-label="Completar '+name+'" '+(done.includes(i)?'checked':'')+'>'+
-          '<span>'+min+' min</span>'+(path?'<a href="#/'+route(path)+'">'+text+'</a>':'<button data-reflect>'+text+'</button>')+'</li>';
-      }).join('')+'</ol></section>'+
+    const dia=window.ForjaListaDia?.(now)||null;
+    let lecciones=null;
+    main.innerHTML=box('Mi día',intro+'<section class="rp-hoy"></section>'+
+      '<details class="rp-mas"><summary>Otras cosas</summary><div data-mas>'+sinGanas(ctx,stage)+
+      actions([link('ruta','Mi ruta'),link('nivel','Medir mi nivel'),...(dia?[link('lista','Plan de cinco semanas')]:[])])+
+      (day===0&&!dia?'<button type="button" class="btn" data-sunday>'+(labels.length===2?'Ver las dos horas':'Volver al repaso ligero')+'</button>':'')+
       '<details class="rp-journal"><summary>'+(day===0?'Revisión del domingo':'Diario de aprendizaje')+'</summary>'+
       (day===0?reflection:['¿Qué aprendí hoy y cómo lo usaré mañana?']).map((q,i)=>journal(ctx,key+':note:'+i,q)).join('')+'</details>'+
-      '<details><summary>Mi semana</summary><ol>'+[1,2,3,4,5,6,0].map(d=>'<li>'+['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][d]+' · '+week[d]+'</li>').join('')+'</ol></details>'+
-      (read('calm',false)?'':'<details><summary>Misiones y racha</summary>'+ctx.todayHtml()+'</details>'));
-    function update(){
-      main.querySelector('output').textContent=labels.filter(i=>done.includes(i)).reduce((s,i)=>s+routine[i][0],0);
+      (dia?'':'<details><summary>Mi semana</summary><ol>'+[1,2,3,4,5,6,0].map(d=>'<li>'+['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][d]+' · '+week[d]+'</li>').join('')+'</ol></details>')+
+      (read('calm',false)?'':'<details><summary>Misiones y racha</summary>'+ctx.todayHtml()+'</details>')+'</div></details>');
+    const hoy=main.querySelector('.rp-hoy');
+    function pinta() {
+      const leidas=lecciones&&new Set(lecciones.filter(l=>l.leida).map(l=>l.id));
+      const pasos=pasosDeHoy({memoria:state.hoy?.memoria,dia,hechos:read('lista:dias',{}),leidas,done:read(key,[]),labels,href:route});
+      const titulo=id=>lecciones?.find(l=>l.id===id)?.titulo||'';
+      const detalle=p=>esc(p.leccion?titulo(p.leccion):p.detalle).replace(/`([^`]+)`/g,'<code>$1</code>');
+      const n=pasos.findIndex(p=>!p.hecho), sig=pasos[n];
+      const abre=(p,texto,clase)=>p.href?'<a'+clase+' href="#/'+esc(p.href)+'">'+texto+'</a>':'<button type="button"'+clase+' data-reflect>'+texto+'</button>';
+      hoy.innerHTML=(sig?'<p>Paso '+(n+1)+' de '+pasos.length+' · '+sig.min+' min</p><h2>'+sig.nombre+'</h2>'+(detalle(sig)?'<p>'+detalle(sig)+'</p>':'')+abre(sig,'Lo de hoy',' class="btn primary"')
+        :'<h2>Terminaste lo de hoy</h2><p>Descansa. Mañana sigues desde aquí.</p>')+
+        '<ol class="rp-routine">'+pasos.map(p=>'<li><input type="checkbox" data-task="'+p.id+'" aria-label="Completar '+p.nombre+'"'+(p.hecho?' checked':'')+(p.id==='memoria'?' disabled':'')+'>'+
+          '<span>'+p.min+' min</span>'+abre(p,p.nombre,'')+'</li>').join('')+'</ol>';
+      for(const input of hoy.querySelectorAll('[data-task]')) input.onchange=()=>{
+        const id=input.dataset.task;
+        if(dia) write('lista:dias',{...read('lista:dias',{}),[id]:input.checked});
+        else write(key,input.checked?[...read(key,[]),Number(id)]:read(key,[]).filter(x=>x!==Number(id)));
+        pinta();
+        hoy.querySelector('[data-task="'+id+'"]').focus({preventScroll:true});
+      };
+      for(const button of hoy.querySelectorAll('[data-reflect]')) button.onclick=()=>{
+        main.querySelector('.rp-mas').open=main.querySelector('.rp-journal').open=true;
+        main.querySelector('.rp-journal textarea').focus();
+      };
     }
-    update();
-    for(const input of main.querySelectorAll('[data-task]')) input.onchange=()=>{
-      const i=Number(input.dataset.task);
-      write(key,input.checked?[...done,i]:done.filter(x=>x!==i));
-      daily(ctx);
-      main.querySelector('[data-task="'+i+'"]').focus({preventScroll:true});
-    };
-    for(const button of main.querySelectorAll('[data-reflect]')) button.onclick=()=>{
-      main.querySelector('.rp-journal').open=true;
-      main.querySelector('.rp-journal textarea').focus();
-    };
-    if(day===0)main.querySelector('[data-sunday]').onclick=()=>{write(key+':full',labels.length===2);daily(ctx);};
+    pinta();
+    if(dia) ctx.api('/api/lessons').then(r=>{lecciones=r.lecciones;if(hoy.isConnected)pinta();}).catch(()=>{ /* sin títulos, los pasos siguen sirviendo */ });
+    main.querySelector('[data-sunday]')?.addEventListener('click',()=>{write(key+':full',labels.length===2);daily(ctx);});
     bindJournal(ctx);
   }
 
@@ -310,6 +336,6 @@
     if(ctx.route==='logros') return skills(ctx);
     return boss(ctx);
   }
-  if (typeof module!=='undefined') module.exports={stages,routine,week,reflection,dateKey,correct,next,badges,cash,mount};
+  if (typeof module!=='undefined') module.exports={stages,routine,pasosDeHoy,week,reflection,dateKey,correct,next,badges,cash,mount};
   else window.ForjaRuta=mount;
 })();
