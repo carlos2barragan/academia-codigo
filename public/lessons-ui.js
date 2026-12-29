@@ -151,12 +151,19 @@ function lessonFinder(read, total, en) {
   </div>`;
 }
 
+// En el móvil la lista entera serían más de cien pantallas: se abre solo el tema por el que vas.
+function grupoAbierto(lecciones) {
+  const ultima = lecciones.findLastIndex((l) => l.leida);
+  return (lecciones.slice(Math.max(ultima, 0)).find((l) => !l.leida) || lecciones.at(-1))?.grupo;
+}
+
 async function lessonsPage() {
   nav('aprender');
   const en = window.forjaEN;
   document.title = en ? 'Learn · Forja' : 'Aprender · Forja de código';
   const data = await api('/api/lessons');
   const leidas = data.lecciones.filter((l) => l.leida).length;
+  const unico = window.matchMedia?.('(max-width: 760px)').matches ? grupoAbierto(data.lecciones) : null;
   main.innerHTML = `<div class="guide">
     <h1>${en ? 'Learn the skills for each challenge' : 'Aprende lo que necesitas antes de cada reto'}</h1>
     <p class="lead">${en ? 'New to coding? Start with Fundamentals. Each short lesson includes a quiz and two games.' : 'Si nunca has programado, empieza por Fundamentos. Cada clase corta incluye un miniquiz y dos juegos.'}</p>
@@ -168,14 +175,14 @@ async function lessonsPage() {
       <h2>${en ? 'How to learn, step by step' : 'Cómo aprender aquí, paso a paso'}</h2>
       <ol class="steps plan">${(en ? STUDY_STEPS : METODO).map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ol>
     </section>
-    ${data.grupos.map((g) => `<section class="grupo-clases">
-      <h2>${esc(g.nombre)}</h2>
+    ${data.grupos.map((g) => ({ g, suyas: data.lecciones.filter((l) => l.grupo === g.id) })).map(({ g, suyas }) => `<section class="grupo-clases"><details${!unico || unico === g.id ? ' open' : ''}>
+      <summary><h2>${esc(g.nombre)}</h2><small>${suyas.filter((l) => l.leida).length} ${en ? 'of' : 'de'} ${suyas.length}</small></summary>
       <p class="descripcion-grupo">${esc(g.texto)}</p>
-      <ol class="lessons">${data.lecciones.filter((l) => l.grupo === g.id).map((l, i) => `
+      <ol class="lessons">${suyas.map((l, i) => `
         <li class="${l.leida ? 'read' : ''}">
           <a class="ltitle" href="#/leccion/${l.id}"><span class="num">${l.leida ? '✓' : i + 1}</span><span><b>${esc(l.titulo)}</b><small>${window.clasesPython?.[l.id] ? (en ? '▶ Video · ' : '▶ Videoclase · ') : ''}${esc(l.resumen)}</small></span><em>${l.leida ? (en ? 'Read' : 'Leída') : l.min + ' min'}</em></a>
         </li>`).join('')}</ol>
-    </section>`).join('')}
+    </details></section>`).join('')}
   </div>`;
   window.mostrarFundamentosWeb(main.querySelector('.fw'));
   window.estudio.plan(main.querySelector('.plan-hoy'), data.lecciones);
@@ -197,6 +204,8 @@ async function lessonsPage() {
         if (!fila.hidden) visibles++;
       }
       grupo.hidden = !visibles;
+      const lista = grupo.querySelector('details');
+      if (lista) lista.open = active || !unico;
       grupo.querySelector('.descripcion-grupo').hidden = active;
       total += visibles;
     }

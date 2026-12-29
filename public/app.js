@@ -469,6 +469,7 @@ async function challengePage(ruta) {
         <h1>${esc(c.title)}</h1>
         ${largo ? `<p class="mision">${esc(misionCorta(c.brief))}</p><details class="pliegue"><summary>Enunciado completo</summary><div class="prose">${prose(c.brief)}</div></details>`
     : `<div class="prose mision">${prose(c.brief)}</div>`}
+        <button class="btn ir-editor" type="button">${ingles ? 'Ir a mis respuestas' : 'Ir a mi código'}</button>
         <div id="voz"></div>
         ${c.checks?.length ? `<ul class="lista-ok" aria-label="Tu código ya tiene">${c.checks.map((k) => `<li><span class="marca" aria-hidden="true"></span>${esc(k.label)}<span class="sr"></span></li>`).join('')}</ul>` : ''}
         ${memoria ? `<p class="nota"><b>De memoria.</b> Ya lo superaste: escríbelo otra vez sin mirar. Si te atascas 15 minutos, <a href="#/reto/${c.id}">mira tu código</a> y mañana lo repites.</p>` : ''}
@@ -610,6 +611,7 @@ async function challengePage(ruta) {
     }
     if (shownHints >= c.hints.length) $('#hintBtn').hidden = true;
   });
+  $('.ir-editor').addEventListener('click', () => $('.work').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth' }));
   $('#reset').addEventListener('click', () => {
     if (ta.value !== c.starter && !confirm('¿Empezar de nuevo? Se borra lo que escribiste en este reto.')) return;
     ta.value = c.starter; borrador.borrar(); lines(); lastGrade = null; marca(); updateStep();

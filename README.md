@@ -85,7 +85,7 @@ Forja se puede usar desde el iPhone (o cualquier móvil) como una app, con la mi
 
 El código también está en **Tu nombre → Usar en el iPhone**. Para apagarlo, vuelve a abrir el `.bat` o usa el botón de esa página.
 
-En el móvil hay una barra inferior, una fila de teclas para programar encima del teclado, y las comillas y guiones que el iPhone cambia solo se corrigen.
+En el móvil hay una barra inferior (Mi día, Aprender, Practicar, Inglés y Menú), una fila de teclas para programar encima del teclado, y las comillas y guiones que el iPhone cambia solo se corrigen.
 
 - **Seguridad:** está apagado hasta que lo actives, y solo escucha en la red donde lo activaste: en la Wi-Fi de un café se queda cerrado. Solo usa en direcciones privadas, hace falta una cuenta y desde el móvil no se pueden crear cuentas nuevas. La conexión es HTTP, sin cifrar: úsalo solo en tu red de casa.
 - **Límites:** el micrófono («Decirlo») no funciona, porque Safari exige HTTPS; escuchar sí. No funciona sin conexión con el ordenador.
@@ -211,7 +211,7 @@ Para que una cuenta empiece de cero, detén el servidor y borra su archivo de `d
 
 ## Tu espacio personal
 
-El menú lateral (en el móvil, el botón de las tres líneas) reúne todo:
+El menú lateral (en el móvil, **Menú**, abajo a la derecha) reúne todo:
 
 - **Mi día** y **Mi ruta**: plan de dos horas, diario y doce etapas con prueba de nivel. Puedes explorar cualquier reto; para acreditarlo hay que superarlo.
 - **Profesor**: ocho modos. Da cuatro pistas antes de la solución y después pide un ejercicio parecido sin ayuda. Funciona con reglas, sin conexión. Si tu navegador trae un modelo de IA local, también puede hacerte preguntas; no se envía nada fuera.

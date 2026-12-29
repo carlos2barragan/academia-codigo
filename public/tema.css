@@ -306,7 +306,13 @@ main .auth, .trabajo .panel, .guide .verdict-box, .iphone .panel, .ninos .nrepas
 .guide .grupo-clases:nth-child(5n+3) { --grupo: var(--menta); }
 .guide .grupo-clases:nth-child(5n+4) { --grupo: var(--oro); }
 .guide .grupo-clases:nth-child(5n+5) { --grupo: var(--coral); }
-.guide .grupo-clases > h2 { color: var(--grupo); }
+.guide .grupo-clases h2 { color: var(--grupo); font-size: 1.8rem; }
+.grupo-clases summary { display: flex; align-items: baseline; gap: .8rem; padding: .5rem 0; cursor: pointer; }
+.grupo-clases summary::before { content: '▸'; color: var(--grupo); }
+.grupo-clases details[open] > summary::before { content: '▾'; }
+.grupo-clases summary::-webkit-details-marker { display: none; }
+.grupo-clases summary small { margin-left: auto; color: var(--gris); white-space: nowrap; }
+.grupo-clases details > p { color: var(--gris); max-width: 66ch; margin-bottom: 20px; }
 .grupo-clases .ltitle {
   background: color-mix(in srgb, var(--grupo) 4%, var(--papel));
   border-color: color-mix(in srgb, var(--grupo) 20%, var(--linea));

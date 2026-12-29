@@ -129,6 +129,16 @@
       : `<a data-section="${id}" href="#/${id}">${icon(path)}${title}</a>`)).join('')}</nav>
     <div class="kids-links"><a href="#/ninos">Mi mapa</a><a href="#/aventura">Jugar con código</a><a href="#/dia" data-exit>Volver a Forja</a></div>`;
   document.body.append(rail);
+  // En el móvil, lo de cada día queda al alcance del pulgar.
+  const barraIds = ['dia','aprender','practicar','ingles'];
+  const barra = document.createElement('nav');
+  barra.id = 'fp-barra';
+  barra.hidden = true;
+  barra.setAttribute('aria-label','Accesos rápidos');
+  barra.innerHTML = destinations.filter(([id]) => barraIds.includes(id))
+    .map(([id,title,path]) => `<a data-section="${id}" href="#/${id}">${icon(path)}${title}</a>`).join('')
+    + `<button type="button" id="fp-menu" aria-expanded="false" aria-controls="forja-menu">${icon('M3 6h18M3 12h18M3 18h18')}Menú</button>`;
+  document.body.append(barra);
   const tools = document.createElement('div');
   tools.id = 'fp-tools';
   tools.hidden = true;
@@ -146,6 +156,7 @@
   settings.id = 'fp-options';
   settings.innerHTML = `<legend>Mi espacio</legend>
     <label><input type="checkbox" id="fp-calm"> Ocultar experiencia, racha y juegos</label>
+    <label>Modo de práctica<select id="fp-modo-ajustes"><option value="libre">Libre</option><option value="entrenamiento">Entrenamiento</option><option value="examen">Examen</option></select></label>
     <label>Avatar<select id="fp-avatar"><option value="">Inicial</option><option>🔥</option><option>🦉</option><option>🐢</option><option>🚀</option></select></label>
     <p>Ctrl + K para buscar · Alt + F para concentrarte · Alt + M para el menú</p>
     <a href="#/ninos" data-kids>Entrar a Forja Kids</a> · <a href="#/guia">Guía</a> · <a href="#/iphone">iPhone</a>`;
@@ -154,7 +165,7 @@
   const collapsed = () => matchMedia('(max-width: 980px)').matches;
   function menu(open) {
     document.body.classList.toggle('fp-open',open);
-    byId('fp-open').setAttribute('aria-expanded',String(open));
+    for (const id of ['fp-open','fp-menu']) byId(id).setAttribute('aria-expanded',String(open));
     rail.inert = collapsed() && !open;
   }
   function toggleMenu() {
@@ -175,7 +186,8 @@
   }
   byId('fp-avatar').onchange = () => { ctx.write('avatar',byId('fp-avatar').value); identity(); };
   byId('fp-calm').onchange = () => { ctx.write('calm',byId('fp-calm').checked); identity(); };
-  byId('fp-open').onclick = toggleMenu;
+  byId('fp-open').onclick = byId('fp-menu').onclick = toggleMenu;
+  barra.addEventListener('click', e => { if (e.target.closest('a')) menu(false); });
   byId('fp-focus').onclick = () => focusMode(!document.body.classList.contains('fp-focus'));
   document.addEventListener('fullscreenchange', () => {
     if (!document.fullscreenElement && document.body.classList.contains('fp-focus')) focusMode(false);
@@ -192,7 +204,7 @@
     if (target?.matches('button')) command(target.dataset.section);
     menu(false);
   };
-  byId('fp-mode').onchange = e => {
+  byId('fp-mode').onchange = byId('fp-modo-ajustes').onchange = e => {
     ctx.write('mode', e.target.value);
     if (e.target.value === 'examen' && byId('abrir-notas').getAttribute('aria-expanded') === 'true') byId('abrir-notas').click();
     location.reload();
@@ -309,7 +321,7 @@
     close();
     ctx = null;
     generation++;
-    tools.hidden = rail.hidden = true;
+    tools.hidden = rail.hidden = barra.hidden = true;
     document.body.classList.remove('fp-active','fp-calm','fp-kids','fp-focus','fp-exam');
     byId('fp-results').replaceChildren();
   }
@@ -337,24 +349,24 @@
     if (!canVisit(route,mode)) {route='practicar';parts=[];}
     ctx = {...base,...scope,route,parts,hash: [route,...parts].join('/'),mode};
     const c = ctx;
-    tools.hidden = rail.hidden = false;
+    tools.hidden = rail.hidden = barra.hidden = false;
     document.body.classList.add('fp-active');
     const kids = route === 'ninos' || (route === 'aventura' && c.read('kids',false));
     c.write('kids',kids);
     document.body.classList.toggle('fp-kids',kids);
     document.body.classList.toggle('fp-exam',mode==='examen');
-    byId('fp-mode').value = mode;
+    byId('fp-mode').value = byId('fp-modo-ajustes').value = mode;
     identity();
     const selected = {leccion:'aprender',reto:'practicar',aprende:'practicar',practica:'practicar',
       laboratorio:'practicar',simulador:'practicar',tecnico:'ingles',repasar:'repasos',
       sistemas:'arquitectura',portafolio:'proyectos',logros:'ruta',nivel:'ruta',jefe:'ruta',lista:'ruta',publicar:'recursos'}[route] || route;
-    for(const item of rail.querySelectorAll('[data-section]')) {
+    for(const item of document.querySelectorAll('#forja-menu [data-section], #fp-barra [data-section]')) {
       if (item.dataset.section === selected) item.setAttribute('aria-current','page');
       else item.removeAttribute('aria-current');
       item.hidden = !canVisit(item.dataset.section,mode) && item.dataset.section !== 'ajustes';
     }
     // Mientras lees o resuelves algo, nada te invita a irte a otra parte.
-    if (mode === 'examen' || kids || ['dia','leccion','repasar','reto','recursos','publicar'].includes(route)) window.ocultarAviso();
+    if (mode === 'examen' || kids || ['dia','leccion','repasar','reto','aprende','practica','recursos','publicar'].includes(route)) window.ocultarAviso();
     else window.avisoDeHoy(c.state);
     const key = Object.keys(modules).find(k=>modules[k].includes(route));
     if (!['practicar','clasificacion'].includes(route) && !key) return false;
