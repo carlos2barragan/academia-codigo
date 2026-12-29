@@ -386,3 +386,18 @@ test('estudio: repaso y apuntes por cuenta entre sesiones, con validación', asy
     assert.deepEqual(listado, { [id]: { 0: tarjeta } });
   });
 });
+
+test('api: "Mueve la llama" pide sesión, rechaza programas que no ganan y guarda las estrellas', async () => {
+  await conServidor({}, async ({ base }) => {
+    assert.equal((await fetch(`${base}/api/aventura/llama`)).status, 401);
+    const cookie = cookieDe(await registrar(base, 'llamita'));
+    const juega = (codigo) => post(base, '/api/aventura/llama', { nivel: 'laberinto-1', codigo, pistas: 0 }, cookie);
+    assert.equal((await juega('avanzar()')).status, 422);
+    assert.equal((await juega(5)).status, 400);
+    const bien = await juega('avanzar()\navanzar()\ngirar_derecha()\navanzar()\navanzar()');
+    assert.equal(bien.status, 200);
+    assert.equal((await bien.json()).estrellas, 3);
+    const vista = await (await fetch(`${base}/api/aventura/llama`, { headers: { cookie } })).json();
+    assert.equal(vista.mundos[0].niveles[0].estrellas, 3);
+  });
+});

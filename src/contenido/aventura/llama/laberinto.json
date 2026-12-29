@@ -1,0 +1,129 @@
+{
+  "id": "laberinto",
+  "nombre": "Laberinto",
+  "texto": "Lleva la llama hasta la fragua. Diez niveles para pasar de dar órdenes sueltas a crear las tuyas.",
+  "niveles": [
+    {
+      "id": "laberinto-1", "nombre": "Los primeros pasos", "concepto": "Secuencias", "leccion": "l-fund-variables",
+      "objetivo": "Escribe una orden por línea para llevar la llama hasta la fragua.",
+      "ordenes": ["avanzar()", "girar_izquierda()", "girar_derecha()"],
+      "mapas": [{ "direccion": "este", "filas": ["#####", "#A..#", "###.#", "###M#", "#####"] }],
+      "lineas": 5,
+      "inicial": { "python": ["avanzar()"] },
+      "pistas": ["La flecha enseña hacia dónde mira la llama. `avanzar()` da un paso en esa dirección.", "Girar no mueve de casilla: solo cambia la dirección.", "Da dos pasos, gira a la derecha y da otros dos."],
+      "solucion": { "python": ["avanzar()", "avanzar()", "girar_derecha()", "avanzar()", "avanzar()"] },
+      "explica": ["Un programa es una secuencia: el ordenador hace una orden tras otra, de arriba abajo.", "Si cambias el orden, cambia el resultado, aunque las órdenes sean las mismas."]
+    },
+    {
+      "id": "laberinto-2", "nombre": "La brasa escondida", "concepto": "Secuencias", "leccion": "l-fund-variables",
+      "objetivo": "Recoge la brasa por el camino y termina en la fragua.",
+      "ordenes": ["avanzar()", "girar_izquierda()", "girar_derecha()", "recoger()"],
+      "mapas": [{ "direccion": "este", "filas": ["#######", "#..o.M#", "#.#####", "#A..###", "#######"] }],
+      "lineas": 9,
+      "inicial": { "python": ["# La llama mira al este. ¿Por dónde sube el camino?", ""] },
+      "pistas": ["El camino recto no tiene salida. Empieza girando a la izquierda para mirar al norte.", "`recoger()` solo funciona cuando la llama está en la misma casilla que la brasa.", "Sube dos pasos, gira a la derecha, da dos pasos, recoge y da otros dos."],
+      "solucion": { "python": ["girar_izquierda()", "avanzar()", "avanzar()", "girar_derecha()", "avanzar()", "avanzar()", "recoger()", "avanzar()", "avanzar()"] },
+      "explica": ["Cada orden parte de lo que dejó la anterior: por eso recoges después de llegar, no antes.", "Seguir ese estado paso a paso es la forma más rápida de encontrar un fallo."]
+    },
+    {
+      "id": "laberinto-3", "nombre": "El caracol", "concepto": "Variables", "leccion": "l-fund-variables",
+      "objetivo": "Cada pasillo es un paso más corto que el anterior. Guarda los pasos en una variable y ve cambiándola.",
+      "ordenes": ["avanzar(pasos)", "girar_izquierda()", "girar_derecha()"],
+      "mapas": [{ "direccion": "este", "filas": ["#######", "#A....#", "#####.#", "###M#.#", "###...#", "#######"] }],
+      "exige": { "nodo": "asigna", "aviso": "Llegaste, pero este nivel practica las variables: guarda los pasos en una, como `pasos = 4`." },
+      "lineas": 11,
+      "inicial": { "python": ["pasos = 4", "avanzar(pasos)", ""] },
+      "pistas": ["`pasos = pasos - 1` calcula primero la derecha y guarda el resultado en la misma variable.", "Después de cada pasillo, gira a la derecha y resta 1 a `pasos`.", "Repite tres veces estas líneas: `girar_derecha()`, `pasos = pasos - 1` y `avanzar(pasos)`."],
+      "solucion": { "python": ["pasos = 4", "avanzar(pasos)", "girar_derecha()", "pasos = pasos - 1", "avanzar(pasos)", "girar_derecha()", "pasos = pasos - 1", "avanzar(pasos)", "girar_derecha()", "pasos = pasos - 1", "avanzar(pasos)"] },
+      "explica": ["Una variable guarda un valor con un nombre, y puedes cambiarlo mientras el programa avanza.", "`avanzar(pasos)` siempre se escribe igual, pero usa lo que la variable vale en ese momento."]
+    },
+    {
+      "id": "laberinto-4", "nombre": "La puerta cambiante", "concepto": "Decisiones con if", "leccion": "l-fund-bloques",
+      "objetivo": "Hay dos mapas y el mismo programa debe resolver ambos. Mira si hay pared antes de seguir.",
+      "ordenes": ["avanzar()", "girar_izquierda()", "girar_derecha()", "hay_pared()"],
+      "mapas": [
+        { "direccion": "este", "filas": ["######", "#A..M#", "######", "######", "######"] },
+        { "direccion": "este", "filas": ["######", "#A.###", "##.###", "##M###", "######"] }
+      ],
+      "lineas": 5,
+      "inicial": { "python": ["avanzar()", "if hay_pared():", "    # ¿Hacia dónde está el camino?", "    pass", ""] },
+      "pistas": ["`hay_pared()` mira solo la casilla que la llama tiene enfrente.", "Lo que escribes dentro del `if`, con cuatro espacios, solo ocurre cuando hay pared.", "Dentro del `if` va `girar_derecha()`. Después, sin espacios, los dos pasos que comparten ambos mapas."],
+      "solucion": { "python": ["avanzar()", "if hay_pared():", "    girar_derecha()", "avanzar()", "avanzar()"] },
+      "explica": ["Un `if` ejecuta su bloque solo cuando la condición es verdadera.", "Así, un mismo programa se adapta a situaciones distintas sin saber de antemano cuál le toca."]
+    },
+    {
+      "id": "laberinto-5", "nombre": "Dos caminos", "concepto": "Decisiones con else", "leccion": "l-fund-bloques",
+      "objetivo": "Otra vez dos mapas. Si hay pared, el camino sube; si no, continúa un paso y baja. Recoge la brasa en ambos.",
+      "ordenes": ["avanzar()", "girar_izquierda()", "girar_derecha()", "recoger()", "hay_pared()"],
+      "mapas": [
+        { "direccion": "este", "filas": ["######", "###M##", "###o##", "#A..##", "######", "######", "######"] },
+        { "direccion": "este", "filas": ["######", "######", "######", "#A...#", "####o#", "####M#", "######"] }
+      ],
+      "lineas": 10,
+      "inicial": { "python": ["avanzar()", "avanzar()", "if hay_pared():", "    girar_izquierda()", "else:", "    pass", ""] },
+      "pistas": ["`else` es el plan B: se ejecuta cuando la condición del `if` no se cumple.", "En el segundo mapa hay que dar un paso más y girar a la derecha. Eso va dentro del `else`.", "Después del `else`, sin espacios, escribe lo que se repite en los dos mapas: avanzar, recoger y avanzar."],
+      "solucion": { "python": ["avanzar()", "avanzar()", "if hay_pared():", "    girar_izquierda()", "else:", "    avanzar()", "    girar_derecha()", "avanzar()", "recoger()", "avanzar()"] },
+      "explica": ["Con `if` y `else` el programa elige siempre uno de los dos caminos, nunca ambos.", "Lo que es igual en los dos casos se escribe una sola vez, fuera del bloque."]
+    },
+    {
+      "id": "laberinto-6", "nombre": "El pasillo largo", "concepto": "Bucles con for", "leccion": "l-fund-bucles",
+      "objetivo": "Son diez pasos. Usa `for` para no escribir diez veces lo mismo.",
+      "ordenes": ["avanzar()", "girar_izquierda()", "girar_derecha()"],
+      "mapas": [{ "direccion": "este", "filas": ["#########", "#A......#", "#######.#", "#######.#", "#######.#", "#######M#", "#########"] }],
+      "lineas": 5,
+      "inicial": { "python": ["for i in range(3):", "    avanzar()", ""] },
+      "pistas": ["`range(3)` repite tres veces. Cuenta las casillas del primer pasillo.", "El giro va fuera del bucle, sin espacios: solo quieres girar una vez.", "Un `for` de 6 pasos, un giro a la derecha y otro `for` de 4 pasos."],
+      "solucion": { "python": ["for i in range(6):", "    avanzar()", "girar_derecha()", "for i in range(4):", "    avanzar()"] },
+      "explica": ["Un `for` con `range` repite su bloque un número de veces que ya conoces.", "Si mañana el pasillo mide el doble, cambias un número en lugar de añadir líneas."]
+    },
+    {
+      "id": "laberinto-7", "nombre": "La escalera", "concepto": "Bucles con for", "leccion": "l-fund-bucles",
+      "objetivo": "Todos los escalones son iguales. Encuentra el dibujo que se repite.",
+      "ordenes": ["avanzar()", "girar_izquierda()", "girar_derecha()"],
+      "mapas": [{ "direccion": "este", "filas": ["#######", "#A.####", "##..###", "###..##", "####..#", "#####M#", "#######"] }],
+      "lineas": 5,
+      "inicial": { "python": ["# Escribe primero un solo escalón. Después, repítelo.", ""] },
+      "pistas": ["Un escalón es un paso al este y un paso al sur.", "Al terminar cada escalón, la llama debe mirar otra vez al este. Si no, el siguiente saldrá torcido.", "Repite cuatro veces: avanzar, girar a la derecha, avanzar y girar a la izquierda."],
+      "solucion": { "python": ["for i in range(4):", "    avanzar()", "    girar_derecha()", "    avanzar()", "    girar_izquierda()"] },
+      "explica": ["Un bucle puede repetir varias órdenes juntas, no solo una.", "El truco es que cada vuelta termine como empezó: aquí, mirando al este."]
+    },
+    {
+      "id": "laberinto-8", "nombre": "Sin saber cuánto falta", "concepto": "Bucles con while", "leccion": "l-fund-bucles",
+      "objetivo": "Dos mapas con pasillos de distinto largo. Avanza mientras no haya pared.",
+      "ordenes": ["avanzar()", "girar_izquierda()", "girar_derecha()", "hay_pared()"],
+      "mapas": [
+        { "direccion": "este", "filas": ["########", "#A.....#", "######.#", "######.#", "######M#", "########"] },
+        { "direccion": "este", "filas": ["########", "#A..####", "###.####", "###M####", "########", "########"] }
+      ],
+      "lineas": 5,
+      "inicial": { "python": ["while not hay_pared():", "    avanzar()", ""] },
+      "pistas": ["`not` da la vuelta a la respuesta: `not hay_pared()` significa que el camino está libre.", "Cuando el primer bucle termina, la llama está pegada a la pared. Gira a la derecha.", "Después del giro necesitas el mismo bucle otra vez."],
+      "solucion": { "python": ["while not hay_pared():", "    avanzar()", "girar_derecha()", "while not hay_pared():", "    avanzar()"] },
+      "explica": ["Un `while` repite mientras la condición se cumpla, aunque no sepas cuántas vueltas dará.", "Dentro del bucle algo tiene que cambiar; si no, no terminaría nunca."]
+    },
+    {
+      "id": "laberinto-9", "nombre": "Tu propia orden", "concepto": "Funciones", "leccion": "l-fund-funciones",
+      "objetivo": "Hay tres tramos iguales: dos pasos y una brasa. Crea una función para el tramo y úsala tres veces.",
+      "ordenes": ["avanzar()", "girar_izquierda()", "girar_derecha()", "recoger()"],
+      "mapas": [{ "direccion": "este", "filas": ["########", "#A.o####", "###.####", "###o.oM#", "########"] }],
+      "exige": { "nodo": "define", "aviso": "Llegaste, pero este nivel practica las funciones: crea una con `def` y úsala." },
+      "lineas": 10,
+      "inicial": { "python": ["def tramo():", "    avanzar()", "    # Completa el tramo", "", "tramo()", ""] },
+      "pistas": ["Definir una función no la ejecuta. La llama solo se mueve cuando escribes `tramo()`.", "Dentro de `tramo` van dos `avanzar()` y un `recoger()`. Los giros van fuera.", "Usa: tramo, girar a la derecha, tramo, girar a la izquierda, tramo y un paso final."],
+      "solucion": { "python": ["def tramo():", "    avanzar()", "    avanzar()", "    recoger()", "tramo()", "girar_derecha()", "tramo()", "girar_izquierda()", "tramo()", "avanzar()"] },
+      "explica": ["Una función pone nombre a un grupo de órdenes para usarlo cuando quieras.", "Si el tramo cambia, lo corriges en un solo lugar y se arregla en los tres."]
+    },
+    {
+      "id": "laberinto-10", "nombre": "El gran caracol", "concepto": "Funciones con datos", "leccion": "l-fund-funciones",
+      "objetivo": "Cada pasillo mide distinto. Crea una función que reciba cuántos pasos dar y recoge la brasa del camino.",
+      "ordenes": ["avanzar()", "girar_izquierda()", "girar_derecha()", "recoger()"],
+      "mapas": [{ "direccion": "este", "filas": ["########", "#A.....#", "######.#", "###M##.#", "###.##.#", "###o...#", "########"] }],
+      "exige": { "nodo": "define", "aviso": "Llegaste, pero este nivel practica las funciones: crea una con `def` y úsala." },
+      "lineas": 11,
+      "inicial": { "python": ["def pasillo(pasos):", "    # Repite avanzar() tantas veces como diga pasos", "    avanzar()", "", "pasillo(5)", ""] },
+      "pistas": ["El nombre entre paréntesis, `pasos`, guarda el número que escribes al llamar a la función.", "Dentro de la función, usa `for i in range(pasos):` con un `avanzar()` debajo.", "Los pasillos miden 5, 4, 3 y 2. Gira a la derecha entre ellos y recoge la brasa después del tercero."],
+      "solucion": { "python": ["def pasillo(pasos):", "    for i in range(pasos):", "        avanzar()", "pasillo(5)", "girar_derecha()", "pasillo(4)", "girar_derecha()", "pasillo(3)", "recoger()", "girar_derecha()", "pasillo(2)"] },
+      "explica": ["Un parámetro es un dato que la función recibe cada vez que la llamas.", "Con él, una sola función sirve para pasillos de cualquier largo."]
+    }
+  ]
+}

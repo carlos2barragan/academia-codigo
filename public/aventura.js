@@ -18,15 +18,18 @@ async function aventuraPage([id, juego]) {
   nav('aventura');
   document.title = 'La aventura del código · Forja';
   window.speechSynthesis?.cancel();
+  if (id === 'llama') return llamaPage(juego);
   aventuraDatos = await api('/api/aventura');
   if (id === 'repaso') return repasoAventura();
   const m = aventuraDatos.mundos.find((x) => x.id === id);
   if (!m) {
-    return mapaMundos(aventuraDatos, {
+    mapaMundos(aventuraDatos, {
       base: '#/aventura', titulo: 'La aventura del código', cosa: 'pieza',
       saludo: '¡Hola! Soy Chispa. Mira cómo funciona cada programa, juega y gana estrellas.',
       tema: (x) => x.tema,
     });
+    $('.nmapa').insertAdjacentHTML('beforebegin', `<a class="ncuento-btn" href="#/aventura/llama"><span class="nchispa">${chispa(true)}</span><span><b>Mueve la llama</b><small>Escribe código y guíala por el laberinto</small></span></a>`);
+    return;
   }
   if (juego === 'animacion') return animacionAventura(m);
   if (juego === 'toca') return juegoQueHace(m, barajar(m.piezas), m.piezas);

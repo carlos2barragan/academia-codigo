@@ -13,6 +13,7 @@ const { RECORRIDO } = require('../contenido/retos/recorrido');
 const progreso = require('./progreso');
 const ninos = require('./ninos');
 const aventura = require('./aventura');
+const llama = require('./llama');
 const recordatorio = require('./recordatorio');
 const movil = require('./movil');
 const { grade } = require('./calificar');
@@ -160,6 +161,18 @@ async function partida(res, usuario, cuerpo, mapa = ninos) {
   progreso.markActivity(db, mapa === ninos && cuerpo.mundo === 'repaso' ? 'repaso-palabras' : null);
   writeDb(usuario, db);
   return send(res, 200, { estrellas, ...mapa.vista(db) });
+}
+
+// Nivel de "Mueve la llama": el servidor vuelve a ejecutar el programa en el intérprete del juego antes de dar las estrellas.
+async function partidaLlama(res, usuario, cuerpo) {
+  const db = readDb(usuario);
+  progreso.ensureDaily(db);
+  const resultado = llama.anotar(db, cuerpo);
+  if (!resultado) return send(res, 400, { error: 'Datos inválidos' });
+  if (!resultado.ok) return send(res, 422, { error: resultado.error });
+  progreso.markActivity(db, null);
+  writeDb(usuario, db);
+  return send(res, 200, { ...resultado, ...llama.vista(db) });
 }
 
 // En examen y de memoria se empieza en blanco: sin tu código, sin pistas y sin solución.
@@ -474,6 +487,10 @@ async function manejar(req, res) {
       return send(res, 200, { forja: 'progreso', version: 1, usuario, fecha, progreso: readDb(usuario) }, undefined, { 'content-disposition': `attachment; filename="forja-progreso-${fecha.slice(0, 10)}.json"` });
     }
     if (url.pathname === '/api/aventura') return send(res, 200, aventura.vista(readDb(usuario)));
+    if (url.pathname === '/api/aventura/llama') {
+      if (req.method !== 'POST') return send(res, 200, llama.vista(readDb(usuario)));
+      return await partidaLlama(res, usuario, await readBody(req, res));
+    }
     if (url.pathname === '/api/aventura/partida' && req.method === 'POST') return await partida(res, usuario, await readBody(req, res), aventura);
 
     if (url.pathname === '/api/entrevistas') return send(res, 200, entrevistas.vista(readDb(usuario), Boolean(API_KEY)));

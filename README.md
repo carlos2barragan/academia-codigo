@@ -244,6 +244,10 @@ En **Aventura** hay un mapa con diez mundos para aprender a programar jugando: o
 
 El contenido está en `src/contenido/aventura/mundos.js`. `pruebas/aventura.test.js` ejecuta todos los programas para comprobar que las animaciones y las respuestas son correctas (necesita Python).
 
+### Mueve la llama
+
+Juego dentro de Aventura: escribes un programa en Python y la llama lo sigue por un mapa. Los niveles son datos en `src/contenido/aventura/llama/*.json`; para añadir un mundo, crea otro archivo y súmalo a la lista de `src/servidor/llama.js`. El motor (`public/llama-motor.js`) interpreta el código sin `eval`, en un Worker con límite de tiempo, y el servidor lo repite antes de dar las estrellas. `pruebas/llama.test.js` comprueba que todos los niveles se ganan con su solución.
+
 ## Inglés para niños
 
 En **Niños** hay un mapa con diez mundos (animales, colores, números, familia, comida, casa, escuela, cuerpo, ropa y acciones), con diez palabras cada uno:
