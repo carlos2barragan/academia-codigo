@@ -109,7 +109,7 @@
     ['ajustes','Ajustes','M3 6h6m4 0h8M3 18h10m4 0h4M9 4h4v4H9Zm4 12h4v4h-4Z']
   ];
   const extra = [
-    ['lista','Listo para aplicar'],['simulador','Simulador de código'],['laboratorio','Laboratorio de errores'],['nivel','Prueba de nivel'],
+    ['lista','Listo para aplicar'],['publicar','Antes de publicar una página'],['simulador','Simulador de código'],['laboratorio','Laboratorio de errores'],['nivel','Prueba de nivel'],
     ['portafolio','Portafolio'],['sistemas','Simulador de sistemas'],['tecnico','Inglés técnico'],
     ['guia','Guía de estudio'],['iphone','Usar en el iPhone'],['ninos','Forja Kids'],['logros','Árbol de habilidades']
   ];
@@ -320,7 +320,8 @@
     ForjaRuta:['dia','ruta','nivel','logros','jefe','examen'],
     ForjaTecnico:['tecnico'],
     ForjaLista:['lista'],
-    ForjaRecursos:['recursos']
+    ForjaRecursos:['recursos'],
+    ForjaPublicar:['publicar']
   };
   async function enter(hash,base) {
     archive(ctx);
@@ -345,7 +346,7 @@
     identity();
     const selected = {leccion:'aprender',reto:'practicar',aprende:'practicar',practica:'practicar',
       laboratorio:'practicar',simulador:'practicar',tecnico:'ingles',repasar:'repasos',
-      sistemas:'arquitectura',portafolio:'proyectos',logros:'ruta',nivel:'ruta',jefe:'ruta',lista:'ruta'}[route] || route;
+      sistemas:'arquitectura',portafolio:'proyectos',logros:'ruta',nivel:'ruta',jefe:'ruta',lista:'ruta',publicar:'recursos'}[route] || route;
     for(const item of rail.querySelectorAll('[data-section]')) {
       if (item.dataset.section === selected) item.setAttribute('aria-current','page');
       else item.removeAttribute('aria-current');

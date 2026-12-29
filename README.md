@@ -68,6 +68,8 @@ Las lecciones de texto se abren **en cartas**: una idea por pantalla y una pregu
 
 **Recursos** (`#/recursos`, en el menú) reúne documentación, librerías, práctica e inspiración, con un buscador que abre tu pregunta en Stack Overflow, MDN, GitHub, PyPI, npm y otros. La lista está en `public/recursos.js`: para añadir un sitio basta una línea.
 
+**Antes de publicar** (`#/publicar`, desde Recursos) es una lista según el tipo de página: seguridad, datos personales, funcionamiento, accesibilidad, buscadores y qué hacer después. Incluye un revisor de HTML que trabaja en el navegador: lo que pegas no se envía ni se guarda.
+
 En **Mis notas**, escribe el tema y tus apuntes. Pulsa **Recordar sin mirar** para ocultar el material y escribir de memoria (blurting). Pulsa **Comparar con mis apuntes** para corregirte. **Finalizar repaso** y **Nueva nota** guardan el repaso con fecha en el historial y abren una nota en blanco. El borrador y el historial se guardan por perfil solo en este navegador.
 
 Pulsa el avatar o tu nombre para abrir **Ajustes**, **Mis notas**, **Guía de Forja** o **Cerrar sesión**. Puedes ampliar el texto y reducir las animaciones. Las preferencias se guardan por cuenta en este navegador. Pulsa Escape para cerrar el menú.
