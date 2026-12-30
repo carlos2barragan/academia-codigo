@@ -57,5 +57,13 @@ terraform destroy
 - Convierte el contenedor en un **módulo** en `infra/modulos/web` y úsalo dos veces.
 - Añade una red de Docker (`docker_network`) y conecta las copias a ella.
 
+## Antes de entregar: seguridad
+- El archivo de estado puede llevar contraseñas en claro. No lo subas nunca, ni tampoco los `.tfvars` con secretos.
+- Marca las variables delicadas con `sensitive = true`: las oculta en pantalla, no en el estado.
+- Lee el `plan` entero antes de aplicar y busca la palabra *destroy*.
+- Sube `.terraform.lock.hcl`: fija la versión de los proveedores.
+
+Después pasa [la lista de seguridad](#/leccion/l-seg-lista) y cuenta en tu README qué has comprobado.
+
 ## Cómo entregarlo
 Pega el README en el reto **pr-7**, con el enlace al repositorio en la primera línea.

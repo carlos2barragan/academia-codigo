@@ -87,5 +87,13 @@ docker compose up
 - Caché en memoria: si piden la misma ciudad en menos de 10 minutos, no volver a llamar a Open-Meteo.
 - Usar **gunicorn** en el Dockerfile en vez del servidor de desarrollo de Flask.
 
+## Antes de entregar: seguridad
+- Comprueba la ciudad: texto, no vacía y de menos de 100 caracteres.
+- Pide a Open-Meteo siempre con `timeout`, y no enseñes su error tal cual.
+- Pasa la ciudad como parámetro (`params=`), sin pegarla en la dirección.
+- En el Dockerfile, usa un usuario que no sea root y pon `.env` en `.dockerignore`.
+
+Después pasa [la lista de seguridad](#/leccion/l-seg-lista) y cuenta en tu README qué has comprobado.
+
 ## Cómo entregarlo
 Pega el README en el reto **pr-4**, con el enlace al repositorio en la primera línea.

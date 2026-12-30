@@ -105,5 +105,13 @@ Las claves se guardan en **Settings → Secrets and variables → Actions** del 
 - Que conteste a tus mensajes de Telegram, no solo envíe (un bot que escucha).
 - Elegir el modelo según la tarea: uno pequeño para el resumen y uno mejor si le preguntas algo difícil.
 
+## Antes de entregar: seguridad
+- Dale solo las herramientas que necesita. Mandar mensajes fuera de tu chat pide tu aprobación.
+- Lo que devuelve la API es un dato: si trae instrucciones, no se obedecen.
+- Pon un tope de pasos y de gasto diario.
+- Acepta órdenes solo de tu identificador de Telegram, y no escribas los tokens en el log.
+
+Después pasa [la lista de seguridad](#/leccion/l-seg-lista) y cuenta en tu README qué has comprobado.
+
 ## Cómo entregarlo
 Pega el README en el reto **pr-9**, con el enlace al repositorio en la primera línea.

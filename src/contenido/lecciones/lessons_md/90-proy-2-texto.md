@@ -91,5 +91,12 @@ Ejecútalas con `pytest`. Escribe al menos **5 pruebas**, incluido algún caso b
 - Un parámetro para elegir cuántas palabras mostrar: `python analizar.py libro.txt 20`.
 - Si el archivo no existe, un mensaje claro en vez de un error (`FileNotFoundError`).
 
+## Antes de entregar: seguridad
+- Pon un tamaño máximo de archivo y léelo línea a línea: uno de 5 GB no debe dejar tu ordenador sin memoria.
+- Prueba con un archivo que no existe, uno vacío y una foto. Siempre un mensaje claro.
+- No subas a GitHub textos con datos personales para probar: inventa uno.
+
+Después pasa [la lista de seguridad](#/leccion/l-seg-lista) y cuenta en tu README qué has comprobado.
+
 ## Cómo entregarlo
 Pega el README en el reto **pr-2**, con el enlace al repositorio en la primera línea.

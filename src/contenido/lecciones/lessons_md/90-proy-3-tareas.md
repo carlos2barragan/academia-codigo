@@ -83,5 +83,12 @@ Haz así al menos **tres mejoras**, cada una en su rama y su pull request: `hech
 - Fecha límite y avisar de las tareas atrasadas.
 - Usar `argparse` para los subcomandos y que `python tareas.py --help` explique cómo usarlo.
 
+## Antes de entregar: seguridad
+- Si el JSON está roto, avisa y no lo sobrescribas: podrías borrar todas las tareas.
+- Escribe primero en un archivo temporal y después renómbralo. Así un corte de luz no lo deja a medias.
+- Añade tu archivo de tareas al `.gitignore`: son tus datos, no parte del programa.
+
+Después pasa [la lista de seguridad](#/leccion/l-seg-lista) y cuenta en tu README qué has comprobado.
+
 ## Cómo entregarlo
 Pega el README en el reto **pr-3**, con el enlace al repositorio en la primera línea. Quien mire tu repositorio verá tus pull requests cerrados en la pestaña **Pull requests**.

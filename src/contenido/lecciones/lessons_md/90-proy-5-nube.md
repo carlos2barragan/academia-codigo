@@ -49,5 +49,13 @@ az group delete --name rg-tiempo
 - Guarda la configuración (por ejemplo, la ciudad por defecto) en una variable de entorno del servicio, no en el código.
 - Mira los logs de tu servicio en la consola de la nube y añade una captura al README.
 
+## Antes de entregar: seguridad
+- Activa el segundo factor en tu cuenta de la nube y pon una alerta de gasto **antes** de desplegar.
+- Apaga el modo de depuración. La dirección es pública desde el primer minuto.
+- Pon un límite de peticiones: cada una puede costar dinero.
+- Al terminar, borra el servicio y anula las claves que creaste.
+
+Después pasa [la lista de seguridad](#/leccion/l-seg-lista) y cuenta en tu README qué has comprobado.
+
 ## Cómo entregarlo
 Pega el README en el reto **pr-5**, con el enlace al repositorio en la primera línea.

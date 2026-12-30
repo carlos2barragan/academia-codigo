@@ -68,5 +68,11 @@ Commit y **push**: ya tienes tu primer repositorio en GitHub.
 - Que las notas tengan que estar entre 0 y 10.
 - Que diga cuántas notas están aprobadas.
 
+## Antes de entregar: seguridad
+- Comprueba lo que escribe la persona: texto, negativos y números enormes. El programa contesta con un mensaje, no con un error rojo.
+- No uses `eval()` para leer números: ejecuta cualquier cosa que le escriban. Usa `float()` dentro de `try`.
+
+Después pasa [la lista de seguridad](#/leccion/l-seg-lista) y cuenta en tu README qué has comprobado.
+
 ## Cómo entregarlo
 En el mapa, abre el reto **pr-1** de la ruta **Proyectos para tu GitHub** y pega el README con el enlace a tu repositorio en la primera línea.
