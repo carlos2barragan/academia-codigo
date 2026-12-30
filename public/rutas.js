@@ -5,7 +5,7 @@
   const ID = '[\\w-]+';
   // Cada ruta y lo que puede llevar detrás. Si el nombre existe o no (una lección, un mundo) lo dice cada página.
   const RUTAS = {
-    dia: '', ruta: '', logros: '', examen: '', practicar: '', aprender: '', guia: '', iphone: '', pagos: '',
+    dia: '', ruta: '', logros: '', examen: '', practicar: '', aprender: '', guia: '', iphone: '', pagos: '', ingenieria: '',
     clasificacion: '', simulador: '', laboratorio: '', sistemas: '', tecnico: '', studio: '', portafolio: '',
     profesor: '', estadisticas: '', publicar: '',
     leccion: `/${ID}`, repasar: `/${ID}`, reto: `/${ID}`, aprende: `/${ID}`, practica: `/${ID}`,

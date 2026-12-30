@@ -11,7 +11,7 @@ const RAIZ = path.join(__dirname, '..');
 const leer = (f) => fs.readFileSync(path.join(RAIZ, f), 'utf8');
 
 test('las direcciones internas que existen se reconocen', () => {
-  for (const h of ['', 'dia', 'pagos', 'leccion/l-md-logica', 'reto/md-1', 'nivel', 'lista/entrega-2', 'ninos', 'ninos/animales/cuento', 'aventura/llama/n1', 'recursos/ideas']) assert.ok(existe(h), h);
+  for (const h of ['', 'dia', 'ingenieria', 'pagos', 'leccion/l-md-logica', 'reto/md-1', 'nivel', 'lista/entrega-2', 'ninos', 'ninos/animales/cuento', 'aventura/llama/n1', 'recursos/ideas']) assert.ok(existe(h), h);
 });
 
 test('hay un desafío final por cada etapa de la ruta', () => {

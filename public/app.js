@@ -285,6 +285,7 @@ function home() {
   const p3 = state.tracks.filter((t) => t.part === 3);
   const p4 = state.tracks.filter((t) => t.part === 4);
   const p5 = state.tracks.filter((t) => t.part === 5);
+  const p6 = state.tracks.filter((t) => t.part === 6);
   const p2s = state.part2;
   const p2all = p2.flatMap((t) => t.challenges);
   const p2done = p2all.filter((c) => c.status === 'done').length;
@@ -321,6 +322,11 @@ function home() {
       <p>Abierta desde ya. Empieza por <strong>Arquitectura y APIs</strong> para saber qué hay y cuándo usarlo, y constrúyelo en <strong>Antojo</strong>, una app de pedidos que crece contigo. Si aún no escribes funciones y clases en Python, haz antes Python paso a paso.</p>
     </header>
     <div class="map">${p4.map(trailHtml).join('')}</div>
+    <header class="part-head">
+      <h2>Parte 6: Ingeniería de Software</h2>
+      <p>Abierta desde ya. La base teórica de la carrera, con práctica en Python. Las lecciones y tu avance están en <a href="#/ingenieria">Ingeniería de Software</a>.</p>
+    </header>
+    <div class="map">${p6.map(trailHtml).join('')}</div>
     <header class="part-head">
       <h2>Parte 3: Inglés</h2>
       <p>Va aparte: no cierra nada ni suma a tu rango. Llevas ${p3done} de ${p3all.length}. Empieza por <a href="#/leccion/l-en-metodo">el método</a> y pulsa los ejemplos de cada lección para oírlos.</p>
@@ -867,6 +873,12 @@ async function route() {
       nav('arquitectura');
       document.title = 'Arquitectura · Forja de código';
       window.mostrarArquitectura(main, h.split('/')[1]);
+    }
+    else if (h === 'ingenieria') {
+      nav('ingenieria');
+      document.title = 'Ingeniería de Software · Forja de código';
+      const { lecciones } = await api('/api/lessons');
+      if (location.hash === '#/ingenieria') window.mostrarIngenieria(main, lecciones, state.tracks, esc);
     }
     else if (h === 'pagos') {
       nav('pagos');
