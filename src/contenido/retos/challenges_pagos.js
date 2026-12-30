@@ -18,8 +18,12 @@ const enServicio = (servicio, patron) =>
   `(?=[\\s\\S]*\\n( +)${servicio}:[^\\n]*\\n(?:\\1 [^\\n]*\\n|(?!\\1 )[ \\t\\r]*\\n)*?\\1 [^\\n]*${patron})`;
 // En depends_on: "- pagos", "[usuarios, pagos]" o "pagos:"
 const necesita = (servicio) => `(?:(?:-\\s+|[\\[,]\\s*)["']?${servicio}["']?\\s*(?:[,\\]#]|(?![^\\n]))|(?<=\\n *)${servicio}:)`;
-// Todas las condiciones a la vez, en cualquier orden. Cada una lleva un grupo, así que se renumera su \1.
-const todas = (...partes) => new RegExp(`^${partes.map((p, i) => p.replaceAll('\\1', `\\${i + 1}`)).join('')}`);
+// Todas las condiciones a la vez, en cualquier orden. Cada servicio lleva un grupo, así que se renumera su \1;
+// lo que no lleva ninguno no cuenta.
+const todas = (...partes) => {
+  let n = 0;
+  return new RegExp(`^${partes.map((p) => (p.includes('\\1') ? p.replaceAll('\\1', `\\${++n}`) : p)).join('')}`);
+};
 
 const challenges = [
   // ───── Cobrar: front y back ─────
@@ -71,7 +75,7 @@ async function pagar(carrito, boton) {
       [/await\s+fetch\s*\(\s*["'`]\/api\/pagos["'`][\s\S]*method\s*:\s*["'`]POST["'`]/, 'Envías un POST a tu servidor', "await fetch('/api/pagos', { method: 'POST', ... })", 2],
       [/["'`]Content-Type["'`]\s*:\s*["'`]application\/json["'`]/i, 'Dices que mandas JSON', "headers: { 'Content-Type': 'application/json' }"],
       [/JSON\.stringify\s*\(\s*\{\s*productos\b/, 'El cuerpo es { productos }', 'body: JSON.stringify({ productos })', 2],
-      [/^(?![\s\S]*(?:\.precio\b|[{,]\s*precio\s*[,:}]|\{\s*\.\.\.|productos\s*[:=]\s*carrito\s*[;,}\n]))(?=[\s\S]*\bcantidad\b)[\s\S]*\bid\b/, 'Mandas id y cantidad, nunca el precio', 'Crea la lista con map y escribe solo id y cantidad. Con ...p se cuela el precio, y cualquiera puede cambiarlo en su navegador.', 3, GRAVE],
+      [/^(?![\s\S]*(?:\.precio\b|[{,]\s*precio\s*[,:}]|\{\s*\.\.\.|productos\s*[:=]\s*carrito\s*[;,}\n]|Object\.assign\s*\(|JSON\.stringify\s*\(\s*\{[^()]*\bcarrito\s*[,}]))(?=[\s\S]*\bcantidad\b)[\s\S]*\bid\b/, 'Mandas id y cantidad, nunca el precio', 'Crea la lista con map y escribe solo id y cantidad. Con ...p se cuela el precio, y cualquiera puede cambiarlo en su navegador.', 3, GRAVE],
       [/(?:!\s*\w+\.ok\b|\.ok\s*===?\s*false|\.ok\b[\s\S]*?\belse\b)[\s\S]*?throw\s+new\s+Error/, 'Compruebas si la respuesta es buena', 'fetch no falla con un 400 o un 500: mira respuesta.ok y lanza un Error.', 2],
       [/await\s+\w+\.json\s*\(|\(\s*await\s[\s\S]*?\)\s*\.json\s*\(|\.then\s*\([\s\S]*?\.json\s*\(/, 'Esperas los datos de la respuesta', 'const datos = await respuesta.json(). Sin await, datos.url no existe todavía.', 2, GRAVE],
       [/^(?![\s\S]*\b(\w+)\s*=\s*await\s+fetch\b[\s\S]*\b\1\.url\b)(?=[\s\S]*\burl\b)(?:[\s\S]*location(?:\.href)?\s*(?:=|\.(?:assign|replace)\s*\()[^\n;]*\burl\b|[\s\S]*\b(\w+)\s*=[^\n;]*\.url\b[\s\S]*location(?:\.href)?\s*(?:=|\.(?:assign|replace)\s*\()\s*\2\b)/, 'Llevas al cliente a la pasarela', 'window.location.href = datos.url. La url va en los datos, no en la respuesta: respuesta.url es la dirección de tu propio servidor.', 2, GRAVE],
@@ -256,18 +260,18 @@ app.post('/api/pagos', async (req, res) => {
 });
 `,
     checks: [
-      [/^(?![\s\S]*new\s+Stripe\s*\(\s*["'`])(?![\s\S]*STRIPE_CLAVE\s*(?:\|\||\?\?))(?=[\s\S]*process\.env\.STRIPE_CLAVE)[\s\S]*new\s+Stripe\s*\(/, 'La clave secreta sale del entorno', 'new Stripe(process.env.STRIPE_CLAVE), sin ninguna clave escrita en el código.', 2, GRAVE],
+      [/^(?![\s\S]*(?:new\s+Stripe\s*\(\s*|=\s*)["'`]sk_)(?![\s\S]*new\s+Stripe\s*\(\s*["'`])(?![\s\S]*STRIPE_CLAVE\s*(?:\|\||\?\?))(?=[\s\S]*process\.env\.STRIPE_CLAVE)[\s\S]*new\s+Stripe\s*\(/, 'La clave secreta sale del entorno', 'new Stripe(process.env.STRIPE_CLAVE), sin ninguna clave escrita en el código.', 2, GRAVE],
       [/calcularCobro\s*\(\s*(?:req\.body\??\.)?productos\s*\)|\b(\w+)\s*=\s*req\.body\??\.productos\b[\s\S]*calcularCobro\s*\(\s*\1\s*\)/, 'El total lo calcula el servidor', 'const total = calcularCobro(req.body.productos);', 2],
       [/await\s+pedidos\.crear\s*\([\s\S]*?["'`]pendiente["'`][\s\S]*sessions\.create/, 'Guardas el pedido antes de cobrar', "await pedidos.crear({ total, estado: 'pendiente' }) va antes de crear la sesión.", 2],
       [/await\s+stripe\.checkout\.sessions\.create\s*\(/, 'Creas la página de pago', 'await stripe.checkout.sessions.create({ ... })', 2],
       [/mode\s*:\s*["'`]payment["'`]/, 'Es un pago único', "mode: 'payment'"],
-      [/^(?![\s\S]*req\.body\??\.(?:total|precio|importe|centavos))(?![\s\S]*=\s*req\.body\s*[;\n][\s\S]*unit_amount\s*:\s*\w+\.)[\s\S]*\b(\w+)\s*=\s*(?:await\s+)?calcularCobro\s*\([\s\S]*unit_amount\s*:\s*(?:\w+\.)?\1\s*[,}\n]/, 'El importe es tu total', 'unit_amount: total, tal cual. Ya son centavos, y nunca un importe que venga en req.body.', 3, GRAVE],
+      [/^(?![\s\S]*(?:req\.body\??\.(?:total|precio|importe|centavos)|\{[^{}]*\b(?:total|precio|importe|centavos)\b[^{}]*\}\s*=\s*req\.body\b))(?![\s\S]*=\s*req\.body\s*[;\n][\s\S]*unit_amount\s*:\s*\w+\.)[\s\S]*\b(\w+)\s*[:=]\s*(?:await\s+)?calcularCobro\s*\([\s\S]*unit_amount\s*:\s*(?:\w+\.)?\1\s*[,}\n]/, 'El importe es tu total', 'unit_amount: total, tal cual. Ya son centavos, y nunca un importe que venga en req.body.', 3, GRAVE],
       [/currency\s*:\s*["'`]usd["'`]/i, 'Dices la moneda', "currency: 'usd'"],
       [/quantity\s*:\s*1\b/, 'Una sola línea con el total', 'quantity: 1. El total ya cuenta todas las unidades.'],
       [/line_items\s*:\s*\[[\s\S]*price_data[\s\S]*product_data/, 'Describes lo que se cobra', 'line_items es una lista. Cada elemento lleva quantity y price_data.'],
       [/client_reference_id\s*:\s*(?:String\s*\(\s*)?\w+\.id\b/, 'Unes el pago con tu pedido', 'client_reference_id: pedido.id. Así, cuando llegue el aviso, sabrás qué pedido es.', 2],
       [/success_url\s*:\s*GRACIAS[\s\S]*cancel_url\s*:\s*CARRITO|cancel_url\s*:\s*CARRITO[\s\S]*success_url\s*:\s*GRACIAS/, 'Dices adónde vuelve el cliente', 'success_url: GRACIAS y cancel_url: CARRITO'],
-      [/\.json\s*\(\s*\{\s*url\s*(?::\s*(?:\w+\.)?url\b|,?\s*\})/, 'Respondes la dirección', 'res.json({ url: sesion.url }). Con otra dirección, el cliente nunca llega a pagar.', 2, GRAVE],
+      [/\.json\s*\(\s*\{(?:[^{}]*,)?\s*url\s*(?::\s*(?:\w+\.)?url\b|[,}])/, 'Respondes la dirección', 'res.json({ url: sesion.url }). Con otra dirección, el cliente nunca llega a pagar.', 2, GRAVE],
     ],
     hints: [
       'Hay dos esperas con await: guardar el pedido y crear la sesión.',
@@ -809,7 +813,7 @@ app.post('/auth/google', async (req, res) => {
       [/\.getPayload\s*\(\s*\)/, 'Lees los datos comprobados', 'ticket.getPayload() da sub, email, name...'],
       [/catch(?=(?:(?!buscarOCrear)[\s\S])*\breturn\b)(?:(?!buscarOCrear)[\s\S])*\b401\b/, 'Un token malo recibe un 401', 'En catch: return res.status(401).json({ error: ... })', 2],
       [/googleId\s*[:=]\s*(?:\w+\.)?sub\b|\bsub\s*:\s*googleId\b/, 'Reconoces la cuenta por sub', 'googleId: datos.sub. El correo puede cambiar.', 2, GRAVE],
-      [/^(?![\s\S]*req\.body\??\.(?!credential\b)\w)(?![\s\S]*\{(?!\s*credential\s*(?::\s*\w+\s*)?,?\s*\})[^{}]*\}\s*=\s*req\.body\b)[\s\S]*buscarOCrear\s*\(/, 'Solo te fías de lo que firma Google', 'De req.body usa únicamente credential. El correo y el id salen de datos, que ya está comprobado.', 2, GRAVE],
+      [/^(?![\s\S]*req\.body\??\.(?!credential\b)\w)(?![\s\S]*verificado\s*:\s*true\b)(?![\s\S]*\{(?!\s*credential\s*(?::\s*\w+\s*)?,?\s*\})[^{}]*\}\s*=\s*req\.body\b)[\s\S]*buscarOCrear\s*\(/, 'Solo te fías de lo que firma Google', 'De req.body usa únicamente credential. El correo y el id salen de datos, que ya está comprobado.', 2, GRAVE],
       [/verificado\s*:\s*(?:\w+\.)?email_verified\b/, 'Dices si el correo está verificado', 'verificado: datos.email_verified. Así buscarOCrear no une la cuenta de otra persona.', 2],
       [/\n([ \t]*)(?=\S)[^\n]*regenerate\s*\((?!(?:(?!usuarioId)[^\n])*\}\s*\)\s*;?[ \t]*\n)(?:(?!\n\1\}\s*\))[\s\S])*?req\.session\.usuarioId\s*=\s*\w+\.id/, 'Creas una sesión nueva y guardas quién ha entrado', 'req.session.usuarioId = usuario.id va dentro de req.session.regenerate((error) => { ... }). Fuera, se guarda en la sesión vieja.', 4, GRAVE],
       [/res\.json\s*\(\s*\{\s*nombre\b/, 'Respondes con el nombre', 'res.json({ nombre: usuario.nombre })'],
@@ -1108,10 +1112,10 @@ volumes:
 `,
     checks: [
       [todas(enServicio('gateway', 'build:'), enServicio('usuarios', 'build:'), enServicio('pagos', 'build:'), enServicio('db-usuarios', 'image:'), enServicio('db-pagos', 'image:')), 'Los cinco servicios', 'Dentro de services:, con la misma sangría: gateway, usuarios y pagos con build; db-usuarios y db-pagos con image.', 3],
-      [new RegExp(`^(?![\\s\\S]*\\bports:[\\s\\S]*\\bports:)${enServicio('gateway', 'ports:')}[\\s\\S]*8080:8080`), 'Solo el gateway publica un puerto', 'ports aparece una sola vez, dentro de gateway. Una base con el puerto abierto es una puerta para cualquiera.', 3, GRAVE],
+      [new RegExp(`^(?![\\s\\S]*\\bports:[\\s\\S]*\\bports:)(?![\\s\\S]*\\d:\\d+["']?\\s*(?:\\n\\s*-|,)\\s*["']?\\d+:\\d)${enServicio('gateway', 'ports:')}[\\s\\S]*8080:8080`), 'Solo el gateway publica un puerto', 'ports aparece una sola vez, dentro de gateway. Una base con el puerto abierto es una puerta para cualquiera.', 3, GRAVE],
       [todas(enServicio('gateway', `URL_USUARIOS\\s*[:=]\\s*["']?http://usuarios:3000`), enServicio('gateway', `URL_PAGOS\\s*[:=]\\s*["']?http://pagos:3000`)), 'El gateway sabe dónde está cada servicio', 'En Compose, el nombre del servicio es su dirección: http://pagos:3000', 2],
       [/image:\s*["']?postgres:16[\s\S]*image:\s*["']?postgres:16/, 'Una base por servicio', 'db-usuarios y db-pagos llevan cada una su image: postgres:16', 2],
-      [todas(...['usuarios', 'pagos', 'db-usuarios', 'db-pagos'].map((s) => enServicio(s, `(?<![\\w-])${s}\\.env\\b`))), 'Cada servicio tiene su archivo de secretos', 'env_file: pagos.env en pagos, db-pagos.env en db-pagos... Así usuarios no ve la clave de la pasarela. Ninguno se sube a Git.', 2],
+      [todas('(?![\\s\\S]*(?:(?<![\\w-])pagos\\.env\\b[\\s\\S]*(?<![\\w-])pagos\\.env\\b|PASSWORD\\s*[:=]\\s*(?!\\$)\\S))', ...['usuarios', 'pagos', 'db-usuarios', 'db-pagos'].map((s) => enServicio(s, `(?<![\\w-])${s}\\.env\\b`))), 'Cada servicio tiene su archivo de secretos', 'env_file: pagos.env en pagos, db-pagos.env en db-pagos... Así usuarios no ve la clave de la pasarela. Ninguno se sube a Git.', 2],
       [todas(enServicio('db-usuarios', 'datos-usuarios:/var/lib/postgresql/data'), enServicio('db-pagos', 'datos-pagos:/var/lib/postgresql/data')), 'Cada base tiene su volumen', '- datos-pagos:/var/lib/postgresql/data', 2],
       [/^volumes:[^\n]*\n(?=[\s\S]*^ +datos-usuarios:\s*(?:\{\s*\}\s*)?$)(?=[\s\S]*^ +datos-pagos:\s*(?:\{\s*\}\s*)?$)/m, 'Declaras los volúmenes', 'Al final, sin sangría: volumes: y dentro datos-usuarios: y datos-pagos:'],
       [todas(enServicio('gateway', necesita('usuarios')), enServicio('gateway', necesita('pagos')), enServicio('usuarios', necesita('db-usuarios')), enServicio('pagos', necesita('db-pagos'))), 'Dices quién necesita a quién', 'gateway depende de usuarios y pagos; cada uno de ellos, de su base.', 2],

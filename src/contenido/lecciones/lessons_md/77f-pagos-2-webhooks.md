@@ -77,6 +77,8 @@ Lo que respondes decide si lo repite:
 | Aplicado, repetido o de un tipo que no usas | 200: no hace falta que lo repita |
 | La base de datos falla o el pedido aún no existe | 500: que lo repita más tarde |
 
+Contesta rápido. Si aplicar el aviso lleva mucho trabajo, guárdalo en una cola, responde 200 y hazlo después.
+
 ## Qué avisos escuchar
 En Stripe Checkout, `checkout.session.completed` dice que la persona ha terminado el formulario. Mira además `payment_status`:
 - **paid**: ya puedes entregar.
@@ -90,11 +92,16 @@ Si respondes tarde o con un error, la pasarela **repite** el aviso. Para reconoc
 ~~~
 BEGIN;
 INSERT INTO avisos (id) VALUES ('ev_1')
-  ON CONFLICT DO NOTHING;                         -- si no añade ninguna fila, es repetido: ROLLBACK y 200
+  ON CONFLICT DO NOTHING;                         -- no añade ninguna fila: es repetido. ROLLBACK y 200
+SELECT centavos, moneda FROM pedidos
+ WHERE id = 'A7' FOR UPDATE;                      -- no hay pedido: ROLLBACK y 500
+-- aquí comparas importe y moneda: si no cuadran, el estado nuevo es 'revisar'
 UPDATE pedidos SET estado = 'pagado'
  WHERE id = 'A7' AND estado IN ('pendiente', 'rechazado', 'caducado');
 COMMIT;
 ~~~
+
+Si el pedido no existe, deshaz **todo**. Si guardas el id del aviso, el reintento parecerá repetido y ese pago se pierde.
 
 El UPDATE dice **desde qué estados** se puede pagar. Con `estado <> 'pagado'`, un aviso atrasado volvería a marcar como pagado un pedido ya **reembolsado**.
 

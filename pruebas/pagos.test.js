@@ -41,12 +41,16 @@ const INSEGURO = {
   'pg-1': [
     ['manda el precio', (s) => s.replace('cantidad: p.cantidad', 'cantidad: p.cantidad, precio: p.precio')],
     ['manda el producto entero', (s) => s.replace('{ id: p.id, cantidad: p.cantidad }', '{ ...p, id: p.id, cantidad: p.cantidad }')],
+    ['copia el producto entero', (s) => s.replace('({ id: p.id, cantidad: p.cantidad })', 'Object.assign({ id: p.id, cantidad: p.cantidad }, p)')],
+    ['manda también el carrito', (s) => s.replace('{ productos }', '{ productos, carrito }')],
     ['no espera la respuesta', (s) => s.replace('await respuesta.json()', 'respuesta.json()')],
     ['usa la dirección de la respuesta y no la de sus datos', (s) => s.replace('datos.url', 'respuesta.url')],
   ],
   'pg-3': [
     ['cobra lo que diga el navegador', (s) => s.replace('unit_amount: total', 'unit_amount: req.body.total')],
     ['el total sale del navegador', (s) => s.replace('calcularCobro(req.body.productos)', 'req.body.total')],
+    ['acepta un precio de req.body con llaves', (s) => s.replace('  const total =', '  const { precio } = req.body;\n  let total =')],
+    ['escribe la clave en una constante', (s) => s.replace('const stripe', "const CLAVE = 'sk_live_prueba';\nconst stripe").replace('Stripe(process.env.STRIPE_CLAVE)', 'Stripe(CLAVE || process.env.STRIPE_CLAVE)')],
     ['cobra cien veces más', (s) => s.replace('unit_amount: total', 'unit_amount: total * 100')],
     ['cobra lo del navegador con otro nombre', (s) => s.replace('  const total =', '  const cliente = req.body;\n  const total =').replace('unit_amount: total', 'unit_amount: cliente.total')],
     ['escribe la clave en el código', (s) => s.replace('process.env.STRIPE_CLAVE', "'clave-escrita'")],
@@ -54,6 +58,7 @@ const INSEGURO = {
   ],
   'pg-9': [
     ['no mira para qué app es el token', (s) => s.replace(/, audience: [^}]+/, ' ')],
+    ['da por verificado cualquier correo', (s) => s.replace('datos.email_verified', 'true')],
     ['reconoce la cuenta por el correo', (s) => s.replace('datos.sub', 'datos.email')],
     ['se fía del correo que manda el navegador', (s) => s.replace('datos.email,', 'req.body.correo,')],
     ['saca el correo de req.body con llaves', (s) => s.replace('  let datos;', '  const { credential, correo } = req.body;\n  let datos;').replace('correo: datos.email', 'correo')],
@@ -64,6 +69,7 @@ const INSEGURO = {
   'pg-12': [
     ['publica una base', (s) => s.replace('    image: postgres:16\n', '    image: postgres:16\n    ports:\n      - "5432:5432"\n')],
     ['publica una base escrita antes del gateway', (s) => basesPrimero(s).replace('    image: postgres:16\n', '    image: postgres:16\n    ports:\n      - "5432:5432"\n')],
+    ['publica dos puertos', (s) => s.replace('      - "8080:8080"\n', '      - "8080:8080"\n      - "5432:5432"\n')],
     ['publica pagos en vez del gateway', (s) => s.replace('    ports:\n      - "8080:8080"\n', '').replace('    build: ./pagos\n', '    build: ./pagos\n    ports:\n      - "8080:8080"\n')],
   ],
 };
@@ -73,6 +79,18 @@ for (const [id, cambios] of Object.entries(INSEGURO)) {
     test(`${id} no aprueba si ${que}`, () => assert.ok(nota(id, cambia) < PASS, `nota ${nota(id, cambia)}`));
   }
 }
+
+test('pg-12 no da un 10 si las contraseñas se ven o se comparten', () => {
+  assert.ok(nota('pg-12', (s) => s.replace('    env_file: usuarios.env\n', '    env_file:\n      - usuarios.env\n      - pagos.env\n')) < 10);
+  assert.ok(nota('pg-12', (s) => s.replace('    env_file: db-pagos.env\n', '    env_file: db-pagos.env\n    environment:\n      POSTGRES_PASSWORD: hola123\n')) < 10);
+});
+
+test('los retos de cuentas no aprueban un azar malo ni un código reversible', () => {
+  for (const [id, a, b] of [['sg-5', 'secrets.token_bytes(16)', 'bytes(random.randrange(256) for _ in range(16))'], ['sg-5', 'hmac.compare_digest(derivar(clave.encode(), sal), huella)', 'derivar(clave.encode(), sal) == huella'],
+    ['sg-7', 'secrets.token_urlsafe(32)', '"".join(random.choice("abc") for _ in range(43))'], ['sg-7', 'hashlib.sha256(codigo.encode()).hexdigest()', 'base64.b64encode(codigo.encode())']]) {
+    assert.ok(nota(id, (s) => s.replace(a, b)) < PASS, `${id}: ${b}`);
+  }
+});
 
 test('una respuesta rara no deja la corrección pensando', () => {
   const c = retos.find((r) => r.id === 'pg-12');
@@ -112,6 +130,9 @@ const IGUAL_DE_BIEN = {
     (s) => s.replace('const stripe = new Stripe(process.env.STRIPE_CLAVE);', 'const clave = process.env.STRIPE_CLAVE;\nconst stripe = new Stripe(clave);'),
     (s) => s.replace('unit_amount: total', 'unit_amount: pedido.total'),
     (s) => s.replace('res.json(', 'res.status(201).json('),
+    (s) => s.replace('{ url: sesion.url }', '{ pedido: pedido.id, url: sesion.url }'),
+    (s) => s.replace(/ {2}const total = .*\n/, '').replace('{ total, estado', '{ total: calcularCobro(req.body.productos), estado').replace('unit_amount: total', 'unit_amount: pedido.total'),
+
     (s) => s.replace('req.body.productos', 'req.body?.productos'),
     (s) => s.replace('const total = calcularCobro(req.body.productos)', 'const carrito = req.body.productos;\n  const total = calcularCobro(carrito)'),
   ],
