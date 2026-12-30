@@ -7,8 +7,8 @@ const { PASS, aplicarRubrica, notaDe } = require('./rubrica');
 
 const norm = (s) => s.replace(/\s+/g, '');
 
-function gradeLocal(c, code, run) {
-  const { checks, fraccion: rubric } = aplicarRubrica(c.checks, langOf(c), code);
+function gradeLocal(c, code, run, rubrica = aplicarRubrica(c.checks, langOf(c), code)) {
+  const { checks, fraccion: rubric } = rubrica;
   const tests = run?.tests;
   let frac = rubric;
   if (tests?.length) frac = 0.75 * (tests.filter((t) => t.ok).length / tests.length) + 0.25 * rubric;
@@ -59,7 +59,8 @@ async function grade(c, code, { localOnly = false } = {}) {
       } else if (usable?.error) result.score = Math.min(result.score, 3);
     } catch (e) { console.warn('Claude falló, uso calificador local:', e.message); }
   }
-  result = result || gradeLocal(c, code, usable);
+  const rubrica = aplicarRubrica(c.checks, langOf(c), code);
+  result = result || gradeLocal(c, code, usable, rubrica);
   if (usable?.tests) {
     result.tests = usable.tests;
     if (usable.salida) result.salida = usable.salida; // lo que se vio en la terminal
@@ -70,7 +71,7 @@ async function grade(c, code, { localOnly = false } = {}) {
     }
   }
   // Lo imprescindible manda sobre cualquier opinión, también la de Claude, y se dice lo primero.
-  const { falta } = aplicarRubrica(c.checks, langOf(c), code);
+  const { falta } = rubrica;
   if (falta.length) {
     result.score = Math.min(result.score, PASS - 1);
     const tips = falta.map((k) => k.tip);

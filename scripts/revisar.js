@@ -81,6 +81,8 @@ for (const c of CHALLENGES) {
   const sol = notaRubrica(c, c.solution);
   if (sol < PASS) errores.push(`${c.id}: la solución de referencia solo saca ${sol} en la rúbrica`);
   // La solución de referencia tiene que cumplir todo lo que la rúbrica pide (si no, el aviso sale aunque el código sea bueno).
+  // Con `g` o `y`, una regex recuerda dónde se quedó y la siguiente corrección daría otro resultado.
+  for (const [re, label] of c.checks) if (re.global || re.sticky) errores.push(`${c.id}: quita la opción g o y de "${label}"`);
   for (const k of aplicarRubrica(c.checks, langOf(c), c.solution).checks) if (!k.ok) errores.push(`${c.id}: la solución de referencia no cumple "${k.label}"`);
   const ini = notaRubrica(c, c.starter);
   if (ini >= PASS && TESTS[c.id]?.lang !== 'english') (TESTS[c.id] ? avisos : errores).push(`${c.id}: el código inicial ya saca ${ini} en la rúbrica${TESTS[c.id] ? ' (las pruebas lo frenan, pero la rúbrica es floja)' : ''}`);
