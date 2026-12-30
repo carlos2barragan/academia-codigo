@@ -63,7 +63,7 @@ const grupos = [
   { id: 'en-palabras', nombre: 'Inglés: las palabras más usadas', texto: 'Vocabulario por temas, siempre en frases.' },
   { id: 'en-entrevista', nombre: 'Inglés: entrevista y trabajo remoto', texto: 'Contar lo que sabes y trabajar con un equipo de fuera.' },
   { id: 'en-avanzado', nombre: 'Inglés: del B2 al C1', texto: 'Hablar de lo que no pasó, conectar ideas, oír a velocidad normal, leer entre líneas, dar énfasis y argumentar.' },
-  { id: 'iaauto', nombre: 'IA y automatizaciones desde cero', texto: 'Qué es un LLM, prompts, usar la API con JSON fiable, qué es un harness y cómo construir el tuyo, Hermes Agent y Claude Code, MCP y automatizaciones que funcionan solas.' },
+  { id: 'iaauto', nombre: 'IA y automatizaciones desde cero', texto: 'Qué significa cada palabra (RAG, MCP, harness, agente, skill), prompts, usar la API con JSON fiable, construir tu harness, automatizaciones, contexto y memoria, modelos y cómo medir que todo funciona.' },
   { id: 'agentes', nombre: 'Agentes de IA', texto: 'Llamar a un LLM, darle herramientas y rodearlo de un arnés fiable y medible.' },
   { id: 'prod', nombre: 'Senior: código de producción', texto: 'Resiliencia, rendimiento y pruebas que atrapan bugs. Para la Parte 2.' },
   { id: 'sis', nombre: 'Senior: sistemas y datos', texto: 'Diseño de sistemas distribuidos y bases de datos avanzadas. Para la Parte 2.' },
