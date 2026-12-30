@@ -3,8 +3,8 @@
 
 const track = {
   id: 'iabase', name: 'IA y automatizaciones paso a paso', lang: 'python', color: '#FF6B6B',
-  blurb: 'Prompts, JSON fiable, reintentos, tu propio harness, permisos, skills, MCP y automatizaciones.',
-  levels: { 1: 'Hablar con un modelo', 2: 'Construir el harness', 3: 'Automatizar en serio' },
+  blurb: 'Prompts, JSON fiable, reintentos, tu propio harness, permisos, skills, RAG, MCP y automatizaciones.',
+  levels: { 1: 'Hablar con un modelo', 2: 'Construir el harness', 3: 'Automatizar en serio', 4: 'RAG, MCP y agentes por dentro' },
 };
 
 // Pasa si el texto contiene todas las expresiones (en cualquier orden).
@@ -506,4 +506,4 @@ Coste y permisos: modelo pequeño, máximo 100 facturas por ejecución y límite
   },
 ];
 
-module.exports = { track, challenges };
+module.exports = { track, challenges: [...challenges, ...require('./challenges_ia_dentro').challenges] };
