@@ -1,5 +1,5 @@
 // Comprueba recorridos: forma, que no enseñen la solución y que lo que explican sea lo que de verdad pasa.
-//   node scripts/revisa-recorrido.js src/contenido/retos/recorridos/sql.js     (uno o varios archivos)
+//   node scripts/revisa-recorrido.js src/contenido/retos/recorridos/sql.js     (uno o varios archivos; sin ninguno, todos)
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -119,7 +119,9 @@ module.exports = { revisa };
 if (require.main === module) {
   const catalogo = require('../src/servidor/catalogo');
   const { trazar } = require('./genera-trazas');
-  const entradas = Object.assign({}, ...process.argv.slice(2).map((f) => require(path.resolve(f))));
+  const CARPETA = path.join(__dirname, '../src/contenido/retos/recorridos');
+  const todos = require('node:fs').readdirSync(CARPETA).filter((f) => f.endsWith('.js')).map((f) => path.join(CARPETA, f));
+  const entradas = Object.assign({}, ...(process.argv.length > 2 ? process.argv.slice(2) : todos).map((f) => require(path.resolve(f))));
   const errores = revisa(entradas, catalogo);
   // Los ejemplos que Python ejecuta paso a paso: tienen que correr y cada línea necesita su nota.
   for (const [id, r] of Object.entries(entradas)) {
