@@ -284,6 +284,24 @@ ORDER BY gastado DESC;` },
     tarea = guardar({"titulo": titulo})
     return 201, tarea` },
   },
+  discretas: {
+    dibujo: { titulo: 'Cómo se comprueba un "para todos"', arte: `
+ ┌────────────┐     ┌──────────────────┐  falla    ┌──────────────────┐
+ │ siguiente  │ ──▶ │ ¿cumple la regla?│ ────────▶ │ return False     │
+ │ caso       │     └──────────────────┘           │ (contraejemplo)  │
+ └────────────┘              │ cumple              └──────────────────┘
+       ▲                     ▼
+       └──── ¿quedan más? ── sí
+                  │ no
+                  ▼
+             return True
+ Un caso que falla basta para decir que no. Para decir que sí, hay que verlos todos.` },
+    modelo: { titulo: 'Patrón "buscar un contraejemplo"', codigo: `def todos_cumplen(casos):
+    for caso in casos:
+        if not cumple(caso):
+            return False    # uno que falla ya basta
+    return True             # fuera del bucle: los viste todos` },
+  },
   iabase: {
     dibujo: { titulo: 'Cómo se usa un modelo de IA', arte: `
  ┌──────────────┐  prompt + datos   ┌──────────────┐  texto / JSON  ┌──────────────┐
@@ -291,12 +309,12 @@ ORDER BY gastado DESC;` },
  │              │                   │              │                │ usar         │
  └──────────────┘                   └──────────────┘                └──────────────┘
   instrucciones claras · ejemplos · formato de salida   ·   nunca te fíes sin validar` },
-    modelo: { titulo: 'Plantilla de un buen prompt', codigo: `Rol: Eres un asistente que clasifica correos de clientes.
-Tarea: Clasifica el correo en: queja, duda o pedido.
-Contexto: Somos una tienda online de libros.
-Formato: Responde SOLO con JSON: {"tipo": "...", "motivo": "..."}
-Ejemplo: "No me llegó el libro" -> {"tipo": "queja", "motivo": "envío"}
-Correo: <<<{texto}>>>` },
+    modelo: { titulo: 'Plantilla de un buen prompt', codigo: `Eres un asistente que clasifica correos de clientes.
+<contexto>Somos una tienda online de libros.</contexto>
+<correo>{texto}</correo>
+<ejemplo>"No me llegó el libro" -> {"tipo": "queja", "motivo": "envío"}</ejemplo>
+<instrucciones>Clasifica el correo en: queja, duda o pedido.</instrucciones>
+<formato>Responde SOLO con JSON: {"tipo": "...", "motivo": "..."}</formato>` },
   },
   agentes: {
     dibujo: { titulo: 'El bucle de un agente', arte: `

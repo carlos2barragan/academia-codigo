@@ -71,6 +71,7 @@ const grupos = [
   { id: 'opsec', nombre: 'Senior: seguridad y operación', texto: 'Seguridad, Kubernetes en serio, observabilidad e incidentes. Para la Parte 2.' },
   { id: 'iaavz', nombre: 'Senior: IA aplicada', texto: 'RAG, defensa contra prompt injection, costes y evaluación fiable. Para la Parte 2.' },
   { id: 'lider', nombre: 'Senior: liderazgo técnico', texto: 'Revisar código, estimar, comunicar y guiar a otros. Lo que más cambia al pasar a senior. Para la Parte 2.' },
+  { id: 'discretas', nombre: 'Ingeniería 1: matemáticas discretas', texto: 'Lógica, conjuntos, relaciones, combinatoria, inducción y grafos, con ejercicios resueltos y un mini parcial. Para prepararte antes de la carrera.' },
 ];
 
 function parse(raw, file) {
