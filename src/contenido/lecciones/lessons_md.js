@@ -72,6 +72,7 @@ const grupos = [
   { id: 'iaavz', nombre: 'Senior: IA aplicada', texto: 'RAG, defensa contra prompt injection, costes y evaluación fiable. Para la Parte 2.' },
   { id: 'lider', nombre: 'Senior: liderazgo técnico', texto: 'Revisar código, estimar, comunicar y guiar a otros. Lo que más cambia al pasar a senior. Para la Parte 2.' },
   { id: 'discretas', nombre: 'Ingeniería 1: matemáticas discretas', texto: 'Lógica, conjuntos, relaciones, combinatoria, inducción y grafos, con ejercicios resueltos y un mini parcial. Para prepararte antes de la carrera.' },
+  { id: 'algoritmos', nombre: 'Ingeniería 2: estructuras y algoritmos', texto: 'Big O, recursión, mergesort, listas enlazadas, tablas hash, árboles, BFS y DFS hechos a mano, con ejercicios resueltos y un mini parcial.' },
 ];
 
 function parse(raw, file) {

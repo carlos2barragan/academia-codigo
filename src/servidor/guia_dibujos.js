@@ -302,6 +302,30 @@ ORDER BY gastado DESC;` },
             return False    # uno que falla ya basta
     return True             # fuera del bucle: los viste todos` },
   },
+  algoritmos: {
+    dibujo: { titulo: 'Las estructuras, de un vistazo', arte: `
+ Lista enlazada   [a]─▶[b]─▶[c]─▶ None      delante: O(1)   buscar: O(n)
+
+ Cola   sale ◀─ [a]─▶[b]─▶[c] ◀─ entra      entrar y salir: O(1)
+             primero     ultimo
+
+ Tabla hash   hash(clave) % cubos ─▶ cubo   buscar: O(1) de media
+
+ Árbol de búsqueda        50                buscar: su altura
+                        ╱    ╲
+                      30      70
+ Dibuja en papel cómo queda la estructura después de cada paso.` },
+    modelo: { titulo: 'Dos patrones: seguir flechas y usar recursión', codigo: `actual = primero               # listas y colas
+while actual is not None:
+    usar(actual.valor)
+    actual = actual.siguiente
+
+def resolver(problema):
+    if es_minimo(problema):        # caso base: árboles y mergesort
+        return respuesta_directa
+    partes = dividir(problema)     # siempre más pequeñas
+    return juntar(resolver(p) for p in partes)` },
+  },
   iabase: {
     dibujo: { titulo: 'Cómo se usa un modelo de IA', arte: `
  ┌──────────────┐  prompt + datos   ┌──────────────┐  texto / JSON  ┌──────────────┐

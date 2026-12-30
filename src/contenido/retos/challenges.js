@@ -657,9 +657,10 @@ for (const extra of [require('./challenges_web'), require('./challenges_wordpres
 }
 
 // Parte 6: Ingeniería de Software, la base teórica de la carrera. Abierta desde el principio, y suma al rango.
-const INGENIERIA = require('./challenges_ingenieria');
-TRACKS.push(...INGENIERIA.tracks);
-C.push(...INGENIERIA.challenges);
+for (const modulo of [require('./challenges_ingenieria'), require('./challenges_algoritmos')]) {
+  TRACKS.push(...modulo.tracks);
+  C.push(...modulo.challenges);
+}
 
 // Parte 3: Inglés. Va aparte: no bloquea ni cuenta para los rangos de programación.
 const INGLES = require('./challenges_ingles');

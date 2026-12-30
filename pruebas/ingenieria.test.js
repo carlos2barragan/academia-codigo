@@ -12,16 +12,19 @@ const TESTS = require('../src/contenido/pruebas/tests');
 const LESSONS = require('../src/contenido/lecciones/lessons');
 const { MODULOS, pasosDe, siguiente, pintar } = require('../public/ingenieria');
 
-const retos = CHALLENGES.filter((c) => c.track === 'discretas');
-const lecciones = LESSONS.lecciones.filter((l) => l.grupo === 'discretas');
+// [ruta, retos]: los módulos listos, en el orden de la carrera. Todos llevan 6 lecciones y un parcial.
+const LISTOS = [['discretas', 9], ['algoritmos', 8]];
+const deRuta = (id) => ({ retos: CHALLENGES.filter((c) => c.track === id), lecciones: LESSONS.lecciones.filter((l) => l.grupo === id) });
+const { retos, lecciones } = deRuta('discretas');
 const leer = (f) => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const ver = (db) => ({ rutas: progreso.stateView(db).tracks, lecciones: progreso.lessonsView(db).lecciones });
 const nuevo = () => ({ attempts: {}, lessons: {} });
 
-test('el módulo 1 está completo: lecciones, retos con pruebas y recorrido, y un parcial', () => {
-  assert.equal(TRACKS.find((t) => t.id === 'discretas').part, 6);
-  assert.equal(retos.length, 9);
+for (const [ruta, cuantos] of LISTOS) test(`el módulo ${ruta} está completo: lecciones, retos con pruebas y recorrido, y un parcial`, () => {
+  const { retos, lecciones } = deRuta(ruta);
+  assert.equal(TRACKS.find((t) => t.id === ruta).part, 6);
+  assert.equal(retos.length, cuantos);
   assert.equal(lecciones.length, 7);
   for (const r of retos) {
     assert.ok(TESTS[r.id], `${r.id} sin pruebas`);
@@ -51,7 +54,8 @@ test('la página ordena los módulos, cuenta el avance y lleva a lo siguiente pe
   let v = ver(db);
   let html = pintar(v.lecciones, v.rutas, esc);
   assert.equal(MODULOS.length, 6);
-  assert.equal(html.match(/Próximamente/g).length, 5);
+  assert.deepEqual(MODULOS.filter((m) => m.ruta).map((m) => m.ruta), LISTOS.map(([r]) => r));
+  assert.equal(html.match(/Próximamente/g).length, 6 - LISTOS.length);
   assert.match(html, /<a class="btn primary" href="#\/leccion\/l-md-logica">Empezar<\/a>/);
   assert.match(html, /0 de 16/);
 
@@ -61,8 +65,11 @@ test('la página ordena los módulos, cuenta el avance y lleva a lo siguiente pe
   assert.match(html, /href="#\/aprende\/md-1">Continuar<\/a>/);
   assert.match(html, /1 de 16/);
 
-  for (const l of lecciones) db.lessons[l.id] = true;
-  for (const r of retos) db.attempts[r.id] = { best: 10, count: 1 };
+  const terminar = (ruta) => { const m = deRuta(ruta); for (const l of m.lecciones) db.lessons[l.id] = true; for (const r of m.retos) db.attempts[r.id] = { best: 10, count: 1 }; };
+  terminar('discretas');
+  v = ver(db);
+  assert.equal(siguiente(v.lecciones, v.rutas).id, 'l-ea-bigo'); // al acabar un módulo, sigue el próximo
+  for (const [ruta] of LISTOS) terminar(ruta);
   const fin = { attempts: { ...db.attempts }, lessons: db.lessons };
   v = ver(fin);
   assert.equal(siguiente(v.lecciones, v.rutas), undefined);
@@ -87,10 +94,19 @@ const FALLOS = {
   'md-7': (s) => s.replace('hasta + 1)', 'hasta)'),
   'md-8': (s) => s.replace('        vecinos[b].append(a)\n', ''),
   'md-9': (s) => s.replace('a in grupo and b in grupo', '(a, b) == tuple(grupo)'),
+  'ea-1': (s) => s.replace('vistos = set()', 'vistos = []').replace('vistos.add', 'vistos.append'),
+  'ea-2': (s) => s.replace('a[i] <= b[j]', 'a[i] < b[j]'),
+  'ea-3': (s) => s.replace('            siguiente = actual.siguiente\n            actual.siguiente = anterior', '            actual.siguiente = anterior\n            siguiente = actual.siguiente'),
+  'ea-4': (s) => s.replace('        if self.primero is None:\n            self.ultimo = None\n', ''),
+  'ea-5': (s) => s.replace('self._cubo(clave).append((clave, valor))', 'self.cubos[hash(clave) % (len(self.cubos) // 2)].append((clave, valor))'),
+  'ea-6': (s) => s.replace('return contiene(raiz.izq if valor < raiz.valor else raiz.der, valor)', 'return contiene(raiz.izq, valor) or contiene(raiz.der, valor)'),
+  'ea-7': (s) => s.replaceAll('cola.popleft()', 'cola.pop()'),
+  'ea-8': (s) => s.replace('            if visitar(previa):\n                return True\n', '            return visitar(previa)\n'),
+  'ea-8 ': (s) => s.replace('        en_curso.remove(materia)\n', '').replace('        if materia in terminadas:\n            return False\n', ''),
 };
 test('los errores típicos no aprueban', async () => {
   await Promise.all(Object.entries(FALLOS).map(async ([id, cambia]) => {
-    const c = CHALLENGES.find((x) => x.id === id), code = cambia(c.solution);
+    const c = CHALLENGES.find((x) => x.id === id.trim()), code = cambia(c.solution);
     assert.notEqual(code, c.solution, `${id}: el cambio no toca la solución`);
     assert.ok((await grade(c, code, { localOnly: true })).score < PASS, `${id} aprueba con el error`);
   }));
@@ -100,7 +116,20 @@ test('lo que el enunciado prohíbe no aprueba aunque dé el resultado', async ()
   const con = async (id, code) => (await grade(CHALLENGES.find((x) => x.id === id), code, { localOnly: true })).score;
   const math = 'import math\n\ndef factorial(n):\n    return math.factorial(n)\n\ndef permutaciones(n, k):\n    return math.perm(n, k)\n\ndef combinaciones(n, k):\n    return math.comb(n, k)\n';
   assert.ok(await con('md-6', math) < PASS);
-  const md3 = CHALLENGES.find((x) => x.id === 'md-3').solution;
+  assert.ok(await con('ea-2', 'def mezclar(a, b):\n    return sorted(a + b)\n\ndef ordenar(lista):\n    return sorted(lista)\n') < PASS);
+  assert.ok(await con('ea-2', 'o = sorted\ndef mezclar(a, b):\n    return o(a + b)\n\ndef ordenar(lista):\n    return o(lista)\n') < PASS, 'con otro nombre');
+  const de = (id) => CHALLENGES.find((x) => x.id === id).solution;
+  const md3 = de('md-3');
+  assert.ok(await con('ea-4', de('ea-4').replace('self.cuantos = 0', 'self.cuantos = 0\n        self.datos = []')) < PASS, 'lista escondida');
+  assert.ok(await con('ea-5', de('ea-5').replace('self.cuantas = 0', 'self.cuantas = 0\n        self.d = {"": 0}')) < PASS, 'diccionario escondido');
+  assert.ok(await con('ea-8', `${de('ea-8')}\n_antes = semestres\ndef semestres(r):\n    s = _antes(r)\n    r.clear()\n    return s\n`) < PASS, 'vacía la carrera');
+  // Nombrar lo prohibido en un texto no es usarlo, ni llamar igual a una función propia.
+  assert.equal(await con('md-3', md3.replace(/(def union\(a, b\):\r?\n)/, '$1    "Como set(a) | set(b), pero a mano"\n')), 10);
+  assert.ok(await con('ea-2', de('ea-2').replaceAll('mezclar', 'merge') + '\n\nmezclar = merge\n') >= PASS);
+  assert.ok(await con('md-6', de('md-6').replace('def factorial(n):', 'import math as m\ndef otra(n):\n    return m.pi\n\ndef factorial(n):')) < PASS, 'math con otro nombre');
+  assert.equal(await con('ea-2', de('ea-2').replace('    salida = []\n', '    "Como sorted(a + b), pero a mano"\n    salida = []\n')), 10);
+  assert.equal(await con('ea-4', de('ea-4').replace('        nuevo = Nodo(valor)\n', '        "Como lista.append(x)"\n        nuevo = Nodo(valor)\n')), 10);
+  assert.equal(await con('ea-5', `${de('ea-5')}\n    def __repr__(self):\n        return "Tabla con {} parejas".format(self.cuantas)\n`), 10);
   for (const truco of ['list(dict.fromkeys(a + b)) and list(set(a + b))', '[*{*a, *b}]', 'list({x for x in a + b})']) assert.ok(await con('md-3', md3.replace('sin_repetir(a + b)', truco)) < PASS, truco);
   // Escapar también lo tuyo no es lo que se pide.
   const ai = CHALLENGES.find((x) => x.id === 'ai-20').solution;
