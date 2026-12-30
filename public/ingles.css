@@ -32,6 +32,13 @@
 .camino-en details li span { color: var(--pista); font-size: .9rem; }
 .camino-mas { max-width: 65ch; margin-top: 1.2rem; }
 @media (max-width: 560px) { .camino-en summary { grid-template-columns: 4.2rem minmax(0, 1fr); } .camino-en summary small { grid-column: 2; } }
+/* Pagos y Google usa el mismo camino, con títulos en lugar de niveles. */
+.camino-pagos summary { grid-template-columns: 14rem minmax(0, 1fr) auto; }
+@media (max-width: 760px) {
+  .camino-pagos summary { grid-template-columns: minmax(0, 1fr) auto; gap: .2rem 1rem; }
+  .camino-pagos summary span { grid-area: 2 / 1 / auto / -1; }
+  .camino-pagos summary small { grid-area: 1 / 2; }
+}
 .estudio .sala { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(230px,1fr); gap: 1.4rem; }
 .sala article { background: var(--papel); padding: clamp(12px,2vw,24px); border-radius: 24px; }
 .sala aside { align-self: center; padding: 0 1rem; border-left: 3px solid var(--pista); }

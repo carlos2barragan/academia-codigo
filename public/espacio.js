@@ -101,6 +101,7 @@
     ['aventura','Aventura','M8 6h8q4 0 5 7t-4 5l-3-3h-4l-3 3q-5 4-4-5t5-7ZM6 11h4m-2-2v4m8-2h1'],
     ['studio','Empresa virtual','M3 7h18v14H3ZM8 7V3h8v4M3 12h18m-10 0v2h2v-2'],
     ['arquitectura','Arquitectura','M9 2h6v6H9ZM2 16h6v6H2Zm14 0h6v6h-6ZM12 8v4m-7 4v-4h14v4'],
+    ['pagos','Pagos y Google','M2 5h20v14H2ZM2 10h20M6 15h5'],
     ['ingles','Inglés','M3 5h18v13H10l-5 4v-4H3ZM7 10h10m-10 4h6'],
     ['ninos','Inglés para niños','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8 14q4 4 8 0M9 9v1m6-1v1'],
     ['trabajo','Entrevistas','M5 21v-3q0-4 7-4t7 4v3M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0'],
@@ -123,7 +124,7 @@
   rail.id = 'forja-menu';
   rail.hidden = true;
   rail.innerHTML = `<nav aria-label="Secciones">${destinations.map(([id,title,path],i) =>
-    (i === 7 || i === 13 ? '<hr>' : '') +
+    (i === 7 || i === 14 ? '<hr>' : '') +
     (['apuntes','ajustes'].includes(id)
       ? `<button data-section="${id}">${icon(path)}${title}</button>`
       : `<a data-section="${id}" href="#/${id}">${icon(path)}${title}</a>`)).join('')}</nav>
@@ -249,7 +250,7 @@
       <h1>¿Qué quieres construir, ${c.esc(c.state.usuario)}?</h1>
       <p>Elige una meta para orientar las prácticas. Puedes cambiarla después en Proyectos.</p>
       <div class="fp-goals">${Object.entries(goals).map(([id,title],i) =>
-        `<button data-goal="${id}">${icon(destinations[[7,6,3,12,4,14,5,8][i]][2])}${title}</button>`).join('')}</div>
+        `<button data-goal="${id}">${icon(destinations[[7,6,3,13,4,15,5,8][i]][2])}${title}</button>`).join('')}</div>
       <a href="#/nivel">Prefiero empezar con una prueba de nivel</a></section>`;
     c.main.querySelectorAll('[data-goal]').forEach(button => button.onclick = () => {
       c.write('goal',button.dataset.goal);

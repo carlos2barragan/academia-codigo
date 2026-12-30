@@ -863,6 +863,11 @@ async function route() {
       document.title = 'Arquitectura · Forja de código';
       window.mostrarArquitectura(main, h.split('/')[1]);
     }
+    else if (h === 'pagos') {
+      nav('pagos');
+      document.title = 'Pagos y Google · Forja de código';
+      window.mostrarPagos(main, state.tracks, esc);
+    }
     else if (h === 'trabajo' || h.startsWith('trabajo/')) {
       nav('trabajo');
       document.title = 'Trabajo · Forja de código';
