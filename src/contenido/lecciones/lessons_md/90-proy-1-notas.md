@@ -71,6 +71,7 @@ Commit y **push**: ya tienes tu primer repositorio en GitHub.
 ## Antes de entregar: seguridad
 - Comprueba lo que escribe la persona: texto, negativos y números enormes. El programa contesta con un mensaje, no con un error rojo.
 - No uses `eval()` para leer números: ejecuta cualquier cosa que le escriban. Usa `float()` dentro de `try`.
+- `float("nan")` no da error y estropea la media. Con `if not 0 <= nota <= 10:` lo rechazas.
 
 Después pasa [la lista de seguridad](#/leccion/l-seg-lista) y cuenta en tu README qué has comprobado.
 

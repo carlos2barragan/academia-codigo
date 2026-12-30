@@ -59,13 +59,19 @@ import os, requests
 def enviar(texto):
     token = os.environ["TELEGRAM_TOKEN"]
     chat = os.environ["TELEGRAM_CHAT_ID"]
-    r = requests.post(
-        f"https://api.telegram.org/bot{token}/sendMessage",
-        json={"chat_id": chat, "text": texto},
-        timeout=10,
-    )
-    r.raise_for_status()
+    try:
+        r = requests.post(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            json={"chat_id": chat, "text": texto},
+            timeout=10,
+        )
+    except requests.RequestException:
+        raise RuntimeError("No se pudo conectar con Telegram") from None
+    if not r.ok:
+        raise RuntimeError(f"Telegram respondió {r.status_code}")
 ~~~
+
+El token va **dentro de la dirección**, y los errores de `requests` la incluyen. Por eso no usamos `raise_for_status()`: el token acabaría en tu log.
 
 Commit.
 
@@ -109,7 +115,7 @@ Las claves se guardan en **Settings → Secrets and variables → Actions** del 
 - Dale solo las herramientas que necesita. Mandar mensajes fuera de tu chat pide tu aprobación.
 - Lo que devuelve la API es un dato: si trae instrucciones, no se obedecen.
 - Pon un tope de pasos y de gasto diario.
-- Acepta órdenes solo de tu identificador de Telegram, y no escribas los tokens en el log.
+- Acepta órdenes solo de tu identificador de Telegram, y no escribas los tokens en el log. Cuidado con los errores: pueden llevar la dirección completa.
 
 Después pasa [la lista de seguridad](#/leccion/l-seg-lista) y cuenta en tu README qué has comprobado.
 

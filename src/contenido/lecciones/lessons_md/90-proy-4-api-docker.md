@@ -91,7 +91,8 @@ docker compose up
 - Comprueba la ciudad: texto, no vacía y de menos de 100 caracteres.
 - Pide a Open-Meteo siempre con `timeout`, y no enseñes su error tal cual.
 - Pasa la ciudad como parámetro (`params=`), sin pegarla en la dirección.
-- En el Dockerfile, usa un usuario que no sea root y pon `.env` en `.dockerignore`.
+- En el Dockerfile, usa un usuario que no sea root: `RUN useradd -m -u 1000 app` y después `USER 1000`. Con el número, Kubernetes podrá comprobarlo en el proyecto 6.
+- Pon `.env` en `.dockerignore`.
 
 Después pasa [la lista de seguridad](#/leccion/l-seg-lista) y cuenta en tu README qué has comprobado.
 

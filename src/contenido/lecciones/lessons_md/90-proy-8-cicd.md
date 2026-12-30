@@ -94,7 +94,15 @@ jobs:
 - Despliegue continuo: al fusionar a main, desplegar en la nube (necesitas guardar credenciales en los **Secrets** del repositorio, nunca en el YAML).
 
 ## Antes de entregar: seguridad
-- Da al flujo los permisos mínimos: `permissions: contents: read`.
+Da al flujo los permisos mínimos. Va al mismo nivel que `on:` y `jobs:`
+
+~~~
+permissions:
+  contents: read
+~~~
+
+Si haces un extra, añade el permiso que falte **solo en ese trabajo**: `packages: write` para publicar la imagen o `pull-requests: write` para comentar.
+
 - Usa los Secrets del repositorio y no los imprimas en los registros.
 - Fija las acciones de terceros a un commit concreto.
 - Protege `main` y activa Dependabot y el escaneo de secretos.

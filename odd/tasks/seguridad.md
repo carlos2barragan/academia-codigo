@@ -16,4 +16,4 @@ Runner: `node --test`, `node scripts/revisar.js --todo`, `node scripts/revisa-re
 ## Log
 - L1 (2026-12-30, verbatim): "en los temas se habla de seguridad? si no agregalo si ya hay aumenta lo que sea para que teng auuna buena seguridad lo que ghaga"
 - 2026-12-30: RED 21 failing tests (insecure variants of pg-1, pg-3, pg-9, pg-12 passed; correct variants penalised), then GREEN. `npm test` 502 pass, 0 fail; 284 executable challenges OK; `revisar.js` 414 challenges and 340 lessons OK; Chrome 21 pages at 1280 and 390 px without errors or overflow.
-- Pending, outside this request: the iPhone build does not bundle `recorridos/*.js`, so `#/aprende/...` fails there (`scripts/construir-iphone.js`).
+- 2026-12-30, user: "si, lanza los revisores y arreglalo". iPhone build now bundles `recorridos/*.js` (d595fa0, 4cfa1fb). Both Forja reviewers ran; findings fixed. 516 tests pass, 284 executable challenges OK. Not published.
