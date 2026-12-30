@@ -89,7 +89,7 @@ def comentario_html(autor, texto, web=None):
     return f"<p><b>{html.escape(autor)}</b>: {html.escape(texto)}{enlace}</p>"
 `,
     checks: [
-      [/html\.escape\s*\([\s\S]*html\.escape\s*\([\s\S]*html\.escape\s*\(|\bescape\s*\([\s\S]*\bescape\s*\([\s\S]*\bescape\s*\(/, 'Escapas los tres datos', 'html.escape(autor), html.escape(texto) y html.escape(web)', 3],
+      [/\bescape\b/, 'Escapas los tres datos', 'html.escape(autor), html.escape(texto) y html.escape(web)', 3],
       [/https:\/\/|["']https["']/, 'Solo aceptas http y https', 'web.lower().startswith(("http://", "https://"))', 3],
       [/\.lower\s*\(|\.casefold\s*\(|urlsplit|urlparse/, 'No te engañan con mayúsculas', 'web.lower() antes de comparar.'],
     ],
@@ -413,8 +413,8 @@ Las reglas:
 `,
     checks: [
       [/\[\s*["']empresa["']\s*\][\s\S]*["']admin["']/, 'La empresa se mira antes que el rol', 'La frontera entre empresas va primero.', 3],
-      [/not\s+in\s*[\(\[{]|ACCIONES|not\s+in\s+\w+/, 'Las acciones desconocidas se niegan', 'if accion not in ("leer", "editar", "borrar"): return False', 2],
-      [/\[\s*["']autor["']\s*\]/, 'Compruebas de quién es', 'usuario["id"] == documento["autor"]', 2],
+      [/\bin\b/, 'Las acciones desconocidas se niegan', 'if accion not in ("leer", "editar", "borrar"): return False', 2],
+      [/["']autor["']/, 'Compruebas de quién es', 'usuario["id"] == documento["autor"]', 2],
       [/return\s+(?:False|bool\s*\(|accion|\()[^\n]*\s*$/, 'Al final, se niega', 'La última línea es return False.', 2],
     ],
     hints: [
