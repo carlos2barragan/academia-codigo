@@ -118,13 +118,16 @@
   const names = Object.fromEntries([...destinations,...extra,['clasificacion','Clasificación local']]);
   const goals = {juego:'Videojuegos',ia:'Inteligencia artificial',web:'Aplicaciones web',movil:'Aplicaciones móviles',
     escritorio:'Escritorio',datos:'Análisis de datos',auto:'Automatizaciones',empleo:'Mi primer empleo'};
+  // Cada meta usa el dibujo de una sección, por su nombre: así añadir una al menú no los cambia.
+  const iconoDe = {juego:'aventura',ia:'profesor',web:'practicar',movil:'trabajo',
+    escritorio:'proyectos',datos:'estadisticas',auto:'repasos',empleo:'studio'};
   const icon = d => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + d + '"/></svg>';
   const byId = id => document.getElementById(id);
   const rail = document.createElement('aside');
   rail.id = 'forja-menu';
   rail.hidden = true;
-  rail.innerHTML = `<nav aria-label="Secciones">${destinations.map(([id,title,path],i) =>
-    (i === 7 || i === 14 ? '<hr>' : '') +
+  rail.innerHTML = `<nav aria-label="Secciones">${destinations.map(([id,title,path]) =>
+    (['aventura','apuntes'].includes(id) ? '<hr>' : '') +
     (['apuntes','ajustes'].includes(id)
       ? `<button data-section="${id}">${icon(path)}${title}</button>`
       : `<a data-section="${id}" href="#/${id}">${icon(path)}${title}</a>`)).join('')}</nav>
@@ -249,8 +252,8 @@
     c.main.innerHTML = `<section class="fp-welcome"><div class="fp-kicker">Mi primer proyecto</div>
       <h1>¿Qué quieres construir, ${c.esc(c.state.usuario)}?</h1>
       <p>Elige una meta para orientar las prácticas. Puedes cambiarla después en Proyectos.</p>
-      <div class="fp-goals">${Object.entries(goals).map(([id,title],i) =>
-        `<button data-goal="${id}">${icon(destinations[[7,6,3,13,4,15,5,8][i]][2])}${title}</button>`).join('')}</div>
+      <div class="fp-goals">${Object.entries(goals).map(([id,title]) =>
+        `<button data-goal="${id}">${icon(destinations.find(([d]) => d === iconoDe[id])[2])}${title}</button>`).join('')}</div>
       <a href="#/nivel">Prefiero empezar con una prueba de nivel</a></section>`;
     c.main.querySelectorAll('[data-goal]').forEach(button => button.onclick = () => {
       c.write('goal',button.dataset.goal);
