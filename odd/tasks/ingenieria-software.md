@@ -13,6 +13,7 @@ Branch: ingenieria-software (from feature/estudio-guiado) · Delivery: no commit
 - S8. Checks: `pruebas/ingenieria.test.js` in `npm test`, `npm run trazas`, `npm run revisar:todo`, `npm run revisa:recorrido`, `npm test`; then revisor-contenido and alumno-prueba, and fix what they find. "Detente ahí para que yo lo pruebe."
 
 - S9. "agreges en la parte de la ia como deberia de ser los promps formtato como se dividide para que sea un buen promp y entendido apra la ia": lesson l-ia-prompts and challenges ai-19 and ai-20, right after ai-1.
+- S10. Module 2, "Estructuras y algoritmos a mano: lista enlazada, pila y cola, tabla hash, árbol binario de búsqueda, BFS y DFS, mergesort, recursión, y calcular el Big O." Track and lesson group `algoritmos`: 6 lessons and an exam, ea-1..ea-8. Linked instead of repeated: log-5, est-1, est-5, l-recursion, l-ruta-017.
 
 ## Tasks
 - [x] T1 error pages (S1) · inline
@@ -21,6 +22,7 @@ Branch: ingenieria-software (from feature/estudio-guiado) · Delivery: no commit
 - [x] T4 module 1 lessons, challenges, tests, animations, exam (S5, S6, S7) · inline
 - [x] T6 prompts lesson and two challenges (S9) · inline, built; reviewed
 - [x] T5 checks and the two reviewers (S8) · inline + agents
+- [x] T7 module 2, Estructuras y algoritmos a mano (S10) · inline + agents, built and reviewed, uncommitted
 
 ## Log
 - L1 (2026-12-30) User request, verbatim:
@@ -76,3 +78,7 @@ Branch: ingenieria-software (from feature/estudio-guiado) · Delivery: no commit
 - L6 Checks: 525 tests pass; browser walk of the built app at 390 and 1280 px, light and dark: 44 valid routes open, 19 invalid ones show the error page, /admin with the app installed answers 404, no console errors.
 - L7 Reviews. auditor-ataque: nothing critical, high or medium; fixed `//admin`, `/%zz` in the preview server, missing headers in the service worker 404, `#/jefe/99` and Windows file names. alumno-prueba: passed the 12 challenges; fixed the off-topic guide, missing practice for exam questions 2 and 3, algebra steps, lambda order. revisor-contenido: 6 real errors fixed (md-6 accepted decimal division, md-3/md-6 bans did not fail, md-7 hidden rule, ai-20 escaping, italics, cycle definition) and its suggestions.
 - L8 Final checks: npm test 529 pass, 0 fail (52 files); revisar:todo OK (425 challenges, 348 lessons, 294 with real tests); revisa:recorrido 425 OK (without files it used to check nothing); trazas 156. Nothing committed, pushed or published. Next: the user tries module 1; Cloudflare needs `npx wrangler login`.
+- L9 (2026-12-30) User: "sigue ya revise y sigue", after logging in to Cloudflare. Read as: module 1 reviewed, make the commits offered, publish and go on with module 2. Commits 2968b34, 3f51c57, 80cdf2c, c6de72d, c0bff55. Published to Cloudflare Pages (version b5aed98d2e83): 106 of 106 files match and /admin answers 404. Not pushed to GitHub.
+- L10 Module 2 built, uncommitted. 530 tests pass, 8 walkthroughs OK, 24 of 24 pages open at 390 px. Speed is tested by counting operations, not seconds.
+- L11 Module 2 reviews. alumno-prueba: passed the 8 challenges; ea-8 gave 10 to a DFS that only looked at the first requirement (fixed), no DFS nor method examples (added), queue arrows drawn backwards (fixed), linked lists missing from the exam (added), failing tests now listed in order in every track. revisor-contenido: 8 real errors fixed; bans are now checked on compiled code (`pruebas/uso_python.js`), also in md-3 and md-6; lesson links to challenges and pages were shown raw in the whole app (fixed and pinned by a test).
+- L12 Final checks: npm test 531 pass, 0 fail; revisar:todo OK (433 challenges, 355 lessons); revisa:recorrido 433 OK; the 17 challenges of modules 1 and 2 give 10 in the iPhone build too. Not done, needs the user's decision: messages with "expected X, got Y", which affects every track. Next: the user tries module 2; no commit until then.
