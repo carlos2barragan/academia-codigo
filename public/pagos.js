@@ -24,8 +24,8 @@
         <h3>Practica</h3><ul>${suyos.map((r) => `<li><a href="#/aprende/${r.id}">${esc(r.title)}</a>${r.status === 'done' ? ' <span>Hecho</span>' : ''}</li>`).join('')}</ul></details>`;
     };
     return `<section class="camino-en camino-pagos" aria-label="Pagos, Google y microservicios">
-      <p>Pagos, Google y microservicios</p>
-      ${sig ? `<h2>${esc(sig.title)}</h2><a class="btn primary" href="#/aprende/${sig.id}">${retos[0] === sig ? 'Empezar' : 'Continuar'}</a>` : '<h2>Terminaste todos los retos</h2>'}
+      <h1>Pagos, Google y microservicios</h1>
+      ${sig ? `<h2>${esc(sig.title)}</h2><a class="btn primary" href="#/aprende/${sig.id}">${retos.every((r) => r.status !== 'done') ? 'Empezar' : 'Continuar'}</a>` : '<h2>Terminaste todos los retos</h2>'}
       ${PASOS.map(paso).join('')}
       <p class="camino-mas">Aquí no se cobra nada ni hace falta una cuenta de Google. Te vendrá bien saber algo de <a href="#/aprende/fe-4">fetch</a> y de <a href="#/aprende/fe-11">Express</a>.
         Para ver los diseños, abre <a href="#/arquitectura">Arquitectura</a>.</p>

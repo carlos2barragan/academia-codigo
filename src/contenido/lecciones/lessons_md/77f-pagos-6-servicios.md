@@ -31,11 +31,12 @@ Si trabajas en solitario o en un equipo pequeño, un **monolito modular** con un
 ~~~
                     ┌───────────┐
  navegador ───────▶ │  GATEWAY  │  comprueba la sesión y reparte
+ pasarela ─avisos─▶ │           │  los avisos, sin sesión pero firmados
                     └─┬───────┬─┘
             ┌─────────┘       └─────────┐
             ▼                           ▼
       ┌───────────┐               ┌───────────┐
-      │ USUARIOS  │               │   PAGOS   │ ◀── avisos de la pasarela
+      │ USUARIOS  │               │   PAGOS   │
       │ Google,   │               │ cobros,   │
       │ sesiones  │               │ reembolsos│
       └─────┬─────┘               └─────┬─────┘
@@ -43,7 +44,7 @@ Si trabajas en solitario o en un equipo pequeño, un **monolito modular** con un
        base usuarios               base pagos ──▶ cola ──▶ ENVÍOS
 ~~~
 
-Los avisos de la pasarela también entran por el gateway, que los pasa **sin tocar el cuerpo**: si cambia un byte, la firma falla.
+Los avisos de la pasarela entran por el gateway, que los pasa **sin tocar el cuerpo**: si cambia un byte, la firma falla.
 
 ## Cómo se hablan
 | | Petición directa (HTTP, gRPC) | Mensaje por una cola |
@@ -78,6 +79,7 @@ Puede publicar el mismo aviso dos veces, pero nunca perderlo. Por eso quien lo r
 
 Si falla el 3, se hace la contraria del 2 y luego la del 1.
 
+- **Que no conteste no es que haya fallado.** Si el cobro agota el tiempo máximo, no sabes si se hizo. Pregunta a la pasarela, o repite con la misma clave de idempotencia, antes de deshacer nada.
 - Pon al final lo más difícil de deshacer.
 - Las acciones contrarias también se pueden repetir: tienen que aguantarlo.
 - Guarda en qué paso vas. Si el programa se reinicia, tiene que poder seguir.

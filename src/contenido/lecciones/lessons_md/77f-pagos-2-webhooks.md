@@ -56,14 +56,26 @@ app.post('/webhooks/stripe',
     } catch {
       return res.sendStatus(400);                 // firma mala: fuera
     }
-    await aplicarAviso(evento);
-    res.sendStatus(200);
+    try {
+      await aplicarAviso(evento);                 // aplicado, repetido o ignorado
+      res.sendStatus(200);
+    } catch {
+      res.sendStatus(500);                        // la pasarela lo mandará otra vez
+    }
   });
 
 app.use(express.json());                          // después, para el resto
 ~~~
 
 El orden importa. Si `express.json()` va antes, convierte el cuerpo en un objeto y los bytes originales se pierden. Es la causa más habitual de "firma no válida".
+
+Lo que respondes decide si lo repite:
+
+| Qué ha pasado | Respuesta |
+| --- | --- |
+| La firma no es válida | 400 |
+| Aplicado, repetido o de un tipo que no usas | 200: no hace falta que lo repita |
+| La base de datos falla o el pedido aún no existe | 500: que lo repita más tarde |
 
 ## Qué avisos escuchar
 En Stripe Checkout, `checkout.session.completed` dice que la persona ha terminado el formulario. Mira además `payment_status`:
@@ -77,11 +89,14 @@ Si respondes tarde o con un error, la pasarela **repite** el aviso. Para reconoc
 
 ~~~
 BEGIN;
-INSERT INTO avisos (id) VALUES ('ev_1');          -- si ya existe, falla y se deshace todo
+INSERT INTO avisos (id) VALUES ('ev_1')
+  ON CONFLICT DO NOTHING;                         -- si no añade ninguna fila, es repetido: ROLLBACK y 200
 UPDATE pedidos SET estado = 'pagado'
- WHERE id = 'A7' AND estado <> 'pagado';
+ WHERE id = 'A7' AND estado IN ('pendiente', 'rechazado', 'caducado');
 COMMIT;
 ~~~
+
+El UPDATE dice **desde qué estados** se puede pagar. Con `estado <> 'pagado'`, un aviso atrasado volvería a marcar como pagado un pedido ya **reembolsado**.
 
 No basta con preguntar antes "¿ya existe?": dos avisos iguales pueden llegar a la vez y recibir los dos un "no". La clave única sí lo impide.
 

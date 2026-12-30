@@ -47,6 +47,7 @@ check("con varias v1 vale que una sea buena", lambda: _v(f"t={_T},v1={'0' * 64},
 check("no se fía de otras versiones de firma (v0)", lambda: _v(f"t={_T},v0={_f()}") is False)
 check("cabecera vacía, sin t o sin v1 da False", lambda: [_v(""), _v(f"v1={_f()}"), _v(f"t={_T}")] == [False] * 3)
 check("una hora que no es un número da False", lambda: _v(f"t=ayer,v1={_f()}") is False)
+check("una hora de miles de cifras da False, sin romperse", lambda: _v("t=" + "9" * 5000 + ",v1=" + "0" * 64) is False)
 check("una firma con letras raras da False, sin romperse", lambda: _v(f"t={_T},v1=ñandú") is False)
 `),
   'pg-5': py(`
@@ -65,6 +66,7 @@ check("un rechazo deja el pedido rechazado", lambda: _caso(_ev(tipo="pago.rechaz
 check("rechazado y luego aprobado: pagado", lambda: _caso(_ev(tipo="pago.rechazado"), _ev(id="ev_2"))[:2] == (["rechazado", "pagado"], "pagado"))
 check("un rechazo que llega tarde no estropea lo pagado", lambda: _caso(_ev(), _ev(id="ev_2", tipo="pago.rechazado")) == (["pagado", "ignorado"], "pagado", {"ev_1", "ev_2"}))
 check("otro aprobado de un pedido ya pagado: ignorado", lambda: _caso(_ev(), _ev(id="ev_2", centavos=5))[:2] == (["pagado", "ignorado"], "pagado"))
+check("un aviso atrasado no vuelve a pagar algo reembolsado", lambda: _caso(_ev(), estado="reembolsado")[:2] == (["ignorado"], "reembolsado"))
 check("un rechazo no quita el estado revisar", lambda: _caso(_ev(tipo="pago.rechazado"), estado="revisar")[:2] == (["ignorado"], "revisar"))
 check("un tipo que no conoces: ignorado, pero apuntado", lambda: _caso(_ev(tipo="cliente.creado")) == (["ignorado"], "pendiente", {"ev_1"}))
 `),

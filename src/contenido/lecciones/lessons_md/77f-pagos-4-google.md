@@ -65,11 +65,13 @@ Créalos al azar con `secrets.token_urlsafe(32)` en Python o `crypto.randomBytes
 1. Entra en la consola de Google Cloud y crea un **proyecto**.
 2. Configura la **pantalla de consentimiento**: nombre de la app, correo de contacto y permisos. Con `openid`, `email` y `profile` es suficiente.
 3. En credenciales, crea un **ID de cliente de OAuth** de tipo **aplicación web**.
-4. Apunta los **orígenes autorizados** (`http://localhost:3000` para probar, y tu dominio con https).
+4. Apunta los **orígenes autorizados**: tu dominio con https y, para probar, `http://localhost` y `http://localhost:3000`. El botón de Google pide los dos.
 5. Apunta las **direcciones de vuelta** (`http://localhost:3000/auth/google/vuelta`).
 6. Guarda el ID y el secreto en variables de entorno.
 
-Mientras la app esté en modo de prueba, solo pueden entrar las personas que añadas a la lista. Los nombres de los menús cambian de vez en cuando: si no encuentras uno, busca "OAuth" en la consola.
+Si el botón no aparece en `localhost`, tu página tiene que enviar la cabecera `Referrer-Policy: no-referrer-when-downgrade`.
+
+En modo de prueba, los permisos delicados (como leer el correo) solo funcionan para las personas de tu lista. Con `openid`, `email` y `profile` esa lista **no cierra la puerta**: puede entrar cualquiera con cuenta de Google. Quién usa tu app lo decides tú, en tu servidor. Los nombres de los menús cambian de vez en cuando: si no encuentras uno, busca "OAuth" en la consola.
 
 ## Cambiar el código por el token
 Lo hace **tu servidor**, sin pasar por el navegador:
@@ -100,5 +102,5 @@ Si te saltas **aud**, un token que alguien dio a otra web serviría para entrar 
 | --- | --- |
 | `redirect_uri_mismatch` | La dirección no es idéntica: http o https, el puerto o una barra final |
 | `invalid_grant` | El código ya se usó, ha caducado o el verificador no es el suyo |
-| `access_denied` | La persona canceló, o no está en la lista de prueba |
+| `access_denied` | La persona canceló, o pides un permiso delicado y no está en la lista de prueba |
 | `invalid_client` | El ID o el secreto están mal copiados |

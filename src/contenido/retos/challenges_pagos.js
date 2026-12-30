@@ -8,6 +8,17 @@ const track = {
   levels: { 1: 'Cobrar: front y back', 2: 'Confirmar el pago', 3: 'Entrar con Google', 4: 'Microservicios' },
 };
 
+// Lo que haría peligroso el código: sin ello no se aprueba, aunque el resto esté bien.
+const GRAVE = { imprescindible: true };
+
+// Busca `patron` dentro del bloque de un servicio de Compose: sus líneas llevan más sangría que su nombre.
+const enServicio = (servicio, patron) =>
+  `(?=[\\s\\S]*^( +)${servicio}:[^\\n]*\\n(?:\\1 [^\\n]*\\n|[ \\t]*\\n)*?\\1 [^\\n]*${patron})`;
+// En depends_on: "- pagos", "[usuarios, pagos]" o "pagos:"
+const necesita = (servicio) => `(?:(?:-\\s+|[\\[,]\\s*)["']?${servicio}["']?\\s*(?:[,\\]#]|$)|^\\s*${servicio}:)`;
+// Todas las condiciones a la vez, en cualquier orden. Cada una lleva un grupo, así que se renumera su \\1.
+const todas = (...partes) => new RegExp(`^${partes.map((p, i) => p.replaceAll('\\1', `\\${i + 1}`)).join('')}`, 'm');
+
 const challenges = [
   // ───── Cobrar: front y back ─────
   {
@@ -58,10 +69,11 @@ async function pagar(carrito, boton) {
       [/await\s+fetch\s*\(\s*["'`]\/api\/pagos["'`][\s\S]*method\s*:\s*["'`]POST["'`]/, 'Envías un POST a tu servidor', "await fetch('/api/pagos', { method: 'POST', ... })", 2],
       [/["'`]Content-Type["'`]\s*:\s*["'`]application\/json["'`]/i, 'Dices que mandas JSON', "headers: { 'Content-Type': 'application/json' }"],
       [/JSON\.stringify\s*\(\s*\{\s*productos\b/, 'El cuerpo es { productos }', 'body: JSON.stringify({ productos })', 2],
-      [/^(?![\s\S]*precio)(?=[\s\S]*\bcantidad\b)(?=[\s\S]*\bid\b)(?![\s\S]*productos\s*:\s*carrito\s*[,}])[\s\S]*\bid\b/, 'Mandas id y cantidad, nunca el precio', 'Crea la lista con map y deja fuera el precio: cualquiera puede cambiarlo en su navegador.', 3],
-      [/!\s*\w+\.ok\b[\s\S]*?throw\s+new\s+Error/, 'Compruebas si la respuesta es buena', 'fetch no falla con un 400 o un 500: mira respuesta.ok y lanza un Error.', 2],
-      [/(?:window\.)?location(?:\.href)?\s*=\s*(?:\w+\.)?url\b|location\.assign\s*\(\s*(?:\w+\.)?url\b/, 'Llevas al cliente a la pasarela', 'window.location.href = datos.url', 2],
-      [/(?:catch|finally)[\s\S]*\.disabled\s*=\s*false/, 'Dejas reintentar si falla', 'Dentro de catch: boton.disabled = false', 2],
+      [/^(?![\s\S]*(?:\.precio\b|\bprecio\s*[,:}]|\{\s*\.\.\.|productos\s*[:=]\s*carrito\s*[;,}\n]))(?=[\s\S]*\bcantidad\b)[\s\S]*\bid\b/, 'Mandas id y cantidad, nunca el precio', 'Crea la lista con map y escribe solo id y cantidad. Con ...p se cuela el precio, y cualquiera puede cambiarlo en su navegador.', 3, GRAVE],
+      [/(?:!\s*\w+\.ok\b|\.ok\s*===?\s*false|\.ok\b[\s\S]*?\belse\b)[\s\S]*?throw\s+new\s+Error/, 'Compruebas si la respuesta es buena', 'fetch no falla con un 400 o un 500: mira respuesta.ok y lanza un Error.', 2],
+      [/await\s+\w+\.json\s*\(|\(\s*await\s[\s\S]*?\)\s*\.json\s*\(|\.then\s*\([\s\S]*?\.json\s*\(/, 'Esperas los datos de la respuesta', 'const datos = await respuesta.json(). Sin await, datos.url no existe todavía.', 2, GRAVE],
+      [/^(?![\s\S]*\b(\w+)\s*=\s*await\s+fetch\b[\s\S]*location[^\n;]*\b\1\.url\b)[\s\S]*location(?:\.href)?\s*(?:=|\.(?:assign|replace)\s*\()[^\n;]*\burl\b/, 'Llevas al cliente a la pasarela', 'window.location.href = datos.url. La url va en los datos, no en la respuesta: respuesta.url es la dirección de tu propio servidor.', 2, GRAVE],
+      [/catch(?:(?!\bfinally\b)[\s\S])*\.disabled\s*=\s*false/, 'Dejas reintentar si falla', 'Dentro de catch: boton.disabled = false. En finally se activaría también cuando todo va bien, mientras se abre la pasarela.', 2],
       [/catch[\s\S]*aviso\.textContent\s*=/, 'Avisas al cliente', 'aviso.textContent = "..." dentro de catch.'],
     ],
     hints: [
@@ -117,7 +129,7 @@ calcular_cobro(carrito, catalogo)   → 1230          # centavos: 12.30
 - Lanza **ValueError** si:
   - el carrito está vacío,
   - un producto no está en el catálogo,
-  - la cantidad no es un número entero (**int**) de **1 a 20**.`,
+  - la cantidad de una línea no es un número entero (**int**) de **1 a 20**.`,
     starter: `from decimal import Decimal
 
 
@@ -242,16 +254,18 @@ app.post('/api/pagos', async (req, res) => {
 });
 `,
     checks: [
-      [/new\s+Stripe\s*\(\s*process\.env\.STRIPE_CLAVE/, 'La clave secreta sale del entorno', 'new Stripe(process.env.STRIPE_CLAVE)', 2],
-      [/calcularCobro\s*\(\s*req\.body\.productos\s*\)/, 'El total lo calcula el servidor', 'const total = calcularCobro(req.body.productos);', 2],
+      [/^(?![\s\S]*new\s+Stripe\s*\(\s*["'`])(?![\s\S]*STRIPE_CLAVE\s*(?:\|\||\?\?))(?=[\s\S]*process\.env\.STRIPE_CLAVE)[\s\S]*new\s+Stripe\s*\(/, 'La clave secreta sale del entorno', 'new Stripe(process.env.STRIPE_CLAVE), sin ninguna clave escrita en el código.', 2, GRAVE],
+      [/calcularCobro\s*\(\s*(?:req\.body\.)?productos\s*\)/, 'El total lo calcula el servidor', 'const total = calcularCobro(req.body.productos);', 2, GRAVE],
       [/await\s+pedidos\.crear\s*\([\s\S]*?["'`]pendiente["'`][\s\S]*sessions\.create/, 'Guardas el pedido antes de cobrar', "await pedidos.crear({ total, estado: 'pendiente' }) va antes de crear la sesión.", 2],
       [/await\s+stripe\.checkout\.sessions\.create\s*\(/, 'Creas la página de pago', 'await stripe.checkout.sessions.create({ ... })', 2],
       [/mode\s*:\s*["'`]payment["'`]/, 'Es un pago único', "mode: 'payment'"],
-      [/unit_amount\s*:\s*(?:pedido\.)?total\b/, 'El importe es tu total', 'unit_amount: total. Nunca un importe que venga en req.body.', 3],
+      [/^(?![\s\S]*req\.body\.(?:total|precio|importe|centavos))[\s\S]*\b(\w+)\s*=\s*(?:await\s+)?calcularCobro\s*\([\s\S]*unit_amount\s*:\s*(?:\w+\.)?\1\s*[,}\n]/, 'El importe es tu total', 'unit_amount: total, tal cual. Ya son centavos, y nunca un importe que venga en req.body.', 3, GRAVE],
+      [/currency\s*:\s*["'`]usd["'`]/i, 'Dices la moneda', "currency: 'usd'"],
+      [/quantity\s*:\s*1\b/, 'Una sola línea con el total', 'quantity: 1. El total ya cuenta todas las unidades.'],
       [/line_items\s*:\s*\[[\s\S]*price_data[\s\S]*product_data/, 'Describes lo que se cobra', 'line_items es una lista. Cada elemento lleva quantity y price_data.'],
       [/client_reference_id\s*:\s*(?:String\s*\(\s*)?\w+\.id\b/, 'Unes el pago con tu pedido', 'client_reference_id: pedido.id. Así, cuando llegue el aviso, sabrás qué pedido es.', 2],
       [/success_url\s*:\s*GRACIAS[\s\S]*cancel_url\s*:\s*CARRITO|cancel_url\s*:\s*CARRITO[\s\S]*success_url\s*:\s*GRACIAS/, 'Dices adónde vuelve el cliente', 'success_url: GRACIAS y cancel_url: CARRITO'],
-      [/res\.json\s*\(\s*\{\s*url\b/, 'Respondes la dirección', 'res.json({ url: sesion.url })', 2],
+      [/res\.json\s*\(\s*\{\s*url\s*(?::\s*\w+\.url\b|\})/, 'Respondes la dirección', 'res.json({ url: sesion.url }). Con otra dirección, el cliente nunca llega a pagar.', 2, GRAVE],
     ],
     hints: [
       'Hay dos esperas con await: guardar el pedido y crear la sesión.',
@@ -303,7 +317,7 @@ Escribe **aviso_valido(cuerpo, cabecera, secreto, ahora, tolerancia=300)**. Devu
 La firma se calcula así: **HMAC-SHA256**, con el secreto como clave, de la hora, un punto y el cuerpo: b"1700000000" + b"." + cuerpo. Se escribe en hexadecimal.
 
 Devuelve False si:
-- falta la t o no es un número, o no hay ninguna v1,
+- falta la t, no es un número o tiene más de **12** cifras, o no hay ninguna v1,
 - entre **t** y **ahora** hay **más** de tolerancia segundos (en cualquier sentido),
 - ninguna firma coincide. Compáralas con **hmac.compare_digest**.`,
     starter: `import hashlib
@@ -327,7 +341,7 @@ def aviso_valido(cuerpo, cabecera, secreto, ahora, tolerancia=300):
             hora = valor
         elif nombre == "v1":
             firmas.append(valor)
-    if not hora.isdecimal() or not firmas:
+    if not hora.isdecimal() or len(hora) > 12 or not firmas:
         return False
     if abs(ahora - int(hora)) > tolerancia:
         return False
@@ -395,7 +409,7 @@ Mira en este orden:
 1. Si el id del evento está en vistos → **"repetido"**.
 2. Si el pedido no existe → **"desconocido"**. No lo apuntes en vistos: quizá el pedido aún se está guardando y el reintento sí lo encuentre.
 3. En los demás casos, apunta el id en vistos y sigue:
-  - Si el pedido ya está **pagado** → **"ignorado"**, sin cambiarlo.
+  - Si el pedido ya está **pagado** o **reembolsado** → **"ignorado"**, sin cambiarlo.
   - **pago.aprobado**: si los centavos y la moneda son los del pedido, su estado pasa a **"pagado"**. Si no, a **"revisar"**. Devuelve el estado nuevo.
   - **pago.rechazado**: si está **pendiente**, pasa a **"rechazado"** y lo devuelves. Si no, **"ignorado"**.
   - Cualquier otro tipo → **"ignorado"**.`,
@@ -410,7 +424,7 @@ Mira en este orden:
     if pedido is None:
         return "desconocido"
     vistos.add(evento["id"])
-    if pedido["estado"] == "pagado":
+    if pedido["estado"] in ("pagado", "reembolsado"):
         return "ignorado"
     if evento["tipo"] == "pago.aprobado":
         coincide = (evento["centavos"], evento["moneda"]) == (pedido["centavos"], pedido["moneda"])
@@ -745,7 +759,7 @@ prestar(socios, {"chip": "x9", "nombre": "EVA"})   # ("enseña el DNI", 4)`,
 1. Crea el cliente con **new OAuth2Client(process.env.GOOGLE_CLIENT_ID)**.
 2. Dentro de **try**, comprueba el token: await **google.verifyIdToken({ idToken, audience })**. idToken es **req.body.credential** y audience es tu **GOOGLE_CLIENT_ID**. Guarda en datos lo que da **.getPayload()**.
 3. Si falla, responde **401** y para con return.
-4. Busca o crea la cuenta: await **buscarOCrear({ googleId, correo })**, con **datos.sub** y **datos.email**.
+4. Busca o crea la cuenta: await **buscarOCrear({ googleId, correo, verificado })**, con **datos.sub**, **datos.email** y **datos.email_verified**.
 5. Crea una sesión **nueva** con **req.session.regenerate**, guarda **usuarioId** en ella y responde en JSON el **nombre** del usuario.`,
     starter: `import { OAuth2Client } from 'google-auth-library';
 import { app } from './servidor.js';        // Express con express.json() y express-session
@@ -777,7 +791,7 @@ app.post('/auth/google', async (req, res) => {
     return res.status(401).json({ error: 'No pudimos comprobar tu cuenta de Google' });
   }
 
-  const usuario = await buscarOCrear({ googleId: datos.sub, correo: datos.email });
+  const usuario = await buscarOCrear({ googleId: datos.sub, correo: datos.email, verificado: datos.email_verified });
 
   req.session.regenerate((error) => {
     if (error) return res.status(500).json({ error: 'No se pudo iniciar la sesión' });
@@ -787,14 +801,15 @@ app.post('/auth/google', async (req, res) => {
 });
 `,
     checks: [
-      [/new\s+OAuth2Client\s*\(/, 'Creas el cliente de Google', 'const google = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);'],
-      [/await\s+\w+\.verifyIdToken\s*\(\s*\{[\s\S]*?idToken\s*:\s*(?:req\.body\.)?credential/, 'Compruebas el token en el servidor', 'await google.verifyIdToken({ idToken: req.body.credential, audience: ... })', 3],
-      [/audience\s*:\s*\[?\s*(?:process\.env\.)?GOOGLE_CLIENT_ID/, 'Compruebas que es para tu app', 'audience: process.env.GOOGLE_CLIENT_ID. Sin eso valdría un token de otra web.', 3],
+      [/^(?=[\s\S]*process\.env\.GOOGLE_CLIENT_ID)[\s\S]*new\s+OAuth2Client\s*\(/, 'Creas el cliente de Google', 'const google = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);'],
+      [/^(?=[\s\S]*\bcredential\b)[\s\S]*await\s+\w+\.verifyIdToken\s*\(/, 'Compruebas el token en el servidor', 'await google.verifyIdToken({ idToken: req.body.credential, audience: ... })', 3, GRAVE],
+      [/verifyIdToken\s*\(\s*\{[\s\S]*?\baudience\s*(?::\s*\[?\s*(?!req\b|undefined\b|null\b)["'`]?\w|[,}])/, 'Compruebas que es para tu app', 'audience: process.env.GOOGLE_CLIENT_ID. Sin eso valdría un token de otra web.', 3, GRAVE],
       [/\.getPayload\s*\(\s*\)/, 'Lees los datos comprobados', 'ticket.getPayload() da sub, email, name...'],
-      [/catch[\s\S]*?return\s+res\.(?:status\s*\(\s*401|sendStatus\s*\(\s*401)/, 'Un token malo recibe un 401', 'En catch: return res.status(401).json({ error: ... })', 2],
-      [/buscarOCrear\s*\([\s\S]*?\bsub\b/, 'Reconoces la cuenta por sub', 'googleId: datos.sub. El correo puede cambiar.', 2],
-      [/req\.session\.regenerate\s*\(/, 'Creas una sesión nueva al entrar', 'req.session.regenerate((error) => { ... }) cambia el número de sesión.', 2],
-      [/regenerate[\s\S]*req\.session\.usuarioId\s*=\s*\w+\.id/, 'Guardas quién ha entrado', 'req.session.usuarioId = usuario.id, dentro de regenerate.', 2],
+      [/catch(?=(?:(?!buscarOCrear)[\s\S])*\breturn\b)(?:(?!buscarOCrear)[\s\S])*\b401\b/, 'Un token malo recibe un 401', 'En catch: return res.status(401).json({ error: ... })', 2],
+      [/googleId\s*:\s*(?:\w+\.)?sub\b/, 'Reconoces la cuenta por sub', 'googleId: datos.sub. El correo puede cambiar.', 2, GRAVE],
+      [/^(?![\s\S]*req\.body\.(?!credential\b)\w)[\s\S]*buscarOCrear\s*\(/, 'Solo te fías de lo que firma Google', 'De req.body usa únicamente credential. El correo y el id salen de datos, que ya está comprobado.', 2, GRAVE],
+      [/verificado\s*:\s*(?:\w+\.)?email_verified\b/, 'Dices si el correo está verificado', 'verificado: datos.email_verified. Así buscarOCrear no une la cuenta de otra persona.', 2],
+      [/regenerate\s*\((?!\s*\([^)]*\)\s*=>\s*\{\s*\})(?:(?!\n\s*\}\s*\))[\s\S])*?req\.session\.usuarioId\s*=\s*\w+\.id/, 'Creas una sesión nueva y guardas quién ha entrado', 'req.session.usuarioId = usuario.id va dentro de req.session.regenerate((error) => { ... }). Fuera, se guarda en la sesión vieja.', 4, GRAVE],
       [/res\.json\s*\(\s*\{\s*nombre\b/, 'Respondes con el nombre', 'res.json({ nombre: usuario.nombre })'],
     ],
     hints: [
@@ -1000,6 +1015,8 @@ Devuelve:
 
 No es borrar: es otra acción. Un cobro devuelto deja dos movimientos en la cuenta, y está bien que se vean.
 
+Hay un caso traicionero: si un cobro **no contesta a tiempo**, no sabes si se hizo. No lo des por fallado. Pregunta a la pasarela por ese pedido, o repite con la misma clave de idempotencia, y decide después.
+
 Se deshace **al revés**, como quitarse primero los zapatos y después los calcetines. Y si deshacer también falla, no se esconde: se apunta para reintentarlo o para que lo mire una persona.`,
       ejemplo: {
         titulo: 'Montar una tienda de campaña',
@@ -1088,14 +1105,14 @@ volumes:
   datos-pagos:
 `,
     checks: [
-      [/^(?=[\s\S]*^ {2,4}gateway:\s*$)(?=[\s\S]*^ {2,4}usuarios:\s*$)(?=[\s\S]*^ {2,4}pagos:\s*$)(?=[\s\S]*^ {2,4}db-usuarios:\s*$)(?=[\s\S]*^ {2,4}db-pagos:\s*$)[\s\S]*^services:/m, 'Los cinco servicios', 'Dentro de services:, con la misma sangría: gateway, usuarios, pagos, db-usuarios y db-pagos.', 3],
-      [/^(?![\s\S]*\bports:[\s\S]*\bports:)(?=[\s\S]*\bports:)[\s\S]*["']?8080:8080/, 'Solo el gateway publica un puerto', 'ports aparece una sola vez, en gateway. Una base con el puerto abierto es una puerta para cualquiera.', 3],
-      [/URL_USUARIOS\s*[:=]\s*["']?http:\/\/usuarios:3000[\s\S]*URL_PAGOS\s*[:=]\s*["']?http:\/\/pagos:3000|URL_PAGOS\s*[:=]\s*["']?http:\/\/pagos:3000[\s\S]*URL_USUARIOS\s*[:=]\s*["']?http:\/\/usuarios:3000/, 'El gateway sabe dónde está cada servicio', 'En Compose, el nombre del servicio es su dirección: http://pagos:3000', 2],
+      [todas(enServicio('gateway', 'build:'), enServicio('usuarios', 'build:'), enServicio('pagos', 'build:'), enServicio('db-usuarios', 'image:'), enServicio('db-pagos', 'image:')), 'Los cinco servicios', 'Dentro de services:, con la misma sangría: gateway, usuarios y pagos con build; db-usuarios y db-pagos con image.', 3],
+      [new RegExp(`^(?![\\s\\S]*\\bports:[\\s\\S]*\\bports:)${enServicio('gateway', 'ports:')}[\\s\\S]*8080:8080`, 'm'), 'Solo el gateway publica un puerto', 'ports aparece una sola vez, dentro de gateway. Una base con el puerto abierto es una puerta para cualquiera.', 3, GRAVE],
+      [todas(enServicio('gateway', `URL_USUARIOS\\s*[:=]\\s*["']?http://usuarios:3000`), enServicio('gateway', `URL_PAGOS\\s*[:=]\\s*["']?http://pagos:3000`)), 'El gateway sabe dónde está cada servicio', 'En Compose, el nombre del servicio es su dirección: http://pagos:3000', 2],
       [/image:\s*["']?postgres:16[\s\S]*image:\s*["']?postgres:16/, 'Una base por servicio', 'db-usuarios y db-pagos llevan cada una su image: postgres:16', 2],
-      [/env_file:[\s\S]*\bpagos\.env[\s\S]*db-pagos\.env/, 'Los secretos van en archivos aparte', 'env_file: pagos.env. Ese archivo no se sube a Git.', 2],
-      [/datos-usuarios:\/var\/lib\/postgresql\/data[\s\S]*datos-pagos:\/var\/lib\/postgresql\/data|datos-pagos:\/var\/lib\/postgresql\/data[\s\S]*datos-usuarios:\/var\/lib\/postgresql\/data/, 'Cada base tiene su volumen', '- datos-pagos:/var/lib/postgresql/data', 2],
-      [/^volumes:\s*\n(?=[\s\S]*^ +datos-usuarios:\s*$)(?=[\s\S]*^ +datos-pagos:\s*$)/m, 'Declaras los volúmenes', 'Al final, sin sangría: volumes: y dentro datos-usuarios: y datos-pagos:'],
-      [/depends_on:[\s\S]*depends_on:[\s\S]*depends_on:/, 'Dices quién necesita a quién', 'gateway, usuarios y pagos llevan depends_on.'],
+      [todas(...['usuarios', 'pagos', 'db-usuarios', 'db-pagos'].map((s) => enServicio(s, `(?<![\\w-])${s}\\.env\\b`))), 'Cada servicio tiene su archivo de secretos', 'env_file: pagos.env en pagos, db-pagos.env en db-pagos... Así usuarios no ve la clave de la pasarela. Ninguno se sube a Git.', 2],
+      [todas(enServicio('db-usuarios', 'datos-usuarios:/var/lib/postgresql/data'), enServicio('db-pagos', 'datos-pagos:/var/lib/postgresql/data')), 'Cada base tiene su volumen', '- datos-pagos:/var/lib/postgresql/data', 2],
+      [/^volumes:[^\n]*\n(?=[\s\S]*^ +datos-usuarios:\s*(?:\{\s*\}\s*)?$)(?=[\s\S]*^ +datos-pagos:\s*(?:\{\s*\}\s*)?$)/m, 'Declaras los volúmenes', 'Al final, sin sangría: volumes: y dentro datos-usuarios: y datos-pagos:'],
+      [todas(enServicio('gateway', necesita('usuarios')), enServicio('gateway', necesita('pagos')), enServicio('usuarios', necesita('db-usuarios')), enServicio('pagos', necesita('db-pagos'))), 'Dices quién necesita a quién', 'gateway depende de usuarios y pagos; cada uno de ellos, de su base.', 2],
     ],
     hints: [
       'Escribe primero los cinco nombres con la misma sangría y después rellena cada uno.',
