@@ -253,6 +253,7 @@ ranking.close()`
     const {main, route, read, write, esc, toast, record, state} = ctx;
     const requested = ctx.parts?.[0];
     if (route === 'proyectos' && Object.hasOwn(goals, requested)) write('goal',requested);
+    else if (requested) return window.paginaError(main);
     const header = [
       ['proyectos','Proyectos'],['studio','Forja Studio'],['portafolio','Portafolio']
     ].map(([id,label])=>`<a href="#/${id}" ${route===id?'aria-current="page"':''}>${label}</a>`).join('');

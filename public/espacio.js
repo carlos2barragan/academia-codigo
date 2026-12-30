@@ -83,7 +83,7 @@
     return matches?.at(-1) || 'Resultado incorrecto';
   }
 
-  const examRoutes = new Set(['practicar','reto','nivel','dia','ruta','jefe','examen']);
+  const examRoutes = new Set(['practicar','reto','nivel','dia','ruta','jefe','examen','error']);
   const canVisit = (route, mode) => mode !== 'examen' || examRoutes.has(route);
   if (typeof module !== 'undefined') {
     module.exports = {storeFor,search,diagnosis,canVisit,summarize,leaderboard};
@@ -310,7 +310,7 @@
     }
   }
   function archive(c) {
-    if (!c || ['dia','ajustes','ninos'].includes(c.route)) return;
+    if (!c || ['dia','ajustes','ninos','error'].includes(c.route) || c.main.querySelector('.no-existe')) return;
     c.write('resume',{hash:c.hash,title:c.main.querySelector('h1')?.textContent || names[c.route] || 'Actividad',
       top:Math.round(scrollY), cursor:byId('code')?.selectionStart});
   }

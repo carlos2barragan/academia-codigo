@@ -27,6 +27,7 @@ async function ninosPage([id, juego]) {
   ninosDatos = await api('/api/ninos');
   if (id === 'repaso') return repasoNinos();
   const m = ninosDatos.mundos.find((x) => x.id === id);
+  if (id && !m) return window.paginaError(main);
   if (!m) return mapaNinos();
   if (juego === 'cuento') return cuentoNinos(m);
   if (juego === 'toca') return juegoToca(m, barajar(m.palabras), m.palabras, m.id);

@@ -11,7 +11,7 @@ const api = async (url, opts) => {
   const r = await fetch(url, opts).catch(() => { throw new Error('No se pudo conectar con Forja'); });
   const data = await r.json().catch(() => ({}));
   if (r.status === 401 && data.auth) throw new SinSesion(data.error);
-  if (!r.ok) throw new Error(data.error || 'Error');
+  if (!r.ok) throw Object.assign(new Error(data.error || 'Error'), { status: r.status });
   return data;
 };
 const postJson = (url, body) => api(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -445,7 +445,7 @@ async function challengePage(ruta) {
   let helped = personal.read(helpKey,false);
   const markHelp = () => { helped = true; personal.write(helpKey,true); };
   let c;
-  try { c = await api(`/api/challenge/${encodeURIComponent(id)}?explorar=1&examen=${exam ? 1 : 0}&memoria=${!exam && modo === 'memoria' ? 1 : 0}`); } catch (e) { toast(e.message); location.hash = '#/practicar'; return; }
+  try { c = await api(`/api/challenge/${encodeURIComponent(id)}?explorar=1&examen=${exam ? 1 : 0}&memoria=${!exam && modo === 'memoria' ? 1 : 0}`); } catch (e) { if (e.status === 404) return window.paginaError(main); toast(e.message); location.hash = '#/practicar'; return; }
   if (window.ForjaEspacio.current() !== personal) return;
   const memoria = c.memoria === true;
   const ciego = exam || memoria; // sin guía, pistas ni solución a la vista
@@ -839,13 +839,18 @@ async function guidePage() {
 // ── Router ────────────────────────────────────────────────
 let primeraCarga = true;
 async function route() {
+  // «Saltar al contenido» y los enlaces dentro de una página usan #algo, sin barra: no cambian de página.
+  const ancla = /^#[^/]/.test(location.hash);
+  if (ancla && !primeraCarga) return;
   try {
     // Con un progreso dañado no hay estado que enseñar, pero la página del iPhone tiene que abrirse: ahí se recupera.
     if (window.forjaMovil && location.hash === '#/iphone') await refresh().catch(() => {}); else await refresh();
     if (!state) { await iphonePage(); return; }
-    const h = location.hash.replace(/^#\/?/, '');
-    const custom = await window.ForjaEspacio.enter(h,{main,state,esc,api,postJson,nav,toast,decir,todayHtml});
+    const h = ancla ? '' : location.hash.replace(/^#\/?/, '');
+    const existe = window.rutaExiste(h);
+    const custom = await window.ForjaEspacio.enter(existe ? h : 'error',{main,state,esc,api,postJson,nav,toast,decir,todayHtml});
     if (custom) { /* Rendered by the personal workspace. */ }
+    else if (!existe) window.paginaError(main);
     else if (h.startsWith('reto/')) await challengePage(h.slice(5));
     else if (h.startsWith('aprende/')) await aprendePage(h.slice(8));
     else if (h.startsWith('practica/')) await practicaPage(h.slice(9));
@@ -876,7 +881,7 @@ async function route() {
     else if (h.startsWith('repasar/')) await lessonPage(h.slice(8));
     else if (h === 'aprender') await lessonsPage();
     else if (h.startsWith('leccion/')) await lessonPage(h.slice(8));
-    else { location.replace('#/dia'); return; }
+    else window.paginaError(main);
     window.ForjaEspacio.after();
   } catch (e) {
     if (e instanceof SinSesion) authPage();

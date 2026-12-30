@@ -5,6 +5,9 @@ const PYTHON = '__PYTHON__';
 const FUENTES = 'forja-fuentes';
 const ARCHIVOS = __ARCHIVOS__;
 const ARCHIVOS_PYTHON = __ARCHIVOS_PYTHON__;
+// Va aquí dentro y no en la lista: Cloudflare contesta a /404.html con otra dirección, y eso rompería la instalación.
+const NO_EXISTE = __NO_EXISTE__;
+const CABECERAS = __CABECERAS__;
 
 const descargar = async (cache, lista) => (await caches.open(cache)).addAll(lista.map((u) => new Request(u, { cache: 'reload' })));
 
@@ -40,6 +43,10 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   if (['fonts.googleapis.com', 'fonts.gstatic.com'].includes(url.hostname)) return e.respondWith(fuente(e.request).catch(() => Response.error()));
   if (url.origin !== location.origin) return;
-  const clave = e.request.mode === 'navigate' ? '/' : url.pathname;
+  const clave = url.pathname === '/index.html' ? '/' : url.pathname;
+  // Forja es una sola página: abrir cualquier otra dirección (/admin, /loquesea) es un error, y se dice.
+  if (e.request.mode === 'navigate' && ![...ARCHIVOS, ...ARCHIVOS_PYTHON].includes(clave)) {
+    return e.respondWith(new Response(NO_EXISTE, { status: 404, headers: { ...CABECERAS, 'content-type': 'text/html; charset=utf-8' } }));
+  }
   e.respondWith((async () => (await (await caches.open(APP)).match(clave)) || (await (await caches.open(PYTHON)).match(clave)) || fetch(e.request))());
 });

@@ -289,6 +289,7 @@
 
   window.mostrarIngles = (main, slug, rutas = []) => {
     const ids = Object.keys(episodios);
+    if (slug && !ids.includes(slug)) return window.paginaError(main);
     const id = ids.includes(slug) ? slug : ids[0];
     const { grupo, titulo, frases, consejo } = episodios[id];
     const iconos = escenas[grupo][Number(id.at(-1))-1].split(' ');

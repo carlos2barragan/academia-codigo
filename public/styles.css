@@ -241,6 +241,9 @@ code, pre, textarea, .gutter { font-family: var(--mono); font-variant-ligatures:
 .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
 .actions small { color: var(--gris); }
 .panel { margin-top: 24px; padding: 22px; border-radius: 28px; background: var(--papel); border: var(--borde); box-shadow: var(--sombra); }
+.no-existe { max-width: 40rem; margin: 8vh auto; }
+.no-existe-codigo { margin: 0; font-size: clamp(4rem, 20vw, 7rem); font-weight: 800; line-height: 1; color: var(--acento, var(--amarillo)); }
+.no-existe .btn { margin: .4rem .4rem 0 0; }
 .result { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; }
 @media (max-width: 520px) { .result { grid-template-columns: 1fr; } }
 .ring { position: relative; width: 120px; height: 120px; }

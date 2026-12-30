@@ -327,6 +327,7 @@ func main() {
 
   window.mostrarTrabajo = (main, ruta) => {
     const secciones = [['entrevistas','Entrevistas',ForjaEntrevista.entrevista],['lenguajes','Lenguajes',cursos],['pruebas','Pruebas técnicas',pruebas],['progreso','Mi progreso',ForjaEntrevista.progreso],['nube','Publicación y costos',nube]];
+    if (ruta && !secciones.some(s => s[0] === ruta)) return window.paginaError(main);
     const activa = secciones.find(s => s[0] === ruta) || secciones[0];
     main.innerHTML = `<section class="trabajo"><h1>Trabajo</h1>
       <nav aria-label="Preparación laboral">${secciones.map(s =>

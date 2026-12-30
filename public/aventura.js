@@ -22,6 +22,7 @@ async function aventuraPage([id, juego]) {
   aventuraDatos = await api('/api/aventura');
   if (id === 'repaso') return repasoAventura();
   const m = aventuraDatos.mundos.find((x) => x.id === id);
+  if (id && !m) return window.paginaError(main);
   if (!m) {
     mapaMundos(aventuraDatos, {
       base: '#/aventura', titulo: 'La aventura del código', cosa: 'pieza',

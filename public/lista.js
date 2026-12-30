@@ -135,6 +135,7 @@
   async function mount(ctx) {
     const numero = ctx.parts[0]?.match(/^entrega-(\d+)$/)?.[1], guiada = window.entregasBusTicket[numero];
     if (guiada) return pintaGuia(ctx, numero, guiada);
+    if (ctx.parts[0]) return window.paginaError(ctx.main);
     const { main, read, write, esc } = ctx;
     const { lecciones } = await ctx.api('/api/lessons');
     // Si se cambió de página mientras cargaba, no se pinta encima de la nueva.

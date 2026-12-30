@@ -273,7 +273,7 @@ async function lessonPage(id) {
   const cuenta = state.usuario;
   nav('aprender');
   let l;
-  try { l = await api('/api/lesson/' + id); } catch (e) { toast(e.message); location.hash = '#/aprender'; return; }
+  try { l = await api('/api/lesson/' + id); } catch (e) { if (e.status === 404) return window.paginaError(main); toast(e.message); location.hash = '#/aprender'; return; }
   document.title = l.titulo + ' · Forja de código';
   // Si la lección tiene versión visual, va primero. Con `lectura`, el texto completo queda debajo.
   const visual = window.leccionesVisuales?.[l.id];

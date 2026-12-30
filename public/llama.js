@@ -380,6 +380,7 @@
     const datos = await api('/api/aventura/llama');
     const mundo = datos.mundos.find((m) => m.niveles.some((n) => n.id === id));
     document.title = 'Mueve la llama · Forja';
+    if (id && !mundo) return window.paginaError(main);
     if (!mundo) return listaNiveles(datos);
     return paginaNivel(mundo, mundo.niveles.find((n) => n.id === id));
   }

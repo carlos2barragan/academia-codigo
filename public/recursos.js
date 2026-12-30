@@ -166,6 +166,7 @@
   window.ForjaRecursos = (c) => {
     const { main, esc } = c;
     const fuera = (u, texto) => `<a href="${esc(u)}" ${FUERA}>${esc(texto)}</a>`;
+    if (c.parts[0] && !secciones.some((s) => s.id === c.parts[0])) return window.paginaError(main);
     let seccion = secciones.some((s) => s.id === c.parts[0]) ? c.parts[0] : '';
     main.innerHTML = `<section class="rec">
       <h1>¿Qué estás buscando?</h1>
