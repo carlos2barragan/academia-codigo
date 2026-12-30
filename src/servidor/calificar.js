@@ -15,7 +15,8 @@ function gradeLocal(c, code, run, rubrica = aplicarRubrica(c.checks, langOf(c), 
   else if (run?.error) frac = Math.min(rubric, 0.25);
   const bien = checks.filter((k) => k.ok).map((k) => k.label);
   const mejorar = checks.filter((k) => !k.ok).map((k) => k.tip);
-  if (tests) for (const t of tests) if (!t.ok) mejorar.unshift('Falla la prueba: ' + t.name);
+  // Delante de los consejos y en su orden: las primeras pruebas son las más sencillas.
+  if (tests) mejorar.unshift(...tests.filter((t) => !t.ok).map((t) => 'Falla la prueba: ' + t.name));
   return { score: notaDe(frac), bien, mejorar, source: 'local' };
 }
 
