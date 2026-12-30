@@ -31,6 +31,11 @@ test('la ruta enseña front y back de pagos, Google y microservicios, abierta de
   }
 });
 
+const basesPrimero = (s) => {
+  const ini = s.indexOf('  db-usuarios:\n'), fin = s.indexOf('volumes:\n  datos-usuarios');
+  return `services:\n${s.slice(ini, fin)}${s.slice('services:\n'.length, ini)}${s.slice(fin)}`;
+};
+
 // Cada cambio rompe la seguridad o el cobro, aunque el resto esté perfecto: no se puede aprobar.
 const INSEGURO = {
   'pg-1': [
@@ -43,6 +48,7 @@ const INSEGURO = {
     ['cobra lo que diga el navegador', (s) => s.replace('unit_amount: total', 'unit_amount: req.body.total')],
     ['el total sale del navegador', (s) => s.replace('calcularCobro(req.body.productos)', 'req.body.total')],
     ['cobra cien veces más', (s) => s.replace('unit_amount: total', 'unit_amount: total * 100')],
+    ['cobra lo del navegador con otro nombre', (s) => s.replace('  const total =', '  const cliente = req.body;\n  const total =').replace('unit_amount: total', 'unit_amount: cliente.total')],
     ['escribe la clave en el código', (s) => s.replace('process.env.STRIPE_CLAVE', "'clave-escrita'")],
     ['no devuelve la página de pago', (s) => s.replace('url: sesion.url', 'url: GRACIAS')],
   ],
@@ -50,11 +56,14 @@ const INSEGURO = {
     ['no mira para qué app es el token', (s) => s.replace(/, audience: [^}]+/, ' ')],
     ['reconoce la cuenta por el correo', (s) => s.replace('datos.sub', 'datos.email')],
     ['se fía del correo que manda el navegador', (s) => s.replace('datos.email,', 'req.body.correo,')],
+    ['saca el correo de req.body con llaves', (s) => s.replace('  let datos;', '  const { credential, correo } = req.body;\n  let datos;').replace('correo: datos.email', 'correo')],
+    ['deja vacío regenerate, en una línea', (s) => s.replace(/ {2}req\.session\.regenerate[\s\S]*$/, '  req.session.regenerate((error) => { if (error) console.error(error); });\n  req.session.usuarioId = usuario.id;\n  res.json({ nombre: usuario.nombre });\n});\n')],
     ['guarda la sesión fuera de regenerate', (s) => s.replace('    req.session.usuarioId = usuario.id;\n', '').replace(/\}\);\n$/, '  req.session.usuarioId = usuario.id;\n});\n')],
     ['no crea una sesión nueva', (s) => s.replace(/ {2}req\.session\.regenerate[\s\S]*$/, '  req.session.usuarioId = usuario.id;\n  res.json({ nombre: usuario.nombre });\n});\n')],
   ],
   'pg-12': [
     ['publica una base', (s) => s.replace('    image: postgres:16\n', '    image: postgres:16\n    ports:\n      - "5432:5432"\n')],
+    ['publica una base escrita antes del gateway', (s) => basesPrimero(s).replace('    image: postgres:16\n', '    image: postgres:16\n    ports:\n      - "5432:5432"\n')],
     ['publica pagos en vez del gateway', (s) => s.replace('    ports:\n      - "8080:8080"\n', '').replace('    build: ./pagos\n', '    build: ./pagos\n    ports:\n      - "8080:8080"\n')],
   ],
 };
@@ -65,14 +74,27 @@ for (const [id, cambios] of Object.entries(INSEGURO)) {
   }
 }
 
-test('la opinión de Claude no aprueba lo que rompe la seguridad', async () => {
+test('una respuesta rara no deja la corrección pensando', () => {
+  const c = retos.find((r) => r.id === 'pg-12');
+  const raro = c.solution.replace(/ {4}ports:\n.*\n/, `${' '.repeat(8)}\n`.repeat(2000));
+  const antes = Date.now();
+  aplicarRubrica(c.checks, 'yaml', raro.slice(0, 20000));
+  assert.ok(Date.now() - antes < 2000);
+});
+
+test('la opinión de Claude no aprueba lo que rompe la seguridad', async (t) => {
+  const cambiados = ['../src/servidor/config', '../src/servidor/claude', '../src/servidor/calificar'].map((r) => require.resolve(r));
+  const previos = cambiados.map((id) => require.cache[id]);
+  t.after(() => cambiados.forEach((id, i) => { if (previos[i]) require.cache[id] = previos[i]; else delete require.cache[id]; }));
   const poner = (ruta, exports) => { const id = require.resolve(ruta); require.cache[id] = { id, filename: id, loaded: true, exports }; };
   poner('../src/servidor/config', { ...require('../src/servidor/config'), API_KEY: 'de-prueba' });
   poner('../src/servidor/claude', { pedirJson: async () => ({ score: 10, bien: [], mejorar: [] }) });
+  delete require.cache[require.resolve('../src/servidor/calificar')];
   const { grade } = require('../src/servidor/calificar');
   const c = retos.find((r) => r.id === 'pg-9');
   assert.equal((await grade(c, c.solution)).score, 10);
   const r = await grade(c, c.solution.replace('datos.sub', 'datos.email'));
+  assert.equal(r.source, 'claude', 'ha usado la opinión de prueba');
   assert.equal(r.score, PASS - 1);
   assert.match(r.mejorar[0], /^Sin esto no se aprueba: googleId/);
 });
@@ -81,23 +103,30 @@ test('la opinión de Claude no aprueba lo que rompe la seguridad', async () => {
 const IGUAL_DE_BIEN = {
   'pg-1': [
     (s) => s.replace('const datos = await respuesta.json();\n    window.location.href = datos.url;', 'window.location.replace((await respuesta.json()).url);'),
-    (s) => s.replace('No pudimos abrir el pago.', 'No pudimos comprobar el precio.'),
+    (s) => s.replace('No pudimos abrir el pago.', 'No pudimos ver el precio, espera.'),
+    (s) => s.replace('window.location.href = datos.url;', 'const destino = datos.url;\n    window.location.href = destino;'),
     (s) => s.replace("if (!respuesta.ok) throw new Error('No se pudo crear el pago');", "if (respuesta.ok === false) throw new Error('No se pudo');"),
   ],
   'pg-3': [
     (s) => s.replace('const total = calcularCobro(req.body.productos);', 'const { productos } = req.body;\n  const total = calcularCobro(productos);'),
     (s) => s.replace('const stripe = new Stripe(process.env.STRIPE_CLAVE);', 'const clave = process.env.STRIPE_CLAVE;\nconst stripe = new Stripe(clave);'),
     (s) => s.replace('unit_amount: total', 'unit_amount: pedido.total'),
+    (s) => s.replace('res.json(', 'res.status(201).json('),
+    (s) => s.replace('req.body.productos', 'req.body?.productos'),
+    (s) => s.replace('const total = calcularCobro(req.body.productos)', 'const carrito = req.body.productos;\n  const total = calcularCobro(carrito)'),
   ],
   'pg-9': [
     (s) => s.replace('const google = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);', 'const CLIENTE = process.env.GOOGLE_CLIENT_ID;\nconst google = new OAuth2Client(CLIENTE);').replace('audience: process.env.GOOGLE_CLIENT_ID', 'audience: CLIENTE'),
     (s) => s.replace("return res.status(401).json({ error: 'No pudimos comprobar tu cuenta de Google' });", "res.status(401).json({ error: 'No' });\n    return;"),
+    (s) => s.replace('  const usuario = await', '  const { sub: googleId } = datos;\n  const usuario = await').replace('googleId: datos.sub', 'googleId'),
+    (s) => s.replace("return res.status(500).json({ error: 'No se pudo iniciar la sesión' });", "return res.status(500).json({\n      error: 'No se pudo',\n    });"),
     (s) => s.replace('datos = ticket.getPayload()', 'datos = ticket.getPayload()').replace('{ idToken: req.body.credential,', '{\n      idToken: req.body.credential,'),
   ],
   'pg-12': [
     (s) => s.replace('  gateway:\n', '  gateway: # la única puerta\n'),
     (s) => s.replace('  datos-usuarios:\n', '  datos-usuarios: {}\n'),
-    (s) => { const [ini, fin] = [s.indexOf('  db-usuarios:\n'), s.indexOf('volumes:\n  datos-usuarios')]; return `services:\n${s.slice(ini, fin)}${s.slice(10, ini)}${s.slice(fin)}`; },
+    basesPrimero,
+    (s) => s.replace('      - db-pagos\n', '      db-pagos:\n        condition: service_started\n'),
   ],
 };
 
@@ -110,6 +139,13 @@ for (const [id, cambios] of Object.entries(IGUAL_DE_BIEN)) {
 test('está en el menú, y su página lleva a todas las lecciones y retos', () => {
   const menu = leer('espacio.js').match(/const destinations = \[([\s\S]*?)\n {2}\];/)[1];
   assert.match(menu, /\['pagos','Pagos y Google'/);
+  // Cada meta de la bienvenida y cada separador nombran una sección que existe.
+  const espacio = leer('espacio.js');
+  const secciones = [...menu.matchAll(/\['(\w+)','/g)].map((m) => m[1]);
+  const claves = (nombre) => [...espacio.match(new RegExp(`const ${nombre} = \\{([\\s\\S]*?)\\};`))[1].matchAll(/(\w+):'([^']+)'/g)].map((m) => [m[1], m[2]]);
+  const iconos = Object.fromEntries(claves('iconoDe'));
+  for (const [meta] of claves('goals')) assert.ok(secciones.includes(iconos[meta]), `la meta ${meta} no tiene dibujo`);
+  for (const s of espacio.match(/\(\[([^\]]+)\]\.includes\(id\) \? '<hr>'/)[1].matchAll(/'(\w+)'/g)) assert.ok(secciones.includes(s[1]), s[1]);
   assert.match(leer('index.html'), /src="\/pagos\.js"/);
   assert.match(leer('app.js'), /h === 'pagos'/);
   const { PASOS, siguiente, pintar } = require('../public/pagos');

@@ -74,6 +74,7 @@ test('están los videos y las prácticas guiadas de todos los retos', async () =
     const r = await app.pide(`/api/recorrido/${id}?explorar=1`);
     assert.equal(r.status, 200, id);
     assert.equal(r.video?.length, RECORRIDO[id].video?.length, id);
+    assert.equal(r.guiado?.codigo, RECORRIDO[id].guiado?.codigo, id);
   }
 });
 
