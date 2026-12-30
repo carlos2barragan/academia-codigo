@@ -37,6 +37,8 @@ MCP usa **JSON-RPC 2.0**: cada petición lleva un `id` y un `method`, y la respu
      }]}}
 ~~~
 
+Para verlo mejor faltan dos campos obligatorios: `ttlMs` (cuánto tiempo puede guardarse la lista) y `cacheScope` (si puede compartirse entre personas).
+
 **2. "Ejecuta esta".**
 
 ~~~
@@ -68,9 +70,9 @@ La versión **2026-07-28** simplificó el protocolo. Muchos tutoriales explican 
 
 | Antes | Ahora |
 | --- | --- |
-| Un saludo inicial (`initialize`) | No hay saludo: cada petición lleva su versión en `_meta` |
+| Un saludo inicial (`initialize`) | No hay saludo: cada petición lleva en `_meta` su versión y lo que soporta el cliente |
 | Una sesión guardada en el servidor | Sin sesión: puede contestar cualquier copia del servidor |
-| Preguntar qué soporta durante el saludo | `server/discover`, si lo necesitas |
+| Preguntar qué soporta durante el saludo | `server/discover`: el servidor debe tenerlo; el cliente lo llama si lo necesita |
 | Resultado sin tipo | `resultType` obligatorio: `complete` o `input_required` |
 
 Si tu herramienta necesita recordar algo entre llamadas, devuelve un identificador (`carrito_7`) y pídelo como parámetro la siguiente vez.

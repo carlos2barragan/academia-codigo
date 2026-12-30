@@ -63,7 +63,7 @@ _H = {
 }
 def _m(metodo, id=1, **params):
     return atender({"jsonrpc": "2.0", "id": id, "method": metodo, "params": params}, _H)
-check("tools/list enseña nombre, descripción y esquema", lambda: _m("tools/list")["result"] == {"resultType": "complete", "tools": [
+check("tools/list enseña nombre, descripción y esquema", lambda: {c: _m("tools/list")["result"][c] for c in ("resultType", "tools")} == {"resultType": "complete", "tools": [
     {"name": "sumar", "description": "Suma dos números.", "inputSchema": _ESQ},
     {"name": "romper", "description": "Siempre falla.", "inputSchema": {"type": "object"}}]})
 check("tools/list funciona sin params y no ejecuta nada", lambda: "result" in atender({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, _H) and _llamadas == [])

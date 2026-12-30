@@ -9,7 +9,7 @@ objetivos:
 - Colocar cada pieza en su sitio dentro de una aplicación.
 - Elegir la pieza más sencilla que resuelve tu problema.
 clave:
-- El modelo solo recibe texto y escribe texto. Todo lo demás es programa alrededor.
+- Un LLM básico recibe texto y escribe texto. Algunos también entienden imágenes o voz. Todo lo demás es programa alrededor.
 - RAG le da información, las herramientas le dejan actuar y MCP es el enchufe estándar para conectarlas.
 - El harness es el programa que une las piezas y pone los límites.
 - Empieza por un buen prompt. Añade una pieza solo cuando tengas un problema que la pida.

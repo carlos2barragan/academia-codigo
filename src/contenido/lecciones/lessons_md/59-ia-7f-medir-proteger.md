@@ -34,7 +34,9 @@ Empieza con 20 casos. Mezcla los normales, los raros y algunos cuya respuesta co
 | **Fidelidad** | ¿Lo que dice sale de las fuentes? | Una persona o un modelo juez |
 | **Respuesta** | ¿Contesta a lo que preguntaron? | Comparar con la respuesta buena |
 
-**Recall en k** es la parte de preguntas en las que el trozo esperado aparece entre los k primeros. Si llega en 18 de 20, es 0,9.
+**Recall en k** es la parte de preguntas en las que el trozo esperado aparece entre los k primeros. Si llega en 18 de 20, es 0,9. Esta cuenta vale cuando cada pregunta tiene **un solo** trozo bueno. Si tiene varios, cuenta cuántos de ellos llegaron.
+
+Los casos de "no lo sé" no tienen trozo bueno: no entran en esta cuenta. Sirven para medir la **respuesta**.
 
 Empieza por la búsqueda: es lo más barato de medir y, si falla, lo demás no puede ir bien.
 

@@ -143,7 +143,7 @@ Si una activa **no existe**, sáltala. Si está **repetida**, cárgala una sola 
 - Herramienta que no existe → error: {"code": -32602, "message": ...}
 - Otro método → error: {"code": -32601, "message": ...}
 
-Toda respuesta lleva **jsonrpc: "2.0"** y el mismo **id** del mensaje. Es una versión reducida: un servidor real también revisa la versión que llega en _meta.`,
+Toda respuesta lleva **jsonrpc: "2.0"** y el mismo **id** del mensaje. Es una versión reducida: un servidor real también revisa la versión que llega en _meta, y en tools/list añade **ttlMs** y **cacheScope**. Si los pones, no pasa nada.`,
     starter: `def atender(mensaje, herramientas):
     respuesta = {"jsonrpc": "2.0", "id": mensaje["id"]}
     metodo = mensaje["method"]
@@ -289,7 +289,7 @@ def mejor_version(miles_de_millones, gb_libres):
 
 - Cada caso es {"pregunta": "...", "esperado": "envios.md"}.
 - **buscar(pregunta)** devuelve una lista de documentos, del mejor al peor.
-- Un caso **acierta** si el esperado está entre los **k primeros**.
+- Cada pregunta tiene un solo documento bueno. Un caso **acierta** si el esperado está entre los **k primeros**.
 
 Devuelve la pareja **(recall, fallos)**:
 - **recall**: aciertos ÷ total, redondeado a **2 decimales**. Sin casos, **0.0**.
