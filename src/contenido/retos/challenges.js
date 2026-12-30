@@ -651,7 +651,7 @@ for (const extra of [require('./challenges_arquitectura'), require('./challenges
 }
 
 // Parte 5: web, frameworks y herramientas del trabajo. Abierta desde el principio, y suma al rango.
-for (const extra of [require('./challenges_web'), require('./challenges_wordpress'), require('./challenges_frameworks'), require('./challenges_dotnet'), require('./challenges_oficio'), require('./challenges_pagos')]) {
+for (const extra of [require('./challenges_web'), require('./challenges_wordpress'), require('./challenges_frameworks'), require('./challenges_dotnet'), require('./challenges_oficio'), require('./challenges_pagos'), require('./challenges_seguro')]) {
   TRACKS.push(extra.track);
   C.push(...extra.challenges);
 }
