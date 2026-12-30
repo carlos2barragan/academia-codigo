@@ -1,8 +1,8 @@
 // Páginas de tutoriales. Se carga antes de app.js y usa sus helpers ($, main, esc, api, nav, toast) en tiempo de ejecución.
 
-// Los enlaces solo pueden ir a otra lección: [texto](#/leccion/id).
+// Los enlaces solo pueden ir a otra página de Forja: [texto](#/leccion/id), [texto](#/reto/id), [texto](#/publicar).
 const inlineMd = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-  .replace(/\[([^\]]+)\]\((#\/leccion\/[\w-]+)\)/g, '<a href="$2">$1</a>');
+  .replace(/\[([^\]]+)\]\((#\/[\w/-]+)\)/g, '<a href="$2">$1</a>');
 
 // Markdown mínimo: ## y ### títulos, listas con "- ", tablas con |, bloques ~~~ y **negrita**
 function lessonBody(text) {

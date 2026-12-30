@@ -36,6 +36,21 @@ test('todos los enlaces internos escritos en Forja existen', () => {
   for (const [, id] of menu.matchAll(/^ {4}\['(\w+)'/gm)) if (!['apuntes', 'ajustes'].includes(id)) assert.ok(id in RUTAS, id);
 });
 
+test('los enlaces de las lecciones se pintan y llevan a algo que existe', () => {
+  const lecciones = require('../src/contenido/lecciones/lessons').lecciones, { CHALLENGES } = require('../src/servidor/catalogo');
+  const ids = { leccion: new Set(lecciones.map((l) => l.id)), reto: new Set(CHALLENGES.map((c) => c.id)) };
+  const mundo = { esc: (s) => s };
+  vm.runInNewContext(`${leer('public/lessons-ui.js').match(/^const inlineMd[\s\S]*?;$/m)[0]} this.f = inlineMd;`, mundo);
+  for (const l of lecciones) {
+    for (const [enlace, h] of l.cuerpo.matchAll(/\[[^\]\n]+\]\(#\/([^)]*)\)/g)) {
+      assert.match(mundo.f(enlace), /^<a href="#\//, `${l.id}: ${enlace}`);
+      const [tipo, id] = h.split('/');
+      assert.ok(existe(h) && (!ids[tipo] || ids[tipo].has(id)), `${l.id}: ${enlace}`);
+    }
+  }
+  assert.doesNotMatch(mundo.f('[x](javascript:alert(1)) [y](https://otra.test)'), /<a/);
+});
+
 test('la app instalada contesta 404 en vez de enseñar la portada', async () => {
   const oye = {};
   const guardado = { '/': 'portada', '/app.js': 'app' };
