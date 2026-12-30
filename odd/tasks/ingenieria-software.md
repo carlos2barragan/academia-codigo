@@ -22,7 +22,7 @@ Branch: ingenieria-software (from feature/estudio-guiado) · Delivery: no commit
 - [x] T4 module 1 lessons, challenges, tests, animations, exam (S5, S6, S7) · inline
 - [x] T6 prompts lesson and two challenges (S9) · inline, built; reviewed
 - [x] T5 checks and the two reviewers (S8) · inline + agents
-- [x] T7 module 2, Estructuras y algoritmos a mano (S10) · inline + agents, built and reviewed, uncommitted
+- [x] T7 module 2, Estructuras y algoritmos a mano (S10) · inline + agents, built, reviewed, published (6dfa28f)
 
 ## Log
 - L1 (2026-12-30) User request, verbatim:
@@ -82,3 +82,4 @@ Branch: ingenieria-software (from feature/estudio-guiado) · Delivery: no commit
 - L10 Module 2 built, uncommitted. 530 tests pass, 8 walkthroughs OK, 24 of 24 pages open at 390 px. Speed is tested by counting operations, not seconds.
 - L11 Module 2 reviews. alumno-prueba: passed the 8 challenges; ea-8 gave 10 to a DFS that only looked at the first requirement (fixed), no DFS nor method examples (added), queue arrows drawn backwards (fixed), linked lists missing from the exam (added), failing tests now listed in order in every track. revisor-contenido: 8 real errors fixed; bans are now checked on compiled code (`pruebas/uso_python.js`), also in md-3 and md-6; lesson links to challenges and pages were shown raw in the whole app (fixed and pinned by a test).
 - L12 Final checks: npm test 531 pass, 0 fail; revisar:todo OK (433 challenges, 355 lessons); revisa:recorrido 433 OK; the 17 challenges of modules 1 and 2 give 10 in the iPhone build too. Not done, needs the user's decision: messages with "expected X, got Y", which affects every track. Next: the user tries module 2; no commit until then.
+- L13 (2026-12-30) User: "si" to committing and publishing module 2. Commits e6aba40, f191150, fc05ab3, 6dfa28f, 6a413cc. Published version 51d08115e297: 107 of 107 files match, /admin answers 404. Not pushed. Next: the user tries module 2 and says when to start module 3.
