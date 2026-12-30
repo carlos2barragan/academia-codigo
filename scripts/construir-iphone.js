@@ -101,6 +101,14 @@ function motor() {
   for (const f of fs.readdirSync(path.join(RAIZ, 'src/contenido'), { recursive: true })) {
     if (/\.md$|trazas\.json$/.test(f)) textos[`/src/contenido/${posix(f)}`] = lee(path.join('src/contenido', f));
   }
+  // recorrido.js lee su carpeta y pide cada archivo por una ruta calculada: esos `require` no se ven en el texto.
+  const LECTOR = 'src/contenido/retos/recorrido.js', CARPETA = 'src/contenido/retos/recorridos';
+  for (const f of fs.readdirSync(path.join(RAIZ, CARPETA)).filter((x) => x.endsWith('.js'))) {
+    const id = `${CARPETA}/${f}`;
+    visitar(id);
+    enlaces[LECTOR][`/${id}`] = id;
+    textos[`/${id}`] = ''; // solo para que salga al leer la carpeta: el código ya va en MODULOS
+  }
   const cuerpo = [...modulos].map(([id, t]) => `${JSON.stringify(id)}: function (module, exports, require, __dirname, process, Buffer, setTimeout) {\n${t}\n}`).join(',\n');
   return `(() => {\nconst TEXTOS = ${JSON.stringify(textos)};\nconst ENLACES = ${JSON.stringify(enlaces)};\n${ENTORNO}\nconst MODULOS = {\n${cuerpo}\n};\nusar('iphone/motor.js');\n})();\n`;
 }
