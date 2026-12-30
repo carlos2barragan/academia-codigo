@@ -1,4 +1,5 @@
 // Pruebas ejecutables de Ingeniería de Software (Python). Sin red ni archivos.
+const USA = require('./uso_python');
 const py = (code) => ({ lang: 'python', code });
 
 module.exports = {
@@ -19,7 +20,8 @@ check("con tres letras: el y se reparte en el o", lambda: equivalentes(lambda p,
 check("encuentra una diferencia que solo sale con todo a F", lambda: equivalentes(lambda *v: any(v), lambda *v: True, 5) is False)
 check("encuentra una diferencia que solo sale con todo a V", lambda: equivalentes(lambda *v: all(v), lambda *v: False, 5) is False)
 `),
-  'md-3': py(`
+  'md-3': py(`${USA}
+check("lo haces a mano, sin set", lambda: not _usa("set", "frozenset"))
 check("unión sin repetidos y en orden", lambda: union([3, 1, 3], [1, 2]) == [3, 1, 2])
 check("unión con un conjunto vacío", lambda: union([], [2, 2]) == [2] and union([1], []) == [1] and union([], []) == [])
 check("intersección", lambda: interseccion([3, 1, 3], [1, 3]) == [3, 1] and interseccion([1], [2]) == [])
@@ -58,7 +60,8 @@ check("no es función si la salida no está permitida", lambda: tipo_de_funcion(
 check("no es función si aparece alguien de fuera", lambda: tipo_de_funcion({"a"}, {1, 2}, {"a": 1, "z": 2}) == "no es función")
 check("también con listas", lambda: tipo_de_funcion([1, 2, 3], [2, 4, 6], {1: 2, 2: 4, 3: 6}) == "biyectiva")
 `),
-  'md-6': py(`
+  'md-6': py(`${USA}
+check("lo calculas tú, sin math ni itertools", lambda: not _usa("math", "itertools"))
 from math import comb as _comb, factorial as _fact, perm as _perm
 check("factorial", lambda: [factorial(n) for n in range(6)] == [1, 1, 2, 6, 24, 120])
 check("factorial de 20, exacto", lambda: factorial(20) == _fact(20))

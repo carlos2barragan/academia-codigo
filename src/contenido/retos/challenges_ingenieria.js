@@ -162,7 +162,6 @@ def producto(a, b):
     return [(x, y) for x in sin_repetir(a) for y in sin_repetir(b)]
 `,
     checks: [
-      [/^(?![\s\S]*(?:\b(?:frozen)?set\s*\(|\{\s*\*|\{[^{}:]*\bfor\b))/, 'Lo haces sin set', 'Guarda lo que ya viste en una lista y pregunta con "in".', 3, { imprescindible: true }],
       [/\bnot\s+in\b/, 'Compruebas si algo falta', 'if x not in vistos:', 2],
       [/\bfor\b/, 'Recorres los elementos', 'for x in lista:'],
       [/return\b/, 'Devuelves listas nuevas', 'return vistos'],
@@ -329,7 +328,6 @@ def combinaciones(n, k):
     return permutaciones(n, k) // factorial(k)
 `,
     checks: [
-      [/^(?![\s\S]*\b(?:import\s+math|from\s+math|import\s+itertools|from\s+itertools))/, 'Lo haces sin math', 'Escribe tú el factorial con un bucle.', 3, { imprescindible: true }],
       [/\/\/|\*=|\bfor\b/, 'Trabajas con enteros', 'Divide con //: la barra simple da decimales y pierde cifras.', 2],
       [/>|</, 'Miras si k es mayor que n', 'if k > n: return 0', 2],
       [/factorial\s*\(\s*\w+\s*(?:-|\))/, 'Reutilizas factorial', 'factorial(n) // factorial(n - k)'],
