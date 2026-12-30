@@ -82,7 +82,7 @@ subprocess.run(["convert", nombre, "salida.jpg"])
 Aun así, un nombre que empieza por `-` se lee como una opción. Si inventas tú el nombre del archivo, ese problema desaparece.
 
 ## Archivos
-**Al servirlos**, alguien pide `../../.env`. Junta la carpeta y el nombre, resuelve la ruta final y comprueba que **sigue dentro**.
+**Al servirlos**, alguien pide `../../.env`. Junta la carpeta y el nombre, resuelve la ruta final y comprueba que **sigue dentro**. En un servidor real usa `Path.resolve()` y `is_relative_to()`: también siguen los enlaces del disco que apuntan a otra carpeta.
 
 **Al recibirlos:**
 

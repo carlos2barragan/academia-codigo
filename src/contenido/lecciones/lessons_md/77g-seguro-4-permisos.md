@@ -79,7 +79,7 @@ No uses datos reales de clientes para probar: inventa unos. Si guardas datos de 
 | Entradas fallidas y cambios de permisos | Tokens, cookies y claves de API |
 | Un número de petición para seguirla | Tarjetas y documentos de identidad |
 
-Tapa los campos sensibles **antes** de escribir. Los logs los lee mucha gente y se copian a otros servicios.
+Tapa los campos sensibles **antes** de escribir. Una lista de nombres prohibidos siempre se queda corta: mejor elige qué campos escribes. Los logs los lee mucha gente y se copian a otros servicios.
 
 A la persona dale un mensaje corto con un número: "Algo ha fallado. Referencia 8F2A". El detalle se queda en el log.
 

@@ -11,7 +11,7 @@ objetivos:
 clave:
 - Pasa la lista antes de entregar, no después de un susto.
 - Cada punto se comprueba haciendo algo, no recordándolo.
-- Lo que no puedas cumplir, escríbelo en el README. Es mejor que ocultarlo.
+- Si la app está en internet, arregla el fallo antes o apágala. No publiques un fallo que se pueda usar hoy.
 ---
 ## Para todo
 1. No hay claves en el código ni en el historial de Git. `.env` está en `.gitignore`.
@@ -25,7 +25,7 @@ clave:
 - Se escapa el texto que escriben otras personas.
 - Hay HTTPS, y cookies con `HttpOnly`, `Secure` y `SameSite`.
 - Hay cabecera Content-Security-Policy, aunque sea sencilla.
-- Los formularios que cambian algo llevan protección CSRF.
+- Los formularios que cambian algo llevan protección **CSRF**: que otra web no pueda enviarlos usando tu sesión abierta.
 - Las comprobaciones importantes están en el servidor.
 
 ## Si es una API
@@ -89,5 +89,7 @@ Un apartado corto dice mucho de ti en una entrevista:
 ## Seguridad
 - Claves en variables de entorno; .env.example sin valores reales.
 - Entradas validadas en el servidor y consultas con parámetros.
-- Pendiente: límite de intentos al entrar.
+- Límite: es un proyecto de práctica, sin segundo factor.
 ~~~
+
+Cuenta los límites generales, no un fallo abierto: el README también lo lee quien ataca.

@@ -28,7 +28,7 @@ Usar el inicio de sesión de tu framework, el de Google u otro servicio probado 
 
 - La **huella** (*hash*) no tiene marcha atrás: solo puedes repetirla y comparar.
 - La **sal** es un valor al azar distinto para cada persona. Dos personas con la misma contraseña tienen huellas distintas.
-- La función **lenta**: **Argon2id** es la recomendada hoy. Si no la tienes, **scrypt**. **bcrypt** sigue siendo habitual en proyectos que ya existen.
+- La función **lenta**: **Argon2id** es la recomendada hoy. Si no la tienes, **scrypt**. **bcrypt** sigue siendo habitual en proyectos que ya existen, pero solo mira los primeros 72 bytes: ojo con las frases muy largas.
 
 ~~~
 import hashlib, secrets
@@ -57,6 +57,8 @@ Tras varios fallos, haz **esperar** unos minutos. No bloquees para siempre: cual
 
 Contesta lo mismo si el correo no existe: "Correo o contraseña incorrectos". Y en recuperación: "Si existe una cuenta, te hemos escrito".
 
+Que tampoco lo cuente el reloj: si el correo no existe, haz igualmente la cuenta lenta con una huella inventada. Si no, contestarías antes y se notaría.
+
 ## Segundo factor y passkeys
 | Método | Qué tal |
 | --- | --- |
@@ -64,7 +66,7 @@ Contesta lo mismo si el correo no existe: "Correo o contraseña incorrectos". Y 
 | Aplicación de códigos | Bien. Aún pueden engañarte para que lo escribas en una web falsa |
 | **Passkey** o llave física | Lo mejor: solo funciona en la web verdadera |
 
-Una **passkey** guarda una clave privada en tu dispositivo y la desbloqueas con la huella o el PIN. El servidor solo tiene la pública: robarla no sirve de nada.
+Una **passkey** guarda una clave privada en tu dispositivo y la desbloqueas con el dedo, la cara o el PIN. El servidor solo tiene la pública: robarla no sirve de nada.
 
 Da códigos de recuperación, y guarda su huella, no el código.
 
@@ -72,8 +74,9 @@ Da códigos de recuperación, y guarda su huella, no el código.
 1. Crea un código al azar con `secrets.token_urlsafe(32)`. Nunca con `random`, que se puede adivinar.
 2. Guarda su **huella**, el correo y cuándo caduca (por ejemplo, 30 minutos).
 3. Manda el enlace por correo.
-4. Al usarlo, comprueba que existe y no ha caducado. **Bórralo** en ese momento.
-5. Cambia la contraseña, cierra las demás sesiones y avisa por correo.
+4. Cuando la persona **envía la contraseña nueva**, comprueba que el código existe y no ha caducado, y bórralo. No lo gastes al abrir el enlace: algunos correos lo abren solos para analizarlo.
+5. Cambia la contraseña, cierra las demás sesiones y avisa por correo. Que entre después con la contraseña nueva, no automáticamente.
+6. Limita cuántas veces se puede pedir.
 
 Para el código basta SHA-256: es tan largo y tan al azar que nadie lo va a adivinar. Las contraseñas las elige una persona, y por eso necesitan una función lenta.
 

@@ -21,6 +21,7 @@ check("limpia espacios y mayúsculas del correo", lambda: _c(nombre="  Eva Luz "
 check("nombre de 40 sí, de 41 no", lambda: len(_c(nombre="a" * 40)["nombre"]) == 40 and _lanza(lambda: _c(nombre="a" * 41)))
 check("nombre vacío o de espacios: ValueError", lambda: _lanza(lambda: _c(nombre="")) and _lanza(lambda: _c(nombre="   ")))
 check("correo sin @, con dos o con un lado vacío: ValueError", lambda: all(_lanza(lambda x=x: _c(correo=x)) for x in ("eva", "a@b@c", "@correo.com", "eva@")))
+check("un espacio o un salto de línea dentro del correo: ValueError", lambda: _lanza(lambda: _c(correo="eva@b.c\\nBcc: x")) and _lanza(lambda: _c(correo="e va@b.c")))
 check("si falta un campo: ValueError", lambda: _lanza(lambda: crear_cuenta({})) and _lanza(lambda: crear_cuenta({"nombre": "Eva"})))
 check("si no es un texto: ValueError", lambda: all(_lanza(lambda x=x: _c(nombre=x)) for x in (7, None, ["Eva"], {"a": 1})) and _lanza(lambda: _c(correo=5)))
 def _intacto():
@@ -57,12 +58,12 @@ _D = ["misfotos.com", "CDN.misfotos.com"]
 _u = lambda url: url_permitida(url, _D)
 check("un dominio de la lista", lambda: _u("https://misfotos.com/gato.png") is True)
 check("no importan las mayúsculas", lambda: _u("https://MisFotos.com/a") is True and _u("https://cdn.misfotos.com/a") is True)
-check("el puerto 443 vale, otro no", lambda: _u("https://misfotos.com:443/a") is True and _u("https://misfotos.com:5432/a") is False)
+check("el puerto 443 vale, otro no", lambda: _u("https://misfotos.com:443/a") is True and _u("https://misfotos.com:5432/a") is False and _u("https://misfotos.com:0/a") is False)
 check("sin https, no", lambda: _u("http://misfotos.com/a") is False and _u("file:///etc/passwd") is False and _u("ftp://misfotos.com/a") is False)
 check("direcciones internas, no", lambda: _u("https://localhost/a") is False and _u("https://127.0.0.1/a") is False and _u("https://169.254.169.254/") is False)
 check("dominios que se le parecen, no", lambda: _u("https://misfotos.com.malo.net/a") is False and _u("https://nomisfotos.com/a") is False and _u("https://otro.misfotos.com/a") is False)
 check("el dominio escrito en la ruta no cuenta", lambda: _u("https://malo.net/misfotos.com") is False and _u("https://malo.net/?a=https://misfotos.com") is False)
-check("con usuario delante, no", lambda: _u("https://misfotos.com@malo.net/a") is False and _u("https://ana@misfotos.com/a") is False)
+check("con usuario delante, no", lambda: _u("https://misfotos.com@malo.net/a") is False and _u("https://ana@misfotos.com/a") is False and _u("https://@misfotos.com/a") is False and _u("https://:x@misfotos.com/a") is False)
 check("mal escritas: False, sin error", lambda: _u("") is False and _u("hola") is False and _u("https://[") is False and _u("https://misfotos.com:99999/") is False and _u("https://misfotos.com:abc/") is False)
 `),
   'sg-5': py(`
@@ -92,6 +93,7 @@ check("antes del máximo se puede; al llegar, no", lambda: _con(2).puede("ana@c.
 check("la espera termina justo a tiempo", lambda: _con(3).puede("ana@c.com", 159) is False and _con(3).puede("ana@c.com", 160) is True)
 def _otra_vez():
     f = _con(3)
+    f.puede("ana@c.com", 160)
     f.fallo("ana@c.com", 160); f.fallo("ana@c.com", 160)
     antes = f.puede("ana@c.com", 160)
     f.fallo("ana@c.com", 160)
@@ -122,6 +124,12 @@ check("respeta otra duración", lambda: _usa(1059, duracion=60) == "ana@c.com" a
 check("un código inventado da None", lambda: _nuevo()[0].usar("1234", 1001) is None)
 check("el código es largo y siempre distinto", lambda: len(_nuevo()[1]) >= 40 and len({_nuevo()[1] for _ in range(20)}) == 20)
 check("no guarda el código, solo su huella", lambda: (lambda r, c: c not in repr(vars(r)))(*_nuevo()))
+def _huella():
+    import hashlib as _h
+    r, c = _nuevo()
+    h, visto = _h.sha256(c.encode()), repr(vars(r))
+    return h.hexdigest() in visto or repr(h.digest()) in visto
+check("lo guardado es la huella SHA-256", _huella)
 def _anula():
     r, viejo = _nuevo()
     nuevo = r.crear("ana@c.com", 1001)
@@ -150,7 +158,9 @@ check("un rol inventado no da permisos", lambda: _r(_u(rol="superjefe"), _doc())
 `),
   'sg-9': py(`
 check("el ejemplo", lambda: tapar({"correo": "a@b.c", "Clave_Nueva": "gato"}) == {"correo": "a@b.c", "Clave_Nueva": "***"})
-check("tapa las cinco palabras", lambda: tapar({"clave": 1, "PASSWORD": 2, "api_token": 3, "miSecreto": 4, "numTarjeta": 5}) == {"clave": "***", "PASSWORD": "***", "api_token": "***", "miSecreto": "***", "numTarjeta": "***"})
+check("tapa también contraseñas, cookies y cabeceras", lambda: tapar({"Contraseña": 1, "Cookie": 2, "Authorization": 3, "x_api_key": 4}) == {"Contraseña": "***", "Cookie": "***", "Authorization": "***", "x_api_key": "***"})
+check("una lista suelta y una lista dentro de otra", lambda: tapar([{"token": "x"}]) == [{"token": "***"}] and tapar({"a": [[{"clave": 1}]]}) == {"a": [[{"clave": "***"}]]})
+check("tapa claves, tokens, secretos y tarjetas", lambda: tapar({"clave": 1, "PASSWORD": 2, "api_token": 3, "miSecreto": 4, "numTarjeta": 5}) == {"clave": "***", "PASSWORD": "***", "api_token": "***", "miSecreto": "***", "numTarjeta": "***"})
 check("mira dentro de otros diccionarios", lambda: tapar({"usuario": {"id": 1, "datos": {"token": "x"}}}) == {"usuario": {"id": 1, "datos": {"token": "***"}}})
 check("mira dentro de las listas", lambda: tapar({"pagos": [{"tarjeta": "4111", "total": 5}, 7]}) == {"pagos": [{"tarjeta": "***", "total": 5}, 7]})
 check("si la clave es sensible, tapa todo lo de dentro", lambda: tapar({"tarjeta": {"numero": "4111"}}) == {"tarjeta": "***"})

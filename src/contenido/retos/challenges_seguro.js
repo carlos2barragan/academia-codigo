@@ -7,6 +7,9 @@ const track = {
   levels: { 1: 'Lo que entra', 2: 'Cuentas', 3: 'Permisos y datos' },
 };
 
+// Las pruebas no distinguen un azar malo de uno bueno: sin esto no se aprueba.
+const GRAVE = { imprescindible: true };
+
 const reto = (id, level, title, resto) => ({ id, track: 'seguro', level, title, ...resto });
 
 const challenges = [
@@ -15,7 +18,7 @@ const challenges = [
 
 Escribe **crear_cuenta(datos)**. Recibe el diccionario que mandó el navegador y devuelve uno **nuevo** con solo tres claves:
 - **nombre**: un texto. Quita los espacios de alrededor. Tiene que quedar entre **1 y 40** caracteres.
-- **correo**: un texto. Quita los espacios y pásalo a minúsculas. Tiene que llevar **una sola @**, con algo a cada lado.
+- **correo**: un texto. Quita los espacios y pásalo a minúsculas. Tiene que llevar **una sola @**, con algo a cada lado, y ningún espacio ni salto de línea por dentro.
 - **rol**: siempre **"cliente"**. Lo decides tú, no quien se registra.
 
 Si falta un campo, no es un texto o no cumple, lanza **ValueError**. Lo que venga de más se ignora.`,
@@ -33,7 +36,7 @@ Si falta un campo, no es un texto o no cumple, lanza **ValueError**. Lo que veng
         raise ValueError("El nombre debe tener entre 1 y 40 caracteres")
     correo = correo.strip().lower()
     partes = correo.split("@")
-    if len(partes) != 2 or not partes[0] or not partes[1]:
+    if len(partes) != 2 or not all(partes) or any(c.isspace() for c in correo):
         raise ValueError("El correo no es válido")
     return {"nombre": nombre, "correo": correo, "rol": "cliente"}
 `,
@@ -48,6 +51,7 @@ Si falta un campo, no es un texto o no cumple, lanza **ValueError**. Lo que veng
       'datos.get("nombre") da None si no viene, sin romperse.',
       'Primero comprueba que es un texto. Después ya puedes usar strip().',
       'correo.split("@") da dos trozos si hay una sola @. Mira que ninguno esté vacío.',
+      'Un salto de línea dentro del correo sirve para colar datos al enviar mensajes: any(c.isspace() for c in correo) lo encuentra.',
     ],
     learn: ['Asignación masiva', 'Lista de lo permitido', 'Validar en el servidor'],
     search: ['cheatsheetseries.owasp.org Mass Assignment', 'cheatsheetseries.owasp.org Input Validation'],
@@ -227,9 +231,9 @@ def comprobar(clave, guardada, derivar):
     return hmac.compare_digest(derivar(clave.encode(), sal), huella)
 `,
     checks: [
-      [/secrets\.token_bytes\s*\(\s*16\s*\)/, 'La sal es al azar de verdad', 'secrets.token_bytes(16). El módulo random se puede adivinar.', 3],
+      [/\b(?:token_bytes|urandom)\s*\(/, 'La sal es al azar de verdad', 'secrets.token_bytes(16). El módulo random se puede adivinar.', 3, GRAVE],
       [/derivar\s*\([\s\S]*derivar\s*\(/, 'Usas la función lenta las dos veces', 'Al guardar y al comprobar, con la misma sal.', 2],
-      [/compare_digest\s*\(/, 'Comparas sin dar pistas', 'hmac.compare_digest(a, b) tarda lo mismo acierte o falle.', 2],
+      [/compare_digest\s*\(/, 'Comparas sin dar pistas', 'hmac.compare_digest(a, b) tarda lo mismo acierte o falle.', 2, GRAVE],
       [/except/, 'Un registro roto da False', 'bytes.fromhex lanza ValueError si el texto no es hexadecimal.'],
     ],
     hints: [
@@ -357,8 +361,8 @@ class Recuperacion:
         return correo if ahora < caduca else None
 `,
     checks: [
-      [/secrets\.token_urlsafe\s*\(\s*32\s*\)/, 'El código no se puede adivinar', 'secrets.token_urlsafe(32)', 3],
-      [/sha256\s*\(/, 'Guardas la huella, no el código', 'hashlib.sha256(codigo.encode()).hexdigest()', 3],
+      [/\btoken_urlsafe\s*\(/, 'El código no se puede adivinar', 'secrets.token_urlsafe(32). El módulo random se puede adivinar.', 3, GRAVE],
+      [/sha256\s*\(/, 'Guardas la huella, no el código', 'hashlib.sha256(codigo.encode()).hexdigest()', 3, GRAVE],
       [/\.pop\s*\(|\bdel\s/, 'Sirve una sola vez', 'self.codigos.pop(huella, None) lo busca y lo borra a la vez.', 2],
       [/self\.duracion[\s\S]*self\.duracion/, 'Caduca', 'Guarda ahora + self.duracion junto al correo.', 2],
     ],
@@ -426,20 +430,24 @@ Las reglas:
 
 Escribe **tapar(datos)**. Devuelve una **copia** en la que se tapa con **"***"** el valor de toda clave que **contenga** alguna de estas palabras, sin importar mayúsculas:
 
-**clave · password · token · secreto · tarjeta**
+**clave · contraseña · password · token · secreto · tarjeta · cookie · authorization · api_key**
 
 - Funciona por dentro: diccionarios dentro de diccionarios y dentro de **listas**.
 - Lo que no es diccionario ni lista se devuelve igual.
 - **No cambies** los datos originales: el resto del programa los necesita.
 
+La lista siempre se quedará corta. En tus proyectos, mejor escribe solo los campos que eliges.
+
 Ejemplo: tapar({"correo": "a@b.c", "Clave_Nueva": "gato"}) devuelve {"correo": "a@b.c", "Clave_Nueva": "***"}.`,
-    starter: `PALABRAS = ("clave", "password", "token", "secreto", "tarjeta")
+    starter: `PALABRAS = ("clave", "contraseña", "password", "token", "secreto", "tarjeta",
+            "cookie", "authorization", "api_key")
 
 
 def tapar(datos):
     return datos
 `,
-    solution: `PALABRAS = ("clave", "password", "token", "secreto", "tarjeta")
+    solution: `PALABRAS = ("clave", "contraseña", "password", "token", "secreto", "tarjeta",
+            "cookie", "authorization", "api_key")
 
 
 def tapar(datos):
