@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { sinComentarios, aplicarRubrica, notaDe } = require('../src/servidor/rubrica');
+const { PASS, sinComentarios, aplicarRubrica, notaDe } = require('../src/servidor/rubrica');
 const { checkGitArgs, rutaEscribible, runGit } = require('../src/ejecutores/runner_git');
 const { runTests } = require('../src/ejecutores/runner');
 const TESTS = require('../src/contenido/pruebas/tests');
@@ -61,6 +61,14 @@ test('la rúbrica pondera, y el peso 0 da consejo pero no nota', () => {
 test('enComentario mira también los comentarios', () => {
   const checks = [[/docker run/, 'orden', 't', 1, { enComentario: true }]];
   assert.equal(aplicarRubrica(checks, 'dockerfile', '# docker run web').fraccion, 1);
+});
+
+test('sin algo imprescindible no se aprueba, aunque el resto esté bien', () => {
+  const checks = [[/a/, 'a', 't', 9], [/b/, 'b', 't', 1, { imprescindible: true }]];
+  const nota = (code) => notaDe(aplicarRubrica(checks, 'python', code).fraccion);
+  assert.equal(nota('a'), PASS - 1);
+  assert.equal(nota('a b'), 10);
+  assert.equal(nota('b'), 2, 'nunca sube la nota');
 });
 
 test('el 10 solo si está todo', () => {

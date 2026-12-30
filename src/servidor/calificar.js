@@ -69,6 +69,13 @@ async function grade(c, code, { localOnly = false } = {}) {
       result.mejorar = [...(result.mejorar || []), 'Para superar el reto deben pasar todas las pruebas.'];
     }
   }
+  // Lo imprescindible manda sobre cualquier opinión, también la de Claude, y se dice lo primero.
+  const { falta } = aplicarRubrica(c.checks, langOf(c), code);
+  if (falta.length) {
+    result.score = Math.min(result.score, PASS - 1);
+    const tips = falta.map((k) => k.tip);
+    result.mejorar = [...tips.map((t) => `Sin esto no se aprueba: ${t}`), ...(result.mejorar || []).filter((m) => !tips.includes(m))];
+  }
   if (usable?.error) { result.runError = usable.error; if (!result.mejorar.length || !result.mejorar[0].startsWith('Corrige')) result.mejorar.unshift('Corrige primero el error de ejecución que se muestra arriba.'); }
   if (run?.unavailable) {
     // Un reto con pruebas solo se supera ejecutándolas: sin la herramienta, la rúbrica sola no basta.
