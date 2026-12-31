@@ -864,6 +864,10 @@ async function route() {
     else if (h === 'aventura' || h.startsWith('aventura/')) await aventuraPage(h.split('/').slice(1));
     else if (h === 'guia') await guidePage();
     else if (h === 'iphone') await iphonePage();
+    else if (h.startsWith('ingenieria/') || h.split('/').slice(0, 2).join('/') === 'ingles/comunicacion') {
+      nav(h.split('/')[0]);
+      window.mostrarTaller(window.ForjaEspacio.current());
+    }
     else if (h === 'ingles' || h.startsWith('ingles/')) {
       nav('ingles');
       document.title = 'Inglés · Forja de código';

@@ -296,6 +296,7 @@
     const siguiente = ids[ids.indexOf(id)+1];
     main.innerHTML = `<section class="estudio">
       <h1>Inglés</h1>
+      <a class="taller-enlace" href="#/ingles/comunicacion"><b>Conversación · A1 a C1</b><span>Escucha diálogos, busca expresiones y practica tus respuestas →</span></a>
       ${slug || !window.ForjaCaminoIngles ? '' : window.ForjaCaminoIngles(rutas, esc) + '<h2>Videos y juegos</h2>'}
       <label>Elige un video
         <select>${Object.entries(temas).map(([clave,nombre]) => `<optgroup label="${nombre}">

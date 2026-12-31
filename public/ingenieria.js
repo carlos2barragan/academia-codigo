@@ -36,12 +36,17 @@
       const fila = (p) => `<li><a href="${enlace(p)}">${esc(p.titulo)}</a> <span>${p.tipo === 'leccion' ? `Lección, ${p.min} min` : 'Reto'}${p.hecho ? ' · Hecho' : ''}</span></li>`;
       return `<details${!sig || pasos.some((p) => p.id === sig.id) ? ' open' : ''}><summary><b>${i + 1}. ${m.titulo}</b><span>${m.texto}</span><small>${hechos} de ${pasos.length}</small></summary>
         <progress max="${pasos.length}" value="${hechos}" aria-label="Avance en ${m.titulo}"></progress>
-        <ol>${pasos.map(fila).join('')}</ol></details>`;
+        <ol>${pasos.map(fila).join('')}</ol>
+        ${m.ruta === 'matematicas' ? '<a href="#/ingenieria/matematicas">Abrir el taller de matemáticas</a>' : ''}</details>`;
     };
     const lista = MODULOS.map(modulo).join('');
     return `<section class="camino-en camino-pagos camino-ing" aria-label="Ingeniería de Software">
       <h1>Ingeniería de Software</h1>
       ${sig ? `<h2>${esc(sig.titulo)}</h2><a class="btn primary" href="${enlace(sig)}">${empezado ? 'Continuar' : 'Empezar'}</a>` : '<h2>Terminaste todo lo que hay por ahora</h2>'}
+      <div class="taller-enlaces">
+        <a class="taller-enlace" href="#/ingenieria/matematicas"><b>Matemáticas aplicadas</b><span>Resuelve problemas paso a paso →</span></a>
+        <a class="taller-enlace" href="#/ingenieria/materias"><b>Más materias de ingeniería</b><span>Practica con casos y decisiones de software →</span></a>
+      </div>
       ${lista}
       <p class="camino-mas">Es la base teórica que se ve en la carrera, con práctica en Python. Si aún no escribes funciones, empieza por <a href="#/aprende/pb-1">Python paso a paso</a>.
         Los temas cortos de la <a href="#/leccion/l-ruta-019">Ruta 100</a> te sirven de repaso.</p>
