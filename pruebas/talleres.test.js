@@ -30,3 +30,22 @@ test('buscar expresiones funciona en ambos idiomas y sin tildes', () => {
   assert.deepEqual(buscar(pares,'you'), [pares[0]]);
   assert.deepEqual(buscar(pares,''), pares);
 });
+
+test('cada taller tiene una tarea propia con guía de revisión separada de la hoja', () => {
+  const vm = require('node:vm');
+  const window = {};
+  for (const nombre of ['ingles', 'matematicas', 'ingenieria']) {
+    vm.runInNewContext(leer('taller-' + nombre + '.js'), { window });
+  }
+  const talleres = Object.values(window).flat();
+  const { tareas, ficha } = require('../public/tareas-mano');
+  assert.deepEqual(Object.keys(tareas).sort(), talleres.map(t => t.id).sort());
+  assert.equal(new Set(Object.values(tareas).map(([enunciado]) => enunciado)).size, talleres.length);
+  for (const t of talleres) {
+    const [consigna, guia] = tareas[t.id];
+    const html = ficha(t, s => s);
+    assert.ok(consigna.length > 40 && guia.length > 20, t.id);
+    assert.ok(html.includes(consigna) && html.includes(t.titulo), t.id);
+    assert.ok(!html.includes(guia) && !html.includes(t.modelo), t.id);
+  }
+});

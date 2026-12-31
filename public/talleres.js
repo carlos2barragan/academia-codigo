@@ -108,6 +108,7 @@
           <h3>Ahora tú</h3>
           <label>${esc(actual.practica)}<textarea rows="4" ${ingles ? 'lang="en"' : ''} placeholder="Escribe aquí para comparar. Este borrador no se guarda."></textarea></label>
           <details class="modelo"><summary>Comparar con una respuesta modelo</summary><p>${esc(actual.modelo)}</p></details>
+          ${window.tareaMano(actual, esc)}
           <footer>
             ${indice ? `<a href="${enlace(curso[indice-1])}">← Anterior</a>` : ''}
             ${siguiente ? `<a class="btn primary" href="${enlace(siguiente)}">Siguiente →</a>` : `<a class="btn primary" href="#/${route}">Volver al curso</a>`}
@@ -117,6 +118,13 @@
     </section>`;
     const panel = main.querySelector('.taller');
     if (matchMedia('(max-width: 800px)').matches) panel.querySelector('.temario').open = false;
+    panel.querySelector('[data-imprimir-tarea]').onclick = () => {
+      const copia = panel.querySelector('.hoja-mano').cloneNode(true);
+      copia.classList.add('impresion-tarea');
+      document.body.append(copia);
+      window.addEventListener('afterprint', () => copia.remove(), { once: true });
+      window.print();
+    };
     if (ingles) escuchar(panel, curso, actual, esc, decir, toast);
     const opciones = panel.querySelectorAll('[data-respuesta]');
     const comentario = panel.querySelector('[data-comentario]');

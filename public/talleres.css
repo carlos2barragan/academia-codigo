@@ -51,3 +51,34 @@ a.taller-enlace:hover { border-color: var(--amarillo); }
   .taller aside { padding-block: .5rem; }
   .taller aside p { margin: .35rem 0; }
 }
+
+.tarea-mano {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  border: var(--borde);
+  border-left: 4px solid var(--racha);
+  border-radius: 12px;
+  background: var(--papel-2);
+}
+.tarea-mano h3 { margin-top: 0; }
+.tarea-mano .btn { white-space: normal; max-width: 100%; }
+.tarea-mano details { margin-top: .6rem; }
+.solo-papel, .impresion-tarea { display: none; }
+
+@media print {
+  body:has(> .impresion-tarea) {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: white !important;
+    color-scheme: light;
+  }
+  body:has(> .impresion-tarea) > :not(.impresion-tarea) { display: none !important; }
+  body > .impresion-tarea, .impresion-tarea .solo-papel {
+    display: block;
+    color: black;
+    font: 12pt/1.45 system-ui, sans-serif;
+  }
+  .impresion-tarea h3 { color: black; }
+  .espacio-tarea { height: 11cm; border: 1px solid #aaa; }
+}
