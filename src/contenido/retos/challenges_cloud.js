@@ -380,6 +380,57 @@ gcloud run services delete tiempo --region europe-west1
     learn: ['Control de costes', 'Seguridad de la cuenta'],
     search: ['"aws budgets alert free tier"', '"azure cost management budget"'],
   },
+  {
+    id: 'cl-11', track: 'cloud', level: 3, lang: 'python', lesson: 'l-cloud-monitoreo', title: '¿Qué se rompió, y desde cuándo?',
+    brief: `Suena la alarma: la tienda da errores. Tienes los registros del servidor, **en orden de hora**. Cada línea lleva la hora, la versión publicada, la ruta, el estado HTTP y los milisegundos:
+
+~~~
+10:02 v42 /pagar 500 1900
+~~~
+
+Escribe **diagnostico(lineas)**. Un **fallo** es un estado de **500 a 599**. Busca la ruta con **mayor proporción** de fallos entre sus peticiones y devuelve un diccionario con:
+- **ruta**: esa ruta,
+- **desde**: la hora de **su** primer fallo,
+- **version**: la versión que había en ese momento,
+- **porcentaje**: sus fallos de cada 100 peticiones, entero y redondeado hacia abajo.
+
+Si no hay ningún fallo, devuelve **None**. No habrá empates.
+
+Con esos cuatro datos ya sabes qué versión mirar, o a cuál volver.`,
+    starter: `def diagnostico(lineas):
+    peticiones = {}
+    fallos = {}
+    for linea in lineas:
+        hora, version, ruta, estado, ms = linea.split()
+        # cuenta las peticiones y los fallos de cada ruta
+    return None
+`,
+    solution: `def diagnostico(lineas):
+    peticiones = {}
+    fallos = {}
+    primero = {}
+    for linea in lineas:
+        hora, version, ruta, estado, ms = linea.split()
+        peticiones[ruta] = peticiones.get(ruta, 0) + 1
+        if 500 <= int(estado) <= 599:
+            fallos[ruta] = fallos.get(ruta, 0) + 1
+            primero.setdefault(ruta, (hora, version))
+    if not fallos:
+        return None
+    peor = max(fallos, key=lambda r: fallos[r] / peticiones[r])
+    desde, version = primero[peor]
+    return {"ruta": peor, "desde": desde, "version": version, "porcentaje": fallos[peor] * 100 // peticiones[peor]}
+`,
+    checks: [
+      [/>=\s*500|500\s*<=|>\s*499|499\s*<|startswith\s*\(\s*["']5["']|\[0\]\s*==\s*["']5["']|\/\/\s*100\s*==\s*5|range\s*\(\s*500/, 'Reconoces los fallos del servidor', '500 <= int(estado) <= 599', 2],
+      [/setdefault\s*\(|not\s+in\s+\w+|is\s+None/, 'Guardas solo el primer fallo', 'primero.setdefault(ruta, (hora, version)) no pisa lo que ya había.', 2],
+      [/\bmax\s*\(|sorted\s*\(|\.sort\s*\(|>\s*\w+/, 'Comparas las rutas', 'max(fallos, key=lambda r: fallos[r] / peticiones[r])', 2],
+      [/["']porcentaje["']/, 'Das el porcentaje', '"porcentaje": fallos[peor] * 100 // peticiones[peor]', 2],
+    ],
+    hints: ['Lleva dos cuentas por ruta: peticiones y fallos.', 'Una ruta con 4 fallos en 44 peticiones está mejor que otra con 2 en 3.', 'dict.setdefault(clave, valor) guarda solo si la clave no estaba.', 'Un 404 suele ser culpa de quien pide. Un 500 es culpa tuya.'],
+    learn: ['Leer registros', 'Proporción de errores', 'Relacionar el fallo con una versión'],
+    search: ['sre.google monitoring distributed systems', 'developer.mozilla.org HTTP 5xx'],
+  },
 ];
 
 module.exports = { track, challenges };

@@ -45,6 +45,7 @@ const grupos = [
   { id: 'oficio', nombre: 'El oficio: APIs, pruebas, depuración y equipo', texto: 'Consumir APIs sin sustos, probar, leer, depurar y documentar código, trabajar con Scrum y Kanban, y CI/CD.' },
   { id: 'pagos', nombre: 'Pagos, Google y microservicios', texto: 'Cobrar con una pasarela desde el front y el back, confirmar pagos con webhooks, entrar con Google y separar todo en microservicios.' },
   { id: 'seguro', nombre: 'Seguridad: proteger lo que construyes', texto: 'Pensar como quien ataca, comprobar lo que entra, cuentas y permisos seguros, secretos y librerías, y una lista para revisar cualquier proyecto tuyo.' },
+  { id: 'revisa', nombre: 'Revisa el código de la IA', texto: 'Un método para revisar en cinco pasadas, los fallos que más se repiten, pruebas que de verdad pueden fallar y cómo pedir cambios fáciles de revisar.' },
   { id: 'lista', nombre: 'Listo para aplicar: .NET con BusTicket', texto: 'Seis lecciones para completar lo que piden las ofertas de backend, aplicadas en un mismo proyecto, y un mapa rápido de tecnologías para la entrevista.' },
   { id: 'ruta-01', nombre: 'Ruta 100 · Fundamentos y lógica (1–12)', texto: 'Descompón un problema, sigue los valores en memoria y compara el coste de dos soluciones.' },
   { id: 'ruta-02', nombre: 'Ruta 100 · Estructuras de datos y algoritmos (13–24)', texto: 'Elige cómo guardar, recorrer, buscar y ordenar los datos según la operación que más repites.' },

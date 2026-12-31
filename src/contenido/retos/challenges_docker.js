@@ -4,7 +4,7 @@
 const track = {
   id: 'docker', name: 'Docker paso a paso', lang: 'dockerfile', color: '#2F6BFF',
   blurb: 'Contenedores desde cero: comandos, Dockerfile, puertos y Compose.',
-  levels: { 1: 'Primeros pasos', 2: 'Construir bien', 3: 'Varios servicios' },
+  levels: { 1: 'Primeros pasos', 2: 'Construir bien', 3: 'Varios servicios y etapas' },
 };
 
 const challenges = [
@@ -294,6 +294,48 @@ volumes:
     hints: ['Dentro de Compose, cada servicio se llama por su nombre como si fuera una máquina.', 'Sin volumen, al borrar el contenedor de la base de datos pierdes los datos.', 'En un proyecto real, la contraseña iría en un archivo .env que no se sube a Git.'],
     learn: ['Varios servicios', 'Volúmenes', 'depends_on'],
     search: ['"docker compose postgres example"'],
+  },
+  {
+    id: 'dk-10', track: 'docker', level: 3, lesson: 'l-docker-etapas', title: 'La imagen que pesa diez veces de más',
+    brief: `Tu página se construye con Node y al final son solo archivos: HTML, CSS y JavaScript. Pero la imagen lleva dentro Node, todas las librerías y tu código fuente. Pesa muchísimo y nada de eso hace falta para servirla.
+
+Escribe un **Dockerfile de dos etapas**.
+
+**Etapa 1**, llamada **construir**:
+- parte de **node:22-alpine** y trabaja en **/app**,
+- copia **package.json** y **package-lock.json** e instala con **npm ci**,
+- copia el resto y ejecuta **npm run build**, que deja la página en **/app/dist**.
+
+**Etapa 2**, la que se entrega:
+- parte de **nginx:1.28-alpine**,
+- copia **solo** /app/dist de la etapa construir a **/usr/share/nginx/html**.`,
+    starter: `FROM node:22-alpine
+WORKDIR /app
+COPY . .
+RUN npm install
+RUN npm run build
+CMD ["npm", "run", "preview"]
+`,
+    solution: `FROM node:22-alpine AS construir
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM nginx:1.28-alpine
+COPY --from=construir /app/dist /usr/share/nginx/html
+`,
+    checks: [
+      [/^FROM\s+node:22-alpine\s+AS\s+construir\s*$/im, 'La primera etapa tiene nombre', 'FROM node:22-alpine AS construir', 2],
+      [/^COPY\s+(?:package\.json\s+package-lock\.json|package-lock\.json\s+package\.json|package\*\.json)\s+\.\/?\s*\n(?:\s*\n)*RUN\s+npm\s+ci\b[\s\S]*^COPY\s+\.\s+\./im, 'Aprovechas la caché al instalar', 'Copia primero los dos package, ejecuta npm ci y después COPY . .', 2],
+      [/^RUN\s+npm\s+run\s+build[\s\S]*^FROM\s+nginx:/im, 'Construyes antes de la segunda etapa', 'RUN npm run build va en la etapa de Node.', 2],
+      [/^FROM\s+nginx:1\.28-alpine\s*(?:AS\s+\w+\s*)?$/im, 'Entregas una imagen de nginx', 'El último FROM decide qué imagen queda.', 3, { imprescindible: true }],
+      [/^COPY\s+(?:--\S+\s+)*--from=construir\s+(?:--\S+\s+)*\/app\/dist\/?\s+\/usr\/share\/nginx\/html\/?\s*$/im, 'Te llevas solo el resultado', 'COPY --from=construir /app/dist /usr/share/nginx/html', 3, { imprescindible: true }],
+    ],
+    hints: ['Cada FROM empieza una etapa nueva y vacía. Solo la última se convierte en tu imagen.', 'AS le pone nombre a una etapa. --from=nombre copia desde ella.', 'No hace falta CMD: la imagen de nginx ya sabe arrancar.'],
+    learn: ['Construcción en varias etapas', 'Imágenes ligeras', 'Menos piezas, menos fallos de seguridad'],
+    search: ['docs.docker.com multi-stage builds', 'hub.docker.com nginx'],
   },
 ];
 
