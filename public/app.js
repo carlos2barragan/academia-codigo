@@ -308,7 +308,7 @@ function home() {
     <div class="map">${p1.map(trailHtml).join('')}</div>
     <header class="part-head">
       <h2>Parte 5: Web, frameworks y equipo</h2>
-      <p>Abierta desde ya. Landing pages, WordPress con Elementor, frameworks de Python y JavaScript, C# con .NET, y lo que piden las ofertas: APIs, pagos, seguridad, pruebas, depuración, Scrum y CI/CD. Si empiezas de cero, ve primero a <strong>HTML, CSS y landing pages</strong>.</p>
+      <p>Abierta desde ya. Landing pages, WordPress con Elementor, frameworks de Python y JavaScript, C# con .NET, y lo que piden las ofertas: APIs, pagos, seguridad, pruebas, depuración, revisar código de IA, Scrum y CI/CD. Si empiezas de cero, ve primero a <strong>HTML, CSS y landing pages</strong>.</p>
     </header>
     <div class="map">${p5.map(trailHtml).join('')}</div>
     <header class="part-head ${p2s.unlocked ? 'open' : 'closed'}">
@@ -883,6 +883,11 @@ async function route() {
       document.title = 'Ingeniería de Software · Forja de código';
       const { lecciones } = await api('/api/lessons');
       if (location.hash === '#/ingenieria') window.mostrarIngenieria(main, lecciones, state.tracks, esc);
+    }
+    else if (h === 'habilidades') {
+      nav('habilidades');
+      document.title = 'Las 7 habilidades · Forja de código';
+      window.mostrarHabilidades(main, state.tracks, esc);
     }
     else if (h === 'pagos') {
       nav('pagos');

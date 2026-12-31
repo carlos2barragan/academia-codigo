@@ -102,6 +102,7 @@
     ['studio','Empresa virtual','M3 7h18v14H3ZM8 7V3h8v4M3 12h18m-10 0v2h2v-2'],
     ['arquitectura','Arquitectura','M9 2h6v6H9ZM2 16h6v6H2Zm14 0h6v6h-6ZM12 8v4m-7 4v-4h14v4'],
     ['ingenieria','Ingeniería de Software','M18 7V4H6l7 8-7 8h12v-3'],
+    ['habilidades','Las 7 habilidades','M12 3l2.6 5.6 6 .7-4.4 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.4 9.3l6-.7Z'],
     ['pagos','Pagos y Google','M2 5h20v14H2ZM2 10h20M6 15h5'],
     ['ingles','Inglés','M3 5h18v13H10l-5 4v-4H3ZM7 10h10m-10 4h6'],
     ['ninos','Inglés para niños','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8 14q4 4 8 0M9 9v1m6-1v1'],
