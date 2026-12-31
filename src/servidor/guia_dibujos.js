@@ -302,6 +302,28 @@ ORDER BY gastado DESC;` },
             return False    # uno que falla ya basta
     return True             # fuera del bucle: los viste todos` },
   },
+  matematicas: {
+    dibujo: { titulo: 'Las matemáticas, de un vistazo', arte: `
+ Recta      y = m · x + b       m: cuánto sube   b: altura en x = 0
+
+ Límite     a dónde va ─▶ ● ◀─ a dónde va        los dos lados, no el punto
+
+ Derivada   la pendiente en un punto             0 en cimas y valles
+
+ Vector     destino - origen = la flecha         largo: √(x² + y²)
+
+ Matriz     fila de A  por  columna de B  =  una casilla
+
+ Haz un caso a mano en papel y compáralo con lo que da tu código.` },
+    modelo: { titulo: 'Patrón "de la fórmula al código"', codigo: `def calcular(datos):
+    if caso_especial(datos):       # dividir entre 0, raíz de un negativo...
+        return respuesta_especial
+    parte = primera_cuenta(datos)  # una cuenta por línea, con nombre
+    return segunda_cuenta(parte)
+
+# Con decimales no uses ==. Mira si están muy cerca:
+abs(resultado - esperado) < 0.001` },
+  },
   computador: {
     dibujo: { titulo: 'El computador, de un vistazo', arte: `
  CPU       trae ─▶ entiende ─▶ ejecuta ─▶ trae ...    PC = la que toca

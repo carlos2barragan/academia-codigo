@@ -74,6 +74,7 @@ const grupos = [
   { id: 'discretas', nombre: 'Ingeniería 1: matemáticas discretas', texto: 'Lógica, conjuntos, relaciones, combinatoria, inducción y grafos, con ejercicios resueltos y un mini parcial. Para prepararte antes de la carrera.' },
   { id: 'algoritmos', nombre: 'Ingeniería 2: estructuras y algoritmos', texto: 'Big O, recursión, mergesort, listas enlazadas, tablas hash, árboles, BFS y DFS hechos a mano, con ejercicios resueltos y un mini parcial.' },
   { id: 'computador', nombre: 'Ingeniería 3: cómo funciona el computador', texto: 'Binario, CPU, caché, stack y heap, procesos, interbloqueos y memoria virtual, con ejercicios resueltos y un mini parcial.' },
+  { id: 'matematicas', nombre: 'Ingeniería 4: matemáticas para la carrera', texto: 'Ecuaciones, potencias, ángulos, límites, derivadas, vectores y matrices, con ejercicios resueltos y un mini parcial.' },
 ];
 
 function parse(raw, file) {

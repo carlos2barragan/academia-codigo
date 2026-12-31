@@ -13,7 +13,7 @@ const LESSONS = require('../src/contenido/lecciones/lessons');
 const { MODULOS, pasosDe, siguiente, pintar } = require('../public/ingenieria');
 
 // [ruta, retos]: los módulos listos, en el orden de la carrera. Todos llevan 6 lecciones y un parcial.
-const LISTOS = [['discretas', 9], ['algoritmos', 8], ['computador', 8]];
+const LISTOS = [['discretas', 9], ['algoritmos', 8], ['computador', 8], ['matematicas', 8]];
 const deRuta = (id) => ({ retos: CHALLENGES.filter((c) => c.track === id), lecciones: LESSONS.lecciones.filter((l) => l.grupo === id) });
 const { retos, lecciones } = deRuta('discretas');
 const leer = (f) => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8');
@@ -110,6 +110,19 @@ const FALLOS = {
   'co-6': (s) => s.replace('l + t for l, t in zip(libres, tiene[puede])', 'l + t + n for l, t, n in zip(libres, tiene[puede], necesita[puede])'),
   'co-7': (s) => s.replace('    if pagina not in tabla:\n        return None\n', '    if not tabla.get(pagina):\n        return None\n').replace('(necesita + tam - 1) // tam', 'necesita // tam + 1'),
   'co-8': (s) => s.replace('            ram.remove(pagina)\n', '            continue\n'),
+  'mc-1': (s) => s.replaceAll('/ (2 * a)', '/ 2 * a'),
+  'mc-2': (s) => s.replace('math.radians(grados)', 'grados'),
+  'mc-2 ': (s) => s.replace('meta - 0.000001', 'meta'),
+  'mc-3 ': (s) => s.replace('if f(medio) == 0:', 'if False:'),
+  'mc-6 ': (s) => s.replace('coseno = punto(u, v) / (largo(u) * largo(v))', 'return abs(math.degrees(math.atan2(u[1], u[0]) - math.atan2(v[1], v[0])))'),
+  'mc-8 ': (s) => s.replace('any(fila[-1] != 0 for fila in m[pivotes:])', 'm[-1][-1] != 0'),
+  'mc-8  ': (s) => s.replace('    for c in range(n):', '    for c in range(n):\n        fila_del_pivote = c').replace('range(pivotes, n)', 'range(c, n)').replace('m[pivotes], m[elegida] = m[elegida], m[pivotes]', 'm[c], m[elegida] = m[elegida], m[c]').replace('pivote = m[pivotes][c]', 'pivote = m[c][c]').replace('m[pivotes] = [x / pivote for x in m[pivotes]]', 'm[c] = [x / pivote for x in m[c]]').replace('if f != pivotes:', 'if f != c:').replace('zip(m[f], m[pivotes])', 'zip(m[f], m[c])').replace('for fila in m[pivotes:]', 'for fila in m if not any(fila[:-1])'),
+  'mc-3': (s) => s.replace('valor_cercano is None', 'not valor_cercano'),
+  'mc-4': (s) => s.replace('enumerate(p)][1:]', 'enumerate(p)]'),
+  'mc-5': (s) => s.replace('x - paso *', 'x + paso *'),
+  'mc-6': (s) => s.replace('max(-1, min(1, coseno))', 'coseno'),
+  'mc-7': (s) => s.replace('-math.sin(angulo)], [math.sin(angulo)', 'math.sin(angulo)], [-math.sin(angulo)'),
+  'mc-8': (s) => s.replace('if m[f][c] != 0), None)', 'if f == pivotes and m[f][c] != 0), None)'),
   'ea-8 ': (s) => s.replace('        en_curso.remove(materia)\n', '').replace('        if materia in terminadas:\n            return False\n', ''),
 };
 test('los errores típicos no aprueban', async () => {
