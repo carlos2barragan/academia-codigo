@@ -28,16 +28,22 @@ const sinComentarios = (lang, code) => (COMENTARIO[lang]
   ? code.replace(COMENTARIO[lang], (_, cadena) => (typeof cadena === 'string' ? cadena : ''))
   : code);
 
+const SUSPENSO = (PASS - 2) / 9; // la fracción que da la nota más alta sin aprobar
+
 // Aplica las comprobaciones. Una comprobación es [regex, etiqueta, consejo, peso = 1, opciones]; la de peso 0
 // da consejo pero no nota. Con { enComentario: true } mira también los comentarios: es para retos que piden
 // anotar una orden en un comentario del Dockerfile o del YAML, donde no hay otro sitio para escribirla.
-// Devuelve cada una con su resultado y la fracción del peso cumplida (de 0 a 1).
+// Con { imprescindible: true }, si falla no se aprueba aunque el resto esté bien: es para lo que haría
+// peligroso el código, como fiarse del precio que manda el navegador.
+// Devuelve cada una con su resultado, las imprescindibles que faltan y la fracción del peso cumplida (de 0 a 1).
 function aplicarRubrica(checks, lang, code) {
   const limpio = sinComentarios(lang, code);
-  const resultado = checks.map(([re, label, tip, w = 1, opciones = {}]) => ({ ok: re.test(opciones.enComentario ? code : limpio), label, tip, w }));
+  const resultado = checks.map(([re, label, tip, w = 1, opciones = {}]) => ({ ok: re.test(opciones.enComentario ? code : limpio), label, tip, w, grave: Boolean(opciones.imprescindible) }));
   const total = resultado.reduce((s, k) => s + k.w, 0);
   const hecho = resultado.filter((k) => k.ok).reduce((s, k) => s + k.w, 0);
-  return { checks: resultado, fraccion: total ? hecho / total : 1 };
+  const fraccion = total ? hecho / total : 1;
+  const falta = resultado.filter((k) => k.grave && !k.ok);
+  return { checks: resultado, falta, fraccion: falta.length ? Math.min(fraccion, SUSPENSO) : fraccion };
 }
 
 // De fracción a nota de 1 a 10. El 10 solo si está todo.

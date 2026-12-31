@@ -1,0 +1,84 @@
+.taller-enlaces, .taller-marco { display: grid; gap: 1.25rem; }
+.taller-enlaces { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); margin-block: 1rem; }
+a.taller-enlace {
+  display: grid; gap: .35rem; padding: 1rem 1.15rem; margin-block: .5rem;
+  text-decoration: none; background: var(--papel-2); border: var(--borde); border-left: 4px solid var(--amarillo);
+  border-radius: 12px; color: var(--amarillo-2); text-align: left;
+}
+.taller-enlace span { color: var(--texto); font-size: .95rem; }
+a.taller-enlace:hover { border-color: var(--amarillo); }
+.taller { max-width: 70rem; margin-inline: auto; line-height: 1.62; overflow-wrap: anywhere; }
+.taller h1 { margin: .5rem 0 1.5rem; }
+.taller-marco { grid-template-columns: minmax(13rem, 1fr) minmax(0, 2.6fr); align-items: start; }
+.taller aside, .taller article { padding: clamp(1rem, 3vw, 2rem); background: var(--papel); border: var(--borde); border-radius: 18px; min-width: 0; }
+.taller aside { padding: 1rem; }
+.taller aside p { margin-bottom: 0; }
+.taller progress { display: block; width: 100%; accent-color: var(--azul); margin: .35rem 0; }
+.taller small { color: var(--gris); }
+.taller summary { cursor: pointer; padding: .65rem 0; font-weight: 700; }
+.taller .temario details { border-top: var(--borde); }
+.temario a { display: block; padding: .6rem .75rem; border-radius: 8px; color: var(--texto); text-decoration: none; }
+.temario a:hover, .temario [aria-current], .taller-grupo { color: var(--amarillo-2); }
+.temario [aria-current] { background: var(--azul-claro); font-weight: 700; }
+.taller h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); margin: .3rem 0; line-height: 1.2; }
+.taller h3 { margin: 1.7rem 0 .75rem; }
+.taller .pasos-taller { padding-left: 1.65rem; }
+.pasos-taller li { padding: 0 0 .8rem .4rem; white-space: pre-line; }
+.pasos-taller li::marker { font-weight: 800; color: var(--amarillo); }
+.taller .dialogo, .glosario ul { padding: 0; list-style: none; }
+.taller .dialogo li, .glosario li { display: flex; align-items: start; gap: .85rem; padding: .75rem 0; }
+.taller .dialogo li:nth-child(even) { margin-left: 8%; }
+.taller .dialogo span:not([hidden]) { display: block; color: var(--azul-texto); }
+.taller [data-voz] { padding: 0; min-width: 44px; min-height: 44px; }
+.taller .modelo, .taller .glosario { background: var(--papel-2); border-radius: 12px; padding: .35rem 1rem; }
+.taller input[type=search], .taller textarea, .taller [data-respuesta] {
+  display: block; width: 100%; margin: .6rem 0; padding: .8rem; font: inherit; color: inherit;
+  border-radius: 10px; background: var(--pizarra); border: 1px solid var(--gris); text-align: left;
+}
+.taller textarea { resize: vertical; }
+.taller fieldset { border: none; padding: 0; margin: 0; min-width: 0; }
+.taller legend { max-width: 100%; }
+.taller [data-respuesta]:enabled { cursor: pointer; }
+.taller [data-respuesta]:enabled:hover { border-color: var(--amarillo); }
+.taller .acierto { border-color: var(--azul); color: var(--azul); }
+.taller .fallo { border-color: var(--rojo); color: var(--rojo-texto); }
+.taller [data-comentario]:not(:empty) { padding: 1rem; background: var(--azul-claro); border-radius: 12px; }
+.taller .modelo p { white-space: pre-line; }
+.taller footer { display: flex; gap: .75rem; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 2rem; }
+.taller :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; }
+@media (max-width: 800px) {
+  .taller-marco { grid-template-columns: minmax(0, 1fr); }
+  .taller aside { padding-block: .5rem; }
+  .taller aside p { margin: .35rem 0; }
+}
+
+.tarea-mano {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  border: var(--borde);
+  border-left: 4px solid var(--racha);
+  border-radius: 12px;
+  background: var(--papel-2);
+}
+.tarea-mano h3 { margin-top: 0; }
+.tarea-mano .btn { white-space: normal; max-width: 100%; }
+.tarea-mano details { margin-top: .6rem; }
+.solo-papel, .impresion-tarea { display: none; }
+
+@media print {
+  body:has(> .impresion-tarea) {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: white !important;
+    color-scheme: light;
+  }
+  body:has(> .impresion-tarea) > :not(.impresion-tarea) { display: none !important; }
+  body > .impresion-tarea, .impresion-tarea .solo-papel {
+    display: block;
+    color: black;
+    font: 12pt/1.45 system-ui, sans-serif;
+  }
+  .impresion-tarea h3 { color: black; }
+  .espacio-tarea { height: 11cm; border: 1px solid #aaa; }
+}

@@ -45,6 +45,7 @@ async function cargaRecorrido(id) {
   nav('home');
   try { return await api(`/api/recorrido/${encodeURIComponent(id)}?explorar=1`); } catch (e) {
     if (e instanceof SinSesion) throw e;
+    if (e.status === 404) { window.paginaError(main); return null; }
     toast(e.message); location.hash = '#/'; return null;
   }
 }

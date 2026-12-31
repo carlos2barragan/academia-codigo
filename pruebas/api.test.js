@@ -206,6 +206,12 @@ test('la página lleva CSP y sin sesión la API no contesta', async () => {
     const pagina = await fetch(`${base}/`);
     assert.match(pagina.headers.get('content-security-policy'), /script-src 'self'/);
     assert.equal((await fetch(`${base}/api/state`)).status, 401);
+    const error = await fetch(`${base}/admin`, { headers: { accept: 'text/html,*/*' } });
+    assert.equal(error.status, 404);
+    assert.match(await error.text(), /Esta página no existe/);
+    assert.ok(error.headers.get('content-security-policy'));
+    assert.equal(await (await fetch(`${base}/admin`)).text(), 'No encontrado');
+    for (const rara of ['//admin', '//admin/app.js', '//', '/index.html::$DATA']) assert.equal((await fetch(base + rara)).status, 404, rara);
     assert.equal((await fetch(`${base}/..%2fserver.js`)).status, 404);
   });
 });

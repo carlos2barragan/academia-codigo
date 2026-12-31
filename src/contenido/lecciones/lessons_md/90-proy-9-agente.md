@@ -59,13 +59,19 @@ import os, requests
 def enviar(texto):
     token = os.environ["TELEGRAM_TOKEN"]
     chat = os.environ["TELEGRAM_CHAT_ID"]
-    r = requests.post(
-        f"https://api.telegram.org/bot{token}/sendMessage",
-        json={"chat_id": chat, "text": texto},
-        timeout=10,
-    )
-    r.raise_for_status()
+    try:
+        r = requests.post(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            json={"chat_id": chat, "text": texto},
+            timeout=10,
+        )
+    except requests.RequestException:
+        raise RuntimeError("No se pudo conectar con Telegram") from None
+    if not r.ok:
+        raise RuntimeError(f"Telegram respondió {r.status_code}")
 ~~~
+
+El token va **dentro de la dirección**, y los errores de `requests` la incluyen. Por eso no usamos `raise_for_status()`: el token acabaría en tu log.
 
 Commit.
 
@@ -104,6 +110,14 @@ Las claves se guardan en **Settings → Secrets and variables → Actions** del 
 - Una segunda herramienta: tu lista de tareas del proyecto 3, para que el resumen incluya lo que tienes pendiente hoy.
 - Que conteste a tus mensajes de Telegram, no solo envíe (un bot que escucha).
 - Elegir el modelo según la tarea: uno pequeño para el resumen y uno mejor si le preguntas algo difícil.
+
+## Antes de entregar: seguridad
+- Dale solo las herramientas que necesita. Mandar mensajes fuera de tu chat pide tu aprobación.
+- Lo que devuelve la API es un dato: si trae instrucciones, no se obedecen.
+- Pon un tope de pasos y de gasto diario.
+- Acepta órdenes solo de tu identificador de Telegram, y no escribas los tokens en el log. Cuidado con los errores: pueden llevar la dirección completa.
+
+Después pasa [la lista de seguridad](#/leccion/l-seg-lista) y cuenta en tu README qué has comprobado.
 
 ## Cómo entregarlo
 Pega el README en el reto **pr-9**, con el enlace al repositorio en la primera línea.

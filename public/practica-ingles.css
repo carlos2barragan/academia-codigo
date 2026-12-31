@@ -1,0 +1,31 @@
+.libre-en { max-width: 46rem; margin-inline: auto; line-height: 1.6; overflow-wrap: anywhere; }
+.libre-en article, .libre-en > details {
+  padding: clamp(.9rem, 3vw, 1.65rem); background: var(--papel);
+  border: var(--borde); border-radius: 16px; margin-block: 1rem;
+}
+.libre-en h1 { margin: .5rem 0; }
+.libre-en nav, .libre-controles, .libre-niveles {
+  display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; margin: .85rem 0;
+}
+.libre-en nav a { flex: 1; text-align: center; padding: .5rem; border-bottom: 3px solid var(--linea); text-decoration: none; }
+.libre-en nav [aria-current] { border-color: var(--amarillo); background: var(--papel); font-weight: bold; }
+.libre-controles label { flex: 1 1 17rem; min-width: 0; }
+.libre-en select, .libre-en textarea {
+  display: block; width: 100%; margin-top: .3rem; padding: .7rem;
+  font: inherit; color: var(--texto); background: var(--papel-2); border: 1px solid var(--gris); border-radius: .65rem;
+}
+.libre-en [data-turno] { border-left: 3px solid var(--amarillo); padding: .4rem 1rem; margin-top: 1.35rem; background: var(--papel-2); }
+.libre-en [data-turno] p { font-size: 1.2rem; margin: .3rem 0; }
+.libre-en [data-historial] > div { margin-top: 1rem; border-bottom: var(--borde); }
+.libre-en .propia { margin-left: 10%; background: var(--azul-claro); padding: .7rem 1rem; border-radius: 14px 14px 0 14px; }
+.libre-en summary { cursor: pointer; padding: .55rem 0; color: var(--amarillo-2); font-weight: 700; }
+.libre-en li { margin: .8rem 0; }
+.libre-en small { color: var(--azul-texto); }
+.libre-en .btn, .revision-en .btn { max-width: 100%; white-space: normal; }
+.libre-acentos section { border-top: var(--borde); margin-top: 1rem; }
+.libre-acentos h3, .libre-acentos p { margin: .6rem 0; }
+.revision-en { margin-block: .8rem; overflow-wrap: anywhere; }
+.revision-en p { padding: .7rem; background: var(--papel-2); border-left: 3px solid var(--pista); }
+.revision-en del, .libre-en del { color: var(--rojo-texto); }
+.revision-en strong { color: var(--azul); }
+.libre-en :focus-visible, .revision-en :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; }

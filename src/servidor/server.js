@@ -336,7 +336,8 @@ let ultimoUso = Date.now();
 async function manejar(req, res) {
   ultimoUso = Date.now();
   try {
-    const url = new URL(req.url, 'http://localhost'); // dentro del try: una ruta rara ("//") no tumba el servidor
+    // Dentro del try: una ruta rara no tumba el servidor. Pegada al nombre: "//admin" es una ruta, no otro servidor.
+    const url = new URL(req.url.startsWith('/') ? `http://localhost${req.url}` : req.url, 'http://localhost');
     const rechazo = peticionSegura(req);
     if (rechazo) return send(res, 403, { error: rechazo });
 
@@ -512,8 +513,12 @@ async function manejar(req, res) {
     // Archivos estáticos
     const rel = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
     const file = path.normalize(path.join(PUBLIC, rel));
-    if (!file.startsWith(PUBLIC + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return send(res, 404, 'No encontrado', 'text/plain; charset=utf-8');
-    const ext = path.extname(file);
+    if (rel.includes(':') || !file.startsWith(PUBLIC + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+      // Una persona ve la página de error; un script o una imagen que falta, solo el aviso.
+      if (!/\btext\/html\b/.test(req.headers.accept || '')) return send(res, 404, 'No encontrado', 'text/plain; charset=utf-8');
+      return send(res, 404, fs.readFileSync(path.join(PUBLIC, '404.html')), MIME['.html'], { 'content-security-policy': CSP });
+    }
+    const ext = path.extname(file).toLowerCase();
     return send(res, 200, fs.readFileSync(file), MIME[ext] || 'application/octet-stream', ext === '.html' ? { 'content-security-policy': CSP } : {});
   } catch (e) {
     if (res.headersSent) return; // ya se respondió (p. ej. 413 por cuerpo grande); no se responde dos veces

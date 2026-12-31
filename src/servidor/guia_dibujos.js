@@ -284,6 +284,136 @@ ORDER BY gastado DESC;` },
     tarea = guardar({"titulo": titulo})
     return 201, tarea` },
   },
+  discretas: {
+    dibujo: { titulo: 'Cómo se comprueba un "para todos"', arte: `
+ ┌────────────┐     ┌──────────────────┐  falla    ┌──────────────────┐
+ │ siguiente  │ ──▶ │ ¿cumple la regla?│ ────────▶ │ return False     │
+ │ caso       │     └──────────────────┘           │ (contraejemplo)  │
+ └────────────┘              │ cumple              └──────────────────┘
+       ▲                     ▼
+       └──── ¿quedan más? ── sí
+                  │ no
+                  ▼
+             return True
+ Un caso que falla basta para decir que no. Para decir que sí, hay que verlos todos.` },
+    modelo: { titulo: 'Patrón "buscar un contraejemplo"', codigo: `def todos_cumplen(casos):
+    for caso in casos:
+        if not cumple(caso):
+            return False    # uno que falla ya basta
+    return True             # fuera del bucle: los viste todos` },
+  },
+  requisitos: {
+    dibujo: { titulo: 'De la idea al plan, de un vistazo', arte: `
+ Requisito    qué hace, o cómo de bien, con un número
+
+ Caso de uso  flujo principal + lo que se tuerce
+
+ Clases       ◆ es parte de     ▷ es un     - privado
+
+ Secuencia    pide ──▶    ◀┄┄ responde el último al que llamaron
+
+ Actividades  ◇ un camino       ━━ todos a la vez
+
+ Plan         la ruta más larga marca la fecha final` },
+    modelo: { titulo: 'Patrón "seguir el hilo"', codigo: `vistos = {inicio}
+por_mirar = [inicio]
+while por_mirar:
+    actual = por_mirar.pop()
+    for otro in siguientes(actual):
+        if otro not in vistos:      # no repitas
+            vistos.add(otro)
+            por_mirar.append(otro)` },
+  },
+  basesredes: {
+    dibujo: { titulo: 'Los datos y su viaje, de un vistazo', arte: `
+ 1:N   la clave foránea va en el lado de muchos
+ N:M   una tabla en medio, con las dos claves
+ 1:1   clave foránea con UNIQUE
+
+ DNS    del nombre a la IP
+ TCP    el saludo
+ TLS    la clave secreta
+ HTTP   la petición  ─▶  servidor  ─▶  tablas
+
+ Ruta: de las redes que sirven, gana la de más bits.` },
+    modelo: { titulo: 'Patrón "recordar entre llamadas"', codigo: `class Recuerda:
+    def __init__(self):
+        self.vistos = {}              # uno por objeto, no compartido
+
+    def pedir(self, que):
+        if que in self.vistos:        # 1. ¿ya lo sé?
+            return self.vistos[que]
+        respuesta = calcular(que)     # 2. si no, lo averiguo
+        self.vistos[que] = respuesta  # 3. y lo guardo
+        return respuesta` },
+  },
+  matematicas: {
+    dibujo: { titulo: 'Las matemáticas, de un vistazo', arte: `
+ Recta      y = m · x + b       m: cuánto sube   b: altura en x = 0
+
+ Límite     a dónde va ─▶ ● ◀─ a dónde va        los dos lados, no el punto
+
+ Derivada   la pendiente en un punto             0 en cimas y valles
+
+ Vector     destino - origen = la flecha         largo: √(x² + y²)
+
+ Matriz     fila de A  por  columna de B  =  una casilla
+
+ Haz un caso a mano en papel y compáralo con lo que da tu código.` },
+    modelo: { titulo: 'Patrón "de la fórmula al código"', codigo: `def calcular(datos):
+    if caso_especial(datos):       # dividir entre 0, raíz de un negativo...
+        return respuesta_especial
+    parte = primera_cuenta(datos)  # una cuenta por línea, con nombre
+    return segunda_cuenta(parte)
+
+# Con decimales no uses ==. Mira si están muy cerca:
+abs(resultado - esperado) < 0.001` },
+  },
+  computador: {
+    dibujo: { titulo: 'El computador, de un vistazo', arte: `
+ CPU       trae ─▶ entiende ─▶ ejecuta ─▶ trae ...    PC = la que toca
+
+ Memoria   registros ▸ caché ▸ RAM ▸ disco            más lejos, más lenta
+
+ Trocear   direccion // tamaño = qué trozo
+           direccion %  tamaño = posición dentro del trozo
+
+ Procesos  listo ─▶ en marcha ─▶ terminado
+             ▲          │
+             └──────────┘  se acabó su turno
+
+ Haz en papel una tabla con una fila por paso antes de programar.` },
+    modelo: { titulo: 'Patrón "simular paso a paso"', codigo: `estado = inicial()             # lo que hay antes de empezar
+apuntes = []
+for pedido in pedidos:         # uno cada vez, en orden
+    apuntes.append(que_pasa(estado, pedido))    # primero mira
+    estado = cambiar(estado, pedido)            # después cambia
+return apuntes` },
+  },
+  algoritmos: {
+    dibujo: { titulo: 'Las estructuras, de un vistazo', arte: `
+ Lista enlazada   [a]─▶[b]─▶[c]─▶ None      delante: O(1)   buscar: O(n)
+
+ Cola   sale ◀─ [a]─▶[b]─▶[c] ◀─ entra      entrar y salir: O(1)
+             primero     ultimo
+
+ Tabla hash   hash(clave) % cubos ─▶ cubo   buscar: O(1) de media
+
+ Árbol de búsqueda        50                buscar: su altura
+                        ╱    ╲
+                      30      70
+ Dibuja en papel cómo queda la estructura después de cada paso.` },
+    modelo: { titulo: 'Dos patrones: seguir flechas y usar recursión', codigo: `actual = primero               # listas y colas
+while actual is not None:
+    usar(actual.valor)
+    actual = actual.siguiente
+
+def resolver(problema):
+    if es_minimo(problema):        # caso base: árboles y mergesort
+        return respuesta_directa
+    partes = dividir(problema)     # siempre más pequeñas
+    return juntar(resolver(p) for p in partes)` },
+  },
   iabase: {
     dibujo: { titulo: 'Cómo se usa un modelo de IA', arte: `
  ┌──────────────┐  prompt + datos   ┌──────────────┐  texto / JSON  ┌──────────────┐
@@ -291,12 +421,12 @@ ORDER BY gastado DESC;` },
  │              │                   │              │                │ usar         │
  └──────────────┘                   └──────────────┘                └──────────────┘
   instrucciones claras · ejemplos · formato de salida   ·   nunca te fíes sin validar` },
-    modelo: { titulo: 'Plantilla de un buen prompt', codigo: `Rol: Eres un asistente que clasifica correos de clientes.
-Tarea: Clasifica el correo en: queja, duda o pedido.
-Contexto: Somos una tienda online de libros.
-Formato: Responde SOLO con JSON: {"tipo": "...", "motivo": "..."}
-Ejemplo: "No me llegó el libro" -> {"tipo": "queja", "motivo": "envío"}
-Correo: <<<{texto}>>>` },
+    modelo: { titulo: 'Plantilla de un buen prompt', codigo: `Eres un asistente que clasifica correos de clientes.
+<contexto>Somos una tienda online de libros.</contexto>
+<correo>{texto}</correo>
+<ejemplo>"No me llegó el libro" -> {"tipo": "queja", "motivo": "envío"}</ejemplo>
+<instrucciones>Clasifica el correo en: queja, duda o pedido.</instrucciones>
+<formato>Responde SOLO con JSON: {"tipo": "...", "motivo": "..."}</formato>` },
   },
   agentes: {
     dibujo: { titulo: 'El bucle de un agente', arte: `

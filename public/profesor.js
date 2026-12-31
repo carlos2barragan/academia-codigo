@@ -541,6 +541,7 @@
     if (ctx.route==='repasos') {
       const id=ctx.parts[0];
       if (topics.includes(id)) return practice(ctx,assignment(ctx,id));
+      if (id) return window.paginaError(ctx.main);
       return calendar(ctx);
     }
     return teacher(ctx);

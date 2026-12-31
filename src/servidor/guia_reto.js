@@ -282,9 +282,10 @@ function guiaDe(c) {
     { t: 'Corrige y ajusta', d: 'Pulsa Corregir: el resultado te dice qué punto o qué prueba falla. Arregla uno cada vez y vuelve a corregir.' },
   ];
   // Los consejos propios del reto (c.guia.tips) van primero: son los más concretos.
-  const trucos = [...(c.guia?.tips || []), ...tema.trucos];
+  // c.guia.trucos y c.guia.trampas sustituyen a los del tema cuando no vienen al caso.
+  const trucos = [...(c.guia?.tips || []), ...(c.guia?.trucos || tema.trucos)];
   // c.aprende (la idea y un ejemplo parecido resuelto) va primero en la pestaña "Aprende cómo".
-  return { pasos, ejemplo: null, aprende: c.aprende || null, ...dibujoYModelo(c, langOf(c)), trucos, trampas: tema.trampas };
+  return { pasos, ejemplo: null, aprende: c.aprende || null, ...dibujoYModelo(c, langOf(c)), trucos, trampas: c.guia?.trampas || tema.trampas };
 }
 
 module.exports = { guiaDe };

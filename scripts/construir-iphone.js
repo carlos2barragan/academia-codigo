@@ -101,6 +101,14 @@ function motor() {
   for (const f of fs.readdirSync(path.join(RAIZ, 'src/contenido'), { recursive: true })) {
     if (/\.md$|trazas\.json$/.test(f)) textos[`/src/contenido/${posix(f)}`] = lee(path.join('src/contenido', f));
   }
+  // recorrido.js lee su carpeta y pide cada archivo por una ruta calculada: esos `require` no se ven en el texto.
+  const LECTOR = 'src/contenido/retos/recorrido.js', CARPETA = 'src/contenido/retos/recorridos';
+  for (const f of fs.readdirSync(path.join(RAIZ, CARPETA)).filter((x) => x.endsWith('.js'))) {
+    const id = `${CARPETA}/${f}`;
+    visitar(id);
+    enlaces[LECTOR][`/${id}`] = id;
+    textos[`/${id}`] = ''; // solo para que salga al leer la carpeta: el código ya va en MODULOS
+  }
   const cuerpo = [...modulos].map(([id, t]) => `${JSON.stringify(id)}: function (module, exports, require, __dirname, process, Buffer, setTimeout) {\n${t}\n}`).join(',\n');
   return `(() => {\nconst TEXTOS = ${JSON.stringify(textos)};\nconst ENLACES = ${JSON.stringify(enlaces)};\n${ENTORNO}\nconst MODULOS = {\n${cuerpo}\n};\nusar('iphone/motor.js');\n})();\n`;
 }
@@ -128,7 +136,6 @@ async function construir() {
   const nuevo = html.replace('<script src="/vendor/highlight.min.js"></script>', '<script src="/motor.js"></script>\n$&').replace('<script src="/app.js"></script>', '<script src="/pagina.js"></script>\n$&');
   if (!nuevo.includes('/motor.js') || !nuevo.includes('/pagina.js')) throw new Error('public/index.html cambió: no encuentro dónde poner el motor.');
   escribe('index.html', nuevo);
-  escribe('404.html', '<!doctype html><html lang="es"><meta charset="utf-8"><title>No encontrado</title><p>Esta página no existe. <a href="/">Ir a Forja</a></p></html>');
   escribe('_headers', `/*\n${Object.entries(CABECERAS).map(([k, v]) => `  ${k}: ${v}`).join('\n')}\n  ! Access-Control-Allow-Origin\n`);
   for (const f of DE_PYODIDE) { fs.mkdirSync(path.join(DESTINO, 'python'), { recursive: true }); fs.copyFileSync(path.join(py, f), path.join(DESTINO, 'python', f)); }
   escribe('python/worker.js', lee('iphone/python.worker.js'));
@@ -139,10 +146,11 @@ async function construir() {
   const deApp = todos.filter((f) => !dePython.includes(f) && !['_headers', '404.html', 'sw.js'].includes(f));
   const huella = crypto.createHash('sha256');
   for (const f of deApp) huella.update(f).update(fs.readFileSync(path.join(DESTINO, f)));
-  huella.update(lee('iphone/sw.js'));
+  huella.update(lee('iphone/sw.js')).update(lee('public/404.html'));
   const version = huella.digest('hex').slice(0, 12);
   const url = (f) => (f === 'index.html' ? '/' : `/${f}`); // Cloudflare redirige /index.html a /
   escribe('sw.js', lee('iphone/sw.js').replace('__VERSION__', version).replace('__PYTHON__', `forja-python-${PYODIDE.version}`)
+    .replace('__NO_EXISTE__', () => JSON.stringify(lee('public/404.html'))).replace('__CABECERAS__', () => JSON.stringify(CABECERAS))
     .replace('__ARCHIVOS__', JSON.stringify(deApp.map(url))).replace('__ARCHIVOS_PYTHON__', JSON.stringify(dePython.map(url))));
   const megas = [...todos, 'sw.js'].map((f) => fs.statSync(path.join(DESTINO, f)).size / 1048576);
   if (Math.max(...megas) > 25) throw new Error('Cloudflare Pages no admite archivos de más de 25 MB.');
@@ -154,7 +162,8 @@ function servir(puerto) {
   const TIPO = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json', '.zip': 'application/zip' };
   return new Promise((listo) => {
     const s = require('node:http').createServer((req, res) => {
-      const ruta = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+      let ruta;
+      try { ruta = path.posix.normalize(decodeURIComponent(new URL(`http://x${req.url}`).pathname)); } catch { ruta = '/_'; } // mal escrita: 404
       if (ruta === '/index.html') return res.writeHead(308, { location: '/' }).end();
       const f = path.join(DESTINO, ruta === '/' ? 'index.html' : ruta);
       const hay = f.startsWith(DESTINO + path.sep) && !ruta.startsWith('/_') && fs.existsSync(f) && fs.statSync(f).isFile();

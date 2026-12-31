@@ -1,8 +1,17 @@
 // Páginas de tutoriales. Se carga antes de app.js y usa sus helpers ($, main, esc, api, nav, toast) en tiempo de ejecución.
 
-// Los enlaces solo pueden ir a otra lección: [texto](#/leccion/id).
+// Los enlaces solo pueden ir a otra página de Forja: [texto](#/leccion/id), [texto](#/reto/id), [texto](#/publicar).
 const inlineMd = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-  .replace(/\[([^\]]+)\]\((#\/leccion\/[\w-]+)\)/g, '<a href="$2">$1</a>');
+  .replace(/\[([^\]]+)\]\((#\/[\w/-]+)\)/g, '<a href="$2">$1</a>');
+
+function bloqueLectura(texto, dibujo = false) {
+  const contenido = esc(texto);
+  if (dibujo || /[─-╿◆△▷◁▲▼]/u.test(texto)) {
+    const arte = contenido.replace(/[◆△▷◁▲▼→←↑↓]/gu, '<span>$&</span>');
+    return '<pre class="dibujo"><code>' + arte + '</code></pre>';
+  }
+  return '<pre><code>' + contenido + '</code></pre>';
+}
 
 // Markdown mínimo: ## y ### títulos, listas con "- ", tablas con |, bloques ~~~ y **negrita**
 function lessonBody(text) {
@@ -26,7 +35,7 @@ function lessonBody(text) {
   };
   for (const line of text.split('\n')) {
     if (line.startsWith('~~~')) {
-      if (code) { out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>'); code = null; }
+      if (code) { out.push(bloqueLectura(code.join('\n'))); code = null; }
       else { flushList(); flushTable(); code = []; }
     } else if (code) code.push(line);
     else if (line.startsWith('|')) { flushList(); table.push(line.trim()); }
@@ -59,7 +68,7 @@ function speak(text, rate = 0.9) {
 // Hablar: el navegador escucha una frase y devuelve lo que entendió (Chrome y Edge; Firefox aún no).
 // El audio lo procesa el servicio de voz del navegador, no Forja.
 const Reconocedor = window.SpeechRecognition || window.webkitSpeechRecognition;
-function escucharFrase() {
+function escucharFrase(signal) {
   return new Promise((resolve, reject) => {
     if (!Reconocedor) { reject(new Error('Tu navegador no puede escucharte. Prueba con Chrome o Edge.')); return; }
     const r = new Reconocedor();
@@ -67,8 +76,13 @@ function escucharFrase() {
     let oido = '';
     r.onresult = (e) => { oido = e.results[0][0].transcript; };
     r.onerror = (e) => reject(new Error(e.error === 'not-allowed' ? 'Permite el micrófono para practicar en voz alta.' : e.error === 'no-speech' ? 'No te he oído. Pulsa y habla cerca del micrófono.' : 'No se pudo escuchar. Inténtalo otra vez.'));
-    r.onend = () => resolve(oido);
+    const cancelar = () => r.abort();
+    r.onend = () => {
+      signal?.removeEventListener('abort', cancelar);
+      resolve(oido);
+    };
     r.start();
+    signal?.addEventListener('abort', cancelar, { once: true });
   });
 }
 
@@ -273,7 +287,7 @@ async function lessonPage(id) {
   const cuenta = state.usuario;
   nav('aprender');
   let l;
-  try { l = await api('/api/lesson/' + id); } catch (e) { toast(e.message); location.hash = '#/aprender'; return; }
+  try { l = await api('/api/lesson/' + id); } catch (e) { if (e.status === 404) return window.paginaError(main); toast(e.message); location.hash = '#/aprender'; return; }
   document.title = l.titulo + ' · Forja de código';
   // Si la lección tiene versión visual, va primero. Con `lectura`, el texto completo queda debajo.
   const visual = window.leccionesVisuales?.[l.id];
@@ -282,7 +296,8 @@ async function lessonPage(id) {
     <nav class="crumbs" aria-label="Ruta"><a href="#/aprender">Aprender</a>${visual ? `<span aria-hidden="true">/</span><span>${l.min} min</span>` : ''}</nav>
     <h1>${esc(l.titulo)}</h1>
     ${visual ? `<p class="lead">${esc(l.resumen)}</p>` : ''}
-    ${l.grupo.startsWith('en-') ? `<a class="btn primary" href="#/ingles/${l.id}">Ver video y jugar</a>` : ''}
+    ${l.id.startsWith('l-en-c1-') ? `<a class="btn primary" href="#/ingles/leer-${l.id.slice(8)}">Escuchar y practicar la lectura</a>` :
+      l.grupo.startsWith('en-') ? `<a class="btn primary" href="#/ingles/${l.id}">Ver video y jugar</a>` : ''}
     ${l.id.startsWith('l-arq') ? '<a class="btn primary" href="#/arquitectura">Explorar diagramas paso a paso</a>' : ''}
     ${window.clasesPython?.[l.id] ? '<section class="tarjeta video" id="clase-python" aria-label="Videoclase de Python"></section>' : ''}
     ${visual ? '<section id="leccion-visual" aria-label="Lección visual"></section>' : ''}

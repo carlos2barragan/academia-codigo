@@ -288,13 +288,18 @@
   }
 
   window.mostrarIngles = (main, slug, rutas = []) => {
+    if (slug?.startsWith('libre-')) return window.practicaIngles(main, slug.slice(6).toUpperCase());
+    if (slug?.startsWith('leer-')) return window.abrirLectura(main, slug.slice(5));
+    if (/^oral-(a1|a2|b1|b2|c1)$/.test(slug)) return window.oralIngles(main, slug.slice(5).toUpperCase());
     const ids = Object.keys(episodios);
+    if (slug && !ids.includes(slug)) return window.paginaError(main);
     const id = ids.includes(slug) ? slug : ids[0];
     const { grupo, titulo, frases, consejo } = episodios[id];
     const iconos = escenas[grupo][Number(id.at(-1))-1].split(' ');
     const siguiente = ids[ids.indexOf(id)+1];
     main.innerHTML = `<section class="estudio">
       <h1>Inglés</h1>
+      <a class="taller-enlace" href="#/ingles/comunicacion"><b>Conversación · A1 a C1</b><span>Escucha diálogos, busca expresiones y practica tus respuestas →</span></a>
       ${slug || !window.ForjaCaminoIngles ? '' : window.ForjaCaminoIngles(rutas, esc) + '<h2>Videos y juegos</h2>'}
       <label>Elige un video
         <select>${Object.entries(temas).map(([clave,nombre]) => `<optgroup label="${nombre}">

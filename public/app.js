@@ -11,7 +11,7 @@ const api = async (url, opts) => {
   const r = await fetch(url, opts).catch(() => { throw new Error('No se pudo conectar con Forja'); });
   const data = await r.json().catch(() => ({}));
   if (r.status === 401 && data.auth) throw new SinSesion(data.error);
-  if (!r.ok) throw new Error(data.error || 'Error');
+  if (!r.ok) throw Object.assign(new Error(data.error || 'Error'), { status: r.status });
   return data;
 };
 const postJson = (url, body) => api(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -32,14 +32,14 @@ function prose(text) {
   };
   for (const line of text.split('\n')) {
     if (line.startsWith('~~~')) {
-      if (code) { out.push(`<pre class="dibujo"><code>${esc(code.join('\n'))}</code></pre>`); code = null; }
+      if (code) { out.push(bloqueLectura(code.join('\n'))); code = null; }
       else { flush(); flushTable(); code = []; }
     } else if (code) code.push(line);
     else if (line.startsWith('|')) { flush(); table.push(line.trim()); }
     else if (line.startsWith('- ')) { flushTable(); list.push(inline(line.slice(2))); }
     else { flush(); flushTable(); if (line.trim()) out.push(`<p>${inline(line)}</p>`); }
   }
-  if (code) out.push(`<pre class="dibujo"><code>${esc(code.join('\n'))}</code></pre>`);
+  if (code) out.push(bloqueLectura(code.join('\n')));
   flush(); flushTable();
   return out.join('');
 }
@@ -95,12 +95,19 @@ const scoreClass = (n) => (n >= aprobado() ? 'ok' : n >= 4 ? 'mid' : 'low');
 const track = (id) => state.tracks.find((t) => t.id === id);
 const dias = (n) => `${n} día${n === 1 ? '' : 's'}`;
 
+function nombrePrueba(t) {
+  const partes = !t.ok && /^(.*) \(AssertionError: Esperado: (.*?) · Obtenido: (.*)\)$/.exec(t.name);
+  if (!partes) return esc(t.name);
+  return '<div>' + esc(partes[1]) + '<br>Esperado: <code>' + esc(partes[2])
+    + '</code><br>Obtenido: <code>' + esc(partes[3]) + '</code></div>';
+}
+
 function testsBlock(r) {
   if (r.runError) return `<div class="runlog bad"><h3>Tu código no pudo ejecutarse</h3><pre>${esc(r.runError)}</pre></div>`;
   if (r.runNote) return `<div class="runlog"><h3>No se ejecutó</h3><p>${esc(r.runNote)}</p></div>`;
   if (!r.tests) return '';
   const ok = r.tests.filter((t) => t.ok).length;
-  return `<div class="runlog"><h3>Pruebas: pasan ${ok} de ${r.tests.length}</h3><ul>${r.tests.map((t) => `<li class="${t.ok ? 'pass' : 'fail'}"><span aria-hidden="true">${t.ok ? '✓' : '✗'}</span><span class="sr">${t.ok ? 'Pasa: ' : 'Falla: '}</span>${esc(t.name)}</li>`).join('')}</ul>${r.salida ? `<h3>Lo que se ve en la terminal</h3><pre>${esc(r.salida)}</pre>` : ''}</div>`;
+  return `<div class="runlog"><h3>Pruebas: pasan ${ok} de ${r.tests.length}</h3><ul>${r.tests.map((t) => `<li class="${t.ok ? 'pass' : 'fail'}"><span aria-hidden="true">${t.ok ? '✓' : '✗'}</span><span class="sr">${t.ok ? 'Pasa: ' : 'Falla: '}</span>${nombrePrueba(t)}</li>`).join('')}</ul>${r.salida ? `<h3>Lo que se ve en la terminal</h3><pre>${esc(r.salida)}</pre>` : ''}</div>`;
 }
 
 function renderRank() {
@@ -285,6 +292,7 @@ function home() {
   const p3 = state.tracks.filter((t) => t.part === 3);
   const p4 = state.tracks.filter((t) => t.part === 4);
   const p5 = state.tracks.filter((t) => t.part === 5);
+  const p6 = state.tracks.filter((t) => t.part === 6);
   const p2s = state.part2;
   const p2all = p2.flatMap((t) => t.challenges);
   const p2done = p2all.filter((c) => c.status === 'done').length;
@@ -307,7 +315,7 @@ function home() {
     <div class="map">${p1.map(trailHtml).join('')}</div>
     <header class="part-head">
       <h2>Parte 5: Web, frameworks y equipo</h2>
-      <p>Abierta desde ya. Landing pages, WordPress con Elementor, frameworks de Python y JavaScript, C# con .NET, y lo que piden las ofertas: APIs, pruebas, depuración, Scrum y CI/CD. Si empiezas de cero, ve primero a <strong>HTML, CSS y landing pages</strong>.</p>
+      <p>Abierta desde ya. Landing pages, WordPress con Elementor, frameworks de Python y JavaScript, C# con .NET, y lo que piden las ofertas: APIs, pagos, seguridad, pruebas, depuración, revisar código de IA, Scrum y CI/CD. Si empiezas de cero, ve primero a <strong>HTML, CSS y landing pages</strong>.</p>
     </header>
     <div class="map">${p5.map(trailHtml).join('')}</div>
     <header class="part-head ${p2s.unlocked ? 'open' : 'closed'}">
@@ -321,6 +329,11 @@ function home() {
       <p>Abierta desde ya. Empieza por <strong>Arquitectura y APIs</strong> para saber qué hay y cuándo usarlo, y constrúyelo en <strong>Antojo</strong>, una app de pedidos que crece contigo. Si aún no escribes funciones y clases en Python, haz antes Python paso a paso.</p>
     </header>
     <div class="map">${p4.map(trailHtml).join('')}</div>
+    <header class="part-head">
+      <h2>Parte 6: Ingeniería de Software</h2>
+      <p>Abierta desde ya. La base teórica de la carrera, con práctica en Python. Las lecciones y tu avance están en <a href="#/ingenieria">Ingeniería de Software</a>.</p>
+    </header>
+    <div class="map">${p6.map(trailHtml).join('')}</div>
     <header class="part-head">
       <h2>Parte 3: Inglés</h2>
       <p>Va aparte: no cierra nada ni suma a tu rango. Llevas ${p3done} de ${p3all.length}. Empieza por <a href="#/leccion/l-en-metodo">el método</a> y pulsa los ejemplos de cada lección para oírlos.</p>
@@ -359,7 +372,7 @@ function guiaHtml(c) {
     ${a ? plegado(`Ejemplo parecido: ${esc(a.ejemplo.titulo)}`, `${codigo(a.ejemplo.codigo, true)}<ol>${a.ejemplo.pasos.map((p) => `<li>${esc(p)}</li>`).join('')}</ol>`) : ''}
     ${g.ejemplo ? plegado('Ejemplo resuelto (línea 1)', `<div class="ejemplo"><p><code>${esc(g.ejemplo.q)}</code> → <code class="say" tabindex="0" role="button" title="Pulsa para oírlo">${esc(g.ejemplo.a)}</code></p>${g.ejemplo.nota ? `<p>${esc(g.ejemplo.nota)}</p>` : ''}</div>`) : ''}
     ${plegado('Plan paso a paso', `<ol class="plan-pasos">${g.pasos.map((p) => `<li><b>${esc(p.t)}</b> <span>${esc(p.d)}</span></li>`).join('')}</ol>
-      ${g.dibujo ? `<h3>${esc(g.dibujo.titulo)}</h3>${codigo(g.dibujo.arte, false)}` : ''}
+      ${g.dibujo ? `<h3>${esc(g.dibujo.titulo)}</h3>${bloqueLectura(g.dibujo.arte, true)}` : ''}
       ${g.modelo ? `<h3>Plantilla: ${esc(g.modelo.titulo)}</h3>${codigo(g.modelo.codigo, true)}` : ''}
       ${lista('Trucos', g.trucos, 'trucos')}${lista('Trampas típicas', g.trampas, 'trampas')}`)}
     ${pistas}
@@ -445,7 +458,7 @@ async function challengePage(ruta) {
   let helped = personal.read(helpKey,false);
   const markHelp = () => { helped = true; personal.write(helpKey,true); };
   let c;
-  try { c = await api(`/api/challenge/${encodeURIComponent(id)}?explorar=1&examen=${exam ? 1 : 0}&memoria=${!exam && modo === 'memoria' ? 1 : 0}`); } catch (e) { toast(e.message); location.hash = '#/practicar'; return; }
+  try { c = await api(`/api/challenge/${encodeURIComponent(id)}?explorar=1&examen=${exam ? 1 : 0}&memoria=${!exam && modo === 'memoria' ? 1 : 0}`); } catch (e) { if (e.status === 404) return window.paginaError(main); toast(e.message); location.hash = '#/practicar'; return; }
   if (window.ForjaEspacio.current() !== personal) return;
   const memoria = c.memoria === true;
   const ciego = exam || memoria; // sin guía, pistas ni solución a la vista
@@ -839,13 +852,18 @@ async function guidePage() {
 // ── Router ────────────────────────────────────────────────
 let primeraCarga = true;
 async function route() {
+  // «Saltar al contenido» y los enlaces dentro de una página usan #algo, sin barra: no cambian de página.
+  const ancla = /^#[^/]/.test(location.hash);
+  if (ancla && !primeraCarga) return;
   try {
     // Con un progreso dañado no hay estado que enseñar, pero la página del iPhone tiene que abrirse: ahí se recupera.
     if (window.forjaMovil && location.hash === '#/iphone') await refresh().catch(() => {}); else await refresh();
     if (!state) { await iphonePage(); return; }
-    const h = location.hash.replace(/^#\/?/, '');
-    const custom = await window.ForjaEspacio.enter(h,{main,state,esc,api,postJson,nav,toast,decir,todayHtml});
+    const h = ancla ? '' : location.hash.replace(/^#\/?/, '');
+    const existe = window.rutaExiste(h);
+    const custom = await window.ForjaEspacio.enter(existe ? h : 'error',{main,state,esc,api,postJson,nav,toast,decir,todayHtml});
     if (custom) { /* Rendered by the personal workspace. */ }
+    else if (!existe) window.paginaError(main);
     else if (h.startsWith('reto/')) await challengePage(h.slice(5));
     else if (h.startsWith('aprende/')) await aprendePage(h.slice(8));
     else if (h.startsWith('practica/')) await practicaPage(h.slice(9));
@@ -853,6 +871,10 @@ async function route() {
     else if (h === 'aventura' || h.startsWith('aventura/')) await aventuraPage(h.split('/').slice(1));
     else if (h === 'guia') await guidePage();
     else if (h === 'iphone') await iphonePage();
+    else if (h.startsWith('ingenieria/') || h.split('/').slice(0, 2).join('/') === 'ingles/comunicacion') {
+      nav(h.split('/')[0]);
+      window.mostrarTaller(window.ForjaEspacio.current());
+    }
     else if (h === 'ingles' || h.startsWith('ingles/')) {
       nav('ingles');
       document.title = 'Inglés · Forja de código';
@@ -863,6 +885,22 @@ async function route() {
       document.title = 'Arquitectura · Forja de código';
       window.mostrarArquitectura(main, h.split('/')[1]);
     }
+    else if (h === 'ingenieria') {
+      nav('ingenieria');
+      document.title = 'Ingeniería de Software · Forja de código';
+      const { lecciones } = await api('/api/lessons');
+      if (location.hash === '#/ingenieria') window.mostrarIngenieria(main, lecciones, state.tracks, esc);
+    }
+    else if (h === 'habilidades') {
+      nav('habilidades');
+      document.title = 'Las 7 habilidades · Forja de código';
+      window.mostrarHabilidades(main, state.tracks, esc);
+    }
+    else if (h === 'pagos') {
+      nav('pagos');
+      document.title = 'Pagos y Google · Forja de código';
+      window.mostrarPagos(main, state.tracks, esc);
+    }
     else if (h === 'trabajo' || h.startsWith('trabajo/')) {
       nav('trabajo');
       document.title = 'Trabajo · Forja de código';
@@ -871,7 +909,7 @@ async function route() {
     else if (h.startsWith('repasar/')) await lessonPage(h.slice(8));
     else if (h === 'aprender') await lessonsPage();
     else if (h.startsWith('leccion/')) await lessonPage(h.slice(8));
-    else { location.replace('#/dia'); return; }
+    else window.paginaError(main);
     window.ForjaEspacio.after();
   } catch (e) {
     if (e instanceof SinSesion) authPage();

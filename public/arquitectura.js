@@ -136,6 +136,7 @@
   }
 
   function mostrarArquitectura(main, slug) {
+    if (slug && !estilos.some(e => e.id === slug)) return window.paginaError(main);
     const estilo = estilos.find(e => e.id === slug) || estilos[0];
     const { files, question, target, explanation, error, fix } = estilo.lab;
     const folders = files.map(([path]) => path.slice(0, path.lastIndexOf('/')));

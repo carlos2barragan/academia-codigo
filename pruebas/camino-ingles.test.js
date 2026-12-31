@@ -34,11 +34,11 @@ test('el botón sigue en el nivel donde estás practicando', () => {
   assert.equal(siguiente(rutas(CHALLENGES.map((c) => c.id))), null);
 });
 
-test('la ruta del B2 al C1 tiene ocho lecciones y diez retos con su recorrido', () => {
+test('la ruta del B2 al C1 tiene veinte lecciones y veintidós retos con su recorrido', () => {
   const lecciones = LESSONS.lecciones.filter((l) => l.grupo === 'en-avanzado');
-  assert.equal(lecciones.length, 8);
+  assert.equal(lecciones.length, 20);
   const retos = CHALLENGES.filter((c) => c.track === 'ing-avanzado');
-  assert.equal(retos.length, 10);
+  assert.equal(retos.length, 22);
   for (const r of retos) {
     assert.ok(RECORRIDO[r.id], r.id);
     assert.ok(lecciones.some((l) => l.practica.includes(r.id)), `${r.id} sin lección`);
@@ -50,4 +50,24 @@ test('el inglés para niños está en el menú principal y en la página de ingl
   const menu = leer('espacio.js').match(/const destinations = \[([\s\S]*?)\n {2}\];/)[1];
   assert.match(menu, /\['ninos','Inglés para niños'/);
   assert.match(leer('camino-ingles.js'), /href="#\/ninos"/);
+});
+
+test('cada nivel ofrece práctica oral y el inicio incluye las 26 letras', () => {
+  const { pintar } = require('../public/camino-ingles');
+  const { letras, turnos } = require('../public/oral-ingles');
+  const window = {};
+  require('node:vm').runInNewContext(fs.readFileSync(require.resolve('../public/taller-ingles'), 'utf8'), { window });
+  const html = pintar(rutas(), s => s);
+  assert.equal(letras.map(l => l[0]).join(''), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+  assert.ok(letras.every(l => l.length === 4 && l.every(Boolean)));
+  for (const nivel of ['a1', 'a2', 'b1', 'b2', 'c1']) {
+    assert.ok(html.includes('#/ingles/oral-' + nivel));
+    const escenas = window.tallerIngles.filter(l => l.grupo === nivel.toUpperCase());
+    assert.equal(escenas.length, 5);
+    for (const escena of escenas) {
+      const pasos = turnos(escena);
+      assert.equal(pasos.length, 2);
+      assert.deepEqual(pasos.flatMap(p => [p.pregunta, p.respuesta]), Array.from(escena.ejemplo));
+    }
+  }
 });

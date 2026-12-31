@@ -651,9 +651,17 @@ for (const extra of [require('./challenges_arquitectura'), require('./challenges
 }
 
 // Parte 5: web, frameworks y herramientas del trabajo. Abierta desde el principio, y suma al rango.
-for (const extra of [require('./challenges_web'), require('./challenges_wordpress'), require('./challenges_frameworks'), require('./challenges_dotnet'), require('./challenges_oficio')]) {
+for (const extra of [require('./challenges_web'), require('./challenges_wordpress'), require('./challenges_frameworks'), require('./challenges_dotnet'), require('./challenges_oficio'), require('./challenges_pagos'), require('./challenges_seguro'), require('./challenges_revisa')]) {
   TRACKS.push(extra.track);
   C.push(...extra.challenges);
+}
+
+const GUIAS = require('./guias_ingenieria');
+// Parte 6: Ingeniería de Software, la base teórica de la carrera. Abierta desde el principio, y suma al rango.
+for (const modulo of [require('./challenges_ingenieria'), require('./challenges_algoritmos'), require('./challenges_computador'), require('./challenges_matematicas'), require('./challenges_basesredes'), require('./challenges_requisitos')]) {
+  TRACKS.push(...modulo.tracks);
+  for (const c of modulo.challenges) c.guia = c.guia || GUIAS[c.id];
+  C.push(...modulo.challenges);
 }
 
 // Parte 3: Inglés. Va aparte: no bloquea ni cuenta para los rangos de programación.

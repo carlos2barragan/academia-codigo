@@ -19,7 +19,7 @@
 .hoja-en .mal small { color: #ff9a86; }
 .camino-en { margin: 0 0 2.5rem; }
 .camino-en > h2 { margin: .1rem 0 .9rem; font-size: clamp(1.7rem, 4.5vw, 2.4rem); }
-.camino-en > p:first-child { margin: 0; color: var(--pista); }
+.camino-en > p:first-child, .camino-pagos > h1 { margin: 0; font: inherit; color: var(--pista); }
 .camino-en > .btn { margin-bottom: 1.6rem; }
 .camino-en details { border-top: 1px solid #51698c; }
 .camino-en details:last-of-type { border-bottom: 1px solid #51698c; }
@@ -32,6 +32,25 @@
 .camino-en details li span { color: var(--pista); font-size: .9rem; }
 .camino-mas { max-width: 65ch; margin-top: 1.2rem; }
 @media (max-width: 560px) { .camino-en summary { grid-template-columns: 4.2rem minmax(0, 1fr); } .camino-en summary small { grid-column: 2; } }
+/* Pagos y Google usa el mismo camino, con títulos en lugar de niveles. */
+.camino-pagos summary { grid-template-columns: 14rem minmax(0, 1fr) auto; }
+@media (max-width: 760px) {
+  .camino-pagos summary { grid-template-columns: minmax(0, 1fr) auto; gap: .2rem 1rem; }
+  .camino-pagos summary span { grid-area: 2 / 1 / auto / -1; }
+  .camino-pagos summary small { grid-area: 1 / 2; }
+}
+.modulo-pronto { display: grid; grid-template-columns: 14rem minmax(0, 1fr) auto; gap: .2rem 1rem; align-items: baseline; padding: .95rem .2rem; border-top: 1px solid #51698c; color: var(--pista); }
+.modulo-pronto b { font-size: 1.25rem; }
+.modulo-pronto:last-of-type { border-bottom: 1px solid #51698c; }
+.camino-ing progress { width: 100%; height: .6rem; accent-color: var(--azul); }
+.camino-ing ol { margin: .8rem 0 1.2rem; padding-left: 1.6rem; }
+.camino-ing li { padding: .3rem 0; }
+.camino-ing li span { color: var(--pista); font-size: .9rem; }
+@media (max-width: 760px) {
+  .modulo-pronto { grid-template-columns: minmax(0, 1fr) auto; }
+  .modulo-pronto span { grid-area: 2 / 1 / auto / -1; }
+  .modulo-pronto small { grid-area: 1 / 2; }
+}
 .estudio .sala { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(230px,1fr); gap: 1.4rem; }
 .sala article { background: var(--papel); padding: clamp(12px,2vw,24px); border-radius: 24px; }
 .sala aside { align-self: center; padding: 0 1rem; border-left: 3px solid var(--pista); }
@@ -64,3 +83,28 @@
 @keyframes en-voz { to { transform: scaleY(2.6); } }
 @keyframes en-gesto { from { transform: rotate(-4deg); } to { transform: rotate(4deg) translateY(3px); } }
 @keyframes en-entrada { from { transform: translateY(25px) scale(.7); opacity: 0; } }
+
+.oral-en { max-width: 48rem; margin: auto; line-height: 1.55; overflow-wrap: anywhere; }
+.oral-enlaces { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; margin: 1rem 0; }
+.oral-enlaces [aria-current] { background: var(--amarillo); color: var(--negro); }
+.oral-en article, .oral-en .oral-abc {
+  background: var(--papel); border: var(--borde); border-radius: 18px;
+  padding: clamp(.85rem, 3vw, 1.6rem); margin-block: 1rem;
+}
+.oral-en summary { cursor: pointer; padding-block: .75rem; font-weight: bold; color: var(--amarillo-2); }
+.oral-abc > div { display: grid; gap: .4rem; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); }
+.oral-abc .btn { padding: .4rem; min-height: 44px; }
+.oral-en select {
+  display: block; width: 100%; font: inherit; margin-top: .5rem;
+  padding: .75rem; border: 1px solid var(--gris); border-radius: 10px; background: var(--papel-2); color: var(--texto);
+}
+.oral-en h2 { font-size: 1.35rem; margin: .8rem 0; }
+.oral-en [lang=en] { font-size: 1.15rem; font-weight: bold; }
+.oral-en fieldset { border: none; padding: 0; margin: 0; min-width: 0; }
+.oral-en .btn, .oral-enlaces .btn { white-space: normal; max-width: 100%; }
+.oral-en [data-opcion] { width: 100%; justify-content: start; text-align: left; margin-top: .5rem; }
+.oral-en .bien { border-color: var(--azul); color: var(--azul); }
+.oral-en .revisar { border-color: var(--rojo); color: var(--rojo-texto); }
+.oral-en small { color: var(--gris); }
+.oral-en :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; }
+.oral-en [data-modelo] .btn { margin-bottom: .5rem; }

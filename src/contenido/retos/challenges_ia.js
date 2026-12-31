@@ -3,8 +3,8 @@
 
 const track = {
   id: 'iabase', name: 'IA y automatizaciones paso a paso', lang: 'python', color: '#FF6B6B',
-  blurb: 'Prompts, JSON fiable, reintentos, tu propio harness, permisos, skills, MCP y automatizaciones.',
-  levels: { 1: 'Hablar con un modelo', 2: 'Construir el harness', 3: 'Automatizar en serio' },
+  blurb: 'Prompts, JSON fiable, reintentos, tu propio harness, permisos, skills, RAG, MCP y automatizaciones.',
+  levels: { 1: 'Hablar con un modelo', 2: 'Construir el harness', 3: 'Automatizar en serio', 4: 'RAG, MCP y agentes por dentro' },
 };
 
 // Pasa si el texto contiene todas las expresiones (en cualquier orden).
@@ -49,6 +49,129 @@ Ejemplo:
     hints: ['Piensa en cómo le encargarías la tarea a alguien nuevo que no sabe nada.', 'Los ejemplos son lo que más mejora la respuesta de un modelo.'],
     learn: ['Ingeniería de prompts', 'Ejemplos (few-shot)', 'Delimitadores'],
     search: ['platform.claude.com/docs: prompt engineering overview'],
+  },
+  {
+    id: 'ai-19', track: 'iabase', level: 1, lesson: 'l-ia-prompts', title: 'Un prompt dividido en partes',
+    lang: 'texto',
+    brief: `Un restaurante usa este prompt para contestar reseñas: **"responde esta reseña bien y sin inventar"**. A veces promete descuentos que no existen.
+
+Reescríbelo dividido en partes. Empieza con el **rol** y después pon cada parte en su etiqueta:
+- **<contexto>**: para qué es la respuesta y quién la lee.
+- **<resena>**: el hueco donde irá el texto del cliente, escrito **{resena}**.
+- **<ejemplos>**: al menos **dos <ejemplo>**, uno de un cliente contento y otro de una queja.
+- **<instrucciones>**: los pasos, **numerados**.
+- **<limites>**: qué no puede hacer, y qué hacer **si falta un dato**.
+- **<formato>**: idioma y largo máximo, con un **número**.
+
+Cierra todas las etiquetas.`,
+    starter: `responde esta reseña bien y sin inventar
+`,
+    solution: `Eres la persona que atiende a los clientes de un restaurante familiar.
+
+<contexto>
+La respuesta se publica en internet. La lee quien escribió la reseña y también futuros clientes, así que debe sonar cercana y sincera.
+</contexto>
+
+<resena>
+{resena}
+</resena>
+
+<ejemplos>
+<ejemplo>
+Reseña: La bandeja paisa, deliciosa. Volveremos.
+Respuesta: ¡Qué alegría! Le contaremos a la cocina que les gustó la bandeja. Aquí los esperamos.
+</ejemplo>
+<ejemplo>
+Reseña: Esperamos una hora y la sopa llegó fría.
+Respuesta: Lamentamos la espera y que la sopa llegara fría. ¿Nos escribes qué día viniste para revisar qué pasó?
+</ejemplo>
+</ejemplos>
+
+<instrucciones>
+1. Agradece o discúlpate, según la reseña.
+2. Menciona un detalle concreto de lo que cuenta el cliente.
+3. Termina con una invitación o con una pregunta para resolver el problema.
+</instrucciones>
+
+<limites>
+No ofrezcas descuentos ni regalos. Si falta un dato, como el día de la visita, pregúntalo; no lo supongas.
+</limites>
+
+<formato>
+Español, máximo 3 frases, sin emojis.
+</formato>
+`,
+    checks: [
+      [/\b(?:eres|act[uú]a como|tu papel)\b/i, 'Empieza con un rol', 'Eres la persona que atiende a los clientes de...'],
+      [/<contexto>[\s\S]{20,}?<\/contexto>/i, 'Das contexto', 'Di para qué es la respuesta y quién la lee.', 2],
+      [/<rese[ñn]a>\s*\{rese[ñn]a\}\s*<\/rese[ñn]a>/i, 'Separas los datos del cliente', 'Dentro de <resena> va solo {resena}.', 2],
+      [/<ejemplos>[\s\S]*?<ejemplo>[\s\S]+?<\/ejemplo>[\s\S]*?<ejemplo>[\s\S]+?<\/ejemplo>[\s\S]*?<\/ejemplos>/i, 'Pones dos ejemplos', 'Uno de un cliente contento y otro de una queja, cada uno en su <ejemplo>.', 2],
+      [/<ejemplos>[\s\S]*?(?:lament|disculp|sentimos|perd[oó]n|queja|\bmal\b|p[eé]sim|\bfr[ií][oa]|\btard|demor|\bcrud|\bsuci|\bpeor\b|horrible|decepcion)[\s\S]*?<\/ejemplos>/i, 'Un ejemplo es una queja', 'Enseña qué contestar a alguien molesto: comida fría, mucha espera...', 2],
+      [/<instrucciones>[\s\S]*?\b1[.)][\s\S]*?\b2[.)][\s\S]*?<\/instrucciones>/i, 'Numeras los pasos', '1. Agradece o discúlpate. 2. Menciona un detalle.', 2],
+      [/<l[ií]mites>(?:(?!<\/l[ií]mites>)[\s\S])*?\b(?:no|nunca|jam[aá]s|prohibido|solo|sin)\b/i, 'Prohíbes lo que no debe hacer', 'No prometas descuentos ni devoluciones.', 2],
+      [/<l[ií]mites>[\s\S]*?\b(?:si|cuando|en caso de)\b[\s\S]*?<\/l[ií]mites>/i, 'Dices qué hacer si falta un dato', 'Si falta un dato, pregúntalo. No lo supongas.', 2],
+      [/<formato>[\s\S]*?\d[\s\S]*?<\/formato>/i, 'El formato lleva un número', 'Máximo 3 frases.', 2],
+    ],
+    hints: ['Escribe primero las seis etiquetas vacías, abiertas y cerradas. Después rellénalas.', 'El problema era prometer descuentos: eso va en los límites.', 'En el ejemplo de la queja, enseña cómo preguntar por un dato que falta.'],
+    learn: ['Partes de un prompt', 'Etiquetas para separar datos y órdenes', 'Ejemplos variados'],
+    search: ['platform.claude.com/docs: prompting best practices', 'few-shot prompting'],
+  },
+  {
+    id: 'ai-20', track: 'iabase', level: 1, lesson: 'l-ia-prompts', title: 'Una plantilla que arma prompts',
+    brief: `Tu programa manda el mismo prompt cientos de veces y solo cambian los datos. Vas a armarlo con código.
+
+Escribe dos funciones:
+- **seccion(nombre, texto)**: devuelve el texto dentro de su etiqueta, en tres líneas:
+
+~~~
+<nombre>
+texto
+</nombre>
+~~~
+
+- **armar_prompt(rol, datos, ejemplos, instrucciones)**: une las partes con **una línea en blanco** entre ellas y en este orden: el rol sin etiqueta, **datos**, **ejemplos** e **instrucciones**.
+
+Reglas:
+- **ejemplos** e **instrucciones** son listas de textos. Los ejemplos van uno por línea.
+- Las instrucciones van una por línea y numeradas: **1. Lee**, **2. Resume**.
+- Si una lista está vacía, su etiqueta **no aparece**.
+- En **datos**, cambia cada **<** por **&lt;**, que es la forma de escribir ese símbolo como texto. Así nadie puede cerrar tu etiqueta desde dentro.`,
+    starter: `def seccion(nombre, texto):
+    pass
+
+
+def armar_prompt(rol, datos, ejemplos, instrucciones):
+    partes = [rol]
+    pass
+`,
+    solution: `def seccion(nombre, texto):
+    return f"<{nombre}>\\n{texto}\\n</{nombre}>"
+
+
+def armar_prompt(rol, datos, ejemplos, instrucciones):
+    partes = [rol, seccion("datos", datos.replace("<", "&lt;"))]
+    if ejemplos:
+        partes.append(seccion("ejemplos", "\\n".join(ejemplos)))
+    if instrucciones:
+        pasos = [f"{i}. {paso}" for i, paso in enumerate(instrucciones, start=1)]
+        partes.append(seccion("instrucciones", "\\n".join(pasos)))
+    return "\\n\\n".join(partes)
+`,
+    checks: [
+      [/replace\s*\(\s*["']<["']/, 'Cuidas los datos ajenos', 'datos.replace("<", "&lt;")', 2],
+      [/\.join\s*\(|\+=/, 'Unes las partes', '"\\n\\n".join(partes)', 2],
+      [/enumerate\s*\(|range\s*\(|\+=\s*1/, 'Numeras las instrucciones', 'enumerate(instrucciones, start=1) empieza en 1.', 2],
+      [/\bif\b/, 'Te saltas las listas vacías', 'if ejemplos: solo entra si hay alguno.', 2],
+      [/def\s+seccion[\s\S]*seccion\s*\(/, 'Reutilizas seccion', 'partes.append(seccion("ejemplos", ...))'],
+    ],
+    hints: [
+      'Una lista vacía cuenta como False: if ejemplos: ya sirve.',
+      'Guarda las partes en una lista y únelas al final con "\\n\\n".join(partes).',
+      'enumerate(lista, start=1) da el número y el texto a la vez.',
+      'Cambia el < solo en los datos. El resto lo escribes tú.',
+    ],
+    learn: ['Plantillas de prompts', 'Separar datos y órdenes', 'join y enumerate'],
+    search: ['python enumerate start', 'platform.claude.com/docs: prompting best practices'],
   },
   {
     id: 'ai-2', track: 'iabase', level: 1, lesson: 'l-ia-llm', title: '¿Cuánto cuesta tu automatización?',
@@ -506,4 +629,4 @@ Coste y permisos: modelo pequeño, máximo 100 facturas por ejecución y límite
   },
 ];
 
-module.exports = { track, challenges };
+module.exports = { track, challenges: [...challenges, ...require('./challenges_ia_dentro').challenges] };

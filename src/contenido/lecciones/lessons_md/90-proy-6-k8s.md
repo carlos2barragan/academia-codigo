@@ -61,5 +61,13 @@ Al terminar: `kind delete cluster --name tiempo`.
 - Un **HorizontalPodAutoscaler** de 2 a 5 réplicas.
 - Un namespace `tiempo` para todo el proyecto.
 
+## Antes de entregar: seguridad
+- El contenedor se ejecuta sin root: `runAsNonRoot: true`, `runAsUser: 1000` (el mismo número que en tu Dockerfile) y `allowPrivilegeEscalation: false`. Si el pod se queda en `CreateContainerConfigError`, falta ese número: Kubernetes no sabe comprobar un usuario por su nombre.
+- Pon límites de memoria y CPU para que una réplica no se coma el clúster.
+- Un Secret va en base64, y eso **no** es cifrado: no lo subas a Git.
+- Usa una versión concreta de la imagen, no `latest`.
+
+Después pasa [la lista de seguridad](#/leccion/l-seg-lista) y cuenta en tu README qué has comprobado.
+
 ## Cómo entregarlo
 Pega el README en el reto **pr-6**, con el enlace al repositorio en la primera línea.

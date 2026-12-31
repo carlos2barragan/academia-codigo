@@ -65,6 +65,19 @@ test('corrige sin servidor y el progreso sigue ahí al volver a abrir', async ()
   assert.equal((await otraVez.pide('/api/state')).xp, antes.xp + 10);
 });
 
+test('están los videos y las prácticas guiadas de todos los retos', async () => {
+  const app = abrirApp();
+  const { RECORRIDO } = require('../src/contenido/retos/recorrido');
+  const ids = Object.keys(RECORRIDO);
+  assert.ok(ids.length > 300);
+  for (const id of ids) {
+    const r = await app.pide(`/api/recorrido/${id}?explorar=1`);
+    assert.equal(r.status, 200, id);
+    assert.equal(r.video?.length, RECORRIDO[id].video?.length, id);
+    assert.equal(r.guiado?.codigo, RECORRIDO[id].guiado?.codigo, id);
+  }
+});
+
 test('Java y Git se corrigen con reglas y se dice; el código inicial no aprueba', async () => {
   const app = abrirApp();
   for (const id of ['java-1', 'git-1']) {

@@ -142,6 +142,16 @@ D('ing-avanzado-9', T, 2, 'Argumentar, matizar y discrepar', 'l-en-avanzado-8',
     ['Dilo con tacto (empieza con "I am not sure" y usa "agree"): You are wrong about that.', '~^i am not sure (that )?i (would )?(quite |entirely |completely |fully |totally )?agree( (with|about|on) (that|this|it|you))?( (about|on|there) ?(that|this|it)?)?$', 'I am not sure I agree with that'],
   ], { tip: 'La receta: reconoce (I see your point), matiza (however) y aporta algo (there is little evidence). Nunca empieces con "You are wrong".', learn: ['Ceder antes de discrepar', 'Voz impersonal: it is widely believed', 'Cerrar: to sum up, on balance'] });
 
+for (const l of require('./lecturas_c1')) {
+  const items = l.preguntas.map(([pregunta, opciones, correcta]) => {
+    const lista = opciones.map((opcion, i) => 'ABC'[i] + ') ' + opcion).join('   ');
+    return [pregunta + '   ' + lista, 'ABC'[correcta] + ' || ' + opciones[correcta], opciones[correcta]];
+  });
+  D('ing-c1-' + l.id, T, 2, l.titulo, 'l-en-c1-' + l.id,
+    'Lee el texto. Para cada pregunta escribe A, B o C. Justifica tu elección en el cuaderno con una frase del texto.\n\n' + l.texto.join('\n\n'),
+    items, { tip: l.foco, learn: l.criterios });
+}
+
 D('ing-avanzado-10', T, 2, 'Prueba de nivel C1', 'l-en-avanzado-8',
   `Un texto corto y denso, y las estructuras del nivel. Hazla **sin mirar las lecciones**. Mide lectura, gramática y vocabulario; hablar y escribir textos largos los tienes que comprobar con una persona.
 
