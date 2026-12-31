@@ -6,7 +6,7 @@
   const MODULOS = [
     { titulo: 'Matemáticas discretas', texto: 'Lógica, conjuntos, relaciones, combinatoria, inducción y grafos.', ruta: 'discretas' },
     { titulo: 'Estructuras y algoritmos a mano', texto: 'Listas enlazadas, tablas hash, árboles, recorridos y Big O.', ruta: 'algoritmos' },
-    { titulo: 'Cómo funciona el computador', texto: 'Binario, CPU, memoria, procesos, hilos e interbloqueos.' },
+    { titulo: 'Cómo funciona el computador', texto: 'Binario, CPU, memoria, procesos, hilos e interbloqueos.', ruta: 'computador' },
     { titulo: 'Matemáticas para la carrera', texto: 'Precálculo, límites, derivadas, vectores y matrices.' },
     { titulo: 'Bases de datos y redes', texto: 'Del modelo a las tablas, y el viaje completo de una petición.' },
     { titulo: 'Requisitos y diseño', texto: 'Casos de uso, UML, estimación y ciclo de vida, con BusTicket.' },

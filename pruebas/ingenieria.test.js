@@ -13,7 +13,7 @@ const LESSONS = require('../src/contenido/lecciones/lessons');
 const { MODULOS, pasosDe, siguiente, pintar } = require('../public/ingenieria');
 
 // [ruta, retos]: los módulos listos, en el orden de la carrera. Todos llevan 6 lecciones y un parcial.
-const LISTOS = [['discretas', 9], ['algoritmos', 8]];
+const LISTOS = [['discretas', 9], ['algoritmos', 8], ['computador', 8]];
 const deRuta = (id) => ({ retos: CHALLENGES.filter((c) => c.track === id), lecciones: LESSONS.lecciones.filter((l) => l.grupo === id) });
 const { retos, lecciones } = deRuta('discretas');
 const leer = (f) => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8');
@@ -102,6 +102,14 @@ const FALLOS = {
   'ea-6': (s) => s.replace('return contiene(raiz.izq if valor < raiz.valor else raiz.der, valor)', 'return contiene(raiz.izq, valor) or contiene(raiz.der, valor)'),
   'ea-7': (s) => s.replaceAll('cola.popleft()', 'cola.pop()'),
   'ea-8': (s) => s.replace('            if visitar(previa):\n                return True\n', '            return visitar(previa)\n'),
+  'co-1': (s) => s.replace('if texto[0] == "1":', 'if False:'),
+  'co-2': (s) => s.replace('memoria = list(memoria)\n    a = 0', 'a = 0').replace('            pc = dato\n        elif operacion == "SI_CERO"', '            pc += dato\n        elif operacion == "SI_CERO"'),
+  'co-3': (s) => s.replace('linea = bloque % lineas', 'linea = direccion % lineas'),
+  'co-4': (s) => s.replace('return set(heap) - vivos', 'return {o for o, n in flechas(pila, heap).items() if n == 0}'),
+  'co-5': (s) => s.replace('        entran()\n        if falta[nombre]:\n            cola.append(nombre)\n        else:\n            fin[nombre] = reloj\n', '        if falta[nombre]:\n            cola.append(nombre)\n        else:\n            fin[nombre] = reloj\n        entran()\n'),
+  'co-6': (s) => s.replace('l + t for l, t in zip(libres, tiene[puede])', 'l + t + n for l, t, n in zip(libres, tiene[puede], necesita[puede])'),
+  'co-7': (s) => s.replace('    if pagina not in tabla:\n        return None\n', '    if not tabla.get(pagina):\n        return None\n').replace('(necesita + tam - 1) // tam', 'necesita // tam + 1'),
+  'co-8': (s) => s.replace('            ram.remove(pagina)\n', '            continue\n'),
   'ea-8 ': (s) => s.replace('        en_curso.remove(materia)\n', '').replace('        if materia in terminadas:\n            return False\n', ''),
 };
 test('los errores típicos no aprueban', async () => {
@@ -123,6 +131,17 @@ test('lo que el enunciado prohíbe no aprueba aunque dé el resultado', async ()
   assert.ok(await con('ea-4', de('ea-4').replace('self.cuantos = 0', 'self.cuantos = 0\n        self.datos = []')) < PASS, 'lista escondida');
   assert.ok(await con('ea-5', de('ea-5').replace('self.cuantas = 0', 'self.cuantas = 0\n        self.d = {"": 0}')) < PASS, 'diccionario escondido');
   assert.ok(await con('ea-8', `${de('ea-8')}\n_antes = semestres\ndef semestres(r):\n    s = _antes(r)\n    r.clear()\n    return s\n`) < PASS, 'vacía la carrera');
+  // Un ayudante que empieza por _ es código del estudiante como otro cualquiera.
+  assert.ok(await con('ea-2', de('ea-2').replace(/def ordenar[\s\S]*/, 'def _o(l):\n    return sorted(l)\n\ndef ordenar(lista):\n    return _o(lista)\n')) < PASS, '_o con sorted');
+  assert.ok(await con('md-3', md3.replace('sin_repetir(a + b)', '_u(a + b)') + '\n\ndef _u(l):\n    return list(set(l))\n') < PASS, '_u con set');
+  assert.ok(await con('md-6', 'import math as _m\n' + de('md-6').replace(/def factorial\(n\):[\s\S]*?(?=\ndef )/, 'def factorial(n):\n    return _m.factorial(n)\n\n')) < PASS, '_m es math');
+  const co1 = de('co-1'), bits = /    texto = ""\n[\s\S]*?return texto\n/;
+  for (const f of ['bin(n)[2:].zfill(b)', 'f"{n:0{b}b}"']) assert.ok(await con('co-1', `def _aux(n, b):\n    return ${f}\n\n${co1.replace(bits, '    return _aux(resto, bits)\n')}`) < PASS, f);
+  assert.ok(await con('co-1', 'entero = int\n' + co1.replace(/    for bit in texto:\n.*\n/, '    total = entero(texto, 2)\n')) < PASS, 'int con otro nombre');
+  assert.equal(await con('co-1', 'def _aux(n):\n    return {"b": n % 2}["b"]\n\n' + co1.replace('str(resto % 2)', 'str(_aux(resto))')), 10);
+  const co8 = de('co-8'), usos = 'def fallos_lru(paginas, marcos):\n    ram, n, f = [], {}, 0\n    for p in paginas:\n        n[p] = n.get(p, 0) + 1\n        if p not in ram:\n            f += 1\n            if len(ram) == marcos:\n                ram.remove(min(ram, key=n.get))\n            ram.append(p)\n    return f\n\n\n';
+  assert.ok(await con('co-8', co8.replace(/def fallos_lru[\s\S]*(?=def anomalia)/, usos)) < PASS, 'cuenta usos');
+  assert.ok(await con('co-8', co8.replace('> fallos_fifo(paginas, marcos - 1)', '> fallos_lru(paginas, marcos)')) < PASS, 'compara con LRU');
   // Nombrar lo prohibido en un texto no es usarlo, ni llamar igual a una función propia.
   assert.equal(await con('md-3', md3.replace(/(def union\(a, b\):\r?\n)/, '$1    "Como set(a) | set(b), pero a mano"\n')), 10);
   assert.ok(await con('ea-2', de('ea-2').replaceAll('mezclar', 'merge') + '\n\nmezclar = merge\n') >= PASS);

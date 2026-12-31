@@ -73,6 +73,7 @@ const grupos = [
   { id: 'lider', nombre: 'Senior: liderazgo técnico', texto: 'Revisar código, estimar, comunicar y guiar a otros. Lo que más cambia al pasar a senior. Para la Parte 2.' },
   { id: 'discretas', nombre: 'Ingeniería 1: matemáticas discretas', texto: 'Lógica, conjuntos, relaciones, combinatoria, inducción y grafos, con ejercicios resueltos y un mini parcial. Para prepararte antes de la carrera.' },
   { id: 'algoritmos', nombre: 'Ingeniería 2: estructuras y algoritmos', texto: 'Big O, recursión, mergesort, listas enlazadas, tablas hash, árboles, BFS y DFS hechos a mano, con ejercicios resueltos y un mini parcial.' },
+  { id: 'computador', nombre: 'Ingeniería 3: cómo funciona el computador', texto: 'Binario, CPU, caché, stack y heap, procesos, interbloqueos y memoria virtual, con ejercicios resueltos y un mini parcial.' },
 ];
 
 function parse(raw, file) {

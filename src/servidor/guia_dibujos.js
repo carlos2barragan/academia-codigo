@@ -302,6 +302,27 @@ ORDER BY gastado DESC;` },
             return False    # uno que falla ya basta
     return True             # fuera del bucle: los viste todos` },
   },
+  computador: {
+    dibujo: { titulo: 'El computador, de un vistazo', arte: `
+ CPU       trae ─▶ entiende ─▶ ejecuta ─▶ trae ...    PC = la que toca
+
+ Memoria   registros ▸ caché ▸ RAM ▸ disco            más lejos, más lenta
+
+ Trocear   direccion // tamaño = qué trozo
+           direccion %  tamaño = posición dentro del trozo
+
+ Procesos  listo ─▶ en marcha ─▶ terminado
+             ▲          │
+             └──────────┘  se acabó su turno
+
+ Haz en papel una tabla con una fila por paso antes de programar.` },
+    modelo: { titulo: 'Patrón "simular paso a paso"', codigo: `estado = inicial()             # lo que hay antes de empezar
+apuntes = []
+for pedido in pedidos:         # uno cada vez, en orden
+    apuntes.append(que_pasa(estado, pedido))    # primero mira
+    estado = cambiar(estado, pedido)            # después cambia
+return apuntes` },
+  },
   algoritmos: {
     dibujo: { titulo: 'Las estructuras, de un vistazo', arte: `
  Lista enlazada   [a]─▶[b]─▶[c]─▶ None      delante: O(1)   buscar: O(n)
