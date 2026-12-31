@@ -32,14 +32,14 @@ function prose(text) {
   };
   for (const line of text.split('\n')) {
     if (line.startsWith('~~~')) {
-      if (code) { out.push(`<pre class="dibujo"><code>${esc(code.join('\n'))}</code></pre>`); code = null; }
+      if (code) { out.push(bloqueLectura(code.join('\n'))); code = null; }
       else { flush(); flushTable(); code = []; }
     } else if (code) code.push(line);
     else if (line.startsWith('|')) { flush(); table.push(line.trim()); }
     else if (line.startsWith('- ')) { flushTable(); list.push(inline(line.slice(2))); }
     else { flush(); flushTable(); if (line.trim()) out.push(`<p>${inline(line)}</p>`); }
   }
-  if (code) out.push(`<pre class="dibujo"><code>${esc(code.join('\n'))}</code></pre>`);
+  if (code) out.push(bloqueLectura(code.join('\n')));
   flush(); flushTable();
   return out.join('');
 }
@@ -95,12 +95,19 @@ const scoreClass = (n) => (n >= aprobado() ? 'ok' : n >= 4 ? 'mid' : 'low');
 const track = (id) => state.tracks.find((t) => t.id === id);
 const dias = (n) => `${n} día${n === 1 ? '' : 's'}`;
 
+function nombrePrueba(t) {
+  const partes = !t.ok && /^(.*) \(AssertionError: Esperado: (.*?) · Obtenido: (.*)\)$/.exec(t.name);
+  if (!partes) return esc(t.name);
+  return '<div>' + esc(partes[1]) + '<br>Esperado: <code>' + esc(partes[2])
+    + '</code><br>Obtenido: <code>' + esc(partes[3]) + '</code></div>';
+}
+
 function testsBlock(r) {
   if (r.runError) return `<div class="runlog bad"><h3>Tu código no pudo ejecutarse</h3><pre>${esc(r.runError)}</pre></div>`;
   if (r.runNote) return `<div class="runlog"><h3>No se ejecutó</h3><p>${esc(r.runNote)}</p></div>`;
   if (!r.tests) return '';
   const ok = r.tests.filter((t) => t.ok).length;
-  return `<div class="runlog"><h3>Pruebas: pasan ${ok} de ${r.tests.length}</h3><ul>${r.tests.map((t) => `<li class="${t.ok ? 'pass' : 'fail'}"><span aria-hidden="true">${t.ok ? '✓' : '✗'}</span><span class="sr">${t.ok ? 'Pasa: ' : 'Falla: '}</span>${esc(t.name)}</li>`).join('')}</ul>${r.salida ? `<h3>Lo que se ve en la terminal</h3><pre>${esc(r.salida)}</pre>` : ''}</div>`;
+  return `<div class="runlog"><h3>Pruebas: pasan ${ok} de ${r.tests.length}</h3><ul>${r.tests.map((t) => `<li class="${t.ok ? 'pass' : 'fail'}"><span aria-hidden="true">${t.ok ? '✓' : '✗'}</span><span class="sr">${t.ok ? 'Pasa: ' : 'Falla: '}</span>${nombrePrueba(t)}</li>`).join('')}</ul>${r.salida ? `<h3>Lo que se ve en la terminal</h3><pre>${esc(r.salida)}</pre>` : ''}</div>`;
 }
 
 function renderRank() {
@@ -365,7 +372,7 @@ function guiaHtml(c) {
     ${a ? plegado(`Ejemplo parecido: ${esc(a.ejemplo.titulo)}`, `${codigo(a.ejemplo.codigo, true)}<ol>${a.ejemplo.pasos.map((p) => `<li>${esc(p)}</li>`).join('')}</ol>`) : ''}
     ${g.ejemplo ? plegado('Ejemplo resuelto (línea 1)', `<div class="ejemplo"><p><code>${esc(g.ejemplo.q)}</code> → <code class="say" tabindex="0" role="button" title="Pulsa para oírlo">${esc(g.ejemplo.a)}</code></p>${g.ejemplo.nota ? `<p>${esc(g.ejemplo.nota)}</p>` : ''}</div>`) : ''}
     ${plegado('Plan paso a paso', `<ol class="plan-pasos">${g.pasos.map((p) => `<li><b>${esc(p.t)}</b> <span>${esc(p.d)}</span></li>`).join('')}</ol>
-      ${g.dibujo ? `<h3>${esc(g.dibujo.titulo)}</h3>${codigo(g.dibujo.arte, false)}` : ''}
+      ${g.dibujo ? `<h3>${esc(g.dibujo.titulo)}</h3>${bloqueLectura(g.dibujo.arte, true)}` : ''}
       ${g.modelo ? `<h3>Plantilla: ${esc(g.modelo.titulo)}</h3>${codigo(g.modelo.codigo, true)}` : ''}
       ${lista('Trucos', g.trucos, 'trucos')}${lista('Trampas típicas', g.trampas, 'trampas')}`)}
     ${pistas}

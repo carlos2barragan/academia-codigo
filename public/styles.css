@@ -664,3 +664,18 @@ li.hecho .punto { border-color: transparent; background: #0F3B2E; color: var(--a
 .guion-clase li { margin-block: .8rem; }
 .video .mandos { flex-wrap: wrap; }
 .video .mandos button[data-m="repetir"] { width: auto; padding-inline: .7rem; }
+
+pre.dibujo code > span {
+  display: inline-block;
+  width: 1ch;
+  text-align: center;
+  vertical-align: baseline;
+}
+.runlog li.fail { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .lbody pre:not(.dibujo), .prose pre:not(.dibujo), .pliegue pre:not(.dibujo) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    tab-size: 4;
+  }
+}

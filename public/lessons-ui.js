@@ -4,6 +4,15 @@
 const inlineMd = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
   .replace(/\[([^\]]+)\]\((#\/[\w/-]+)\)/g, '<a href="$2">$1</a>');
 
+function bloqueLectura(texto, dibujo = false) {
+  const contenido = esc(texto);
+  if (dibujo || /[─-╿◆△▷◁▲▼]/u.test(texto)) {
+    const arte = contenido.replace(/[◆△▷◁▲▼→←↑↓]/gu, '<span>$&</span>');
+    return '<pre class="dibujo"><code>' + arte + '</code></pre>';
+  }
+  return '<pre><code>' + contenido + '</code></pre>';
+}
+
 // Markdown mínimo: ## y ### títulos, listas con "- ", tablas con |, bloques ~~~ y **negrita**
 function lessonBody(text) {
   const out = [];
@@ -26,7 +35,7 @@ function lessonBody(text) {
   };
   for (const line of text.split('\n')) {
     if (line.startsWith('~~~')) {
-      if (code) { out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>'); code = null; }
+      if (code) { out.push(bloqueLectura(code.join('\n'))); code = null; }
       else { flushList(); flushTable(); code = []; }
     } else if (code) code.push(line);
     else if (line.startsWith('|')) { flushList(); table.push(line.trim()); }
@@ -59,7 +68,7 @@ function speak(text, rate = 0.9) {
 // Hablar: el navegador escucha una frase y devuelve lo que entendió (Chrome y Edge; Firefox aún no).
 // El audio lo procesa el servicio de voz del navegador, no Forja.
 const Reconocedor = window.SpeechRecognition || window.webkitSpeechRecognition;
-function escucharFrase() {
+function escucharFrase(signal) {
   return new Promise((resolve, reject) => {
     if (!Reconocedor) { reject(new Error('Tu navegador no puede escucharte. Prueba con Chrome o Edge.')); return; }
     const r = new Reconocedor();
@@ -67,8 +76,13 @@ function escucharFrase() {
     let oido = '';
     r.onresult = (e) => { oido = e.results[0][0].transcript; };
     r.onerror = (e) => reject(new Error(e.error === 'not-allowed' ? 'Permite el micrófono para practicar en voz alta.' : e.error === 'no-speech' ? 'No te he oído. Pulsa y habla cerca del micrófono.' : 'No se pudo escuchar. Inténtalo otra vez.'));
-    r.onend = () => resolve(oido);
+    const cancelar = () => r.abort();
+    r.onend = () => {
+      signal?.removeEventListener('abort', cancelar);
+      resolve(oido);
+    };
     r.start();
+    signal?.addEventListener('abort', cancelar, { once: true });
   });
 }
 

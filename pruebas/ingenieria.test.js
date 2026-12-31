@@ -234,3 +234,46 @@ test('cada reto trae su propia guía, y los modelos en Python funcionan tal cual
     assert.ok(!r.error && !r.unavailable && r.salida, `${c.id}: ${JSON.stringify(r).slice(0, 300)}`);
   }));
 });
+
+// En Windows suele estar solo `py`; en otros sistemas, `python3` o `python`.
+const { spawnSync } = require('node:child_process');
+const python = [['py', ['-3']], ['python3', []], ['python', []]].find(([cmd, pre]) => spawnSync(cmd, [...pre, '-c', '0']).status === 0) || ['python', []];
+
+test('ingeniería muestra el primer desacuerdo sin repetir llamadas', () => {
+  const script = `
+calls = []
+def implica(a, b):
+    calls.append((a,b))
+    return False
+def check(name, f):
+    try:
+        f()
+    except Exception as e:
+        print(str(e)[:80])
+        print(calls)
+        raise SystemExit
+` + TESTS['md-1'].code;
+  const r = spawnSync(python[0], [...python[1], '-X', 'utf8', '-c', script], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Esperado: True.*Obtenido: False\s+\[\(True, True\)\]/);
+});
+
+test('los dibujos reservan una columna por símbolo y el código móvil se ajusta', () => {
+  const src = leer('lessons-ui.js');
+  const bloque = new Function('esc', src.slice(src.indexOf('function bloqueLectura'), src.indexOf('function lessonBody')) + ';return bloqueLectura')(esc);
+  assert.match(bloque('◆ △ ▷'), /class="dibujo".*<span>◆<\/span> <span>△<\/span> <span>▷<\/span>/);
+  assert.equal(bloque('print(1 < 2)'), '<pre><code>print(1 &lt; 2)</code></pre>');
+  assert.match(leer('styles.css'), /pre:not\(\.dibujo\)[^{]*\{[^}]*white-space: pre-wrap/);
+});
+
+test('una diferencia al final de dos listas largas sigue visible en 80 caracteres', () => {
+  const script = require('../src/contenido/pruebas/comparaciones')(`
+try:
+    _forja_igual([0] * 40 + [12], [0] * 40 + [15])
+except AssertionError as error:
+    print(str(error)[:80])
+`).code;
+  const r = spawnSync(python[0], [...python[1], '-X', 'utf8', '-c', script], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Esperado: .*15\] · Obtenido: .*12\]/);
+});
