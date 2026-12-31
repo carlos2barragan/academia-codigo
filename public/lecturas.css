@@ -1,0 +1,28 @@
+.biblioteca { max-width: 48rem; margin: auto; line-height: 1.65; overflow-wrap: anywhere; }
+.biblioteca h1 { margin: .5rem 0; }
+.biblioteca nav, .biblioteca .acciones-en { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; margin: 1rem 0; }
+.biblioteca nav a { text-align: center; font-weight: bold; padding: .6rem; flex: 1; border-bottom: 3px solid var(--linea); text-decoration: none; }
+.biblioteca nav [aria-current] { border-color: var(--amarillo); background: var(--papel); }
+.biblioteca select, .biblioteca textarea {
+  display: block; max-width: 100%; font: inherit; color: var(--texto);
+  background: var(--papel-2); border: 1px solid var(--gris); border-radius: .65rem; padding: .6rem;
+}
+.biblioteca [data-libro], .biblioteca textarea { width: 100%; margin: .4rem 0; }
+.biblioteca article { margin-top: 1rem; padding: clamp(.85rem, 4vw, 2rem); background: var(--papel); border-radius: 18px; }
+.biblioteca small { color: var(--azul-texto); }
+.biblioteca h2 { font: 700 clamp(1.8rem, 5vw, 2.7rem)/1.15 Georgia, serif; margin: .6rem 0; }
+.biblioteca h3 { margin: 1.7rem 0 .6rem; }
+.biblioteca details { border-block-start: 1px solid var(--gris); margin-top: 1rem; }
+.biblioteca summary { padding-block: .9rem; font-weight: bold; color: var(--amarillo-2); cursor: pointer; }
+.biblioteca details label { display: block; padding-block: .5rem; }
+.biblioteca .texto-ingles p { font: 1.18rem/1.8 Georgia, serif; padding: .5rem; }
+.biblioteca .sonando { background: var(--pizarra); outline: 2px solid var(--amarillo); border-radius: 8px; }
+.biblioteca .btn { white-space: normal; max-width: 100%; }
+.biblioteca [data-parrafo], .biblioteca [data-ejemplo] { padding: 0; min-width: 44px; min-height: 44px; }
+.biblioteca fieldset { border: none; padding: 0; margin: 1rem 0; min-width: 0; }
+.biblioteca legend { font-weight: 700; max-width: 100%; }
+.biblioteca fieldset button { margin: .45rem 0 0; width: 100%; text-align: left; justify-content: start; line-height: 1.5; }
+.biblioteca .acierto { color: var(--azul); border-color: var(--azul); }
+.biblioteca .revisar { color: var(--rojo-texto); border-color: var(--rojo); }
+.biblioteca fieldset p:not(:empty) { border-left: 3px solid var(--pista); padding-left: .9rem; }
+.biblioteca :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; }

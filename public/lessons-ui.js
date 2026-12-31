@@ -282,7 +282,8 @@ async function lessonPage(id) {
     <nav class="crumbs" aria-label="Ruta"><a href="#/aprender">Aprender</a>${visual ? `<span aria-hidden="true">/</span><span>${l.min} min</span>` : ''}</nav>
     <h1>${esc(l.titulo)}</h1>
     ${visual ? `<p class="lead">${esc(l.resumen)}</p>` : ''}
-    ${l.grupo.startsWith('en-') ? `<a class="btn primary" href="#/ingles/${l.id}">Ver video y jugar</a>` : ''}
+    ${l.id.startsWith('l-en-c1-') ? `<a class="btn primary" href="#/ingles/leer-${l.id.slice(8)}">Escuchar y practicar la lectura</a>` :
+      l.grupo.startsWith('en-') ? `<a class="btn primary" href="#/ingles/${l.id}">Ver video y jugar</a>` : ''}
     ${l.id.startsWith('l-arq') ? '<a class="btn primary" href="#/arquitectura">Explorar diagramas paso a paso</a>' : ''}
     ${window.clasesPython?.[l.id] ? '<section class="tarjeta video" id="clase-python" aria-label="Videoclase de Python"></section>' : ''}
     ${visual ? '<section id="leccion-visual" aria-label="Lección visual"></section>' : ''}

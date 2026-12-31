@@ -34,7 +34,9 @@
     const enlace = (r) => `<li><a href="#/aprende/${r.id}">${esc(r.title)}</a>${r.status === 'done' ? ' <span>Hecho</span>' : ''}</li>`;
     return `<section class="camino-en" aria-label="Tu camino de inglés">
       ${sig ? `<p>Sigue en ${sig.nivel}</p><h2>${esc(sig.reto.title)}</h2><a class="btn primary" href="#/aprende/${sig.reto.id}">Continuar</a>` : '<h2>Terminaste todos los retos de inglés</h2>'}
+      <a class="btn" href="#/ingles/leer-inicio">Biblioteca · Leer, escuchar y escribir</a>
       ${camino(rutas).map((n) => `<details><summary><b>${n.nivel}</b><span>${n.texto}</span><small>${n.hechos} de ${n.retos.length}</small></summary>
+        <a href="#/ingles/leer-${n.nivel.slice(0, 2).toLowerCase()}">Lecturas y ejercicios de ${n.nivel} →</a>
         ${[...new Set(n.retos.map((r) => r.ruta))].map((ruta) => `<h3>${esc(ruta)}</h3><ul>${n.retos.filter((r) => r.ruta === ruta).map(enlace).join('')}</ul>`).join('')}</details>`).join('')}
       <p class="camino-mas">¿Ya sabes algo de inglés? Prueba directamente la <a href="#/reto/ing-avanzado-5">prueba de B2</a> o la <a href="#/reto/ing-avanzado-10">prueba de C1</a>.
         Para hablar, haz una <a href="#/trabajo">entrevista en inglés</a>. Para los pequeños está el <a href="#/ninos">inglés para niños</a>.</p>

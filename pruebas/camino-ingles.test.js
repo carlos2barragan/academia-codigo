@@ -34,11 +34,11 @@ test('el botón sigue en el nivel donde estás practicando', () => {
   assert.equal(siguiente(rutas(CHALLENGES.map((c) => c.id))), null);
 });
 
-test('la ruta del B2 al C1 tiene ocho lecciones y diez retos con su recorrido', () => {
+test('la ruta del B2 al C1 tiene veinte lecciones y veintidós retos con su recorrido', () => {
   const lecciones = LESSONS.lecciones.filter((l) => l.grupo === 'en-avanzado');
-  assert.equal(lecciones.length, 8);
+  assert.equal(lecciones.length, 20);
   const retos = CHALLENGES.filter((c) => c.track === 'ing-avanzado');
-  assert.equal(retos.length, 10);
+  assert.equal(retos.length, 22);
   for (const r of retos) {
     assert.ok(RECORRIDO[r.id], r.id);
     assert.ok(lecciones.some((l) => l.practica.includes(r.id)), `${r.id} sin lección`);

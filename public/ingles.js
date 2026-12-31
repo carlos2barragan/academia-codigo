@@ -288,6 +288,7 @@
   }
 
   window.mostrarIngles = (main, slug, rutas = []) => {
+    if (slug?.startsWith('leer-')) return window.abrirLectura(main, slug.slice(5));
     const ids = Object.keys(episodios);
     if (slug && !ids.includes(slug)) return window.paginaError(main);
     const id = ids.includes(slug) ? slug : ids[0];

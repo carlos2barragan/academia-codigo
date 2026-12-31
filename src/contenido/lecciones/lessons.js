@@ -767,4 +767,19 @@ lecciones.push(...INGLES.lecciones);
 grupos.push(...MD.grupos.filter((g) => enIngles(g.id)));
 lecciones.push(...MD.lecciones.filter((l) => enIngles(l.grupo)));
 
+for (const l of require('../retos/lecturas_c1')) {
+  lecciones.push({
+    id: 'l-en-c1-' + l.id, grupo: 'en-avanzado', min: 25, titulo: l.titulo,
+    resumen: l.foco, objetivos: l.criterios, clave: l.glosario.map(([en, es]) => en + ' · ' + es),
+    practica: ['ing-c1-' + l.id],
+    cuerpo: [
+      '## Primera lectura', 'Resume la idea principal sin diccionario. Señala qué parte del texto respalda tu interpretación.',
+      ...l.texto, '## Lengua en contexto', l.foco,
+      ...l.glosario.map(([en, es, ejemplo]) => '**' + en + '** · ' + es + '\n\n' + ejemplo),
+      '## Habla y escribe', l.oral, l.escrito,
+      '[Escuchar, practicar y comparar tu texto](#/ingles/leer-' + l.id + ')',
+    ].join('\n\n'),
+  });
+}
+
 module.exports = { grupos, lecciones };
