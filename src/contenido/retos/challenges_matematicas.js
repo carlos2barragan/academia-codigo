@@ -135,7 +135,7 @@ def posicion(radio, grados):
     hints: [
       'Crecer un 10 % es multiplicar por 1.10. Varias veces es una potencia.',
       'En periodos_para puedes contar con un while: mientras no llegues a la meta menos 0.000001, suma un periodo.',
-      'Si usas logaritmos, resta un margen muy pequeño antes de math.ceil: puede salir 2.0000000000000004 cuando son 2. Y mira aparte si ya tienes la meta.',
+      'Si usas logaritmos, comprueba el periodo estimado y el anterior con crecer. Aplica la tolerancia a la cantidad, no al número de periodos.',
       'math.cos y math.sin esperan radianes. Conviértelos antes.',
     ],
     learn: ['Crecimiento exponencial', 'Logaritmo', 'Seno y coseno'],

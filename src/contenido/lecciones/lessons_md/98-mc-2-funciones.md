@@ -62,9 +62,11 @@ math.log(2) / math.log(1.10)    # 7.27...
 
 Con 7 meses no llegas (1,9487) y con 8 sí (2,1436). Hacen falta **8**. Redondear hacia arriba es **math.ceil**.
 
-Cuidado cuando caes **justo**. De 500 a 720 al 20 % son 2 meses, pero la división de logaritmos da 2.0000000000000004 y math.ceil contesta 3. El computador redondea cada decimal. Resta un margen muy pequeño antes: math.ceil(n - 0.000001).
+Cuidado cuando caes **justo**. De 500 a 720 al 20 % son 2 meses, pero la división de logaritmos da 2.0000000000000004 y math.ceil contesta 3. El computador redondea cada decimal. Usa el logaritmo como estimación y comprueba el valor al final de ese periodo y del anterior. Busca el primer periodo que alcance la meta.
 
-También puedes contar con un bucle: multiplica y suma 1 hasta llegar. También ahí deja un margen: repite mientras te falte más de 0.000001 para la meta.
+Si empiezas con 100 y duplicas cada mes, al primer mes tienes 200. Para llegar a 200,00001 necesitas 2 meses. Restar una cantidad fija al número de meses puede hacer que contestes 1.
+
+En el reto, la tolerancia de 0,000001 se aplica a la **cantidad que falta**. Puedes empezar en el periodo 0 y avanzar mientras la cantidad sea menor que la meta menos esa tolerancia. Si el problema exige exactitud, trabaja con enteros o fracciones exactas.
 
 ## Ángulos y círculos
 Una vuelta entera son **360 grados**. También se mide en **radianes**: una vuelta son 2π radianes. **π** (pi) vale 3,14159…

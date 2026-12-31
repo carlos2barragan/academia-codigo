@@ -12,7 +12,7 @@ objetivos:
 clave:
 - Destino menos origen da la flecha que va de uno a otro.
 - El largo sale de Pitágoras: raíz de la suma de los cuadrados.
-- Producto punto 0 quiere decir perpendiculares.
+- Si ambos vectores tienen longitud positiva, un producto punto de 0 indica que son perpendiculares.
 - Dividir un vector entre su largo lo deja con largo 1 y la misma dirección.
 ---
 ## La idea: "tres a la derecha y cuatro arriba"
@@ -57,10 +57,12 @@ Entre dos vectores, el punto **·** significa esta cuenta. El resultado es **un 
 | Producto punto | Las flechas |
 | --- | --- |
 | positivo | van más o menos hacia el mismo lado |
-| 0 | son perpendiculares: forman 90 grados |
+| 0 | forman 90 grados si ninguno es el vector cero |
 | negativo | van hacia lados contrarios |
 
 ## El ángulo entre dos vectores
+El vector (0, 0) tiene producto punto 0 con (3, 4), pero carece de dirección. Su longitud es 0 y no puedes dividir por ella. En ese caso el ángulo no está definido.
+
 **cos(ángulo) = (u · v) / (‖u‖ · ‖v‖)**
 
 Para sacar el ángulo hay que deshacer el [coseno](#/leccion/l-mc-funciones). En Python es **math.acos**, que da radianes; **math.degrees** los pasa a grados.
