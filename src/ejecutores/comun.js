@@ -66,7 +66,7 @@ INSERT INTO empleados VALUES (1,'Ana',2,5000,NULL),(2,'Luis',2,4000,1),(3,'Eva',
 """)
 _sql = open("consulta.sql", encoding="utf-8").read()
 def _falla_sql(e):
-    print("@@SQLERR@@" + str(e).replace("not authorized", "no permitido en el ejercicio"))
+    print("@@SQLERR@@" + str(e).replace("not authorized", "no permitido en el ejercicio"), flush=True)
     raise SystemExit(0)
 def consulta():
     try:

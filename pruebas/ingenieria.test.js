@@ -194,3 +194,8 @@ test('los dos retos de prompts van después del primero y piden las partes', asy
   assert.ok(await nota(c.solution.replace(/<limites>[\s\S]*<\/limites>/, '<limites>\nPuedes ofrecer descuentos si se queja.\n</limites>')) < 10, 'permite descuentos');
   assert.ok(await nota(c.solution.replace(/<\/?[a-z]+>\n/g, '')) < PASS, 'sin etiquetas');
 });
+
+test('un error de sintaxis en SQL se explica con el mensaje de la base de datos', async () => {
+  const r = await grade(CHALLENGES.find((c) => c.id === 'br-2'), 'CREATE TABLE profesores (\n  id INTEGER PRIMARY KEY,\n);', { localOnly: true });
+  assert.match(r.runError, /^Error de SQL: near "\)": syntax error/);
+});
