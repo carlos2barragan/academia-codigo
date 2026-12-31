@@ -656,9 +656,11 @@ for (const extra of [require('./challenges_web'), require('./challenges_wordpres
   C.push(...extra.challenges);
 }
 
+const GUIAS = require('./guias_ingenieria');
 // Parte 6: Ingeniería de Software, la base teórica de la carrera. Abierta desde el principio, y suma al rango.
 for (const modulo of [require('./challenges_ingenieria'), require('./challenges_algoritmos'), require('./challenges_computador'), require('./challenges_matematicas'), require('./challenges_basesredes'), require('./challenges_requisitos')]) {
   TRACKS.push(...modulo.tracks);
+  for (const c of modulo.challenges) c.guia = c.guia || GUIAS[c.id];
   C.push(...modulo.challenges);
 }
 

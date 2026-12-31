@@ -219,3 +219,18 @@ test('un error de sintaxis en SQL se explica con el mensaje de la base de datos'
   const r = await grade(CHALLENGES.find((c) => c.id === 'br-2'), 'CREATE TABLE profesores (\n  id INTEGER PRIMARY KEY,\n);', { localOnly: true });
   assert.match(r.runError, /^Error de SQL: near "\)": syntax error/);
 });
+
+test('cada reto trae su propia guía, y los modelos en Python funcionan tal cual', async () => {
+  const { guiaDe } = require('../src/servidor/guia_reto');
+  const { ejecutar } = require('../src/ejecutores/runner');
+  const suyos = CHALLENGES.filter((c) => LISTOS.some(([r]) => r === c.track));
+  assert.equal(new Set(suyos.map((c) => guiaDe(c).modelo.codigo)).size, suyos.length, 'hay modelos repetidos');
+  await Promise.all(suyos.map(async (c) => {
+    const g = guiaDe(c);
+    assert.equal(g.trampas.length, 3, c.id);
+    assert.ok(!c.solution.includes(g.modelo.codigo.trim()), `${c.id}: el modelo es la solución`);
+    if (c.id === 'br-2') return; // es SQL
+    const r = await ejecutar(g.modelo.codigo);
+    assert.ok(!r.error && !r.unavailable && r.salida, `${c.id}: ${JSON.stringify(r).slice(0, 300)}`);
+  }));
+});
