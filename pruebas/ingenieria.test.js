@@ -13,7 +13,7 @@ const LESSONS = require('../src/contenido/lecciones/lessons');
 const { MODULOS, pasosDe, siguiente, pintar } = require('../public/ingenieria');
 
 // [ruta, retos]: los módulos listos, en el orden de la carrera. Todos llevan 6 lecciones y un parcial.
-const LISTOS = [['discretas', 9], ['algoritmos', 8], ['computador', 8], ['matematicas', 8], ['basesredes', 8]];
+const LISTOS = [['discretas', 9], ['algoritmos', 8], ['computador', 8], ['matematicas', 8], ['basesredes', 8], ['requisitos', 8]];
 const deRuta = (id) => ({ retos: CHALLENGES.filter((c) => c.track === id), lecciones: LESSONS.lecciones.filter((l) => l.grupo === id) });
 const { retos, lecciones } = deRuta('discretas');
 const leer = (f) => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8');
@@ -55,7 +55,7 @@ test('la página ordena los módulos, cuenta el avance y lleva a lo siguiente pe
   let html = pintar(v.lecciones, v.rutas, esc);
   assert.equal(MODULOS.length, 6);
   assert.deepEqual(MODULOS.filter((m) => m.ruta).map((m) => m.ruta), LISTOS.map(([r]) => r));
-  assert.equal(html.match(/Próximamente/g).length, 6 - LISTOS.length);
+  assert.equal((html.match(/Próximamente/g) || []).length, 6 - LISTOS.length);
   assert.match(html, /<a class="btn primary" href="#\/leccion\/l-md-logica">Empezar<\/a>/);
   assert.match(html, /0 de 16/);
 
@@ -110,6 +110,26 @@ const FALLOS = {
   'co-6': (s) => s.replace('l + t for l, t in zip(libres, tiene[puede])', 'l + t + n for l, t, n in zip(libres, tiene[puede], necesita[puede])'),
   'co-7': (s) => s.replace('    if pagina not in tabla:\n        return None\n', '    if not tabla.get(pagina):\n        return None\n').replace('(necesita + tam - 1) // tam', 'necesita // tam + 1'),
   'co-8': (s) => s.replace('            ram.remove(pagina)\n', '            continue\n'),
+  'rd-1': (s) => s.replace('if p in del_texto', 'if p in texto.lower()'),
+  'rd-1 ': (s) => s.replace('t <= limite', 't < limite'),
+  'rd-1  ': (s) => s.replace('bien * 100 >= porcentaje * len(tiempos)', 'sum(tiempos) / len(tiempos) <= limite'),
+  'rd-2': (s) => s.replace('probados.update(seguir(caso, hechos, sucesos)[1])', 'probados.update(sucesos)'),
+  'rd-2 ': (s) => s.replace('list(sucesos)', 'sucesos'),
+  'rd-3': (s) => s.replace('self._tiquetes = []', 'pass').replace('class Viaje:\n', 'class Viaje:\n    _tiquetes = []\n\n'),
+  'rd-3 ': (s) => s.replace('t.valor for t in self._tiquetes', 'self.precio for t in self._tiquetes'),
+  'rd-3  ': (s) => s.replaceAll('self._puestos', 'self.puestos'),
+  'rd-4': (s) => s.replace('elif not pila or pila[-1][0] != a:', 'elif not pila:'),
+  'rd-4 ': (s) => s.replace('        if de != turno:\n            return posicion\n', ''),
+  'rd-5': (s) => s.replace('fin not in alcanza(flechas, p)', 'not any(p in c for c in caminos(flechas, inicio, fin))'),
+  'rd-5 ': (s) => s.replace('if p in llegan and', 'if'),
+  'rd-6': (s) => s.replace('varianza += sigma ** 2', 'varianza += sigma').replace('math.sqrt(varianza)', 'varianza'),
+  'rd-6 ': (s) => s.replace('math.ceil(', 'round('),
+  'rd-6  ': (s) => s.replace('velocidades[-3:]', 'velocidades'),
+  'rd-7': (s) => s.replace('puede_acabar[previa] = min(puede_acabar[previa], puede_acabar[nombre] - dias)', 'puede_acabar[previa] = puede_acabar[nombre] - dias'),
+  'rd-7 ': (s) => s.replace('return {nombre: puede_acabar[nombre] - pronto[nombre][1] for nombre in tareas}', 'return {n: min([pronto[o][0] for o in tareas if n in tareas[o][1]], default=final) - pronto[n][1] for n in tareas}'),
+  'rd-8  ': (s) => s.replace('all(e in planeados for e in r[3])', '(not r[3] or any(e in planeados for e in r[3]))'),
+  'rd-8': (s) => s.replace('r[2] <= quedan and ', ''),
+  'rd-8 ': (s) => s.replace('faltan = list(requisitos)', 'faltan = sorted(requisitos, key=lambda r: r[1])').replace('elegido = min(sirven, key=lambda r: r[1])', 'elegido = sirven[0]').replace('            quedan -=', '            break\n            quedan -='),
   'br-1': (s) => s.replace('distintas = set(parejas)', 'distintas = parejas'),
   'br-2': (s) => s.replace('PRIMARY KEY (alumno_id, curso_id)', 'PRIMARY KEY (alumno_id, curso_id, fecha)'),
   'br-2 ': (s) => s.replace('profesor_id INTEGER NOT NULL REFERENCES profesores(id)', 'profesor_id INTEGER NOT NULL'),

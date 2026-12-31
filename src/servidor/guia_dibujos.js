@@ -302,6 +302,28 @@ ORDER BY gastado DESC;` },
             return False    # uno que falla ya basta
     return True             # fuera del bucle: los viste todos` },
   },
+  requisitos: {
+    dibujo: { titulo: 'De la idea al plan, de un vistazo', arte: `
+ Requisito    qué hace, o cómo de bien, con un número
+
+ Caso de uso  flujo principal + lo que se tuerce
+
+ Clases       ◆ es parte de     ▷ es un     - privado
+
+ Secuencia    pide ──▶    ◀┄┄ responde el último al que llamaron
+
+ Actividades  ◇ un camino       ━━ todos a la vez
+
+ Plan         la ruta más larga marca la fecha final` },
+    modelo: { titulo: 'Patrón "seguir el hilo"', codigo: `vistos = {inicio}
+por_mirar = [inicio]
+while por_mirar:
+    actual = por_mirar.pop()
+    for otro in siguientes(actual):
+        if otro not in vistos:      # no repitas
+            vistos.add(otro)
+            por_mirar.append(otro)` },
+  },
   basesredes: {
     dibujo: { titulo: 'Los datos y su viaje, de un vistazo', arte: `
  1:N   la clave foránea va en el lado de muchos
