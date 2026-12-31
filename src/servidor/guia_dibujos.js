@@ -302,6 +302,29 @@ ORDER BY gastado DESC;` },
             return False    # uno que falla ya basta
     return True             # fuera del bucle: los viste todos` },
   },
+  basesredes: {
+    dibujo: { titulo: 'Los datos y su viaje, de un vistazo', arte: `
+ 1:N   la clave foránea va en el lado de muchos
+ N:M   una tabla en medio, con las dos claves
+ 1:1   clave foránea con UNIQUE
+
+ DNS    del nombre a la IP
+ TCP    el saludo
+ TLS    la clave secreta
+ HTTP   la petición  ─▶  servidor  ─▶  tablas
+
+ Ruta: de las redes que sirven, gana la de más bits.` },
+    modelo: { titulo: 'Patrón "recordar entre llamadas"', codigo: `class Recuerda:
+    def __init__(self):
+        self.vistos = {}              # uno por objeto, no compartido
+
+    def pedir(self, que):
+        if que in self.vistos:        # 1. ¿ya lo sé?
+            return self.vistos[que]
+        respuesta = calcular(que)     # 2. si no, lo averiguo
+        self.vistos[que] = respuesta  # 3. y lo guardo
+        return respuesta` },
+  },
   matematicas: {
     dibujo: { titulo: 'Las matemáticas, de un vistazo', arte: `
  Recta      y = m · x + b       m: cuánto sube   b: altura en x = 0

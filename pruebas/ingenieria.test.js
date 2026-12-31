@@ -13,7 +13,7 @@ const LESSONS = require('../src/contenido/lecciones/lessons');
 const { MODULOS, pasosDe, siguiente, pintar } = require('../public/ingenieria');
 
 // [ruta, retos]: los módulos listos, en el orden de la carrera. Todos llevan 6 lecciones y un parcial.
-const LISTOS = [['discretas', 9], ['algoritmos', 8], ['computador', 8], ['matematicas', 8]];
+const LISTOS = [['discretas', 9], ['algoritmos', 8], ['computador', 8], ['matematicas', 8], ['basesredes', 8]];
 const deRuta = (id) => ({ retos: CHALLENGES.filter((c) => c.track === id), lecciones: LESSONS.lecciones.filter((l) => l.grupo === id) });
 const { retos, lecciones } = deRuta('discretas');
 const leer = (f) => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8');
@@ -110,6 +110,23 @@ const FALLOS = {
   'co-6': (s) => s.replace('l + t for l, t in zip(libres, tiene[puede])', 'l + t + n for l, t, n in zip(libres, tiene[puede], necesita[puede])'),
   'co-7': (s) => s.replace('    if pagina not in tabla:\n        return None\n', '    if not tabla.get(pagina):\n        return None\n').replace('(necesita + tam - 1) // tam', 'necesita // tam + 1'),
   'co-8': (s) => s.replace('            ram.remove(pagina)\n', '            continue\n'),
+  'br-1': (s) => s.replace('distintas = set(parejas)', 'distintas = parejas'),
+  'br-2': (s) => s.replace('PRIMARY KEY (alumno_id, curso_id)', 'PRIMARY KEY (alumno_id, curso_id, fecha)'),
+  'br-2 ': (s) => s.replace('profesor_id INTEGER NOT NULL REFERENCES profesores(id)', 'profesor_id INTEGER NOT NULL'),
+  'br-3': (s) => s.replace('                cambio = True\n', ''),
+  'br-3 ': (s) => s.replace(' and derecha not in en_alguna_clave', ''),
+  'br-3  ': (s) => s.replace('lo_decide_todo = cierre(izquierda, deps) == set(columnas)', 'lo_decide_todo = set(izquierda) in claves(columnas, deps)'),
+  'br-5  ': (s) => s.replace('range(len(trozos))', 'range(len(trozos) - 1, -1, -1)'),
+  'br-6 ': (s) => s.replace('        self.guardados = {}\n', '').replace('class Receptor:\n', 'class Receptor:\n    guardados = {}\n\n'),
+  'br-4': (s) => s.replace('bits > mejor and ', ''),
+  'br-4 ': (s) => s.replace('        bits = int(bits)\n', '').replace('mejor = None, -1', 'mejor = None, ""').replaceAll('red(ip, bits)', 'red(ip, int(bits))').replace('red(base, bits)', 'red(base, int(bits))'),
+  'br-5': (s) => s.replace('if tipo == "NS":', 'if tipo:'),
+  'br-5 ': (s) => s.replace('ahora < caduca', 'ahora <= caduca'),
+  'br-6': (s) => s.replace('while len(self.texto) in', 'if len(self.texto) in'),
+  'br-7': (s) => s.replace('range(6)', 'range(5)'),
+  'br-7 ': (s) => s.replace('{nombre_del_sitio(url)}{texto}', '{partir_url(url)[1]}{texto}'),
+  'br-8': (s) => s.replace('        self.caduca = {}\n        self.abiertas = set()\n', '').replace('class Navegador:\n', 'class Navegador:\n    caduca = {}\n    abiertas = set()\n\n'),
+  'br-8 ': (s) => s.replace('sitio = partir(url)\n        esquema, host, _ = sitio', 'esquema, host, _ = partir(url)\n        sitio = host'),
   'mc-1': (s) => s.replaceAll('/ (2 * a)', '/ 2 * a'),
   'mc-2': (s) => s.replace('math.radians(grados)', 'grados'),
   'mc-2 ': (s) => s.replace('meta - 0.000001', 'meta'),
