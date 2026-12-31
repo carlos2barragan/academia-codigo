@@ -31,8 +31,8 @@ Branch: ingenieria-software (from feature/estudio-guiado) · Delivery: no commit
 - [x] T8 module 3, Cómo funciona el computador (S11) · inline + agents, built, reviewed, published (75bb913)
 - [x] T9 module 4, Matemáticas para la carrera (S12) · inline + agents, built, reviewed, published (1e754a0)
 - [x] T10 module 5, Bases de datos y redes (S13) · inline + agents, built, reviewed, published (da4f949, c9feeae)
-- [x] T11 module 6, Requisitos y diseño (S14) · inline + agents, built and reviewed, uncommitted
-- [x] T12 own guide per challenge in modules 1 to 5, and aligned box drawings (S15) · inline, uncommitted
+- [x] T11 module 6, Requisitos y diseño (S14) · inline + agents, built, reviewed, published (1d466b7)
+- [x] T12 own guide per challenge in modules 1 to 5, and aligned box drawings (S15) · inline, published (f923752, 9b75eaa)
 
 ## Log
 - L1 (2026-12-30) User request, verbatim:
@@ -106,3 +106,4 @@ Branch: ingenieria-software (from feature/estudio-guiado) · Delivery: no commit
 - L24 Module 6 built and reviewed by both agents. Fixed: 16+ wrong programs that got 10 (new tests), correct programs that got 9, wrong UML arrow in rd-3, missing merge node in the activity lesson, float traps in rd-1 and rd-6, animations that gave away rd-1, rd-7 and rd-8, unstated rules, PERT only over the critical path, backward pass explained as code, one drawing per rd challenge.
 - L25 40 guides in `src/contenido/retos/guias_ingenieria.js` (modules 1 to 5); a test runs every Python model. `public/styles.css`: box characters fell back to a narrower font on Windows; a scaled local Consolas aligns them.
 - L26 Final checks: npm test 537 pass, 0 fail; revisar:todo OK (465 challenges, 383 lessons); revisa:recorrido 465 OK; 195 traces, stable; 49 of 49 solutions give 10 in the iPhone build; 65 pages at 390 px without overflow. Left: failing tests do not show expected and actual values (pending user decision), long code lines scroll on mobile, symbols such as ◆ △ are slightly wider than a letter, not tested on a real iPhone, no native review. Next: the user decides on commit and publishing of module 6.
+- L27 (2026-12-30) User: "si commitealo todo y que quede en el claudflare". Committed 9b75eaa, 1d466b7, f923752, 25d493f and published on Cloudflare Pages (version e87eeeaba089, 107 of 107 files identical live, /admin 404). Not pushed to GitHub.
