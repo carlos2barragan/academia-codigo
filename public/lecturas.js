@@ -177,6 +177,7 @@
       // A new attempt starts with an empty answer map.
       panel.dispatchEvent(new Event('reintento'));
     };
+    window.revisarBorradores(panel, l.nivel);
     narrar(panel, l, decir, toast);
   };
 })();

@@ -125,7 +125,10 @@
       window.addEventListener('afterprint', () => copia.remove(), { once: true });
       window.print();
     };
-    if (ingles) escuchar(panel, curso, actual, esc, decir, toast);
+    if (ingles) {
+      escuchar(panel, curso, actual, esc, decir, toast);
+      window.revisarBorradores(panel, actual.grupo);
+    }
     const opciones = panel.querySelectorAll('[data-respuesta]');
     const comentario = panel.querySelector('[data-comentario]');
     for (const boton of opciones) boton.onclick = () => {

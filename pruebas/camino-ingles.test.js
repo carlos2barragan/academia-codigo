@@ -51,3 +51,23 @@ test('el inglés para niños está en el menú principal y en la página de ingl
   assert.match(menu, /\['ninos','Inglés para niños'/);
   assert.match(leer('camino-ingles.js'), /href="#\/ninos"/);
 });
+
+test('cada nivel ofrece práctica oral y el inicio incluye las 26 letras', () => {
+  const { pintar } = require('../public/camino-ingles');
+  const { letras, turnos } = require('../public/oral-ingles');
+  const window = {};
+  require('node:vm').runInNewContext(fs.readFileSync(require.resolve('../public/taller-ingles'), 'utf8'), { window });
+  const html = pintar(rutas(), s => s);
+  assert.equal(letras.map(l => l[0]).join(''), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+  assert.ok(letras.every(l => l.length === 4 && l.every(Boolean)));
+  for (const nivel of ['a1', 'a2', 'b1', 'b2', 'c1']) {
+    assert.ok(html.includes('#/ingles/oral-' + nivel));
+    const escenas = window.tallerIngles.filter(l => l.grupo === nivel.toUpperCase());
+    assert.equal(escenas.length, 5);
+    for (const escena of escenas) {
+      const pasos = turnos(escena);
+      assert.equal(pasos.length, 2);
+      assert.deepEqual(pasos.flatMap(p => [p.pregunta, p.respuesta]), Array.from(escena.ejemplo));
+    }
+  }
+});

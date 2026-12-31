@@ -83,3 +83,28 @@
 @keyframes en-voz { to { transform: scaleY(2.6); } }
 @keyframes en-gesto { from { transform: rotate(-4deg); } to { transform: rotate(4deg) translateY(3px); } }
 @keyframes en-entrada { from { transform: translateY(25px) scale(.7); opacity: 0; } }
+
+.oral-en { max-width: 48rem; margin: auto; line-height: 1.55; overflow-wrap: anywhere; }
+.oral-enlaces { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; margin: 1rem 0; }
+.oral-enlaces [aria-current] { background: var(--amarillo); color: var(--negro); }
+.oral-en article, .oral-en .oral-abc {
+  background: var(--papel); border: var(--borde); border-radius: 18px;
+  padding: clamp(.85rem, 3vw, 1.6rem); margin-block: 1rem;
+}
+.oral-en summary { cursor: pointer; padding-block: .75rem; font-weight: bold; color: var(--amarillo-2); }
+.oral-abc > div { display: grid; gap: .4rem; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); }
+.oral-abc .btn { padding: .4rem; min-height: 44px; }
+.oral-en select {
+  display: block; width: 100%; font: inherit; margin-top: .5rem;
+  padding: .75rem; border: 1px solid var(--gris); border-radius: 10px; background: var(--papel-2); color: var(--texto);
+}
+.oral-en h2 { font-size: 1.35rem; margin: .8rem 0; }
+.oral-en [lang=en] { font-size: 1.15rem; font-weight: bold; }
+.oral-en fieldset { border: none; padding: 0; margin: 0; min-width: 0; }
+.oral-en .btn, .oral-enlaces .btn { white-space: normal; max-width: 100%; }
+.oral-en [data-opcion] { width: 100%; justify-content: start; text-align: left; margin-top: .5rem; }
+.oral-en .bien { border-color: var(--azul); color: var(--azul); }
+.oral-en .revisar { border-color: var(--rojo); color: var(--rojo-texto); }
+.oral-en small { color: var(--gris); }
+.oral-en :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; }
+.oral-en [data-modelo] .btn { margin-bottom: .5rem; }

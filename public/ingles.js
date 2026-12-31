@@ -288,7 +288,9 @@
   }
 
   window.mostrarIngles = (main, slug, rutas = []) => {
+    if (slug?.startsWith('libre-')) return window.practicaIngles(main, slug.slice(6).toUpperCase());
     if (slug?.startsWith('leer-')) return window.abrirLectura(main, slug.slice(5));
+    if (/^oral-(a1|a2|b1|b2|c1)$/.test(slug)) return window.oralIngles(main, slug.slice(5).toUpperCase());
     const ids = Object.keys(episodios);
     if (slug && !ids.includes(slug)) return window.paginaError(main);
     const id = ids.includes(slug) ? slug : ids[0];
