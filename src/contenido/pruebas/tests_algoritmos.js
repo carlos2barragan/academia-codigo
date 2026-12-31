@@ -31,7 +31,7 @@ check("sin repetidos es None", lambda: primer_repetido([1, 2, 3]) is None and pr
 check("también encuentra un 0 repetido", lambda: primer_repetido([0, 1, 0]) == 0)
 check("no compara todos con todos", lambda: _cuenta(lambda: primer_repetido([_V(i) for i in range(400)])) <= 4000)
 `),
-  'ea-2': py(`${CONTADOR}${USA}
+  'ea-2': py(`${USA}${CONTADOR}
 check("lo ordenas tú: sin sorted, .sort(), heapq ni bisect", lambda: not _usa("sorted", "sort", "heapq", "bisect"))
 import random as _r
 check("mezclar dos listas", lambda: mezclar([1, 4], [2, 3, 9]) == [1, 2, 3, 4, 9])
@@ -160,7 +160,7 @@ def _crece():
 check("con 1.000 parejas crece y no pierde ninguna", _crece)
 check("acepta textos, tuplas y negativos", lambda: (lambda t: [t.obtener("a"), t.obtener((1, 2)), t.obtener(-5)])(_t(("a", 1), ((1, 2), 2), (-5, 3))) == [1, 2, 3])
 `),
-  'ea-6': py(`${CONTADOR}${USA}
+  'ea-6': py(`${USA}${CONTADOR}
 check("el orden sale del recorrido, sin sorted ni .sort()", lambda: not _usa("sorted", "sort"))
 def _a(*v):
     r = None
