@@ -1,5 +1,8 @@
 /* Forja: azul noche y tarjetas planas. El color significa algo: cian = la acción principal y dónde estás,
    verde = correcto, coral = error, violeta = pista, ámbar = racha y logros. */
+/* JetBrains Mono, tal como llega, no trae los bordes de los dibujos (┌─┐). Los pone Consolas, que es más estrecha:
+   se amplía para que mida lo mismo y las cajas encajen. En el iPhone los pone Menlo, que ya mide casi igual. */
+@font-face { font-family: "Forja Mono"; src: local("Consolas"); size-adjust: 109.1%; }
 :root {
   --fondo: #0B1220;
   --papel: #121B2E;
@@ -27,7 +30,7 @@
   --ease-bote: cubic-bezier(0.34, 1.56, 0.64, 1);
   --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
   --font: "Inter", "Segoe UI", system-ui, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --mono: "JetBrains Mono", "Forja Mono", Menlo, ui-monospace, Consolas, monospace;
   --pista: #A78BFA;
   --racha: #FBBF24;
   --gutter: 16px;
