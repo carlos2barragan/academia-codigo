@@ -38,7 +38,14 @@ async function conversar(modelo, messages, { formato, tokens = 220 } = {}) {
 }
 
 // Deja el modelo cargado mientras lees las instrucciones: la primera réplica ya sale rápida.
-const calentar = (modelo) => pedir('/api/generate', { model: modelo, keep_alive: '10m', options: { num_ctx: 8192 } }, 90_000).catch(() => {});
+// Si ya se está cargando, no se pide otra vez.
+const cargando = new Set();
+async function calentar(modelo) {
+  if (cargando.has(modelo)) return;
+  cargando.add(modelo);
+  await pedir('/api/generate', { model: modelo, keep_alive: '10m', options: { num_ctx: 8192 } }, 90_000).catch(() => {});
+  cargando.delete(modelo);
+}
 
 // Para pedirle al modelo un JSON con estos campos, todos obligatorios.
 const objeto = (propiedades) => ({ type: 'object', properties: propiedades, required: Object.keys(propiedades) });

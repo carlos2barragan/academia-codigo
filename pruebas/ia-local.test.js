@@ -146,6 +146,12 @@ test('el servidor habla con el modelo local y no le cree las notas', async () =>
     respuesta = () => JSON.stringify({ errores: [{ dijiste: 'I am agree', mejor: 'I agree', porque: 'Ya es verbo.', tipo: 'gramatica' }, { dijiste: 'with you', mejor: 'with that', porque: 'Suena mejor.', tipo: 'estilo' }] });
     assert.deepEqual(await (await post('/api/ingles-hablado/corregir', { texto: 'I am agree with you' })).json(), { correcciones: [{ dijiste: 'I am agree', mejor: 'I agree', porque: 'Ya es verbo.' }] });
     assert.deepEqual(await (await post('/api/ingles-hablado/corregir', { texto: 'hola no entiendo puedes hablar español' })).json(), { correcciones: [], enEspanol: true });
+    // Traducir, ayuda y resumen: contestan con lo suyo y rechazan datos que no valen.
+    respuesta = () => JSON.stringify({ traduccion: 'Hola', frases: ['I like it', 'It is fun'], resumen: 'Bien', palabras: [] });
+    for (const [paso, bueno, malo] of [['traducir', { texto: 'Hi!' }, { texto: 7 }], ['ayuda', { tema: 'libre', nivel: 'B1', charla: charla.slice(0, 1) }, { tema: 'libre', nivel: 'B1', charla }], ['resumen', { tema: 'libre', nivel: 'B1', charla }, { tema: 'libre', nivel: 'Z9', charla }]]) {
+      assert.equal((await post(`/api/ingles-hablado/${paso}`, bueno)).status, 200, paso);
+      assert.equal((await post(`/api/ingles-hablado/${paso}`, malo)).status, 400, paso);
+    }
     assert.notEqual((await post('/api/ingles-hablado/constructor', {})).status, 200);
 
     encendido = false;
@@ -159,4 +165,16 @@ test('el servidor habla con el modelo local y no le cree las notas', async () =>
     ollama.close();
     fs.rmSync(data, { recursive: true, force: true, maxRetries: 3 });
   }
+});
+
+test('sin tiempo para leer, el veredicto lo decide solo Forja', async () => {
+  const antes = global.fetch;
+  const pedidos = [];
+  global.fetch = async (_, o) => { pedidos.push(JSON.parse(o.body).messages[0].content); return { ok: true, json: async () => ({ message: { content: '{}' } }) }; };
+  try {
+    const r = dura.leerRonda({ caso: 'api-lenta', turno: 'sintoma', dialogo: [{ de: 'yo', texto: 'Yo reiniciaría el servidor y le pondría más memoria y ya' }] });
+    const v = await dura.veredicto('m', [r, r], 1, 0);
+    assert.equal(v.rondas.length, 2);
+    assert.equal(pedidos.filter((p) => p.startsWith('Lees lo que dijo')).length, 0);
+  } finally { global.fetch = antes; }
 });

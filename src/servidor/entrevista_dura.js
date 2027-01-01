@@ -85,11 +85,14 @@ async function leerDicho(modelo, ronda, yaVistas) {
 }
 const decision = (n) => (n >= 75 ? 'Pasas' : n >= 55 ? 'En duda' : 'No pasas');
 
-async function veredicto(modelo, rondas, nivel) {
-  const notas = [];
+// Con un ordenador lento, leer todas las respuestas podría tardar muchos minutos: pasado este tiempo decide solo Forja.
+const TIEMPO_LECTURA = 60_000;
+
+async function veredicto(modelo, rondas, nivel, tiempo = TIEMPO_LECTURA) {
+  const notas = [], hasta = Date.now() + tiempo;
   for (const r of rondas) {
     let ev = evaluar(r.guion, r.dicho, nivel);
-    if (!ev.noSabe) {
+    if (!ev.noSabe && Date.now() < hasta) {
       try {
         const mas = await leerDicho(modelo, r, ev.bien);
         if (mas.length) ev = evaluar(r.guion, r.dicho, nivel, { cumplidas: [...ev.bien, ...mas] });
