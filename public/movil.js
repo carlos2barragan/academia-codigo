@@ -139,7 +139,7 @@
         <li>Si ayer funcionaba y hoy no, la dirección pudo cambiar: escanea otra vez el código, o prueba con <code>${esc(m.nombre)}</code>, que no cambia.</li>
         <li>Si sigue sin conectar, marca la red de tu casa como <strong>privada</strong> en Windows: Configuración, Red e Internet, Propiedades.</li></ul>
         <p>Úsalo solo en tu red de casa: la conexión no va cifrada. «Decirlo» (el micrófono) no funciona en el iPhone por ese mismo motivo; escuchar sí.</p>
-        <button type="button" class="btn" id="apagar-movil">Apagar el acceso desde el móvil</button></div>` : ''}
+        ${m.local ? '<button type="button" class="btn" id="apagar-movil">Apagar el acceso desde el móvil</button>' : '<p>Para apagar el acceso, abre esta página en el ordenador.</p>'}</div>` : ''}
       <div class="panel"><h2>La app sin el ordenador</h2><p>Si ya tienes la versión de Forja que funciona con el ordenador apagado, descarga aquí tu progreso y ábrelo en ella. Lleva tus notas y tus soluciones, nunca tu contraseña.</p>
         <a class="btn" href="/api/progreso" download>Descargar mi progreso</a></div>
     </div>`;

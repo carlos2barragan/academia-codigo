@@ -3,10 +3,10 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { PORT, HOST, EN_RED, INVITACION, AUTO_STOP_MIN, API_KEY, MODEL, PUBLIC } = require('./config'); // el primero: carga .env
+const { PORT, HOST, EN_RED, SIN_RED, INVITACION, AUTO_STOP_MIN, API_KEY, MODEL, PUBLIC } = require('./config'); // el primero: carga .env
 const { OLD_PROGRESS, ArchivoDanado, readDb, writeDb, hacerCopia } = require('./datos');
 const cuentas = require('./cuentas');
-const { bloqueado, anotarFallo, olvidarFallos, limitador, crearCupos } = require('./limites');
+const { bloqueado, anotarFallo, olvidarFallos, limitador, limitadorPor, crearCupos } = require('./limites');
 const { CHALLENGES, langOf } = require('./catalogo');
 const GUIDE = require('../contenido/lecciones/guide');
 const { RECORRIDO } = require('../contenido/retos/recorrido');
@@ -31,6 +31,8 @@ const puedeRegistrar = limitador(10, 10 * 60_000); // 10 cuentas nuevas cada 10 
 // 30 contraseñas mal por minuto, entre todos los usuarios. El ordenador y la red llevan cuentas separadas:
 // quien pruebe claves desde la red no le cierra la puerta al dueño en su propio equipo.
 const puedeFallar = { pc: limitador(30, 60_000), red: limitador(30, 60_000) };
+// Límite general por minuto. Abrir la app pide unos 130 archivos, así que por dirección es mucho más alto.
+const puedePedir = { cuenta: limitadorPor(300, 60_000), direccion: limitadorPor(3000, 60_000) };
 const puedeAvisar = limitador(5, 60_000); // "Probar" el recordatorio: 5 por minuto
 const correcciones = crearCupos(4, 2); // 4 correcciones a la vez en total y 2 por usuario
 const ejecuciones = crearCupos(2, 1); // "Ejecutar" va aparte: experimentar nunca deja sin sitio a una corrección
@@ -45,8 +47,15 @@ const CSP = ["default-src 'self'", "script-src 'self'", "style-src 'self' 'unsaf
   'font-src https://fonts.gstatic.com', "img-src 'self' data:", "connect-src 'self'", "object-src 'none'", "base-uri 'none'",
   "form-action 'self'", "frame-ancestors 'none'"].join('; ');
 
+// Nadie más puede usar sus archivos ni saber desde qué página se sale; el micrófono es para «Decirlo».
+// Sin HSTS: aquí se sirve por HTTP. La versión publicada sí lo lleva (scripts/construir-iphone.js).
+const SEGURIDAD = {
+  'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer', 'cross-origin-resource-policy': 'same-origin',
+  'permissions-policy': 'camera=(), geolocation=(), payment=(), usb=(), microphone=(self)',
+};
+
 function send(res, code, body, type = 'application/json; charset=utf-8', extra = {}) {
-  res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', ...extra });
+  res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store', ...SEGURIDAD, ...extra });
   res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
 }
 
@@ -102,6 +111,8 @@ function readBody(req, res) {
   });
 }
 
+const frenar = (res) => send(res, 429, { error: 'Demasiadas peticiones. Espera un minuto y vuelve a probar.' }, undefined, { 'retry-after': '60' });
+
 async function registrar(res, usuario, clave, invitacion) {
   if (!cuentas.usuarioDisponible(usuario)) return send(res, 400, { error: 'Ese nombre de usuario no está disponible. Elige otro.' });
   const conInvitacion = Boolean(INVITACION) && cuentas.igualSeguro(String(invitacion || ''), INVITACION);
@@ -128,7 +139,8 @@ async function entrar(res, usuario, clave, origen) {
   }
   puedeFallar[origen].devolver();
   olvidarFallos(quien);
-  return send(res, 200, { usuario, migrado: false }, undefined, { 'set-cookie': cuentas.cookieSesion(cuentas.nuevaSesion(usuario)) });
+  const movil = origen === 'red';
+  return send(res, 200, { usuario, migrado: false }, undefined, { 'set-cookie': cuentas.cookieSesion(cuentas.nuevaSesion(usuario, movil), movil) });
 }
 
 // "Ejecutar": probar el código sin corregirlo. No guarda nada.
@@ -343,6 +355,7 @@ async function manejar(req, res) {
 
     // La app comprueba con esto que el servidor está encendido (y mantiene vivo el apagado automático).
     if (url.pathname === '/api/ping') return send(res, 200, { forja: true });
+    if (!SIN_RED && !puedePedir.direccion(req.socket.remoteAddress)) return frenar(res);
 
     // ── Cuentas ──
     if (url.pathname === '/api/auth/me') {
@@ -354,7 +367,9 @@ async function manejar(req, res) {
       const usuario = String(body.usuario || '').trim().toLowerCase();
       const clave = String(body.clave || '');
       if (!cuentas.usuarioValido(usuario)) return send(res, 400, { error: 'El usuario debe tener de 3 a 20 letras minúsculas, números, guiones o guiones bajos.' });
-      if (clave.length < 6 || clave.length > 200) return send(res, 400, { error: 'La contraseña debe tener de 6 a 200 caracteres.' });
+      // Las cuentas de antes pueden tener una clave de 6: siguen entrando con ella.
+      const minimo = url.pathname === '/api/auth/registro' ? 10 : 6;
+      if (clave.length < minimo || clave.length > 200) return send(res, 400, { error: `La contraseña debe tener de ${minimo} a 200 caracteres.` });
       // El móvil entra con una cuenta que ya exista: nadie de la red puede crearse una.
       if (url.pathname === '/api/auth/registro' && desdeMovil(req)) return send(res, 403, { error: 'Crea tu cuenta en el ordenador donde está Forja y luego entra aquí con ella.' });
       return url.pathname === '/api/auth/registro' ? await registrar(res, usuario, clave, body.invitacion) : await entrar(res, usuario, clave, desdeMovil(req) ? 'red' : 'pc');
@@ -367,6 +382,7 @@ async function manejar(req, res) {
     // El resto de la API necesita haber entrado.
     const usuario = url.pathname.startsWith('/api/') ? cuentas.usuarioDe(req) : null;
     if (url.pathname.startsWith('/api/') && !usuario) return send(res, 401, { error: 'Tienes que entrar con tu cuenta.', auth: true });
+    if (usuario && !SIN_RED && !puedePedir.cuenta(usuario)) return frenar(res);
 
     if (url.pathname === '/api/state') {
       const db = readDb(usuario);
@@ -475,12 +491,14 @@ async function manejar(req, res) {
       return send(res, 200, recordatorio.ajustes(db));
     }
     if (url.pathname === '/api/movil') {
+      const local = movil.esLocal(req.socket.remoteAddress);
       if (req.method === 'POST') {
+        if (!local) return send(res, 403, { error: 'El acceso desde el móvil se apaga en el ordenador donde está Forja.' });
         if ((await readBody(req, res)).activo !== false) return send(res, 400, { error: 'Para activarlo, abre "Forja en el iPhone.bat" en el ordenador.' });
         movil.apagar(atender);
         return send(res, 200, { ok: true });
       }
-      return send(res, 200, movil.vista());
+      return send(res, 200, { ...movil.vista(), local });
     }
     // El progreso de quien pregunta, en un archivo: para llevarlo a la app del iPhone o guardar una copia.
     if (url.pathname === '/api/progreso') {

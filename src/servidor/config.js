@@ -24,6 +24,7 @@ module.exports = {
   // Solo escucha en este ordenador: los retos ejecutan código, así que nadie de la red debe poder llamar a la API.
   HOST: process.env.HOST || '127.0.0.1',
   EN_RED: Boolean(process.env.HOST),
+  SIN_RED: false, // solo la app del iPhone, que lleva el servidor dentro (iphone/adaptadores/config.js)
   // En red (HOST definido), crear cuentas pide este código de invitación. Sin él, solo se puede crear la primera.
   INVITACION: process.env.FORJA_INVITACION || '',
   // Si lo arranca la app (abrir-forja.ps1), se apaga solo tras estos minutos sin uso.
@@ -31,4 +32,5 @@ module.exports = {
   API_KEY: (process.env.ANTHROPIC_API_KEY || '').trim(),
   MODEL: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5',
   SESSION_DAYS: 30,
+  SESSION_DAYS_MOVIL: 7, // por la red de casa, sin cifrar: una sesión robada dura menos
 };

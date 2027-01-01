@@ -170,8 +170,8 @@ async function authPage(modo) {
       <input id="usuario" name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="20" pattern="[a-z0-9_\\-]{3,20}" aria-describedby="usuarioAyuda">
       <small id="usuarioAyuda">De 3 a 20 letras minúsculas, números, - o _.</small>
       <label for="clave">Contraseña</label>
-      <input id="clave" name="clave" type="password" autocomplete="${registro ? 'new-password' : 'current-password'}" required minlength="6" aria-describedby="claveAyuda">
-      <small id="claveAyuda">${registro ? 'Al menos 6 caracteres. Apúntala: no se puede recuperar.' : 'La sesión dura 30 días en este dispositivo.'}</small>
+      <input id="clave" name="clave" type="password" autocomplete="${registro ? 'new-password' : 'current-password'}" required minlength="${registro ? 10 : 6}" aria-describedby="claveAyuda">
+      <small id="claveAyuda">${registro ? 'Al menos 10 caracteres. Apúntala: no se puede recuperar.' : `La sesión dura ${me.movil ? 7 : 30} días en este dispositivo.`}</small>
       ${registro && me.invitacion ? `<label for="invitacion">Código de invitación</label>
       <input id="invitacion" name="invitacion" autocomplete="off" spellcheck="false" required aria-describedby="invitacionAyuda">
       <small id="invitacionAyuda">Te lo da quien gestiona este Forja.</small>` : ''}

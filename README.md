@@ -130,11 +130,12 @@ Calificación: local por rúbrica (pon ANTHROPIC_API_KEY en .env para calificar 
 
 ## Tu cuenta
 
-La primera vez, Forja te pide **crear una cuenta** (usuario y contraseña). Tu racha, tus retos y tus lecciones se guardan en tu cuenta, y la sesión dura 30 días en ese ordenador. Pueden usar Forja varias personas en el mismo ordenador, cada una con su cuenta y su progreso.
+La primera vez, Forja te pide **crear una cuenta** (usuario y contraseña). Tu racha, tus retos y tus lecciones se guardan en tu cuenta, y la sesión dura 30 días en ese ordenador (7 en el móvil). Pueden usar Forja varias personas en el mismo ordenador, cada una con su cuenta y su progreso.
 
 - Si ya usabas Forja antes de las cuentas, **la primera cuenta que crees se queda con ese progreso**.
-- La contraseña se guarda cifrada (scrypt con sal). No se puede recuperar: apúntala.
+- La contraseña necesita 10 caracteres como mínimo (las cuentas de antes siguen entrando con la suya) y se guarda cifrada (scrypt con sal). No se puede recuperar: apúntala.
 - Tras 5 contraseñas incorrectas seguidas, ese usuario tiene que esperar 30 segundos.
+- Cada cuenta puede hacer 300 peticiones por minuto, y cada dirección, 3000. Si te pasas, espera un minuto.
 
 Las cuentas son **de este ordenador**: no se sincronizan entre equipos. El iPhone usa las mismas porque se conecta a él ([Forja en el iPhone](#forja-en-el-iphone)).
 

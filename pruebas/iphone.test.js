@@ -132,7 +132,7 @@ test('el ordenador descarga solo el progreso de quien ha entrado', async () => {
   try {
     for (let i = 0; i < 60; i++) { try { await fetch(`${base}/api/ping`); break; } catch { await new Promise((r) => setTimeout(r, 200)); } }
     assert.equal((await fetch(`${base}/api/progreso`)).status, 401);
-    const alta = await fetch(`${base}/api/auth/registro`, { method: 'POST', headers: { 'content-type': 'application/json', origin: base }, body: JSON.stringify({ usuario: 'ana', clave: 'una-clave' }) });
+    const alta = await fetch(`${base}/api/auth/registro`, { method: 'POST', headers: { 'content-type': 'application/json', origin: base }, body: JSON.stringify({ usuario: 'ana', clave: 'una-clave-larga' }) });
     const r = await fetch(`${base}/api/progreso`, { headers: { cookie: alta.headers.get('set-cookie').split(';')[0] } });
     assert.match(r.headers.get('content-disposition'), /^attachment; filename="forja-progreso-\d{4}-\d\d-\d\d\.json"$/);
     const cuerpo = await r.json();

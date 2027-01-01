@@ -51,6 +51,7 @@ test('en la red de casa: cerrada por defecto; al activarla se entra pero no se c
     assert.equal((await fetch(`${red}/api/state`)).status, 401, 'sin sesión no se ve nada');
     const entra = await post(red, '/api/auth/entrar', ana);
     assert.equal(entra.status, 200);
+    assert.match(entra.headers.get('set-cookie'), /Max-Age=604800$/, 'en el móvil la sesión dura 7 días');
     const cookie = entra.headers.get('set-cookie').split(';')[0];
     // 40 intentos a la vez con la clave buena al final: el límite los frena, y el dueño sigue entrando en su equipo.
     const intentos = await Promise.all(Array.from({ length: 40 }, (_, i) => post(red, '/api/auth/entrar', { ...ana, clave: i === 39 ? ana.clave : `mala-${i}-clave` })));
@@ -61,7 +62,11 @@ test('en la red de casa: cerrada por defecto; al activarla se entra pero no se c
     assert.ok(vista.activo && vista.direcciones.includes(red));
 
     assert.equal((await post(casa, '/api/movil', { activo: true }, cookie)).status, 400, 'desde la página no se activa');
-    assert.equal((await post(red, '/api/movil', { activo: false }, cookie)).status, 200);
+    // Solo se apaga desde el ordenador: otra cuenta de la red no puede dejar sin acceso a nadie.
+    assert.equal(vista.local, false);
+    assert.equal((await post(red, '/api/movil', { activo: false }, cookie)).status, 403);
+    assert.ok(await responde(red), 'sigue abierto');
+    assert.equal((await post(casa, '/api/movil', { activo: false }, cookie)).status, 200);
     assert.ok(await hasta(async () => !(await responde(red))), 'al apagarlo se cierra');
     assert.ok(await responde(casa), 'en el ordenador sigue funcionando');
   } finally {
