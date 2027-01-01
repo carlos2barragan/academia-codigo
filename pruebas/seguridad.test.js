@@ -65,6 +65,16 @@ test('una cuenta antigua entra con su clave corta y su hash se refuerza sin camb
   }, (data) => fs.writeFileSync(path.join(data, 'usuarios.json'), JSON.stringify({ vieja: antigua('corta1'), otra: antigua('otra-1') })));
 });
 
+test('un coste dañado en el archivo no deja fuera a la cuenta', async () => {
+  const costes = { vacio: {}, parcial: { N: 16384 }, texto: 'x', enorme: { N: 2 ** 40, r: 8, p: 1 } };
+  await conServidor(async ({ post, usuarios }) => {
+    for (const usuario of Object.keys(costes)) {
+      assert.equal((await post('/api/auth/entrar', { usuario, clave: 'corta1' })).status, 200, usuario);
+      assert.deepEqual(usuarios()[usuario].coste, { N: 65536, r: 8, p: 2 }, usuario);
+    }
+  }, (data) => fs.writeFileSync(path.join(data, 'usuarios.json'), JSON.stringify(Object.fromEntries(Object.entries(costes).map(([u, coste]) => [u, { ...antigua('corta1'), coste }])))));
+});
+
 test('limitadorPor: cada clave lleva su cuenta y se renueva al pasar la ventana', () => {
   let ahora = 0;
   const puede = limitadorPor(2, 1000, () => ahora);

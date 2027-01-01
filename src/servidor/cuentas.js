@@ -56,13 +56,15 @@ async function crearUsuario(usuario, clave, { soloPrimera = false } = {}) {
 async function claveCorrecta(usuario, clave) {
   const u = cuentaDe(readJson(USERS_FILE, {}), usuario);
   // Sin usuario también se calcula un hash, para no revelar por el tiempo de respuesta qué usuarios existen.
-  const calculado = await hashClave(clave, u ? u.sal : 'sin-usuario', u ? u.coste || COSTE_ANTIGUO : COSTE);
+  // Siempre los dos cálculos, el antiguo y el actual: así el tiempo tampoco distingue una cuenta sin reforzar.
+  const alDia = mismoCoste(u?.coste);
+  const viejo = await hashClave(clave, u ? u.sal : 'sin-usuario', COSTE_ANTIGUO);
+  const nuevo = alDia ? await hashClave(clave, u.sal) : null;
+  const secreto = alDia ? null : await protegida(clave);
+  const calculado = nuevo || viejo;
   const bien = Boolean(u) && crypto.timingSafeEqual(calculado, Buffer.from(u.hash, 'hex'));
-  if (u && !mismoCoste(u.coste)) {
-    // Solo al entrar se conoce la clave: es el momento de reforzar el hash. Con una clave mala se calcula igual, por el tiempo.
-    const secreto = await protegida(clave);
-    if (bien) reforzar(usuario, u.hash, secreto);
-  }
+  // Solo al entrar se conoce la clave: es el momento de reforzar el hash.
+  if (bien && secreto) reforzar(usuario, u.hash, secreto);
   return bien;
 }
 
