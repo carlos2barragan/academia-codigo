@@ -95,6 +95,8 @@
     const hoy = v.perfil.reforzar.length;
     panel.innerHTML = `<h2 tabindex="-1">Entrevistas técnicas</h2>
       <p>Resuelve un problema real, explica tu razonamiento y responde a lo que te pregunten después. Las preguntas se adaptan a lo que contestas.</p>
+      ${window.forjaMovil ? '' : `<section class="dura-entrada"><h3>Entrevista dura con tu voz</h3><p>Una llamada con un entrevistador implacable. Hablas tú, te responde un modelo que corre en tu ordenador y ataca cada punto débil.</p>
+        <button type="button" class="btn primary dura">Atreverme</button></section>`}
       <form class="ent-form">
         <fieldset><legend>Modo</legend><div class="ent-modos">${v.modos.map((m, i) => `<label><input type="radio" name="modo" value="${m.id}" ${i === 0 ? 'checked' : ''}><span><b>${esc(m.nombre)}</b>${esc(m.detalle)}</span></label>`).join('')}</div></fieldset>
         <div class="filtros-prueba">
@@ -107,6 +109,8 @@
       </form>
       ${hoy ? `<section class="ent-refuerzo"><h3>Refuerzo personal</h3><p>Tienes ${plural(hoy, 'idea', 'ideas')} por afianzar, según tus respuestas anteriores. Empieza por: ${esc(v.perfil.reforzar[0].nombre.toLowerCase())}.</p>
         <button type="button" class="btn reforzar">Practicar lo que me falta</button></section>` : ''}`;
+    const dura = panel.querySelector('.dura');
+    if (dura) dura.onclick = () => ForjaDura.abrir(panel, v, () => elegir(panel, v));
     const f = panel.querySelector('form');
     const temas = () => {
       const m = v.modos.find((x) => x.id === f.elements.modo.value);
