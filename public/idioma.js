@@ -53,6 +53,10 @@
     'Cuentos y juegos.':'Stories and games.', 'Ensaya antes de la de verdad.':'Rehearse before the real one.',
     'Enciende tu racha':'Light up your streak', 'Lo de hoy':"Today's steps", 'Empezar':'Start', 'Terminaste lo de hoy':'Done for today',
     'Otras cosas':'Other things',
+    'Tu escalera':'Your ladder', 'Videos y juegos':'Videos and games', 'Hecho':'Done',
+    '✓ ¡Eso es! Con she, he e it se usa «is».':'✓ That\'s it! Use "is" with she, he and it.',
+    '✗ Casi. «am» va con I. Prueba otra.':'✗ Almost. "am" goes with I. Try another.',
+    '✗ Casi. «are» va con you, we y they. Prueba otra.':'✗ Almost. "are" goes with you, we and they. Try another.',
     'Español':'Español', 'English':'English', 'Forja':'Forja'
   }));
   const ignore = 'script,style,pre,code,textarea,svg,[contenteditable],#user,[translate=no],[lang=en]:not(html),[data-en]';

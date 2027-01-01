@@ -82,7 +82,7 @@ Al terminar cada etapa dime qué cambió, qué probaste y qué quedó pendiente.
 - [x] T1 Colores y letra (S1, S2, S3, S6, en el propio hilo)
 - [x] T2 Menú y Mundos (S4, S6, en el propio hilo)
 - [x] T3 Mi día (S5.1, S6, en el propio hilo)
-- [ ] T4 Inglés (S3, S5.2, S6, en el propio hilo)
+- [x] T4 Inglés (S3, S5.2, S6, en el propio hilo)
 - [ ] T5 Aventura y Niños (S5.3, S6, en el propio hilo)
 - [ ] T6 Repaso del resto (S5.4, S6, en el propio hilo)
 

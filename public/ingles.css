@@ -109,3 +109,70 @@ color: var(--texto); background: var(--papel); border: 1px solid #63518c;
 .oral-en small { color: var(--gris); }
 .oral-en :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; }
 .oral-en [data-modelo] .btn { margin-bottom: .5rem; }
+
+/* Inglés: el color sube con el nivel, como el metal al calentarse. */
+.en { margin-bottom: 3rem; }
+.en > h2 { margin: 2.2rem 0 1rem; font-size: clamp(1.9rem, 4.5vw, 2.8rem); }
+.en-hoy {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; align-items: center;
+  padding: clamp(1.3rem, 3.5vw, 2.6rem); border-radius: 36px; background: var(--nivel-a); color: #FFFFFF;
+}
+.en-hoy p { margin: 0 0 .5rem; font-size: 1.1rem; }
+.en-hoy h2 { margin: 0 0 1.4rem; font-size: clamp(2.2rem, 5.4vw, 4rem); line-height: .97; }
+.en-hoy .btn { padding: .9rem 2.2rem; font-size: 1.2rem; }
+.en-hoy :focus-visible { outline: 4px solid #FFFFFF; outline-offset: 3px; }
+.en-rapido { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .8rem 1.2rem; align-items: center; padding: 1.4rem; border-radius: 28px; background: #1B1030; }
+.en-rapido > p:first-of-type { margin: 0; font: 800 clamp(1.3rem, 2.6vw, 1.8rem)/1.25 var(--display); }
+.en-hueco { color: #FFC91F; }
+.en-llama { width: 5rem; }
+.en-llama svg { display: block; width: 100%; height: auto; }
+.en-opciones { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+.en-opciones button { min-height: 56px; border: 0; border-radius: 18px; background: #FFFFFF; color: #1B1030; font: 800 1.25rem var(--display); cursor: pointer; }
+.en-opciones .bien { background: #34D399; }
+.en-opciones .mal { background: #FCA5A5; }
+.en-rapido .en-dice { grid-column: 1 / -1; min-height: 3em; margin: 0; font-size: 1rem; }
+.en-llama.salta { animation: en-salta 600ms var(--ease-bote); }
+.en-llama.duda { animation: en-duda 350ms ease; }
+@keyframes en-salta { 40% { transform: translateY(-18px) scale(1.15); } }
+@keyframes en-duda { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+.en-escalera { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; align-items: end; }
+.en-escalera button {
+  display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; height: 9rem; padding: 1.1rem;
+  border: 0; border-radius: 28px; text-align: left; cursor: pointer;
+}
+.en-escalera button:nth-child(2) { height: 12rem; }
+.en-escalera button:nth-child(3) { height: 15rem; }
+.en-escalera button:nth-child(4) { height: 18rem; }
+.en-escalera b { font: 900 clamp(1.25rem, 4.4vw, 3rem)/1 var(--display); letter-spacing: -.03em; }
+.en-escalera small { font-size: 1rem; }
+.en-escalera progress { width: 100%; height: 12px; margin-top: auto; border: 0; border-radius: 99px; overflow: hidden; appearance: none; background: rgb(0 0 0 / 28%); }
+.en-escalera progress::-webkit-progress-bar { background: rgb(0 0 0 / 28%); }
+.en-escalera progress::-webkit-progress-value { background: currentColor; border-radius: 99px; }
+.en-escalera progress::-moz-progress-bar { background: currentColor; }
+.en-a1 { background: var(--nivel-a); color: #FFFFFF; }
+.en-b1 { background: var(--nivel-b1); color: #FFFFFF; }
+.en-b2 { background: var(--nivel-b2); color: #1B1030; }
+.en-c1 { background: var(--nivel-c1); color: #1B1030; }
+.en-escalera :is(:focus-visible, [aria-expanded="true"]) { outline: 4px solid var(--texto); outline-offset: 3px; }
+.en-panel { margin-top: 1rem; padding: clamp(1.2rem, 3vw, 2rem); border-radius: 32px; background: var(--papel); }
+.en-panel h2 { margin: 0 0 .3rem; }
+.en-panel h2:focus { outline: none; }
+.en-panel h3 { margin: 1.4rem 0 .3rem; font-size: 1.15rem; }
+.en-panel ul { margin: 0; padding-left: 1.2rem; }
+.en-panel li { padding: .3rem 0; }
+.en-panel li span { color: var(--azul); font-weight: 700; }
+.en-panel li span::before { content: "✓ "; }
+.en-mas { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.2rem 0; }
+.en-mas .btn { margin: 0; white-space: normal; }
+@media (max-width: 760px) {
+  .en-hoy { grid-template-columns: minmax(0, 1fr); border-radius: 30px; }
+  .en-hoy .btn { width: 100%; }
+  .en-llama { width: 3.6rem; }
+  .en-escalera { gap: .4rem; }
+  .en-escalera button { height: 7rem; padding: .8rem .6rem; border-radius: 20px; }
+  .en-escalera button:nth-child(2) { height: 8.8rem; }
+  .en-escalera button:nth-child(3) { height: 10.6rem; }
+  .en-escalera button:nth-child(4) { height: 12.4rem; }
+  .en-escalera small { font-size: .9rem; }
+}

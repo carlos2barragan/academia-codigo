@@ -33,7 +33,7 @@ a.taller-enlace:hover { border-color: var(--amarillo); }
 .taller .modelo, .taller .glosario { background: var(--papel-2); border-radius: 12px; padding: .35rem 1rem; }
 .taller input[type=search], .taller textarea, .taller [data-respuesta] {
   display: block; width: 100%; margin: .6rem 0; padding: .8rem; font: inherit; color: inherit;
-  border-radius: 10px; background: var(--pizarra); border: 1px solid var(--gris); text-align: left;
+  border-radius: 10px; background: var(--papel-2); border: 1px solid var(--control); text-align: left;
 }
 .taller textarea { resize: vertical; }
 .taller fieldset { border: none; padding: 0; margin: 0; min-width: 0; }

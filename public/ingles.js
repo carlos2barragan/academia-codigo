@@ -299,8 +299,8 @@
     const siguiente = ids[ids.indexOf(id)+1];
     main.innerHTML = `<section class="estudio">
       <h1>Inglés</h1>
-      <a class="taller-enlace" href="#/ingles/comunicacion"><b>Conversación · A1 a C1</b><span>Escucha diálogos, busca expresiones y practica tus respuestas →</span></a>
-      ${slug || !window.ForjaCaminoIngles ? '' : window.ForjaCaminoIngles(rutas, esc) + '<h2>Videos y juegos</h2>'}
+      ${slug || !window.ForjaCaminoIngles ? '<a class="taller-enlace" href="#/ingles/comunicacion"><b>Conversación · A1 a C1</b><span>Escucha diálogos, busca expresiones y practica tus respuestas →</span></a>'
+        : window.ForjaCaminoIngles(rutas, esc, window.chispa?.(true)) + '<h2>Videos y juegos</h2>'}
       <label>Elige un video
         <select>${Object.entries(temas).map(([clave,nombre]) => `<optgroup label="${nombre}">
           ${ids.filter(k => episodios[k].grupo === clave).map(k =>
@@ -315,7 +315,7 @@
           <div class="pista-en">${frases.map((f,i) =>
             `<button aria-label="Frase ${i+1}">${i+1}</button>`).join('')}</div>
           <div class="mandos">
-            <button class="btn primary play-en"></button>
+            <button class="btn${slug ? ' primary' : ''} play-en"></button>
             <button class="btn repetir-en">Repetir frase</button>
             <label>Velocidad <select aria-label="Velocidad de la voz"><option value="0.7">Lenta</option><option value="0.95" selected>Normal</option></select></label>
             <label><input type="checkbox" checked> Traducción</label>
@@ -334,6 +334,7 @@
       <a class="btn" href="#/ingles/${siguiente || ids[0]}">${siguiente ? 'Siguiente video · ' + episodios[siguiente].titulo : 'Volver al primer video'}</a>
     </section>`;
     const raiz = main.querySelector('.estudio');
+    window.activarCaminoIngles?.(raiz);
     const buscar = s => raiz.querySelector(s);
     const panel = buscar('.juegos-en');
     const play = buscar('.play-en');
