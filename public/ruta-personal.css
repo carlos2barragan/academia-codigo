@@ -19,9 +19,26 @@
 .rp-hoy {
   margin-block: 1.5rem 2.5rem;
 }
-.rp-hoy h2 { margin: .15rem 0 .35rem; font-size: clamp(2rem, 6vw, 3rem); }
-.rp-hoy > p { max-width: 60ch; }
-.rp-hoy > .btn { margin: 1rem 0 2rem; padding: 1rem 2.4rem; font-size: 1.2rem; }
+.rp-fuego {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3rem);
+  padding: clamp(1.4rem, 4vw, 3rem);
+  border-radius: 36px;
+  background: var(--racha-fondo);
+  color: var(--boton-texto);
+  margin-bottom: 1.5rem;
+}
+.rp-fuego h2 { margin: 0 0 .7rem; font-size: clamp(2.3rem, 7vw, 4.4rem); line-height: .95; }
+.rp-fuego p { margin: 0 0 .5rem; font-size: 1.1rem; }
+.rp-paso b { font-weight: 800; font-size: 1.35rem; margin-right: .4rem; }
+.rp-fuego code { background: #1B1030; color: #FFE38F; border-radius: 8px; padding: .1rem .4rem; }
+.rp-fuego .btn { margin-top: .8rem; padding: .9rem 2.2rem; font-size: 1.2rem; }
+.rp-fuego :focus-visible { outline-color: var(--boton-texto); }
+.rp-llama { width: clamp(6.5rem, 20vw, 13rem); transform-origin: 50% 100%; transform: scale(var(--ahora)); animation: rp-crece 700ms var(--ease-bote); }
+.rp-llama svg { display: block; width: 100%; height: auto; }
+@keyframes rp-crece { from { transform: scale(var(--antes)); } }
 .rp-lead {
   padding: clamp(1rem, 3vw, 2rem);
   background: color-mix(in srgb, var(--route-color) 8%, var(--papel));
@@ -117,3 +134,11 @@
   .rp-routine li { gap: .5rem; }
   .rp-tree section { font-size: .92rem; }
 }
+@media (max-width: 560px) {
+  .rp-fuego { grid-template-columns: minmax(0, 1fr); border-radius: 30px; }
+  .rp-llama { width: 7rem; transform-origin: 0 100%; }
+  .rp-fuego .btn { width: 100%; }
+}
+/* Encendida, la llama va en amarillo: el naranja de siempre se perdería sobre el bloque. */
+.rp-llama.viva path:nth-child(1) { fill: #FFC91F; }
+.rp-llama.viva path:nth-child(2) { fill: #FFF3D0; }

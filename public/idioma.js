@@ -51,6 +51,8 @@
     'Mira cómo viaja un pedido.':'Watch an order travel.', 'Matemáticas y materias.':'Maths and subjects.',
     'Lo que no se aprende con código.':'What code alone does not teach.', 'Cobrar y entrar con Google.':'Get paid and sign in with Google.',
     'Cuentos y juegos.':'Stories and games.', 'Ensaya antes de la de verdad.':'Rehearse before the real one.',
+    'Enciende tu racha':'Light up your streak', 'Lo de hoy':"Today's steps", 'Empezar':'Start', 'Terminaste lo de hoy':'Done for today',
+    'Otras cosas':'Other things',
     'Español':'Español', 'English':'English', 'Forja':'Forja'
   }));
   const ignore = 'script,style,pre,code,textarea,svg,[contenteditable],#user,[translate=no],[lang=en]:not(html),[data-en]';

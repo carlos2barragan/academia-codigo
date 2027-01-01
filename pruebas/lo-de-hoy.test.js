@@ -51,3 +51,9 @@ test('de memoria: el último reto superado antes de hoy, una sola vez y uno al d
   assert.equal(deMemoria(db({ 'pb-1': a('2026-12-28', { memoriaDia: '2026-12-29' }) }), '2026-12-30').hecho, false, 'si no salió, vuelve al día siguiente');
   assert.equal(deMemoria(db({ 'pb-1': { best: 9, count: 1, last: { score: 9, at: '2026-11-02T15:00:00.000Z' } } }), '2026-12-29').id, 'pb-1', 'progreso guardado antes de este cambio');
 });
+
+test('la llama de Mi día crece con cada paso hecho, hasta entera', () => {
+  const { tamano } = require('../public/ruta-personal');
+  const alturas = [0, 1, 2, 3, 4].map((n) => tamano(n, 4));
+  assert.deepEqual(alturas, [0.5, 0.625, 0.75, 0.875, 1]);
+});
