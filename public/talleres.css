@@ -2,7 +2,7 @@
 .taller-enlaces { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); margin-block: 1rem; }
 a.taller-enlace {
   display: grid; gap: .35rem; padding: 1rem 1.15rem; margin-block: .5rem;
-  text-decoration: none; background: var(--papel-2); border: var(--borde); border-left: 4px solid var(--amarillo);
+  text-decoration: none; background: var(--papel-2); border: var(--borde);
   border-radius: 12px; color: var(--amarillo-2); text-align: left;
 }
 .taller-enlace span { color: var(--texto); font-size: .95rem; }
@@ -56,7 +56,6 @@ a.taller-enlace:hover { border-color: var(--amarillo); }
   margin-top: 1.5rem;
   padding: 1rem 1.25rem;
   border: var(--borde);
-  border-left: 4px solid var(--racha);
   border-radius: 12px;
   background: var(--papel-2);
 }

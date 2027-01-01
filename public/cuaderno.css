@@ -18,7 +18,6 @@
   color: var(--texto);
   font: 1rem/1.8rem var(--font);
   border: var(--borde);
-  border-inline-start: 3px solid var(--amarillo);
   border-radius: .5rem;
 }
 .cuaderno textarea::placeholder, .cuaderno small { color: var(--gris); }

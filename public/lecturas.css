@@ -24,5 +24,6 @@
 .biblioteca fieldset button { margin: .45rem 0 0; width: 100%; text-align: left; justify-content: start; line-height: 1.5; }
 .biblioteca .acierto { color: var(--azul); border-color: var(--azul); }
 .biblioteca .revisar { color: var(--rojo-texto); border-color: var(--rojo); }
-.biblioteca fieldset p:not(:empty) { border-left: 3px solid var(--pista); padding-left: .9rem; }
+.biblioteca fieldset p:not(:empty) { padding-left: .9rem; }
 .biblioteca :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; }
+.biblioteca select { min-height: 44px; }

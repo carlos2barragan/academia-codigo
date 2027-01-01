@@ -28,8 +28,7 @@
 }
 .prof-grid aside, .prof-work {
   background: var(--papel);
-  border-inline-start: 4px solid var(--ink);
-  border-radius: 0 1.1rem 1.1rem 0;
+  border-radius: 1.1rem;
   padding: clamp(1rem, 2vw, 1.65rem);
 }
 .prof-grid h2:first-child { margin-top: 0; color: var(--ink); }
@@ -47,8 +46,8 @@
 }
 .prof textarea { resize: vertical; }
 .prof [data-code], .prof pre, .prof-work textarea {
-  color: #e6edf7;
-  background: #0e1626;
+  color: #F6F3FF;
+  background: #1E1238;
   font: 1rem/1.6 var(--mono);
   padding: 1rem;
   tab-size: 4;

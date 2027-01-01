@@ -25,8 +25,7 @@
 .rp-lead {
   padding: clamp(1rem, 3vw, 2rem);
   background: color-mix(in srgb, var(--route-color) 8%, var(--papel));
-  border-inline-start: 4px solid var(--route-color);
-  border-radius: 0 1rem 1rem 0;
+  border-radius: 1rem;
   margin-block: 1.25rem;
 }
 .rp-lead h2 { margin: 0; }

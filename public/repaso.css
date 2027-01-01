@@ -10,7 +10,6 @@
 .repaso h2 { margin-top: 0; scroll-margin-top: 6rem; }
 .repaso small, .repaso strong { color: var(--amarillo-2); }
 .repaso blockquote {
-  border-inline-start: 3px solid var(--azul-texto);
   padding: .6rem 1rem;
   margin: 1rem 0;
   font-size: 1.12rem;

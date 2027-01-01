@@ -28,7 +28,7 @@
   align-items: end;
 }
 .fs-controls .btn { min-height: 48px; }
-.fsys [data-brief] { border-inline-start: 3px solid var(--lila,var(--pista)); padding-inline: 1rem; }
+.fsys [data-brief] { padding-inline: 1rem; }
 .fs-grid { grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); align-items: start; }
 .fs-grid p { margin-top: 0; }
 .fs-grid > div > p, .fsys > small { font-size: .96rem; color: var(--azul-texto); }
@@ -48,17 +48,17 @@
 }
 .fs-parts [data-part][aria-pressed="true"]::before { content: "✓ "; }
 .fs-board {
-  border: 2px solid #344869;
+  border: 2px solid #443469;
   border-radius: 1rem;
   margin: .9rem 0;
-  background: radial-gradient(#283f60 1px,transparent 1px) center/16px 16px #091425;
+  background: #120c23;
   padding: 4px;
 }
 .fs-board.fs-drop { border-color: #71ffdb; }
 .fs-board svg { display: block; width: 100%; }
-.fs-board path { fill: none; stroke: #5b7c9f; stroke-width: 2.5; }
-.fs-board rect { fill: #172c49; stroke: #567496; stroke-width: 1.5; }
-.fs-board text { fill: #edf4ff; font: 650 17px var(--font); }
+.fs-board path { fill: none; stroke: #6f5b9f; stroke-width: 2.5; }
+.fs-board rect { fill: #261848; stroke: #695696; stroke-width: 1.5; }
+.fs-board text { fill: #f2edff; font: 650 17px var(--font); }
 .fs-board .fs-on rect { fill: #74efca; stroke: #a0ffdf; }
 .fs-board .fs-on text { fill: #072a26; }
 .fs-board .fs-hot { stroke: #74efca; stroke-width: 4; }

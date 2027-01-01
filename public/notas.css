@@ -1,6 +1,6 @@
 #abrir-notas {
   background: transparent;
-  color: #fbbf24;
+  color: #FFC91F;
   border: 0;
   border-radius: 12px;
   padding: 8px 12px;
@@ -8,7 +8,7 @@
   font: inherit;
   font-weight: 700;
 }
-#abrir-notas:hover, #abrir-notas[aria-expanded="true"] { background: #fbbf2420; }
+#abrir-notas:hover, #abrir-notas[aria-expanded="true"] { background: #FFC91F20; }
 #bloc-forja {
   position: fixed;
   z-index: 100;
@@ -18,7 +18,7 @@
   color: #302918;
   color-scheme: light;
   border-radius: 22px;
-  box-shadow: 0 14px 54px #06121c66;
+
   overflow: hidden;
   font-family: system-ui, sans-serif;
 }
@@ -54,13 +54,13 @@
   resize: none;
   tab-size: 2;
 }
-#bloc-forja small { color: #695c41; padding: 10px 18px; font-size: 12px; }
+#bloc-forja small { color: #695c41; padding: 10px 18px; font-size: 14px; }
 #bloc-forja :focus-visible { outline: 2px solid #855c00; outline-offset: -4px; }
 
 #bloc-forja { width: min(420px, 96vw); height: min(590px, 86dvh); }
 #bloc-forja.recalling:not([hidden]) {
   z-index: 10000;
-  box-shadow: 0 0 0 200vmax #15202a;
+  box-shadow: 0 0 0 200vmax #1b152a;
 }
 #bloc-forja .round { overflow: auto; padding: 14px; flex: 1; }
 #bloc-forja .round [hidden] { display: none; }

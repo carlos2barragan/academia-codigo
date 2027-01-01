@@ -83,7 +83,7 @@ const icons = {
 
 // Chispa, la llama de la forja. Encendida si llevas racha; apagada (gris y dormida) si no.
 function chispa(lit) {
-  const fuera = lit ? '#F59E0B' : '#334155', dentro = lit ? '#FDE68A' : '#94A3B8';
+  const fuera = lit ? '#FF5A1F' : '#6A5A94', dentro = lit ? '#FFC91F' : '#C1B6E3';
   const cara = lit
     ? '<circle cx="26" cy="57" r="3.2" fill="#141414"/><circle cx="38" cy="57" r="3.2" fill="#141414"/><path d="M27 64q5 4.5 10 0" stroke="#141414" stroke-width="3" fill="none" stroke-linecap="round"/>'
     : '<path d="M23 57h6M35 57h6" stroke="#141414" stroke-width="3" stroke-linecap="round"/><path d="M29 65h6" stroke="#141414" stroke-width="3" stroke-linecap="round"/>';
@@ -345,7 +345,7 @@ function home() {
 // Confeti: solo al superar un reto, y nunca con movimiento reducido.
 function confetti() {
   if (reduceMotion()) return;
-  const colores = ['#34D399', '#FBBF24', '#A78BFA', '#22D3EE', '#FFFFFF'];
+  const colores = ['#34D399', '#FBBF24', '#FF5A1F', '#C9157A', '#FFFFFF'];
   const box = document.createElement('div');
   box.className = 'confetti'; box.setAttribute('aria-hidden', 'true');
   box.innerHTML = Array.from({ length: 40 }, () => {

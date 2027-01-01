@@ -29,7 +29,7 @@
 .ent-pistas p { margin-top: .75rem; padding: .7rem 1rem; border-radius: 12px; background: #1d1a38; border: 1px solid var(--pista); }
 .ent-ahora form { margin-top: 1.25rem; }
 .ent-ahora form label { display: block; margin-bottom: .4rem; font-weight: 600; }
-.ent-ahora textarea { width: 100%; padding: .9rem 1rem; border-radius: 14px; border: 1px solid #506986; background: var(--pizarra); color: var(--texto); font: 400 1.05rem/1.6 var(--font); resize: vertical; }
+.ent-ahora textarea { width: 100%; padding: .9rem 1rem; border-radius: 14px; border: 1px solid #605086; background: var(--pizarra); color: var(--texto); font: 400 1.05rem/1.6 var(--font); resize: vertical; }
 .ent-ahora textarea.ent-codigo { font: 400 .95rem/1.6 var(--mono); tab-size: 4; white-space: pre; overflow: auto; }
 .ent-ahora .voz[aria-pressed=true] { background: var(--rojo); border-color: var(--rojo); color: var(--negro); }
 .ent-aviso { min-height: 1.6em; margin-top: .6rem; color: var(--amarillo-2); }
@@ -45,7 +45,7 @@
 .ent-lista.bien h4, .trabajo li.si { color: var(--azul); }
 .ent-lista.mal h4, .trabajo li.no { color: var(--rojo-texto); }
 .ent-lista.falta h4 { color: var(--racha); }
-.ent-marca { padding: .05rem .5rem; border-radius: 99px; background: #17392f; color: var(--azul); font-size: .82rem; }
+.ent-marca { padding: .05rem .5rem; border-radius: 99px; background: #17392f; color: var(--azul); font-size: .875rem; }
 .ent-modelo { margin-top: 1.4rem; padding: .2rem 1.25rem 1.25rem; border-radius: 16px; background: var(--papel); }
 .ent-modelo dl { margin: 0; }
 .ent-modelo p { white-space: pre-line; } /* algunos ejemplos traen órdenes en varias líneas */
@@ -63,7 +63,7 @@
 
 .libre { margin: 1rem 0; }
 .libre label { display: block; font-weight: 600; margin-bottom: .4rem; }
-.libre textarea { width: 100%; padding: .8rem 1rem; border-radius: 12px; border: 1px solid #506986; background: var(--pizarra); color: var(--texto); font: inherit; resize: vertical; }
+.libre textarea { width: 100%; padding: .8rem 1rem; border-radius: 12px; border: 1px solid #605086; background: var(--pizarra); color: var(--texto); font: inherit; resize: vertical; }
 .pistas-opcion p { margin: .6rem 0; padding: .6rem .9rem; border-radius: 12px; background: #1d1a38; border: 1px solid var(--pista); }
 .explica-opciones { list-style: none; padding: 0; }
 .explica-opciones li { padding: .6rem 0; border-bottom: 1px solid var(--linea); }

@@ -15,7 +15,6 @@
 .plan-hoy, .enfoque {
   background: var(--papel);
   padding: 1rem;
-  border-inline-start: 4px solid var(--amarillo);
   border-radius: .8rem;
 }
 .plan-hoy > :is(h2,p), .enfoque small:not(:empty) { width: 100%; margin: 0; }

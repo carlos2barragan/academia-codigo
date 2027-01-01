@@ -5,20 +5,20 @@ header.top {
   grid-template-areas: "marca progreso cuenta" "menu menu menu";
   gap: 8px 24px;
   padding: 12px max(var(--gutter), calc((100% - 1380px) / 2)) 8px;
-  background: #0b1425;
-  border-bottom: 1px solid #26364f;
+  background: #160C2B;
+  border-bottom: 1px solid #32264f;
 }
 .top .brand { grid-area: marca; }
 .top .rank { grid-area: progreso; justify-self: end; min-width: 0; }
 .top .rank .who { min-width: 0; }
-.top .xpbar { height: 5px; background: #32435b; border: 0; }
+.top .xpbar { height: 5px; background: #3e325b; border: 0; }
 .top .flamita { border: none; padding: 7px 10px; }
 header.top .nav {
   grid-area: menu;
   align-items: center;
   width: 100%;
   margin: 0;
-  border-top: 1px solid #223249;
+  border-top: 1px solid #2e2249;
   padding-top: 7px;
   gap: 3px;
 }
@@ -32,7 +32,7 @@ header.top .nav {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.top .nav small { margin-top: .2rem; color: var(--azul-texto); font: 400 .8rem/1.3 var(--font); }
+.top .nav small { margin-top: .2rem; color: var(--azul-texto); font: 400 .875rem/1.3 var(--font); }
 .top .nav a[aria-current] small { color: var(--negro); }
 .top .nav svg, .top .nav .nav-corta { display: none; }
 .top .nav :focus-visible { outline: 3px solid #fcd34d; outline-offset: -2px; }
@@ -59,9 +59,9 @@ header.top .nav {
 }
 .cuenta-forja button.user {
   gap: 9px;
-  background: #16243b;
+  background: #21163b;
   padding: 4px 12px 4px 5px;
-  border: 1px solid #2b405d;
+  border: 1px solid #3a2b5d;
   border-radius: 24px;
   min-width: 0;
 }
@@ -82,7 +82,7 @@ header.top .nav {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 13px;
   border-radius: 22px;
   border: 1px solid transparent;
@@ -110,13 +110,13 @@ header.top .nav {
   max-height: calc(100dvh - 90px);
   overflow: auto;
   padding: .6rem;
-  border: 1px solid #344964;
+  border: 1px solid #423464;
   border-radius: 20px;
-  background: #111e33;
-  box-shadow: 0 16px 44px #02081799;
+  background: #2A1C4B;
+
   font-size: .95rem;
 }
-#panel-perfil strong { display: block; padding: .5rem .75rem; color: #aabed9; }
+#panel-perfil strong { display: block; padding: .5rem .75rem; color: #b8aad9; }
 #panel-perfil :is(summary,button,a) {
   display: flex;
   align-items: center;
@@ -127,7 +127,7 @@ header.top .nav {
   padding: .6rem .75rem;
   font: 600 .95rem var(--font);
   text-decoration: none;
-  color: #e6edf7;
+  color: #F6F3FF;
   white-space: normal;
   background: transparent;
   border: 0;
@@ -137,12 +137,12 @@ header.top .nav {
 #panel-perfil summary::-webkit-details-marker { display: none; }
 #panel-perfil summary::after { content: '+'; margin-left: auto; }
 #panel-perfil details[open] summary::after { content: '−'; }
-#panel-perfil :is(summary,button,a):hover { background: #213754; }
-.opciones-perfil { display: grid; gap: .7rem; padding: .75rem; background: #0b1527; border-radius: 12px; }
+#panel-perfil :is(summary,button,a):hover { background: #302154; }
+.opciones-perfil { display: grid; gap: .7rem; padding: .75rem; background: #140d26; border-radius: 12px; }
 .opciones-perfil select { display: block; width: 100%; padding: .5rem; margin-top: .4rem; border-radius: 8px; font: inherit; }
 .opciones-perfil input { accent-color: var(--amarillo); }
 .opciones-perfil small:empty { display: none; }
-#panel-perfil #instalar { background: #113449; color: #95efff; }
+#panel-perfil #instalar { background: #241643; color: #FFE38F; }
 #panel-perfil #salir { color: #ffabab; }
 #salir:hover { color: #ffc5c5; background: #462433; }
 .cuenta-forja button:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
@@ -167,7 +167,7 @@ body.sin-sesion header.top { grid-template-areas: "marca . cuenta"; padding-bloc
   .top .brand-chispa { width: 22px; }
   .cuenta-forja button.user { gap: 5px; }
   .cuenta-forja .who-name { max-width: 14vw; }
-  .top .nav a, .top .nav #abrir-notas { font-size: .86rem; padding: 7px 6px; }
+  .top .nav a, .top .nav #abrir-notas { font-size: .875rem; padding: 7px 6px; }
 }
 html[data-lectura="grande"] { font-size: 112.5%; }
 html[data-lectura="extra"] { font-size: 125%; }

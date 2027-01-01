@@ -28,10 +28,9 @@
 }
 .pj textarea { min-height: 7rem; resize: vertical; }
 .pj pre {
-  background: var(--pizarra, #07101d);
-  color: #d9f7ff;
+  background: var(--pizarra, #0e091b);
+  color: #FFE38F;
   border-radius: 14px;
-  border-left: 4px solid var(--accent);
   overflow-x: auto;
   max-width: 100%;
   padding: 1rem;
@@ -86,7 +85,7 @@
 .pj-board section:nth-child(4) { --accent: var(--menta); }
 .pj-board button { display: grid; gap: .2rem; width: 100%; margin-bottom: .5rem; background: var(--papel); }
 .pj-board small { color: var(--accent); }
-.pj-ticket { border-left: 4px solid var(--oro); }
+.pj-ticket { }
 .pj-ticket:focus { outline-offset: 4px; }
 @media (hover:hover) {
   .pj-board button:hover, .pj-work aside button:not(:disabled):hover { border-color: var(--accent); }

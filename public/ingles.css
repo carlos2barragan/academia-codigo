@@ -1,15 +1,16 @@
 .estudio { max-width: 1100px; margin: auto; }
 .estudio > label { display: grid; gap: .35rem; margin-bottom: 1rem; }
 .estudio select {
-  color: var(--texto); background: var(--papel); border: 1px solid #51698c;
+  min-height: 44px;
+color: var(--texto); background: var(--papel); border: 1px solid #63518c;
   padding: .6rem; border-radius: 12px; font: inherit; max-width: 100%; min-width: 0;
 }
 .hoja-en { list-style: none; margin: 0; padding: .4rem 1.2rem 1.2rem; counter-reset: hoja; }
-.hoja-en li { display: grid; gap: .5rem; padding: 1rem 0; counter-increment: hoja; color: #eef4ff; }
-.hoja-en li + li { border-top: 1px solid #2b3b58; }
+.hoja-en li { display: grid; gap: .5rem; padding: 1rem 0; counter-increment: hoja; color: #f3eeff; }
+.hoja-en li + li { border-top: 1px solid #382b58; }
 .hoja-en label { font-size: 1.08rem; line-height: 1.5; }
-.hoja-en label::before { content: counter(hoja) ". "; color: #9fb2d0; }
-.hoja-en input { width: 100%; min-height: 46px; padding: .5rem .8rem; font: inherit; font-size: 1.08rem; color: #fff; background: #16233c; border: 1px solid #5f7ba6; border-radius: 10px; }
+.hoja-en label::before { content: counter(hoja) ". "; color: #ae9fd0; }
+.hoja-en input { width: 100%; min-height: 46px; padding: .5rem .8rem; font: inherit; font-size: 1.08rem; color: #fff; background: #21163c; border: 1px solid #745fa6; border-radius: 10px; }
 .hoja-en input:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 1px; }
 .hoja-oir { display: flex; gap: .5rem; }
 .hoja-en small:empty { display: none; }
@@ -21,8 +22,8 @@
 .camino-en > h2 { margin: .1rem 0 .9rem; font-size: clamp(1.7rem, 4.5vw, 2.4rem); }
 .camino-en > p:first-child, .camino-pagos > h1 { margin: 0; font: inherit; color: var(--pista); }
 .camino-en > .btn { margin-bottom: 1.6rem; }
-.camino-en details { border-top: 1px solid #51698c; }
-.camino-en details:last-of-type { border-bottom: 1px solid #51698c; }
+.camino-en details { border-top: 1px solid #63518c; }
+.camino-en details:last-of-type { border-bottom: 1px solid #63518c; }
 .camino-en summary { display: grid; grid-template-columns: 5rem minmax(0, 1fr) auto; gap: 1rem; align-items: baseline; padding: .95rem .2rem; cursor: pointer; }
 .camino-en summary b { font-size: 1.25rem; }
 .camino-en summary small { white-space: nowrap; }
@@ -39,9 +40,9 @@
   .camino-pagos summary span { grid-area: 2 / 1 / auto / -1; }
   .camino-pagos summary small { grid-area: 1 / 2; }
 }
-.modulo-pronto { display: grid; grid-template-columns: 14rem minmax(0, 1fr) auto; gap: .2rem 1rem; align-items: baseline; padding: .95rem .2rem; border-top: 1px solid #51698c; color: var(--pista); }
+.modulo-pronto { display: grid; grid-template-columns: 14rem minmax(0, 1fr) auto; gap: .2rem 1rem; align-items: baseline; padding: .95rem .2rem; border-top: 1px solid #63518c; color: var(--pista); }
 .modulo-pronto b { font-size: 1.25rem; }
-.modulo-pronto:last-of-type { border-bottom: 1px solid #51698c; }
+.modulo-pronto:last-of-type { border-bottom: 1px solid #63518c; }
 .camino-ing progress { width: 100%; height: .6rem; accent-color: var(--azul); }
 .camino-ing ol { margin: .8rem 0 1.2rem; padding-left: 1.6rem; }
 .camino-ing li { padding: .3rem 0; }
@@ -53,16 +54,16 @@
 }
 .estudio .sala { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(230px,1fr); gap: 1.4rem; }
 .sala article { background: var(--papel); padding: clamp(12px,2vw,24px); border-radius: 24px; }
-.sala aside { align-self: center; padding: 0 1rem; border-left: 3px solid var(--pista); }
+.sala aside { align-self: center; padding: 0 1rem; }
 .sala aside a { display: block; color: var(--amarillo-2); margin: 1rem 0; }
 .estudio .pantalla svg { width: 100%; display: block; }
 .estudio .oyente { opacity: .76; }
-.estudio .subtitulos { text-align: center; padding: 1rem 0; min-height: 7.2rem; color: #bac9df; }
+.estudio .subtitulos { text-align: center; padding: 1rem 0; min-height: 7.2rem; color: #c5badf; }
 .estudio .subtitulos strong { font: 700 clamp(1.25rem,3vw,1.95rem)/1.25 var(--display); color: white; }
 .estudio .pista-en { display: flex; gap: .4rem; margin-bottom: 1rem; }
 .pista-en button {
-  flex: 1; border-radius: 8px; color: var(--texto); background: #273959;
-  border: none; cursor: pointer; min-height: 36px; font: 700 1rem var(--mono);
+  flex: 1; border-radius: 8px; color: var(--texto); background: #362759;
+  border: none; cursor: pointer; min-height: 44px; font: 700 1rem var(--mono);
 }
 .pista-en button[aria-pressed=true] { color: var(--negro); background: var(--amarillo); }
 .estudio .mandos { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
