@@ -461,7 +461,7 @@
         (name==='Mentor'?weekly(ctx)+'<a href="#/estadisticas">Ver mis evidencias</a>':'<p>'+styleText+'</p>')+
         (lesson?'<h3>'+esc(lesson.title)+'</h3>'+(last?.attempts?'<p>'+last.score+' % estimado. '+(last.ready?'Prueba una variante.':'Repite una práctica corta.')+'</p>':'')+
           (code.value!==lesson.code?'<p>Ejemplo relacionado</p><pre translate="no">'+esc(lesson.code)+'</pre>':'')+
-          '<div data-hints aria-live="polite"></div>'+button('hint','Pista 1',true):'<p>No reconocí un patrón concreto. Elige un ejemplo guiado o revisa el primer mensaje de error.</p>')+
+          '<div data-hints aria-live="polite"></div>'+button('hint','Pista 1'):'<p>No reconocí un patrón concreto. Elige un ejemplo guiado o revisa el primer mensaje de error.</p>')+
         '<label>Tu razonamiento<textarea rows="3" data-note maxlength="1000" placeholder="Explica tu decisión…">'+esc(read('prof:note:'+name,''))+'</textarea></label>'+
         '<div class="prof-actions">'+button('follow','Seguir pensando')+(window.LanguageModel?button('ai','Preguntar a la IA local'):'')+'</div>'+
         '<p data-feedback role="status"></p>';

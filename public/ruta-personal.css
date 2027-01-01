@@ -41,8 +41,8 @@
 @keyframes rp-crece { from { transform: scale(var(--antes)); } }
 .rp-lead {
   padding: clamp(1rem, 3vw, 2rem);
-  background: color-mix(in srgb, var(--route-color) 8%, var(--papel));
-  border-radius: 1rem;
+  background: var(--papel);
+  border-radius: var(--radio);
   margin-block: 1.25rem;
 }
 .rp-lead h2 { margin: 0; }

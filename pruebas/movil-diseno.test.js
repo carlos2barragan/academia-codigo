@@ -29,3 +29,8 @@ test('el reto tiene un salto a la zona de respuesta y el dictado se oye junto a 
   assert.match(lee('app.js'), /class="btn ir-editor"/);
   assert.match(lee('hoja-ingles.js'), /data-oir="1"/);
 });
+
+test('la fila de teclas también se coloca donde no hay .editor (Mueve la llama)', () => {
+  assert.match(lee('movil.js'), /if \(editor\) editor\.append\(fila\);\s+else /);
+  assert.doesNotMatch(lee('movil.js'), /closest\('\.editor'\)\.append/);
+});

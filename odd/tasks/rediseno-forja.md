@@ -84,7 +84,7 @@ Al terminar cada etapa dime qué cambió, qué probaste y qué quedó pendiente.
 - [x] T3 Mi día (S5.1, S6, en el propio hilo)
 - [x] T4 Inglés (S3, S5.2, S6, en el propio hilo)
 - [x] T5 Aventura y Niños (S5.3, S6, en el propio hilo)
-- [ ] T6 Repaso del resto (S5.4, S6, en el propio hilo)
+- [x] T6 Repaso del resto (S5.4, S6, en el propio hilo)
 
 ## Log
 L1 Petición literal:

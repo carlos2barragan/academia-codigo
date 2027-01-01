@@ -647,8 +647,8 @@ li.hecho .punto { border-color: transparent; background: #0F3B2E; color: var(--a
 .lec-pie { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 18px; }
 .lec-pie .saltar { margin-right: auto; color: var(--gris); font-size: 0.9rem; }
 .enlace { min-height: 44px; background: none; border: 0; color: var(--gris); text-decoration: underline; }
-.con-huecos { background: var(--pizarra); border-radius: 10px; padding: 16px; font: 400 0.95rem/2.4 var(--mono); overflow-x: auto; }
-.hueco { font: inherit; line-height: 1.4; color: var(--texto); background: var(--papel); border: 1px dashed var(--amarillo); border-radius: 6px; padding: 0 6px; }
+.con-huecos { background: var(--pizarra); border-radius: 10px; padding: 16px; font: 400 0.95rem/3.2 var(--mono); overflow-x: auto; }
+.hueco { min-height: 44px; font: inherit; line-height: 1.4; color: var(--texto); background: var(--papel); border: 1px dashed var(--amarillo); border-radius: 6px; padding: 0 6px; }
 .hueco.bien { border: 1px solid var(--azul); }
 .hueco.mal { border: 1px solid var(--rojo); }
 .pistas-huecos { list-style: none; margin: 10px 0 14px; padding: 0; font-size: 0.93rem; color: var(--pista); }

@@ -60,7 +60,9 @@
       ta.setRangeText(t === 'tab' ? (['yaml', 'html', 'css'].includes(lang) ? '  ' : '    ') : t, ta.selectionStart, ta.selectionEnd, 'end');
       ta.dispatchEvent(new Event('input'));
     });
-    ta.closest('.editor').append(fila);
+    const editor = ta.closest('.editor');
+    if (editor) editor.append(fila);
+    else ta.parentElement.parentElement.after(fila); // «Mueve la llama» tiene su propio editor
     // Con el teclado abierto, la fila se coloca justo encima de él.
     const vv = window.visualViewport;
     const coloca = () => {
