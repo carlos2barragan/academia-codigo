@@ -31,6 +31,9 @@ module.exports = {
   AUTO_STOP_MIN: Number(process.env.FORJA_AUTO_STOP) || 0,
   API_KEY: (process.env.ANTHROPIC_API_KEY || '').trim(),
   MODEL: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5',
+  // Modelo local para la entrevista dura. Sin MODELO_LOCAL se elige uno de los instalados.
+  OLLAMA: process.env.FORJA_OLLAMA || 'http://127.0.0.1:11434',
+  MODELO_LOCAL: (process.env.FORJA_MODELO_LOCAL || '').trim(),
   SESSION_DAYS: 30,
   SESSION_DAYS_MOVIL: 7, // por la red de casa, sin cifrar: una sesión robada dura menos
 };

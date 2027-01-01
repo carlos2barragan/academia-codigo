@@ -18,6 +18,9 @@ const recordatorio = require('./recordatorio');
 const movil = require('./movil');
 const { grade } = require('./calificar');
 const entrevistas = require('./entrevistas');
+const local = require('./modelo_local');
+const dura = require('./entrevista_dura');
+const hablado = require('./ingles_hablado');
 const perfilLaboral = require('./perfil_laboral');
 const { opinar } = require('./entrevista_ia');
 const { casoPorId } = require('../contenido/entrevistas');
@@ -35,6 +38,7 @@ const puedeFallar = { pc: limitador(30, 60_000), red: limitador(30, 60_000) };
 const puedePedir = { cuenta: limitadorPor(300, 60_000), direccion: limitadorPor(3000, 60_000) };
 const puedeAvisar = limitador(5, 60_000); // "Probar" el recordatorio: 5 por minuto
 const correcciones = crearCupos(4, 2); // 4 correcciones a la vez en total y 2 por usuario
+const charlas = crearCupos(2, 1); // hablar con el modelo local: atiende de a pocos
 const ejecuciones = crearCupos(2, 1); // "Ejecutar" va aparte: experimentar nunca deja sin sitio a una corrección
 
 const MIME = {
@@ -327,6 +331,45 @@ function pasoEntrevista(res, usuario, paso, cuerpo) {
   return send(res, 200, sesionVista(db));
 }
 
+// ── Hablar con el modelo local: entrevista dura e inglés ──
+// No se guarda nada: la conversación vive en la página y viaja entera en cada petición.
+// `hacer` recibe el modelo y devuelve la respuesta, o null si los datos no valen.
+async function conModeloLocal(res, usuario, hacer) {
+  const e = await local.estado();
+  if (!e.disponible) return send(res, 503, { error: e.motivo });
+  if (!charlas.tomar(usuario)) return send(res, 429, { error: 'La IA todavía está contestando. Espera un momento.' });
+  try {
+    const r = await hacer(e.modelo);
+    return r ? send(res, 200, r) : send(res, 400, { error: 'Datos inválidos' });
+  } catch (err) {
+    console.warn('El modelo local falló:', err.message);
+    return send(res, 503, { error: 'El modelo local no contestó. Comprueba que Ollama sigue abierto y vuelve a intentarlo.' });
+  } finally { charlas.soltar(usuario); }
+}
+
+const ENTREVISTA_DURA = {
+  preparar: (modelo, cuerpo) => {
+    const preguntas = dura.preparar(cuerpo);
+    if (preguntas) local.calentar(modelo);
+    return preguntas && { modelo, replicas: dura.MAX_REPLICAS, preguntas };
+  },
+  apretar: async (modelo, { ronda, nivel }) => {
+    const r = dura.leerRonda(ronda);
+    return r && dura.nivelBueno(nivel) ? { texto: await dura.apretar(modelo, r, nivel) } : null;
+  },
+  veredicto: (modelo, { rondas, nivel }) => {
+    const leidas = Array.isArray(rondas) && rondas.length <= Math.max(...dura.PREGUNTAS) ? rondas.map(dura.leerRonda) : [];
+    return leidas.length && !leidas.includes(null) && dura.nivelBueno(nivel) ? dura.veredicto(modelo, leidas, nivel) : null;
+  },
+};
+const INGLES_HABLADO = {
+  contestar: (modelo, cuerpo) => hablado.contestar(modelo, cuerpo),
+  corregir: (modelo, cuerpo) => hablado.corregir(modelo, cuerpo),
+  traducir: (modelo, cuerpo) => hablado.traducir(modelo, cuerpo),
+  ayuda: (modelo, cuerpo) => hablado.ayuda(modelo, cuerpo),
+  resumen: (modelo, cuerpo) => hablado.resumen(modelo, cuerpo),
+};
+
 // Respuesta a una pregunta de opción del simulacro: se guarda para el progreso por tema.
 const TEMA_PREGUNTA = { Algoritmos: 'algoritmos', 'Estructuras de datos': 'algoritmos', SQL: 'datos', NoSQL: 'datos', 'Diseño de API': 'apis', Git: 'git', Pruebas: 'git', Docker: 'nube', Nube: 'nube', JavaScript: 'web', Python: 'algoritmos', 'Depuración': 'produccion', Agilidad: 'agil' };
 function anotarPregunta(res, usuario, { titulo, indice }) {
@@ -512,6 +555,18 @@ async function manejar(req, res) {
     }
     if (url.pathname === '/api/aventura/partida' && req.method === 'POST') return await partida(res, usuario, await readBody(req, res), aventura);
 
+    if (url.pathname === '/api/entrevista-dura') return send(res, 200, { ...await local.estado(), cantidades: dura.PREGUNTAS });
+    if (url.pathname === '/api/ingles-hablado') {
+      const e = await local.estado();
+      if (e.disponible) local.calentar(e.modelo);
+      return send(res, 200, { ...e, temas: hablado.TEMAS_VISTA, niveles: hablado.NIVELES });
+    }
+    const ia = req.method === 'POST' && url.pathname.match(/^\/api\/(entrevista-dura|ingles-hablado)\/([a-z]+)$/);
+    if (ia) {
+      const pasos = ia[1] === 'entrevista-dura' ? ENTREVISTA_DURA : INGLES_HABLADO;
+      const cuerpo = await readBody(req, res);
+      if (Object.hasOwn(pasos, ia[2])) return await conModeloLocal(res, usuario, async (modelo) => pasos[ia[2]](modelo, cuerpo));
+    }
     if (url.pathname === '/api/entrevistas') return send(res, 200, entrevistas.vista(readDb(usuario), Boolean(API_KEY)));
     const en = req.method === 'POST' && url.pathname.match(/^\/api\/entrevistas\/([a-z]+)$/);
     if (en) {
