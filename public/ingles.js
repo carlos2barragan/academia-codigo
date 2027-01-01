@@ -291,6 +291,7 @@
     if (slug?.startsWith('libre-')) return window.practicaIngles(main, slug.slice(6).toUpperCase());
     if (slug?.startsWith('leer-')) return window.abrirLectura(main, slug.slice(5));
     if (/^oral-(a1|a2|b1|b2|c1)$/.test(slug)) return window.oralIngles(main, slug.slice(5).toUpperCase());
+    if (slug === 'hablar' && !window.forjaMovil) return window.ForjaHablado.abrir(main);
     const ids = Object.keys(episodios);
     if (slug && !ids.includes(slug)) return window.paginaError(main);
     const id = ids.includes(slug) ? slug : ids[0];
@@ -299,6 +300,7 @@
     const siguiente = ids[ids.indexOf(id)+1];
     main.innerHTML = `<section class="estudio">
       <h1>Inglés</h1>
+      ${slug || window.forjaMovil ? '' : '<a class="taller-enlace" href="#/ingles/hablar"><b>Habla en inglés con la IA</b><span>Conversa con tu voz: te entiende, te contesta y te corrige →</span></a>'}
       ${slug || !window.ForjaCaminoIngles ? '<a class="taller-enlace" href="#/ingles/comunicacion"><b>Conversación · A1 a C1</b><span>Escucha diálogos, busca expresiones y practica tus respuestas →</span></a>'
         : window.ForjaCaminoIngles(rutas, esc, window.chispa?.(true)) + '<h2>Videos y juegos</h2>'}
       <label>Elige un video

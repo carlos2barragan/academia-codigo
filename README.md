@@ -339,6 +339,9 @@ src/servidor/        El servidor
   entrevistas.js       Entrevistas técnicas: turnos, niveles y repreguntas
   evaluador.js         Evaluación local de respuestas escritas
   entrevista_ia.js     Lectura opcional de respuestas con Claude
+  modelo_local.js      Conexión con el modelo local (Ollama)
+  entrevista_dura.js   Entrevista hablada: ataques, lectura con citas y veredicto
+  ingles_hablado.js    Conversación en inglés, correcciones y repaso
   perfil_laboral.js    Fortalezas, debilidades y refuerzo
   movil.js             Acceso desde el móvil en la red de casa
   rubrica.js           Reglas de la rúbrica (las comparten calificar.js y la revisión)
@@ -429,6 +432,15 @@ Elige modo, tema, nivel y duración. Puedes escribir o dictar la respuesta.
 - **Voz.** Funciona en Chrome y Edge. El navegador puede enviar el audio a su propio servicio. Forja solo guarda el texto que envías.
 - **Datos.** Se guardan en tu archivo de progreso, dentro de `data/`.
 
-Para añadir casos, lee [FORMATO.md](src/contenido/entrevistas/FORMATO.md).
+### Hablar con la IA local
+
+Necesita [Ollama](https://ollama.com) abierto y un modelo: `ollama pull qwen3.5:9b`. Forja usa ese, `qwen3.5:4b` o el primero que encuentre. Para elegir otro, pon `FORJA_MODELO_LOCAL` en `.env`. No está en la app del iPhone.
+
+- **Entrevista dura** (Trabajo → Entrevistas). Una llamada de 3, 5 u 8 preguntas, con dos ataques en cada una y 90 segundos por respuesta. Las preguntas y la nota son de Forja. El modelo ataca, y solo puede sumar una idea si cita tus palabras exactas.
+- **Habla en inglés con Sam** (Inglés). Conversa por temas y niveles de A1 a C1, corrige hasta dos errores por turno, da ideas, traduce y prepara un repaso final.
+- **Voz.** En Chrome, la voz se transcribe dentro del ordenador después de descargar el idioma una vez. Otros navegadores pueden enviar el audio a su propio servicio. La voz que lee en alto puede ser una de internet, según el navegador.
+- **Datos.** Forja no guarda estas conversaciones.
+
+Para añadir casos de entrevista, lee [FORMATO.md](src/contenido/entrevistas/FORMATO.md).
 
 Abre **Notas** y arrastra la barra superior o selecciónala con Tab y usa las flechas. Esc minimiza el bloc. El texto queda en el navegador local bajo el nombre del perfil. Evita guardar claves o datos sensibles.
