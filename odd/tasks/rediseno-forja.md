@@ -80,7 +80,7 @@ Al terminar cada etapa dime qué cambió, qué probaste y qué quedó pendiente.
 
 ## Tasks
 - [x] T1 Colores y letra (S1, S2, S3, S6, en el propio hilo)
-- [ ] T2 Menú y Mundos (S4, S6, en el propio hilo)
+- [x] T2 Menú y Mundos (S4, S6, en el propio hilo)
 - [ ] T3 Mi día (S5.1, S6, en el propio hilo)
 - [ ] T4 Inglés (S3, S5.2, S6, en el propio hilo)
 - [ ] T5 Aventura y Niños (S5.3, S6, en el propio hilo)
@@ -182,3 +182,7 @@ L2 El usuario aprueba el plan: "dale".
 L3 Decisiones del plan: el amarillo del botón vive en `--boton`; `--amarillo` queda como acento legible (ocre #7A4B00 en claro). En el móvil, Mundos ocupa el sitio de Inglés. Con la experiencia oculta, el bloque de Mi día dice "Lo de hoy" y Aventura no sale en Mundos.
 
 L4 Etapa 1. `--racha` es texto (en claro #A83600, porque #FF5A1F no se lee) y `--racha-fondo` es el naranja pedido. Pendiente para su etapa: dos botones principales en Inglés, Profesor y las lecciones con recorrido; Aventura y Niños conservan sus colores antiguos hasta la etapa 5.
+
+L5 El usuario, tras la etapa 1: "sigue y acaba las etapas  pero ahablame de este archivo" (Manual básico para aprender inglés). Autoriza hacer las etapas 2 a 6 seguidas, sin parar en cada una.
+
+L6 Etapa 2. `destinations` conserva todas las secciones (las usan las pruebas, el buscador y Mundos); `railIds` elige las diez del menú.

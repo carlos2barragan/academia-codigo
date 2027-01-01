@@ -43,6 +43,14 @@
     'Cerrar':'Close', 'Cancelar':'Cancel', 'Volver':'Back', 'Repaso':'Review',
     'Proyectos para tu GitHub':'Projects for your GitHub', 'Ejecutar':'Run', 'Pista':'Hint',
     'Ver solución':'Show solution', 'Comprobar':'Check', 'Idioma':'Language',
+    'Mundos':'Worlds', 'Mi día':'My day', 'Mi ruta':'My path', 'Practicar':'Practice', 'Proyectos':'Projects', 'Repasar':'Review',
+    'Profesor':'Tutor', 'Apuntes':'Notes', 'Estadísticas':'Stats', 'Menú':'Menu', 'Recursos':'Resources', 'Empresa virtual':'Virtual company',
+    'Ingeniería de Software':'Software Engineering', 'Las 7 habilidades':'The 7 skills', 'Pagos y Google':'Payments and Google',
+    'Inglés para niños':'English for kids', 'Entrevistas':'Interviews', 'Mapas, llaves y código. Empieza a jugar.':'Maps, keys and code. Start playing.',
+    'De A1 a C1, a tu ritmo.':'From A1 to C1, at your pace.', 'Encargos como en una empresa.':'Jobs like in a real company.',
+    'Mira cómo viaja un pedido.':'Watch an order travel.', 'Matemáticas y materias.':'Maths and subjects.',
+    'Lo que no se aprende con código.':'What code alone does not teach.', 'Cobrar y entrar con Google.':'Get paid and sign in with Google.',
+    'Cuentos y juegos.':'Stories and games.', 'Ensaya antes de la de verdad.':'Rehearse before the real one.',
     'Español':'Español', 'English':'English', 'Forja':'Forja'
   }));
   const ignore = 'script,style,pre,code,textarea,svg,[contenteditable],#user,[translate=no],[lang=en]:not(html),[data-en]';

@@ -107,11 +107,14 @@
     ['ingles','Inglés','M3 5h18v13H10l-5 4v-4H3ZM7 10h10m-10 4h6'],
     ['ninos','Inglés para niños','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8 14q4 4 8 0M9 9v1m6-1v1'],
     ['trabajo','Entrevistas','M5 21v-3q0-4 7-4t7 4v3M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0'],
+    ['mundos','Mundos','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3q-8 9 0 18 8-9 0-18'],
     ['apuntes','Apuntes','M4 3h16v12l-6 6H4ZM14 21v-6h6M8 8h8M8 12h5'],
     ['estadisticas','Estadísticas','M4 3v18h17M9 16v-5m5 5V5m5 11V8'],
     ['recursos','Recursos','M10 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm5 12 6 6M7 10h6m-3-3v6'],
     ['ajustes','Ajustes','M3 6h6m4 0h8M3 18h10m4 0h4M9 4h4v4H9Zm4 12h4v4h-4Z']
   ];
+  // El menú enseña solo estas; las demás se abren desde Mundos, Aprender (Recursos) o la cuenta (Ajustes).
+  const railIds = ['dia','ruta','aprender','practicar','proyectos','repasos','profesor','mundos','apuntes','estadisticas'];
   const extra = [
     ['lista','Listo para aplicar'],['publicar','Antes de publicar una página'],['simulador','Simulador de código'],['laboratorio','Laboratorio de errores'],['nivel','Prueba de nivel'],
     ['portafolio','Portafolio'],['sistemas','Simulador de sistemas'],['tecnico','Inglés técnico'],
@@ -128,15 +131,15 @@
   const rail = document.createElement('aside');
   rail.id = 'forja-menu';
   rail.hidden = true;
-  rail.innerHTML = `<nav aria-label="Secciones">${destinations.map(([id,title,path]) =>
-    (['aventura','apuntes'].includes(id) ? '<hr>' : '') +
-    (['apuntes','ajustes'].includes(id)
-      ? `<button data-section="${id}">${icon(path)}${title}</button>`
-      : `<a data-section="${id}" href="#/${id}">${icon(path)}${title}</a>`)).join('')}</nav>
+  rail.innerHTML = `<nav aria-label="Secciones">${destinations.filter(([id]) => railIds.includes(id)).map(([id,title,path]) =>
+    (['mundos','apuntes'].includes(id) ? '<hr>' : '') +
+    (id === 'apuntes'
+      ? `<button data-section="${id}">${icon(path)}<span>${title}</span></button>`
+      : `<a data-section="${id}" href="#/${id}">${icon(path)}<span>${title}</span></a>`)).join('')}</nav>
     <div class="kids-links"><a href="#/ninos">Mi mapa</a><a href="#/aventura">Jugar con código</a><a href="#/dia" data-exit>Volver a Forja</a></div>`;
   document.body.append(rail);
   // En el móvil, lo de cada día queda al alcance del pulgar.
-  const barraIds = ['dia','aprender','practicar','ingles'];
+  const barraIds = ['dia','aprender','practicar','mundos'];
   const barra = document.createElement('nav');
   barra.id = 'fp-barra';
   barra.hidden = true;
@@ -203,7 +206,6 @@
     menu(false);
     finder.close();
     if (id === 'apuntes' && ctx.mode !== 'examen') byId('abrir-notas').click();
-    else if (id === 'ajustes') byId('abrir-ajustes').click();
   }
   rail.onclick = e => {
     const target = e.target.closest('[data-section],[data-exit]');
@@ -312,7 +314,7 @@
     }
   }
   function archive(c) {
-    if (!c || ['dia','ajustes','ninos','error'].includes(c.route) || c.main.querySelector('.no-existe')) return;
+    if (!c || ['dia','mundos','ninos','error'].includes(c.route) || c.main.querySelector('.no-existe')) return;
     c.write('resume',{hash:c.hash,title:c.main.querySelector('h1')?.textContent || names[c.route] || 'Actividad',
       top:Math.round(scrollY), cursor:byId('code')?.selectionStart});
   }
@@ -340,7 +342,8 @@
     ForjaTecnico:['tecnico'],
     ForjaLista:['lista'],
     ForjaRecursos:['recursos'],
-    ForjaPublicar:['publicar']
+    ForjaPublicar:['publicar'],
+    ForjaMundos:['mundos']
   };
   async function enter(hash,base) {
     archive(ctx);
@@ -364,12 +367,13 @@
     byId('fp-mode').value = byId('fp-modo-ajustes').value = mode;
     identity();
     const selected = {leccion:'aprender',reto:'practicar',aprende:'practicar',practica:'practicar',
-      laboratorio:'practicar',simulador:'practicar',tecnico:'ingles',repasar:'repasos',
-      sistemas:'arquitectura',portafolio:'proyectos',logros:'ruta',nivel:'ruta',jefe:'ruta',lista:'ruta',publicar:'recursos'}[route] || route;
+      laboratorio:'practicar',simulador:'practicar',repasar:'repasos',recursos:'aprender',aventura:'mundos',studio:'mundos',
+      arquitectura:'mundos',sistemas:'mundos',ingenieria:'mundos',habilidades:'mundos',pagos:'mundos',ingles:'mundos',tecnico:'mundos',trabajo:'mundos',
+      portafolio:'proyectos',logros:'ruta',nivel:'ruta',jefe:'ruta',lista:'ruta',publicar:'aprender'}[route] || route;
     for(const item of document.querySelectorAll('#forja-menu [data-section], #fp-barra [data-section]')) {
       if (item.dataset.section === selected) item.setAttribute('aria-current','page');
       else item.removeAttribute('aria-current');
-      item.hidden = !canVisit(item.dataset.section,mode) && item.dataset.section !== 'ajustes';
+      item.hidden = !canVisit(item.dataset.section,mode);
     }
     // Mientras lees o resuelves algo, nada te invita a irte a otra parte.
     if (mode === 'examen' || kids || ['dia','leccion','repasar','reto','aprende','practica','recursos','publicar'].includes(route)) window.ocultarAviso();
@@ -417,6 +421,6 @@
       window.scrollTo(0,saved.top);
     });
   }
-  window.ForjaEspacio = {enter,after,leave,diagnosis,current:()=>ctx};
+  window.ForjaEspacio = {secciones:destinations,enter,after,leave,diagnosis,current:()=>ctx};
 })();
 

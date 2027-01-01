@@ -66,7 +66,7 @@ En una pestaña de Edge o Chrome, si el navegador permite instalar la aplicació
 
 Las lecciones de texto se abren **en cartas**: una idea por pantalla y una pregunta rápida cada pocas cartas. Se guarda por dónde vas, las preguntas falladas vuelven al final y al terminar se marca como leída y te lleva al reto. **Prefiero leer el texto completo** cambia a la vista de siempre y lo recuerda. Los juegos, las tarjetas, los apuntes y el temporizador están debajo, en **Repasar y tomar apuntes**. Las cartas salen solas del texto de cada lección (`public/cartas.js`): una lección nueva no necesita nada más.
 
-**Recursos** (`#/recursos`, en el menú) reúne documentación, librerías, práctica e inspiración, con un buscador que abre tu pregunta en Stack Overflow, MDN, GitHub, PyPI, npm y otros. La lista está en `public/recursos.js`: para añadir un sitio basta una línea.
+**Recursos** (`#/recursos`, dentro de Aprender) reúne documentación, librerías, práctica e inspiración, con un buscador que abre tu pregunta en Stack Overflow, MDN, GitHub, PyPI, npm y otros. La lista está en `public/recursos.js`: para añadir un sitio basta una línea.
 
 **Antes de publicar** (`#/publicar`, desde Recursos) es una lista según el tipo de página: seguridad, datos personales, funcionamiento, accesibilidad, buscadores y qué hacer después. Incluye un revisor de HTML que trabaja en el navegador: lo que pegas no se envía ni se guarda.
 
@@ -85,7 +85,7 @@ Forja se puede usar desde el iPhone (o cualquier móvil) como una app, con la mi
 
 El código también está en **Tu nombre → Usar en el iPhone**. Para apagarlo, vuelve a abrir el `.bat` o usa el botón de esa página.
 
-En el móvil hay una barra inferior (Mi día, Aprender, Practicar, Inglés y Menú), una fila de teclas para programar encima del teclado, y las comillas y guiones que el iPhone cambia solo se corrigen.
+En el móvil hay una barra inferior (Mi día, Aprender, Practicar, Mundos y Menú), una fila de teclas para programar encima del teclado, y las comillas y guiones que el iPhone cambia solo se corrigen.
 
 - **Seguridad:** está apagado hasta que lo actives, y solo escucha en la red donde lo activaste: en la Wi-Fi de un café se queda cerrado. Solo usa en direcciones privadas, hace falta una cuenta y desde el móvil no se pueden crear cuentas nuevas. La conexión es HTTP, sin cifrar: úsalo solo en tu red de casa.
 - **Límites:** el micrófono («Decirlo») no funciona, porque Safari exige HTTPS; escuchar sí. No funciona sin conexión con el ordenador.
@@ -211,7 +211,7 @@ Para que una cuenta empiece de cero, detén el servidor y borra su archivo de `d
 
 ## Tu espacio personal
 
-El menú lateral (en el móvil, **Menú**, abajo a la derecha) reúne todo:
+El menú lateral (en el móvil, **Menú**, abajo a la derecha) reúne lo de cada día. **Mundos** (`#/mundos`) abre lo demás: Aventura, Empresa virtual, Arquitectura, Ingeniería de Software, Las 7 habilidades, Pagos y Google, Inglés, Inglés para niños y Entrevistas. **Recursos** está dentro de Aprender y **Ajustes**, en el menú de la cuenta.
 
 - **Mi día** y **Mi ruta**: plan de dos horas, diario y doce etapas con prueba de nivel. Puedes explorar cualquier reto; para acreditarlo hay que superarlo.
 - **Profesor**: ocho modos. Da cuatro pistas antes de la solución y después pide un ejercicio parecido sin ayuda. Funciona con reglas, sin conexión. Si tu navegador trae un modelo de IA local, también puede hacerte preguntas; no se envía nada fuera.

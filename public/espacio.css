@@ -1,6 +1,6 @@
 /* Shared desktop workspace. The original toolbar remains the sign-in fallback. */
 body.fp-active {
-  --rail: 15rem;
+  --rail: 7rem;
   --fp-top: 76px;
   --fp-edge: color-mix(in srgb,var(--gris) 24%,var(--linea));
   padding-left: var(--rail);
@@ -25,7 +25,10 @@ body.fp-active .top .brand {
   left: 0;
   top: 0;
   width: var(--rail);
-  padding-left: 1.4rem;
+  justify-content: center;
+  padding: 0;
+  gap: .3rem;
+  font-size: 1.2rem;
   height: var(--fp-top);
   background: var(--papel);
   border-right: 1px solid var(--fp-edge);
@@ -38,33 +41,33 @@ body.fp-active .top .brand {
   overflow: auto;
   overscroll-behavior: contain;
   background: var(--papel);
-  padding: .55rem .8rem 2rem;
+  padding: .5rem .5rem 1.5rem;
   border-right: 1px solid var(--fp-edge);
   z-index: 11;
 }
 #forja-menu :is(a,button) {
   display: flex;
   width: 100%;
+  flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  gap: .78rem;
-  text-align: left;
-  padding: .7rem .8rem;
-  min-height: 44px;
-  font: 570 1rem/1.25 var(--font);
+  justify-content: center;
+  gap: .3rem;
+  text-align: center;
+  padding: .5rem .2rem;
+  min-height: 56px;
+  font: 700 .92rem/1.1 var(--font);
   background: transparent;
   color: var(--azul-texto);
   border: none;
-  border-radius: .75rem;
+  border-radius: 18px;
   text-decoration: none;
 }
-#forja-menu hr { border: 0; border-top: 1px solid var(--fp-edge); margin: .65rem .7rem; }
+#forja-menu hr { border: 0; border-top: 1px solid var(--fp-edge); margin: .4rem .9rem; }
 #forja-menu :is(a,button):hover, #fp-tools button:hover { background: var(--papel-2); color: var(--texto); }
 #forja-menu a[aria-current] {
-  background: color-mix(in srgb,var(--acento) 15%,var(--papel));
-  color: var(--acento);
-  font-weight: 740;
-  box-shadow: inset 3px 0 var(--acento);
+  background: var(--boton-suave);
+  color: var(--texto);
+  font-weight: 800;
 }
 #forja-menu svg, #fp-tools svg, .fp-goals svg {
   height: 1.24rem;
@@ -76,9 +79,6 @@ body.fp-active .top .brand {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-#forja-menu [data-section=profesor] svg { color: var(--lila); }
-#forja-menu [data-section=studio] svg { color: var(--oro); }
-#forja-menu [data-section=repasos] svg { color: var(--menta); }
 #fp-tools { grid-area: tools; display: flex; align-items: center; gap: .5rem; min-width: 0; }
 #fp-tools :is(select,button), #fp-query {
   font: 570 .94rem/1.3 var(--font);
@@ -171,7 +171,8 @@ body.fp-focus #fp-focus { background: var(--amarillo); color: var(--negro); }
   body.fp-active { padding-left: 0; }
   body.fp-active .top .brand { display: none; }
   body.fp-active #fp-tools #fp-open { display: flex; }
-  #forja-menu { visibility: hidden; max-width: 92vw; }
+  #forja-menu { visibility: hidden; width: 17rem; max-width: 92vw; }
+  #forja-menu :is(a,button) { flex-direction: row; justify-content: flex-start; gap: .8rem; padding: .7rem .9rem; font-size: 1.1rem; text-align: left; }
   body.fp-open #forja-menu { visibility: visible; }
 }
 #fp-barra { display: none; }
