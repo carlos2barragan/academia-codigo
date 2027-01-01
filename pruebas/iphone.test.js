@@ -184,5 +184,8 @@ test('lo publicado son solo archivos y lleva las cabeceras de seguridad', { skip
   try {
     const r = await fetch(`http://localhost:${srv.address().port}/`);
     for (const k of Object.keys(CABECERAS)) assert.equal(r.headers.get(k), CABECERAS[k], k);
+    const caja = await fetch(`http://localhost:${srv.address().port}/caja.htm`);
+    assert.match(caja.headers.get('content-security-policy'), /^sandbox allow-scripts(?!.*allow-same-origin)/);
+    assert.match(fs.readFileSync(path.join(RAIZ, 'dist', 'iphone', '_headers'), 'utf8'), /\/caja\.htm\n {2}! Content-Security-Policy\n {2}Content-Security-Policy: sandbox /);
   } finally { srv.close(); srv.closeAllConnections(); }
 });

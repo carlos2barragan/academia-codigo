@@ -19,6 +19,7 @@ const movil = require('./movil');
 const { grade } = require('./calificar');
 const entrevistas = require('./entrevistas');
 const local = require('./modelo_local');
+const { CSP_CAJA } = require('./caja');
 const dura = require('./entrevista_dura');
 const hablado = require('./ingles_hablado');
 const perfilLaboral = require('./perfil_laboral');
@@ -42,7 +43,7 @@ const charlas = crearCupos(2, 1); // hablar con el modelo local: atiende de a po
 const ejecuciones = crearCupos(2, 1); // "Ejecutar" va aparte: experimentar nunca deja sin sitio a una corrección
 
 const MIME = {
-  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.htm': 'text/html; charset=utf-8', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json',
 };
 
@@ -350,8 +351,9 @@ async function conModeloLocal(res, usuario, hacer) {
 const ENTREVISTA_DURA = {
   preparar: (modelo, cuerpo) => {
     const preguntas = dura.preparar(cuerpo);
-    if (preguntas) local.calentar(modelo);
-    return preguntas && { modelo, replicas: dura.MAX_REPLICAS, preguntas };
+    if (!preguntas?.length) return null;
+    local.calentar(modelo);
+    return { modelo, replicas: dura.MAX_REPLICAS, preguntas };
   },
   apretar: async (modelo, { ronda, nivel }) => {
     const r = dura.leerRonda(ronda);
@@ -592,6 +594,7 @@ async function manejar(req, res) {
       return send(res, 404, fs.readFileSync(path.join(PUBLIC, '404.html')), MIME['.html'], { 'content-security-policy': CSP });
     }
     const ext = path.extname(file).toLowerCase();
+    if (ext === '.htm') return send(res, 200, fs.readFileSync(file), MIME[ext], { 'content-security-policy': CSP_CAJA, 'x-frame-options': 'SAMEORIGIN' });
     return send(res, 200, fs.readFileSync(file), MIME[ext] || 'application/octet-stream', ext === '.html' ? { 'content-security-policy': CSP } : {});
   } catch (e) {
     if (res.headersSent) return; // ya se respondió (p. ej. 413 por cuerpo grande); no se responde dos veces
