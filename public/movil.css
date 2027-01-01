@@ -96,7 +96,7 @@
 @media (pointer: coarse) {
   main summary { min-height: 44px; padding-block: .6rem; }
   main :is(input[type=checkbox], input[type=radio]) { min-width: 24px; min-height: 24px; }
-  main :is(.saltar, .enlace, .fp-practice li > a, .dia-lista a), .estudio .sala a { display: inline-flex; align-items: center; min-height: 44px; }
+  main :is(.saltar, .enlace, .fp-practice li > a), .estudio .sala a { display: inline-flex; align-items: center; min-height: 44px; }
   main input[type=range] { min-height: 44px; }
   main .btn.mini, main .voz-btns .btn, .estudio .sala button, .arq button, .lab button { min-height: 44px; }
   .ruta a { min-height: 44px; }

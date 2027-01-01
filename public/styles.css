@@ -243,11 +243,6 @@ code, pre, textarea, .gutter { font-family: var(--mono); font-variant-ligatures:
 .editor { border: var(--borde); border-radius: 24px; overflow: hidden; background: var(--pizarra); }
 .editor:focus-within { outline: 3px solid var(--amarillo); outline-offset: 3px; }
 .editor .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; background: var(--pizarra-2); font-size: .875rem; color: #d0d0d0; }
-.editor .bar .dots { display: flex; gap: 6px; align-items: center; }
-.editor .bar .dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--rojo); }
-.editor .bar .dots i:nth-child(2) { background: var(--amarillo); }
-.editor .bar .dots i:nth-child(3) { background: var(--azul); }
-.editor .bar .dots span { margin-left: 8px; font-weight: 700; color: #fff; }
 .editor .bar kbd { font-family: var(--mono); font-size: .875rem; padding: 1px 7px; border: 1px solid #707070; border-radius: 6px; color: #fff; }
 .code { display: grid; grid-template-columns: auto 1fr; grid-template-rows: minmax(0, 1fr); min-height: 360px; max-height: 62vh; }
 .gutter { padding: 16px 10px 48px 16px; text-align: right; color: #9485BD; font: 400 0.95rem/1.65 var(--mono); user-select: none; overflow: hidden; white-space: pre; }
@@ -476,7 +471,6 @@ body.sin-sesion .top { justify-content: space-between; }
 .howto-box pre code { padding: 0; background: none; color: inherit; font-size: inherit; }
 .howto-leccion { margin: 14px 0 0; font-size: 0.92rem; }
 /* Una sola columna: el enunciado es estrecho y dos columnas parten cada frase. */
-.howto-cols { display: grid; }
 
 /* Inglés: escucha y habla */
 .panel.voz p { font-size: 0.94rem; }

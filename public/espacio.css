@@ -149,7 +149,7 @@ body.fp-active main :is(.lead, .blurb, .ltitle small, .descripcion-grupo, .panel
 .fp-track summary small { float: right; }
 .fp-link { margin-block: .75rem; }
 body.fp-calm :is(#rank,.nrepaso,[data-section=aventura],.confetti,.hearth,.badge,.xpbar),
-body.fp-exam :is(#notas-perfil,.tutor-local,.hints,#hintBtn,#hints,.lista-ok,#sol,.ruta,.fp-link,.guia-reto,.aviso-hoy),
+body.fp-exam :is(#notas-perfil,.tutor-local,.hints,#hintBtn,#hints,.lista-ok,#sol,.ruta,.fp-link,.aviso-hoy),
 body.fp-focus :is(#forja-menu, .top .brand, #rank, #preferencias-rapidas, #fp-open, .aviso-hoy),
 #forja-menu .kids-links, body.fp-kids #forja-menu nav,
 body.fp-kids #fp-tools :is(#fp-mode,#fp-search) { display: none !important; }
