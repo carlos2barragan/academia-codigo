@@ -1,0 +1,30 @@
+/* Mundos: bloques de color planos. Cada color lleva su propio texto legible. */
+.mundos { max-width: 72rem; margin: 0 auto; }
+.mundos h1 { margin: 0 0 1.4rem; font-size: clamp(2.6rem, 7vw, 4.5rem); }
+.mu-rejilla { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; }
+.mu-bloque {
+  display: flex; flex-direction: column; grid-column: span 2; min-height: 13rem; padding: 1.5rem;
+  border-radius: 32px; text-decoration: none; overflow: hidden; transition: transform 160ms var(--ease-out);
+}
+.mu-bloque:nth-child(1), .mu-bloque:nth-child(2) { grid-column: span 3; min-height: 17rem; }
+.mu-bloque b { margin-top: auto; font: 900 clamp(1.5rem, 2.6vw, 2.1rem)/1.02 var(--display); letter-spacing: -.025em; overflow-wrap: break-word; }
+.mu-bloque:nth-child(-n+2) b { font-size: clamp(2.2rem, 4.6vw, 3.6rem); }
+.mu-bloque > span:last-child { margin-top: .45rem; font-size: 1.05rem; line-height: 1.35; }
+.mu-bloque svg { width: 3rem; height: 3rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mu-llama svg { display: block; width: 6rem; height: 7.5rem; }
+.mu-violeta { background: var(--nivel-a); color: #FFFFFF; }
+.mu-rosa { background: var(--nivel-b1); color: #FFFFFF; }
+.mu-naranja { background: var(--nivel-b2); color: #1B1030; }
+.mu-amarillo { background: var(--nivel-c1); color: #1B1030; }
+.mu-lila { background: #C9B8FF; color: #1B1030; }
+.mu-bloque:focus-visible { outline: 4px solid var(--texto); outline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) { .mu-bloque:hover { transform: translateY(-4px); } }
+@media (max-width: 760px) {
+  .mu-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .mu-bloque { grid-column: span 1; min-height: 11.5rem; padding: 1.1rem; border-radius: 28px; }
+  .mu-bloque:nth-child(1), .mu-bloque:nth-child(2), .mu-bloque:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 10rem; }
+  .mu-bloque b { font-size: 1.35rem; }
+  .mu-bloque > span:last-child { font-size: 1rem; }
+  .mu-bloque svg { width: 2.4rem; height: 2.4rem; }
+  .mu-llama svg { width: 4.5rem; height: 5.6rem; }
+}

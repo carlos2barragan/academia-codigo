@@ -148,6 +148,9 @@
       paso(1,65,'BusTicket',dia.bus,dia.guia?'lista/entrega-'+dia.guia:'lista'),ingles];
   }
 
+  // La llama crece con los pasos hechos: de media altura, dormida, a entera.
+  const tamano=(hechos,total)=>total?.5+.5*hechos/total:1;
+
   function daily(ctx) {
     const {main,read,write,esc,state}=ctx;
     const now=new Date();
@@ -166,7 +169,7 @@
       return;
     }
     const dia=window.ForjaListaDia?.(now)||null;
-    let lecciones=null;
+    let lecciones=null, antes=null;
     main.innerHTML=box('Mi día',intro+'<section class="rp-hoy"></section>'+
       '<details class="rp-mas"><summary>Otras cosas</summary><div data-mas>'+sinGanas(ctx,stage)+
       actions([link('ruta','Mi ruta'),link('nivel','Medir mi nivel'),...(dia?[link('lista','Plan de cinco semanas')]:[])])+
@@ -183,10 +186,14 @@
       const detalle=p=>esc(p.leccion?titulo(p.leccion):p.detalle).replace(/`([^`]+)`/g,'<code>$1</code>');
       const n=pasos.findIndex(p=>!p.hecho), sig=pasos[n];
       const abre=(p,texto,clase)=>p.href?'<a'+clase+' href="#/'+esc(p.href)+'">'+texto+'</a>':'<button type="button"'+clase+' data-reflect>'+texto+'</button>';
-      hoy.innerHTML=(sig?'<p>Paso '+(n+1)+' de '+pasos.length+' · '+sig.min+' min</p><h2>'+sig.nombre+'</h2>'+(detalle(sig)?'<p>'+detalle(sig)+'</p>':'')+abre(sig,'Lo de hoy',' class="btn primary"')
-        :'<h2>Terminaste lo de hoy</h2><p>Descansa. Mañana sigues desde aquí.</p>')+
+      const hechos=pasos.filter(p=>p.hecho).length, ahora=tamano(hechos,pasos.length);
+      const reto=read('calm',false)?'Lo de hoy':'Enciende tu racha';
+      hoy.innerHTML='<div class="rp-fuego"><div class="rp-llama'+(hechos?' viva':'')+'" style="--antes:'+(antes??ahora)+';--ahora:'+ahora+'">'+(window.chispa?.(hechos>0)||'')+'</div><div>'+
+        (sig?'<h2>'+reto+'</h2><p class="rp-paso"><b>'+sig.nombre+'</b> <span>Paso '+(n+1)+' de '+pasos.length+' · '+sig.min+' min</span></p>'+(detalle(sig)?'<p>'+detalle(sig)+'</p>':'')+abre(sig,hechos?'Continuar':'Empezar',' class="btn primary"')
+        :'<h2>Terminaste lo de hoy</h2><p>Descansa. Mañana sigues desde aquí.</p>')+'</div></div>'+
         '<ol class="rp-routine">'+pasos.map(p=>'<li><input type="checkbox" data-task="'+p.id+'" aria-label="Completar '+p.nombre+'"'+(p.hecho?' checked':'')+(p.id==='memoria'?' disabled':'')+'>'+
           '<span>'+p.min+' min</span>'+abre(p,p.nombre,'')+'</li>').join('')+'</ol>';
+      antes=ahora;
       for(const input of hoy.querySelectorAll('[data-task]')) input.onchange=()=>{
         const id=input.dataset.task;
         if(dia) write('lista:dias',{...read('lista:dias',{}),[id]:input.checked});
@@ -211,7 +218,7 @@
     const exam=ctx.mode==='examen';
     const calm=ctx.read('calm',false);
     const total=stages.filter(s=>demonstrated(s,events)).length;
-    const links=[link('nivel','Prueba de nivel',true)];
+    const links=[link('nivel','Prueba de nivel',true),link('estadisticas','Cuánto me falta')];
     if(!exam&&!calm) links.push(link('logros','Árbol de habilidades'));
     if(!exam) links.push(link('lista','Listo para aplicar: 5 semanas'));
     if(!exam) links.push(link('proyectos','Proyecto de '+goal(ctx)));
@@ -336,6 +343,6 @@
     if(ctx.route==='logros') return skills(ctx);
     return boss(ctx);
   }
-  if (typeof module!=='undefined') module.exports={stages,routine,pasosDeHoy,week,reflection,dateKey,correct,next,badges,cash,mount};
+  if (typeof module!=='undefined') module.exports={tamano,stages,routine,pasosDeHoy,week,reflection,dateKey,correct,next,badges,cash,mount};
   else window.ForjaRuta=mount;
 })();

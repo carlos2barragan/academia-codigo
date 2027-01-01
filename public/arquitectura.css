@@ -1,7 +1,7 @@
 .arq { line-height: 1.6; }
 .arq p { max-width: 72ch; }
 .arq .arq-decision { margin-block: 1rem; max-width: 72ch; }
-.arq .arq-decision p { padding-inline-start: 1rem; border-inline-start: 3px solid var(--azul-texto); }
+.arq .arq-decision p { padding-inline-start: 1rem; }
 .arq .arq-decision p:last-child { border-color: var(--amarillo); }
 .arq nav, .arq-controles { display: flex; flex-wrap: wrap; gap: .55rem; }
 .arq nav { margin: 1.5rem 0; }
@@ -23,7 +23,7 @@
 }
 .arq-plano {
   border-radius: 1rem;
-  background: radial-gradient(#273956 1px, transparent 1px) center / 16px 16px var(--pizarra);
+  background: var(--pizarra);
   border: var(--borde);
 }
 .arq-plano svg { display: block; width: 100%; max-width: 32rem; margin: auto; }
@@ -51,18 +51,18 @@
   height: 13.11%;
   padding: 0;
   border-radius: .6rem;
-  border: 1px solid #7d99b5;
-  color: #e6edf7;
-  background: #121b2e;
+  border: 1px solid #8e7db5;
+  color: #F6F3FF;
+  background: #2A1C4B;
   font: 600 clamp(.68rem, 3.95cqw, 1.1rem)/1.1 system-ui, sans-serif;
   cursor: pointer;
 }
-.arq-plano button:hover { border-color: #22d3ee; }
+.arq-plano button:hover { border-color: #FFC91F; }
 .arq-plano button[aria-pressed=true] {
-  background: #22d3ee;
-  color: #06121c;
-  border-color: #06121c;
-  box-shadow: 0 0 0 2px #22d3ee;
+  background: #FFC91F;
+  color: #1B1030;
+  border-color: #1B1030;
+  box-shadow: 0 0 0 2px #FFC91F;
 }
 .arq-clave { font-size: .94rem; margin: .7rem auto; width: min(100%, 32rem); }
 .arq-defensa {
@@ -109,33 +109,33 @@
 }
 .arq-tree {
   padding: 1rem;
-  background: #101e32;
-  color: #e2edf9;
+  background: #1a1031;
+  color: #e9e2f9;
   border-radius: .75rem;
 }
 .arq-tree details {
   padding: 0 0 0 .6rem;
   margin: 0;
   border: 0;
-  border-inline-start: 1px solid #394a65;
+  border-inline-start: 1px solid #463965;
 }
 .arq-tree summary { color: #f9d986; padding: .35rem 0; }
 .arq-tree button, .arq-choices button { display: block; width: 100%; }
-.arq-tree button:hover { background: #243653; }
-.arq-tree button[aria-pressed=true] { background: #19465b; color: #a5f3fc; box-shadow: inset 3px 0 #22d3ee; }
+.arq-tree button:hover { background: #322453; }
+.arq-tree button[aria-pressed=true] { background: #2e1d57; color: #FFE38F; box-shadow: inset 3px 0 #FFC91F; }
 .arq-path { display: block; color: var(--azul-texto); font-weight: 700; }
 .arq-editor pre, .arq-solution {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   padding: 1rem;
   border-radius: .75rem;
-  background: #101e32;
-  color: #e2edf9;
+  background: #1a1031;
+  color: #e9e2f9;
   line-height: 1.7;
 }
 .arq-editor .arq-source { color: inherit; background: transparent; padding: 0; white-space: inherit; }
-.arq-source span { display: inline-block; width: 2em; color: #99adc7; user-select: none; }
-.arq-source mark { background: #19465b; color: #a5f3fc; }
+.arq-source span { display: inline-block; width: 2em; color: #a799c7; user-select: none; }
+.arq-source mark { background: #2e1d57; color: #FFE38F; }
 .arq-editor, .arq-open { margin-block: 1rem; }
 .arq-choices button { border-bottom: var(--borde); color: var(--azul-texto); }
 .arq-memory {

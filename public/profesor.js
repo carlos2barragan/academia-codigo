@@ -286,7 +286,7 @@
         '<label>Autoevaluación <select data-ability="'+i+'">'+['Sin valorar','Lo he visto',...abilities].map(a=>option(a,old[r.name])).join('')+'</select></label>'+
         (cls?'<div class="prof-actions"><a href="#/leccion/'+cls[1]+'">Estudiar</a><a href="#/repasos/'+cls[0]+'">Demostrarlo</a></div>':'')+'</details>';
     };
-    main.innerHTML = title('Tu evolución',navigation+weekly(ctx)+
+    main.innerHTML = title('Tu evolución',navigation+'<div data-avance></div>'+weekly(ctx)+
       '<div class="prof-grid"><section><h2>Mapa de conocimientos</h2>'+
       '<p>Por concepto cuentan los últimos cinco ejercicios distintos. Tomamos el intento más reciente de cada uno. Acierto sin ayuda +20, con ayuda +10, fallo o sin evidencia +0. Leer y autoevaluarse no suma puntos.</p>'+
       rows.map(entry).join('')+'</section><aside><h2>Errores recurrentes</h2>'+
@@ -297,6 +297,8 @@
       '<h2>Proyectos realizados</h2><p>'+esc(projects.join(' · ')||'Sin entregas todavía.')+'</p><h2>Retos recientes</h2>'+
       '<p>'+solved.length+' entregas correctas sin ayuda.</p>'+attempts.slice(-10).reverse().map(e=>'<p>'+esc(e.title||e.id)+'<br>'+times(e.seconds||0)+' · '+(e.ok?'Correcto':'Revisar')+' · '+(e.help?'Con ayuda':'Sin ayuda')+'</p>').join('')+
       '<p>Historial de esta cuenta en este navegador. Las estimaciones solo usan las actividades registradas aquí.</p></aside></div>');
+    const progressBox=main.querySelector('[data-avance]');
+    if (progressBox) window.ForjaAvance?.(progressBox,ctx);
     main.querySelectorAll('[data-ability]').forEach(select=>{
       select.onchange=()=>ctx.write('prof:ability',{...read('prof:ability',{}), [rows[select.dataset.ability].name]:select.value});
     });
@@ -461,7 +463,7 @@
         (name==='Mentor'?weekly(ctx)+'<a href="#/estadisticas">Ver mis evidencias</a>':'<p>'+styleText+'</p>')+
         (lesson?'<h3>'+esc(lesson.title)+'</h3>'+(last?.attempts?'<p>'+last.score+' % estimado. '+(last.ready?'Prueba una variante.':'Repite una práctica corta.')+'</p>':'')+
           (code.value!==lesson.code?'<p>Ejemplo relacionado</p><pre translate="no">'+esc(lesson.code)+'</pre>':'')+
-          '<div data-hints aria-live="polite"></div>'+button('hint','Pista 1',true):'<p>No reconocí un patrón concreto. Elige un ejemplo guiado o revisa el primer mensaje de error.</p>')+
+          '<div data-hints aria-live="polite"></div>'+button('hint','Pista 1'):'<p>No reconocí un patrón concreto. Elige un ejemplo guiado o revisa el primer mensaje de error.</p>')+
         '<label>Tu razonamiento<textarea rows="3" data-note maxlength="1000" placeholder="Explica tu decisión…">'+esc(read('prof:note:'+name,''))+'</textarea></label>'+
         '<div class="prof-actions">'+button('follow','Seguir pensando')+(window.LanguageModel?button('ai','Preguntar a la IA local'):'')+'</div>'+
         '<p data-feedback role="status"></p>';

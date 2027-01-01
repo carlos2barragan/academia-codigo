@@ -1,24 +1,25 @@
 :root[data-tema="claro"] {
   color-scheme: light;
-  --fondo: #f1f6fc;
-  --papel: #fff;
-  --papel-2: #e8eff9;
-  --texto: #14253d;
-  --negro: #fff;
-  --gris: #475d77;
-  --linea: #c7d6e5;
-  --sombra-color: #bbccde;
-  --amarillo: #006980;
-  --amarillo-2: #005166;
-  --amarillo-claro: #d7f4fa;
-  --azul: #00684d;
-  --azul-texto: #274e76;
-  --azul-claro: #e2effe;
-  --rojo: #bd2645;
-  --rojo-texto: #9e1430;
-  --rojo-claro: #ffedf1;
-  --pista: #6441b1;
-  --racha: #944700;
+  --fondo: #EFEBFF;
+  --papel: #FFFFFF;
+  --papel-2: #F4F1FF;
+  --texto: #1B1030;
+  --negro: #FFFFFF;
+  --gris: #5B4F78;
+  --linea: #D3C9F2;
+  --control: #7C6DA6;
+  --boton-suave: #DFD6FF;
+  --amarillo: #7A4B00;
+  --amarillo-2: #653E00;
+  --amarillo-claro: #FFF0BF;
+  --azul: #00684D;
+  --azul-texto: #43327A;
+  --azul-claro: #E8E1FF;
+  --rojo: #BD2645;
+  --rojo-texto: #9E1430;
+  --rojo-claro: #FFE8EC;
+  --pista: #6441B1;
+  --racha: #A83600;
 }
 [data-tema="claro"] header.top,
 [data-tema="claro"] body:not(.sin-sesion) header.top .nav,
@@ -31,7 +32,6 @@
 [data-tema="claro"] .top .nav a:not([aria-current]),
 [data-tema="claro"] #nav-mas,
 [data-tema="claro"] #panel-perfil :is(strong,button,a) { color: var(--texto); }
-[data-tema="claro"] .top .nav a[aria-current="page"] { color: white; }
 [data-tema="claro"] .top .nav :focus-visible { outline-color: var(--pista); }
 [data-tema="claro"] #panel-perfil #salir { color: var(--rojo); }
 [data-tema="claro"] #panel-perfil :is(button,a):hover,
@@ -41,14 +41,13 @@
   background: var(--papel-2);
   border-color: var(--linea);
 }
-[data-tema="claro"] .hearth { background: linear-gradient(155deg, #d5f4f8, white 62%); }
 [data-tema="claro"] :is(.nota,.ruta a[aria-current="step"],.camino li.actual > a,
-  .capitulos button[aria-current="true"],.lineas li.activa) { background: var(--amarillo-claro); }
+  .capitulos button[aria-current="true"]) { background: var(--amarillo-claro); }
 [data-tema="claro"] :is(.opciones button.bien,li.hecho .punto) { background: #d7f6e7; }
 [data-tema="claro"] .opciones button.mal { background: var(--rojo-claro); }
 [data-tema="claro"] .hint { background: #f3efff; border-color: #c0adef; }
 [data-tema="claro"] .btn[aria-pressed="true"] { color: white; }
-[data-tema="claro"] .editor { --amarillo: #22d3ee; --gris: #b7c9e3; }
+[data-tema="claro"] .editor { --amarillo: #FFC91F; --gris: #c4b7e3; }
 
 body:has(#ajustes-perfil[open]) { overflow: hidden; }
 #ajustes-perfil {
@@ -59,11 +58,11 @@ body:has(#ajustes-perfil[open]) { overflow: hidden; }
   border-radius: 24px;
   color: var(--texto);
   background: var(--papel);
-  box-shadow: 0 24px 88px #02081755;
+
   font: 500 1rem/1.5 var(--font);
   overscroll-behavior: contain;
 }
-#ajustes-perfil::backdrop { background: #050e207a; backdrop-filter: blur(6px); }
+#ajustes-perfil::backdrop { background: #0f091c7a; backdrop-filter: blur(6px); }
 #ajustes-perfil form { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
 #ajustes-perfil h2 { font: 700 1.75rem/1.2 var(--display); }
 #ajustes-perfil .opciones-perfil { padding: 0; background: transparent; gap: 1.15rem; }
@@ -138,7 +137,7 @@ body.sin-sesion header.top { grid-template-areas: "marca . preferencias preferen
   border: 1px solid color-mix(in srgb, var(--gris) 42%, transparent);
   border-radius: 14px;
 }
-.modos { padding: 3px; }
+.modos { padding: 0; }
 #preferencias-rapidas svg {
   width: 19px;
   height: 19px;
@@ -152,8 +151,8 @@ body.sin-sesion header.top { grid-template-areas: "marca . preferencias preferen
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 36px;
-  min-width: 40px;
+  min-height: 44px;
+  min-width: 44px;
   padding: 0 11px;
   border: 0;
   border-radius: 10px;
@@ -173,7 +172,7 @@ body.sin-sesion header.top { grid-template-areas: "marca . preferencias preferen
   margin: 0;
   padding: 0 5px 0 34px;
   width: auto;
-  min-height: 42px;
+  min-height: 44px;
   border-radius: 13px;
   font: inherit;
   color: inherit;
@@ -184,7 +183,7 @@ body.sin-sesion header.top { grid-template-areas: "marca . preferencias preferen
 #preferencias-rapidas :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
 @media (max-width: 1050px) {
   .modos button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .modos button { padding: 0; min-height: 40px; }
+  .modos button { padding: 0; min-height: 44px; }
   #preferencias-rapidas { gap: 5px; }
   .cuenta-forja button.user .who-name { max-width: 11vw; overflow: hidden; text-overflow: ellipsis; }
 }
@@ -211,16 +210,16 @@ body.sin-sesion header.top { grid-template-areas: "marca . preferencias preferen
   --menta: #5ce4bd;
   --lila: #c0a9ff;
   --coral: #ffa391;
-  --cielo: #77ccff;
-  --oro: #ffd16b;
+  --cielo: #ad99dd;
+  --oro: #ffc91f;
   --acento: var(--amarillo);
 }
 :root[data-tema="claro"] {
   --menta: #00745e;
   --lila: #6940b5;
   --coral: #ab4134;
-  --cielo: #155a99;
-  --oro: #915100;
+  --cielo: #462c83;
+  --oro: #7a4b00;
 }
 body:has(main > .guide) { --acento: var(--lila); }
 body:has(main .buscador-clases), body:has(main > .lesson) { --acento: var(--cielo); }
@@ -229,21 +228,14 @@ body:has(main > .arq), body:has(main > .iphone) { --acento: var(--lila); }
 body:has(main > .trabajo), body:has(main > .aventura) { --acento: var(--oro); }
 body:has(.top [data-nav="ninos"][aria-current]) { --acento: var(--coral); }
 body:has(.top [data-nav="aventura"][aria-current]) { --acento: var(--oro); }
-body {
-  background-image:
-    radial-gradient(ellipse at 80% 0%, color-mix(in srgb, var(--acento) 13%, transparent), transparent 65%),
-    radial-gradient(ellipse at 5% 0%, color-mix(in srgb, var(--pista) 7%, transparent), transparent 55%);
-  background-size: 100% 42rem;
-  background-repeat: no-repeat;
-}
 .top .rank small { color: var(--gris); }
 .top .rank .flamita:not(.on) { background: var(--papel-2); color: var(--texto); }
 .top .xpbar { background: var(--linea); }
 .top .nav #abrir-notas { color: var(--oro); }
 .top .nav a[aria-current="page"] {
-  background: var(--acento);
-  border-color: var(--acento);
-  color: var(--negro);
+  background: var(--boton);
+  border-color: var(--boton);
+  color: var(--boton-texto);
 }
 .top .nav a[aria-current="page"] small { color: inherit; }
 .top .nav a:not([aria-current]):hover, #panel-perfil :is(button,a):hover {
@@ -254,7 +246,7 @@ body {
   background: var(--papel);
   color: var(--texto);
   border-color: var(--oro);
-  box-shadow: 0 14px 36px #030f2533;
+
 }
 @media (max-width:760px) {
   body:not(.sin-sesion) .aviso-hoy { bottom: calc(86px + env(safe-area-inset-bottom)); }
@@ -264,16 +256,6 @@ body {
 main :is(.guide,.lesson,.arq,.estudio,.trabajo,.iphone,.leccion,.auth) > h1 {
   letter-spacing: -.028em;
   margin-bottom: .65rem;
-}
-main :is(.guide,.lesson,.arq,.estudio,.trabajo,.iphone,.leccion) > h1::before {
-  content: "";
-  display: block;
-  width: 2.6rem;
-  height: .32rem;
-  border-radius: 1rem;
-  background: var(--acento);
-  box-shadow: 3rem 0 var(--menta), 6rem 0 var(--coral);
-  margin: .35rem 0 .95rem;
 }
 main .guide > h1 { max-width: 26ch; font-size: clamp(1.8rem, 4vw, 2.85rem); }
 @media (min-width: 820px) {
@@ -290,11 +272,10 @@ main .guide > h1 { max-width: 26ch; font-size: clamp(1.8rem, 4vw, 2.85rem); }
 main .guide .lead, main .lesson .lead { color: var(--azul-texto); }
 main .guide .plan-hoy, .lesson .goals, .arq .arq-paso, .sala aside, .leccion .nota,
 main .auth, .trabajo .panel, .guide .verdict-box, .iphone .panel, .ninos .nrepaso {
-  background: linear-gradient(115deg, color-mix(in srgb, var(--acento) 12%, var(--papel)), var(--papel) 80%);
-  border: 1px solid color-mix(in srgb, var(--acento) 32%, var(--linea));
-  border-inline-start: 4px solid var(--acento);
-  border-radius: 18px;
-  box-shadow: 0 8px 26px #0819340a;
+  background: var(--papel);
+  border: 0;
+  border-radius: var(--radio);
+
 }
 .arq .arq-paso, .sala aside { padding: clamp(1rem, 2vw, 1.5rem); }
 .guide .plan-hoy { margin-top: 1.5rem; }
@@ -344,9 +325,6 @@ main .auth, .trabajo .panel, .guide .verdict-box, .iphone .panel, .ninos .nrepas
 .trabajo :is(summary,output), .mini-en .me-ayuda, .mini-en summary { color: var(--oro); }
 .estudio .subtitulos { color: var(--azul-texto); }
 .estudio .subtitulos strong { color: var(--texto); }
-.estudio .sala article, .ninos .ncuento-btn, main .brief, main .panel {
-  border-color: color-mix(in srgb, var(--acento) 25%, var(--linea));
-}
 [data-tema="claro"] .top .nav a:not([aria-current]):hover { background: var(--papel-2); }
 [data-tema="claro"] :is(.arq,.trabajo,.ninos,.estudio) :focus-visible { outline-color: var(--pista); }
 [data-tema="claro"] :is(.temas-prueba button,.ent-pistas p,.pistas-opcion p,.ent-marca,.aprog,.ahuecos code,.nisla b) {
@@ -355,25 +333,28 @@ main .auth, .trabajo .panel, .guide .verdict-box, .iphone .panel, .ninos .nrepas
 }
 [data-tema="claro"] .temas-prueba small { color: var(--gris); }
 [data-tema="claro"] :is(.banco pre,.escena,.mandos,.lineas,.pantalla,.con-huecos,.arq-plano) {
-  --texto: #e6edf7;
-  --gris: #bdcde3;
-  --amarillo: #62e5f5;
-  --azul-texto: #d0def5;
-  --negro: #091626;
+  --papel: #2A1C4B;
+  --papel-2: #1E1238;
+  --azul: #34D399;
+  --rojo: #F87171;
+  --texto: #F6F3FF;
+  --gris: #c8bde3;
+  --amarillo: #FFC91F;
+  --azul-texto: #dbd0f5;
+  --negro: #130c23;
   color: var(--texto);
 }
-[data-tema="claro"] .lineas li.activa { color: #14253d; }
 [data-tema="claro"] .auth input { background: var(--papel); color: var(--texto); }
 [data-tema="claro"] .auth input:focus-visible { border-color: var(--amarillo); }
-[data-tema="claro"] .trail header { color: #102038; }
+[data-tema="claro"] .trail header { color: #1d1236; }
 [data-tema="claro"] .filtros-prueba { background: var(--papel-2); }
-[data-tema="claro"] .mandos { --linea: #304563; }
+[data-tema="claro"] .mandos { --linea: #3f3063; }
 [data-tema="claro"] .mandos button:not([aria-pressed=true]) {
   background: var(--linea);
   color: var(--texto);
 }
 [data-tema="claro"] .mandos button[aria-pressed=true] {
-  color: #071b2b;
+  color: #140d26;
   background: var(--amarillo);
 }
 [data-tema="claro"] .top .nav a:not([aria-current]):hover small { color: var(--azul-texto); }

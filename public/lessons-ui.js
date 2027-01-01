@@ -184,6 +184,7 @@ async function lessonsPage() {
     <section class="plan-hoy" aria-live="polite">${en ? 'Loading your review…' : 'Consultando tu repaso…'}</section>
     <details class="guia-rapida"><summary>${en ? 'How to study and remember · 10-minute guide' : 'Cómo estudiar y recordar · Guía de 10 minutos'}</summary>${window.estudio.guia}</details>
     ${lessonFinder(leidas, data.lecciones.length, en)}
+    <a class="btn recursos-enlace" href="#/recursos">${en ? 'Resources · Docs, libraries and where to search' : 'Recursos · Documentación, librerías y dónde buscar'}</a>
     <section class="fw"></section>
     <section>
       <h2>${en ? 'How to learn, step by step' : 'Cómo aprender aquí, paso a paso'}</h2>

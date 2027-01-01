@@ -12,7 +12,7 @@
 .flab p { max-width: 76ch; margin: .7rem 0 1.2rem; color: var(--azul-texto); }
 .flab :is(select, textarea, button:not(.btn)) {
   max-width: 100%;
-  min-height: 42px;
+  min-height: 44px;
   padding: .5rem .8rem;
   border: 1px solid var(--linea);
   border-radius: .7rem;
@@ -47,8 +47,8 @@
   position: relative;
   overflow: auto;
   border-radius: .9rem;
-  background: #091424;
-  color: #e6edf7;
+  background: #120b22;
+  color: #F6F3FF;
   margin: .5rem 0;
   padding-block: .55rem;
   max-height: 23rem;
@@ -58,10 +58,11 @@
   grid-template-columns: 3rem auto;
   align-items: center;
   text-align: left;
-  min-height: 36px;
+  min-height: 44px;
   border: 0;
   border-inline-start: 4px solid transparent;
   border-radius: 0;
+  box-sizing: border-box;
   padding: 0 .75rem 0 0;
   min-width: 100%;
   width: max-content;
@@ -71,15 +72,16 @@
   font: .96rem/1.55 var(--mono);
 }
 .flab-code button[data-line]:focus-visible { outline: 2px solid #ffd16b; outline-offset: -2px; }
-.flab-code button[data-line].flab-current { background: #0b4050; color: #99f6e4; border-color: #5ce4bd; }
+.flab-code button[data-line].flab-current { background: #241744; color: #99f6e4; border-color: #5ce4bd; }
 .flab-code [data-line] code { white-space: pre; background: none; color: inherit; font: inherit; padding: 0; }
-.flab-code [data-line] span { color: #a8bace; text-align: right; padding-right: .8rem; }
+.flab-code [data-line] span { color: #b3a8ce; text-align: right; padding-right: .8rem; }
 .flab-code [data-line][aria-pressed=true] span::before { content: "●"; color: #ffa391; margin-right: .15rem; }
 .flab-stage small { color: var(--gris); font-size: .94rem; }
 .flab-actions, .flab-seek { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: 1rem; }
-.flab-actions button[data-go] { background: var(--lab-accent); color: var(--negro); font-weight: 700; }
+.flab-actions button[data-go] { background: var(--boton); color: var(--boton-texto); font-weight: 700; }
 .flab-seek input { flex: 1; min-width: 5rem; max-width: 100%; accent-color: var(--lab-accent); }
-.flab-state [data-note] { border-inline-start: 4px solid; color: var(--lab-accent); padding-inline: .8rem; font-weight: 650; }
+.flab-actions button { min-width: 44px; }
+.flab-state [data-note] { color: var(--lab-accent); font-weight: 650; }
 .flab-state [data-note].flab-error { color: var(--rojo-texto); }
 .flab-state h2 { margin: 1.1rem 0 .45rem; font-size: 1.12rem; }
 .flab-state ol, .flab-state dl { margin: 0; padding: 0; font: .94rem/1.5 var(--mono); }
@@ -94,8 +96,8 @@
   white-space: pre-wrap;
   max-height: 16rem;
   overflow: auto;
-  background: #091424;
-  color: #e6edf7;
+  background: #120b22;
+  color: #F6F3FF;
   font: .94rem/1.55 var(--mono);
   border-radius: .7rem;
   margin: 0;

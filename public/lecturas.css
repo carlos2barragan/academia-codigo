@@ -16,7 +16,7 @@
 .biblioteca summary { padding-block: .9rem; font-weight: bold; color: var(--amarillo-2); cursor: pointer; }
 .biblioteca details label { display: block; padding-block: .5rem; }
 .biblioteca .texto-ingles p { font: 1.18rem/1.8 Georgia, serif; padding: .5rem; }
-.biblioteca .sonando { background: var(--pizarra); outline: 2px solid var(--amarillo); border-radius: 8px; }
+.biblioteca .sonando { background: var(--papel-2); outline: 2px solid var(--amarillo); border-radius: 8px; }
 .biblioteca .btn { white-space: normal; max-width: 100%; }
 .biblioteca [data-parrafo], .biblioteca [data-ejemplo] { padding: 0; min-width: 44px; min-height: 44px; }
 .biblioteca fieldset { border: none; padding: 0; margin: 1rem 0; min-width: 0; }
@@ -24,5 +24,6 @@
 .biblioteca fieldset button { margin: .45rem 0 0; width: 100%; text-align: left; justify-content: start; line-height: 1.5; }
 .biblioteca .acierto { color: var(--azul); border-color: var(--azul); }
 .biblioteca .revisar { color: var(--rojo-texto); border-color: var(--rojo); }
-.biblioteca fieldset p:not(:empty) { border-left: 3px solid var(--pista); padding-left: .9rem; }
+.biblioteca fieldset p:not(:empty) { padding-left: .9rem; }
 .biblioteca :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; }
+.biblioteca select { min-height: 44px; }

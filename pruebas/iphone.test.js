@@ -132,7 +132,7 @@ test('el ordenador descarga solo el progreso de quien ha entrado', async () => {
   try {
     for (let i = 0; i < 60; i++) { try { await fetch(`${base}/api/ping`); break; } catch { await new Promise((r) => setTimeout(r, 200)); } }
     assert.equal((await fetch(`${base}/api/progreso`)).status, 401);
-    const alta = await fetch(`${base}/api/auth/registro`, { method: 'POST', headers: { 'content-type': 'application/json', origin: base }, body: JSON.stringify({ usuario: 'ana', clave: 'una-clave' }) });
+    const alta = await fetch(`${base}/api/auth/registro`, { method: 'POST', headers: { 'content-type': 'application/json', origin: base }, body: JSON.stringify({ usuario: 'ana', clave: 'una-clave-larga' }) });
     const r = await fetch(`${base}/api/progreso`, { headers: { cookie: alta.headers.get('set-cookie').split(';')[0] } });
     assert.match(r.headers.get('content-disposition'), /^attachment; filename="forja-progreso-\d{4}-\d\d-\d\d\.json"$/);
     const cuerpo = await r.json();
@@ -184,5 +184,8 @@ test('lo publicado son solo archivos y lleva las cabeceras de seguridad', { skip
   try {
     const r = await fetch(`http://localhost:${srv.address().port}/`);
     for (const k of Object.keys(CABECERAS)) assert.equal(r.headers.get(k), CABECERAS[k], k);
+    const caja = await fetch(`http://localhost:${srv.address().port}/caja.htm`);
+    assert.match(caja.headers.get('content-security-policy'), /^sandbox allow-scripts(?!.*allow-same-origin)/);
+    assert.match(fs.readFileSync(path.join(RAIZ, 'dist', 'iphone', '_headers'), 'utf8'), /\/caja\.htm\n {2}! Content-Security-Policy\n {2}Content-Security-Policy: sandbox /);
   } finally { srv.close(); srv.closeAllConnections(); }
 });

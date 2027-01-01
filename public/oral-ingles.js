@@ -89,7 +89,7 @@
       articulo.innerHTML = `<small>${nivel} · Turno ${paso + 1} de 2</small>
         <h2>1. Escucha sin leer</h2>
         <div class="oral-enlaces">
-          <button class="btn primary" data-audio>▶ Escuchar</button>
+          <button class="btn" data-audio>▶ Escuchar</button>
           <button class="btn" data-lento>Repetir despacio</button>
         </div>
         <fieldset><legend>¿Qué escuchaste?</legend>

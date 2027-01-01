@@ -8,10 +8,11 @@
     panel.innerHTML = `
       <div class="notas-barra">
         <div class="notas-mover" tabindex="0" role="group"
-             aria-label="Mover notas con las flechas" title="Arrastra o usa las flechas">⠿ &nbsp;Mis notas</div>
-        <button type="button" aria-label="Minimizar notas" title="Minimizar">−</button>
+             aria-label="Mover notas con las flechas" title="Arrastra o usa las flechas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v12l-6 6H4ZM14 21v-6h6M8 8h8M8 12h5"/></svg>Mis notas</div>
+        <button type="button" aria-label="Minimizar notas" title="Minimizar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <section class="round">
+        <ol class="notas-pasos" aria-hidden="true"><li>Apuntes</li><li>De memoria</li><li>Comparar</li></ol>
         <input class="topic" placeholder="Tema del repaso" aria-label="Tema del repaso">
         <p class="guide"></p>
         <textarea aria-label="Mis apuntes" placeholder="Escribe o pega aquí…" spellcheck="false"></textarea>
@@ -21,7 +22,7 @@
         <button type="button" class="compare">Comparar con mis apuntes</button>
         <button type="button" class="finish">Finalizar repaso</button>
         <button type="button" class="new-note">Nueva nota</button>
-        <details><summary>Historial de repasos</summary><div class="history"></div></details>
+        <details><summary>Historial de repasos<span class="history-count"></span></summary><div class="history"></div></details>
       </section>
       <small role="status"></small>`;
     document.body.append(panel);
@@ -47,6 +48,7 @@
       stage = step;
       const recalling = step === 'recall';
       panel.classList.toggle('recalling', recalling);
+      panel.classList.toggle('comparing', step === 'compare');
       editor.hidden = recalling;
       fields.answer.hidden = step === 'study';
       fields.correction.hidden = step !== 'compare';
@@ -54,9 +56,9 @@
       find('.recall').hidden = step !== 'study';
       find('.compare').hidden = !recalling;
       find('.guide').textContent = {
-        study: '1 · Blurting — Escribe o pega los apuntes que vas a estudiar.',
-        recall: '2 · Sin mirar — Explica lo que recuerdas con tus palabras.',
-        compare: '3 · Compara tus apuntes con lo que recordaste y anota las diferencias.'
+        study: 'Escribe o pega lo que vas a estudiar.',
+        recall: 'Sin mirar: explica lo que recuerdas con tus palabras.',
+        compare: 'Arriba, tus apuntes. Debajo, lo que recordaste. Anota las diferencias.'
       }[step];
     }
 
@@ -65,11 +67,17 @@
       show(draft.stage || 'study');
       find('details').open = false;
       history.replaceChildren(...records.map(item => {
-        const entry = document.createElement('pre');
-        entry.textContent = [item.topic || 'Sin tema', new Date(item.date).toLocaleString('es-CO'),
-          'Apuntes', item.source, 'De memoria', item.answer, 'Correcciones', item.correction].join('\n');
+        const entry = document.createElement('details');
+        const part = (tag, text) => { const node = document.createElement(tag); node.textContent = text; return node; };
+        const title = part('summary', item.topic || 'Sin tema');
+        title.append(part('time', new Date(item.date).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })));
+        entry.append(title);
+        for (const [name, text] of [['Apuntes', item.source], ['De memoria', item.answer], ['Correcciones', item.correction]]) {
+          if (text?.trim()) entry.append(part('h3', name), part('p', text));
+        }
         return entry;
       }));
+      find('.history-count').textContent = records.length ? ` (${records.length})` : '';
     }
 
     function syncProfile() {

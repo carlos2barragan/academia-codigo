@@ -66,7 +66,7 @@ En una pestaña de Edge o Chrome, si el navegador permite instalar la aplicació
 
 Las lecciones de texto se abren **en cartas**: una idea por pantalla y una pregunta rápida cada pocas cartas. Se guarda por dónde vas, las preguntas falladas vuelven al final y al terminar se marca como leída y te lleva al reto. **Prefiero leer el texto completo** cambia a la vista de siempre y lo recuerda. Los juegos, las tarjetas, los apuntes y el temporizador están debajo, en **Repasar y tomar apuntes**. Las cartas salen solas del texto de cada lección (`public/cartas.js`): una lección nueva no necesita nada más.
 
-**Recursos** (`#/recursos`, en el menú) reúne documentación, librerías, práctica e inspiración, con un buscador que abre tu pregunta en Stack Overflow, MDN, GitHub, PyPI, npm y otros. La lista está en `public/recursos.js`: para añadir un sitio basta una línea.
+**Recursos** (`#/recursos`, dentro de Aprender) reúne documentación, librerías, práctica e inspiración, con un buscador que abre tu pregunta en Stack Overflow, MDN, GitHub, PyPI, npm y otros. La lista está en `public/recursos.js`: para añadir un sitio basta una línea.
 
 **Antes de publicar** (`#/publicar`, desde Recursos) es una lista según el tipo de página: seguridad, datos personales, funcionamiento, accesibilidad, buscadores y qué hacer después. Incluye un revisor de HTML que trabaja en el navegador: lo que pegas no se envía ni se guarda.
 
@@ -85,7 +85,7 @@ Forja se puede usar desde el iPhone (o cualquier móvil) como una app, con la mi
 
 El código también está en **Tu nombre → Usar en el iPhone**. Para apagarlo, vuelve a abrir el `.bat` o usa el botón de esa página.
 
-En el móvil hay una barra inferior (Mi día, Aprender, Practicar, Inglés y Menú), una fila de teclas para programar encima del teclado, y las comillas y guiones que el iPhone cambia solo se corrigen.
+En el móvil hay una barra inferior (Mi día, Aprender, Practicar, Mundos y Menú), una fila de teclas para programar encima del teclado, y las comillas y guiones que el iPhone cambia solo se corrigen.
 
 - **Seguridad:** está apagado hasta que lo actives, y solo escucha en la red donde lo activaste: en la Wi-Fi de un café se queda cerrado. Solo usa en direcciones privadas, hace falta una cuenta y desde el móvil no se pueden crear cuentas nuevas. La conexión es HTTP, sin cifrar: úsalo solo en tu red de casa.
 - **Límites:** el micrófono («Decirlo») no funciona, porque Safari exige HTTPS; escuchar sí. No funciona sin conexión con el ordenador.
@@ -130,11 +130,12 @@ Calificación: local por rúbrica (pon ANTHROPIC_API_KEY en .env para calificar 
 
 ## Tu cuenta
 
-La primera vez, Forja te pide **crear una cuenta** (usuario y contraseña). Tu racha, tus retos y tus lecciones se guardan en tu cuenta, y la sesión dura 30 días en ese ordenador. Pueden usar Forja varias personas en el mismo ordenador, cada una con su cuenta y su progreso.
+La primera vez, Forja te pide **crear una cuenta** (usuario y contraseña). Tu racha, tus retos y tus lecciones se guardan en tu cuenta, y la sesión dura 30 días en ese ordenador (7 en el móvil). Pueden usar Forja varias personas en el mismo ordenador, cada una con su cuenta y su progreso.
 
 - Si ya usabas Forja antes de las cuentas, **la primera cuenta que crees se queda con ese progreso**.
-- La contraseña se guarda cifrada (scrypt con sal). No se puede recuperar: apúntala.
+- La contraseña necesita 10 caracteres como mínimo (las cuentas de antes siguen entrando con la suya) y se guarda cifrada (scrypt con sal). No se puede recuperar: apúntala.
 - Tras 5 contraseñas incorrectas seguidas, ese usuario tiene que esperar 30 segundos.
+- Cada cuenta puede hacer 300 peticiones por minuto, y cada dirección, 3000. Si te pasas, espera un minuto.
 
 Las cuentas son **de este ordenador**: no se sincronizan entre equipos. El iPhone usa las mismas porque se conecta a él ([Forja en el iPhone](#forja-en-el-iphone)).
 
@@ -211,7 +212,7 @@ Para que una cuenta empiece de cero, detén el servidor y borra su archivo de `d
 
 ## Tu espacio personal
 
-El menú lateral (en el móvil, **Menú**, abajo a la derecha) reúne todo:
+El menú lateral (en el móvil, **Menú**, abajo a la derecha) reúne lo de cada día. **Mundos** (`#/mundos`) abre lo demás: Aventura, Empresa virtual, Arquitectura, Ingeniería de Software, Las 7 habilidades, Pagos y Google, Inglés, Inglés para niños y Entrevistas. **Recursos** está dentro de Aprender y **Ajustes**, en el menú de la cuenta.
 
 - **Mi día** y **Mi ruta**: plan de dos horas, diario y doce etapas con prueba de nivel. Puedes explorar cualquier reto; para acreditarlo hay que superarlo.
 - **Profesor**: ocho modos. Da cuatro pistas antes de la solución y después pide un ejercicio parecido sin ayuda. Funciona con reglas, sin conexión. Si tu navegador trae un modelo de IA local, también puede hacerte preguntas; no se envía nada fuera.
@@ -219,7 +220,7 @@ El menú lateral (en el móvil, **Menú**, abajo a la derecha) reúne todo:
 - **Practicar**: simulador que avanza y retrocede línea a línea, y laboratorio de errores.
 - **Proyectos** y **Empresa virtual**: proyectos según tu meta, encargos de una cafetería en un tablero y portafolio.
 - **Arquitectura → Simulador de sistemas**: compra un café y mira qué pasa cuando algo falla.
-- **Estadísticas**: mapa de conocimientos, errores que repites y resumen de la semana. Leer una clase no suma dominio.
+- **Estadísticas**: cuánto falta para cada meta (programador junior, inglés C1 y otras) según los retos aprobados, mapa de conocimientos, errores que repites y resumen de la semana. Leer una clase no suma dominio.
 
 Arriba eliges el modo: **Libre**, **Entrenamiento** (sin soluciones antes de superar el reto) o **Examen** (sin ayudas). Atajos: `Ctrl + K` busca, `Alt + F` concentra y `Alt + M` abre el menú.
 
@@ -338,6 +339,9 @@ src/servidor/        El servidor
   entrevistas.js       Entrevistas técnicas: turnos, niveles y repreguntas
   evaluador.js         Evaluación local de respuestas escritas
   entrevista_ia.js     Lectura opcional de respuestas con Claude
+  modelo_local.js      Conexión con el modelo local (Ollama)
+  entrevista_dura.js   Entrevista hablada: ataques, lectura con citas y veredicto
+  ingles_hablado.js    Conversación en inglés, correcciones y repaso
   perfil_laboral.js    Fortalezas, debilidades y refuerzo
   movil.js             Acceso desde el móvil en la red de casa
   rubrica.js           Reglas de la rúbrica (las comparten calificar.js y la revisión)
@@ -428,6 +432,26 @@ Elige modo, tema, nivel y duración. Puedes escribir o dictar la respuesta.
 - **Voz.** Funciona en Chrome y Edge. El navegador puede enviar el audio a su propio servicio. Forja solo guarda el texto que envías.
 - **Datos.** Se guardan en tu archivo de progreso, dentro de `data/`.
 
-Para añadir casos, lee [FORMATO.md](src/contenido/entrevistas/FORMATO.md).
+### Hablar con la IA local
+
+Necesita [Ollama](https://ollama.com) abierto y un modelo: `ollama pull qwen3.5:9b`. Forja usa ese, `qwen3.5:4b` o el primero que encuentre. Para elegir otro, pon `FORJA_MODELO_LOCAL` en `.env`. No está en la app del iPhone.
+
+- **Entrevista dura** (Trabajo → Entrevistas). Una llamada de 3, 5 u 8 preguntas, con dos ataques en cada una y 90 segundos por respuesta. Las preguntas y la nota son de Forja. El modelo ataca, y solo puede sumar una idea si cita tus palabras exactas.
+- **Habla en inglés con Sam** (Inglés). Conversa por temas y niveles de A1 a C1, corrige hasta dos errores por turno, da ideas, traduce y prepara un repaso final.
+- **Voz.** En Chrome, la voz se transcribe dentro del ordenador después de descargar el idioma una vez. Otros navegadores pueden enviar el audio a su propio servicio. La voz que lee en alto puede ser una de internet, según el navegador.
+- **Datos.** Forja no guarda estas conversaciones.
+
+### Editor
+
+Un Visual Studio Code en pequeño para hacer pruebas (`#/editor`, o Practicar → Abrir el editor). Tiene archivos, pestañas, colores, consola y vista previa. Los archivos se guardan en el navegador, por usuario.
+
+- **Python y SQL** usan el mismo ejecutor que los retos, con su jaula. Un archivo puede importar otros `.py` tuyos, leer los de texto y recibir datos con `input()`.
+- **JavaScript y HTML** corren en `public/caja.htm`, una página aislada por su cabecera CSP (`src/servidor/caja.js`): no ve la sesión, el progreso ni la red. Si no está aislada, no ejecuta nada.
+
+### Colombia
+
+Cultura general en fichas cortas, con buscador y un juego de preguntas. Los textos están en `public/colombia-datos.js`.
+
+Para añadir casos de entrevista, lee [FORMATO.md](src/contenido/entrevistas/FORMATO.md).
 
 Abre **Notas** y arrastra la barra superior o selecciónala con Tab y usa las flechas. Esc minimiza el bloc. El texto queda en el navegador local bajo el nombre del perfil. Evita guardar claves o datos sensibles.

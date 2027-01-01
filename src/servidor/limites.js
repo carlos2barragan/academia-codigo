@@ -25,6 +25,23 @@ function limitador(max, ventanaMs) {
   return usar;
 }
 
+// Un límite por clave (una cuenta o una dirección): `max` usos por ventana. Las que ya caducaron se olvidan.
+function limitadorPor(max, ventanaMs, reloj = Date.now) {
+  const cuentas = new Map();
+  let limpieza = 0;
+  return (clave) => {
+    const ahora = reloj();
+    if (ahora >= limpieza) {
+      for (const [k, c] of cuentas) if (ahora >= c.hasta) cuentas.delete(k);
+      limpieza = ahora + ventanaMs;
+    }
+    let c = cuentas.get(clave);
+    if (!c || ahora >= c.hasta) cuentas.set(clave, c = { n: 0, hasta: ahora + ventanaMs });
+    c.n += 1;
+    return c.n <= max;
+  };
+}
+
 // Cada corrección puede lanzar un proceso de hasta 15 segundos y 512 MB: se limita cuántas van a la vez,
 // en total y por usuario. `tomar` devuelve false si no hay sitio; cada `tomar` correcto lleva su `soltar`.
 function crearCupos(maxTotal, maxUsuario) {
@@ -46,4 +63,4 @@ function crearCupos(maxTotal, maxUsuario) {
   };
 }
 
-module.exports = { bloqueado, anotarFallo, olvidarFallos, limitador, crearCupos };
+module.exports = { bloqueado, anotarFallo, olvidarFallos, limitador, limitadorPor, crearCupos };

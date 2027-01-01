@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
+const { CAJA, CSP_CAJA } = require('../src/servidor/caja');
 
 const RAIZ = path.join(__dirname, '..');
 const DESTINO = path.join(RAIZ, 'dist', 'iphone');
@@ -124,6 +125,8 @@ const CABECERAS = {
   'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Resource-Policy': 'same-origin',
   'Permissions-Policy': 'camera=(), geolocation=(), payment=(), usb=(), microphone=(self)', // el micrófono es para «Decirlo»
 };
+// La página aislada del editor cambia dos: su propia CSP y que Forja pueda enseñarla dentro.
+const CABECERAS_CAJA = { 'Content-Security-Policy': CSP_CAJA, 'X-Frame-Options': 'SAMEORIGIN' };
 
 async function construir() {
   const py = await pyodide();
@@ -136,7 +139,8 @@ async function construir() {
   const nuevo = html.replace('<script src="/vendor/highlight.min.js"></script>', '<script src="/motor.js"></script>\n$&').replace('<script src="/app.js"></script>', '<script src="/pagina.js"></script>\n$&');
   if (!nuevo.includes('/motor.js') || !nuevo.includes('/pagina.js')) throw new Error('public/index.html cambió: no encuentro dónde poner el motor.');
   escribe('index.html', nuevo);
-  escribe('_headers', `/*\n${Object.entries(CABECERAS).map(([k, v]) => `  ${k}: ${v}`).join('\n')}\n  ! Access-Control-Allow-Origin\n`);
+  escribe('_headers', `/*\n${Object.entries(CABECERAS).map(([k, v]) => `  ${k}: ${v}`).join('\n')}\n  ! Access-Control-Allow-Origin\n`
+    + `${CAJA}\n${Object.entries(CABECERAS_CAJA).map(([k, v]) => `  ! ${k}\n  ${k}: ${v}`).join('\n')}\n  Content-Type: text/html; charset=utf-8\n`);
   for (const f of DE_PYODIDE) { fs.mkdirSync(path.join(DESTINO, 'python'), { recursive: true }); fs.copyFileSync(path.join(py, f), path.join(DESTINO, 'python', f)); }
   escribe('python/worker.js', lee('iphone/python.worker.js'));
 
@@ -159,7 +163,7 @@ async function construir() {
 
 // Sirve la carpeta como lo haría Cloudflare Pages: mismas cabeceras, "/index.html" redirigido y 404 de verdad.
 function servir(puerto) {
-  const TIPO = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json', '.zip': 'application/zip' };
+  const TIPO = { '.htm': 'text/html; charset=utf-8', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json', '.zip': 'application/zip' };
   return new Promise((listo) => {
     const s = require('node:http').createServer((req, res) => {
       let ruta;
@@ -168,7 +172,7 @@ function servir(puerto) {
       const f = path.join(DESTINO, ruta === '/' ? 'index.html' : ruta);
       const hay = f.startsWith(DESTINO + path.sep) && !ruta.startsWith('/_') && fs.existsSync(f) && fs.statSync(f).isFile();
       const real = hay ? f : path.join(DESTINO, '404.html');
-      res.writeHead(hay ? 200 : 404, { 'content-type': TIPO[path.extname(real)] || 'application/octet-stream', 'cache-control': 'public, max-age=0, must-revalidate', ...CABECERAS });
+      res.writeHead(hay ? 200 : 404, { 'content-type': TIPO[path.extname(real)] || 'application/octet-stream', 'cache-control': 'public, max-age=0, must-revalidate', ...CABECERAS, ...(ruta === CAJA ? CABECERAS_CAJA : {}) });
       res.end(fs.readFileSync(real));
     }).listen(puerto, '127.0.0.1', () => listo(s));
   });

@@ -4,7 +4,7 @@
   border: var(--borde); border-radius: 16px; margin-block: 1rem;
 }
 .libre-en h1 { margin: .5rem 0; }
-.libre-en nav, .libre-controles, .libre-niveles {
+.libre-en nav, .libre-controles {
   display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; margin: .85rem 0;
 }
 .libre-en nav a { flex: 1; text-align: center; padding: .5rem; border-bottom: 3px solid var(--linea); text-decoration: none; }
@@ -14,7 +14,7 @@
   display: block; width: 100%; margin-top: .3rem; padding: .7rem;
   font: inherit; color: var(--texto); background: var(--papel-2); border: 1px solid var(--gris); border-radius: .65rem;
 }
-.libre-en [data-turno] { border-left: 3px solid var(--amarillo); padding: .4rem 1rem; margin-top: 1.35rem; background: var(--papel-2); }
+.libre-en [data-turno] { padding: .4rem 1rem; margin-top: 1.35rem; background: var(--papel-2); }
 .libre-en [data-turno] p { font-size: 1.2rem; margin: .3rem 0; }
 .libre-en [data-historial] > div { margin-top: 1rem; border-bottom: var(--borde); }
 .libre-en .propia { margin-left: 10%; background: var(--azul-claro); padding: .7rem 1rem; border-radius: 14px 14px 0 14px; }
@@ -25,7 +25,7 @@
 .libre-acentos section { border-top: var(--borde); margin-top: 1rem; }
 .libre-acentos h3, .libre-acentos p { margin: .6rem 0; }
 .revision-en { margin-block: .8rem; overflow-wrap: anywhere; }
-.revision-en p { padding: .7rem; background: var(--papel-2); border-left: 3px solid var(--pista); }
+.revision-en p { padding: .7rem; background: var(--papel-2); }
 .revision-en del, .libre-en del { color: var(--rojo-texto); }
 .revision-en strong { color: var(--azul); }
 .libre-en :focus-visible, .revision-en :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; }

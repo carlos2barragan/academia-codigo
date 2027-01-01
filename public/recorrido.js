@@ -188,10 +188,10 @@ async function aprendePage(id) {
         <section class="tarjeta" id="pasos" aria-labelledby="h-pasos">
           <div class="pasos-cab">
             <div><h2 id="h-pasos">${esc(titulo)}</h2><p>${esc(ayuda)}</p></div>
-            <div class="flechas"><button type="button" class="btn" data-d="-1" aria-label="Paso anterior">‹</button><span id="pasoN"></span><button type="button" class="btn primary" data-d="1" aria-label="Paso siguiente">›</button></div>
+            <div class="flechas"><button type="button" class="btn" data-d="-1" aria-label="Paso anterior">‹</button><span id="pasoN"></span><button type="button" class="btn" data-d="1" aria-label="Paso siguiente">›</button></div>
           </div>
           <div class="pasos-cuerpo">
-            <ol class="lineas" id="lineas"></ol>
+            <ol class="lineas" id="lineas" tabindex="0" aria-label="Código, línea a línea"></ol>
             <div><p class="nota" id="nota" aria-live="polite"></p><h3 class="rotulo">${esc(rotulo)}</h3><div id="memoria"></div></div>
           </div>
         </section>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Caja de pruebas</title><script>
+// Aquí corre el JavaScript y el HTML del editor. Su cabecera CSP la aísla: no ve la sesión, el progreso ni la red.
+// Se llama .htm y no .html porque Cloudflare Pages redirige los .html, y eso rompería la app sin internet.
+(() => {
+  // Va delante del código del alumno, en una sola línea: así los números de línea de sus errores son los suyos.
+  const PRELUDIO = (enviar) => `(()=>{let n=0;const e=${enviar},v=new WeakSet,f=(x)=>{if(typeof x==='string')return x;if(x instanceof Error)return x.name+': '+x.message;if(typeof x==='function')return '[función '+(x.name||'anónima')+']';if(x&&typeof x==='object'){const s=[];try{return JSON.stringify(x,function(k,y){while(s.length&&s.at(-1)!==this)s.pop();if(y&&typeof y==='object'){if(s.includes(y))return '[circular]';s.push(y)}return typeof y==='bigint'?y+'n':typeof y==='function'?'[función]':y===undefined?'undefined':y instanceof Map?[...y]:y instanceof Set?[...y]:y},1).replace(/\\n\\s*/g,' ')}catch{return String(x)}}return Object.is(x,-0)?'-0':String(x)},d=(t,a)=>{if(++n<=500)e({tipo:t,texto:a.map(f).join(' ').slice(0,5000)});else if(n===501)e({tipo:'aviso',texto:'Hay más de 500 líneas: no se enseñan las demás.'})};for(const [k,t] of [['log','log'],['info','log'],['debug','log'],['warn','aviso'],['error','error']])console[k]=(...a)=>d(t,a);console.table=(x)=>d('log',[x]);console.clear=()=>{};self.addEventListener('error',(x)=>{if(x.message)d('error',[x.message.replace(/^Uncaught /,'')+(x.lineno&&typeof document==='undefined'?' (línea '+x.lineno+')':'')])});self.addEventListener('unhandledrejection',(x)=>d('error',['Promesa sin atender: '+f(x.reason)]));if(typeof document==='undefined'){const m=ENTRADAS;self.prompt=(p='')=>{const r=m.length?m.shift():null;d('log',[p+(r??'')]);return r};self.alert=(...a)=>d('log',a);self.confirm=()=>true}})();`;
+  const avisar = (m) => parent.postMessage(m, '*');
+
+  function correr(codigo, entradas) {
+    const texto = PRELUDIO('(m)=>postMessage(m)').replace('ENTRADAS', () => JSON.stringify(entradas)) + codigo + '\n;postMessage({tipo:"fin"});';
+    const hilo = new Worker(URL.createObjectURL(new Blob([texto], { type: 'text/javascript' })));
+    let acabo = false;
+    const fin = (m) => { if (acabo) return; acabo = true; avisar({ tipo: 'fin', ...m }); };
+    hilo.onmessage = ({ data }) => (data?.tipo === 'fin' ? fin() : avisar(data));
+    // Un error de sintaxis impide que corra el preludio: se cuenta desde aquí. Los demás ya los contó él.
+    hilo.onerror = (e) => { e.preventDefault(); if (/SyntaxError/.test(e.message)) avisar({ tipo: 'error', texto: `${e.message.replace(/^Uncaught /, '')} (línea ${e.lineno})` }); fin(); };
+    setTimeout(() => { if (!acabo) { hilo.terminate(); avisar({ tipo: 'error', texto: 'Tu código tardó más de 5 segundos. ¿Hay un bucle infinito?' }); fin(); } }, 5000);
+    setTimeout(() => hilo.terminate(), 20000); // lo que quede con setInterval
+  }
+
+  function pintar(html) {
+    const guion = `<script>${PRELUDIO('(m)=>parent.postMessage(m,"*")')}<\/script>`;
+    const tipo = /^\s*<!doctype[^>]*>/i.exec(html)?.[0] || '<!doctype html>';
+    document.open();
+    document.write(tipo + guion + html.replace(/^\s*<!doctype[^>]*>/i, ''));
+    document.close();
+    avisar({ tipo: 'fin' });
+  }
+
+  if (self.origin !== 'null') return; // sin aislamiento no se ejecuta nada
+  addEventListener('message', function oye(e) {
+    if (e.source !== parent) return;
+    removeEventListener('message', oye);
+    if (typeof e.data.js === 'string') correr(e.data.js, e.data.entradas || []); else pintar(String(e.data.html));
+  });
+  avisar({ tipo: 'lista' });
+})();
+</script></head><body></body></html>

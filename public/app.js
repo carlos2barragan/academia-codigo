@@ -83,7 +83,7 @@ const icons = {
 
 // Chispa, la llama de la forja. Encendida si llevas racha; apagada (gris y dormida) si no.
 function chispa(lit) {
-  const fuera = lit ? '#F59E0B' : '#334155', dentro = lit ? '#FDE68A' : '#94A3B8';
+  const fuera = lit ? '#FF5A1F' : '#6A5A94', dentro = lit ? '#FFC91F' : '#C1B6E3';
   const cara = lit
     ? '<circle cx="26" cy="57" r="3.2" fill="#141414"/><circle cx="38" cy="57" r="3.2" fill="#141414"/><path d="M27 64q5 4.5 10 0" stroke="#141414" stroke-width="3" fill="none" stroke-linecap="round"/>'
     : '<path d="M23 57h6M35 57h6" stroke="#141414" stroke-width="3" stroke-linecap="round"/><path d="M29 65h6" stroke="#141414" stroke-width="3" stroke-linecap="round"/>';
@@ -170,8 +170,8 @@ async function authPage(modo) {
       <input id="usuario" name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="20" pattern="[a-z0-9_\\-]{3,20}" aria-describedby="usuarioAyuda">
       <small id="usuarioAyuda">De 3 a 20 letras minúsculas, números, - o _.</small>
       <label for="clave">Contraseña</label>
-      <input id="clave" name="clave" type="password" autocomplete="${registro ? 'new-password' : 'current-password'}" required minlength="6" aria-describedby="claveAyuda">
-      <small id="claveAyuda">${registro ? 'Al menos 6 caracteres. Apúntala: no se puede recuperar.' : 'La sesión dura 30 días en este dispositivo.'}</small>
+      <input id="clave" name="clave" type="password" autocomplete="${registro ? 'new-password' : 'current-password'}" required minlength="${registro ? 10 : 6}" aria-describedby="claveAyuda">
+      <small id="claveAyuda">${registro ? 'Al menos 10 caracteres. Apúntala: no se puede recuperar.' : `La sesión dura ${me.movil ? 7 : 30} días en este dispositivo.`}</small>
       ${registro && me.invitacion ? `<label for="invitacion">Código de invitación</label>
       <input id="invitacion" name="invitacion" autocomplete="off" spellcheck="false" required aria-describedby="invitacionAyuda">
       <small id="invitacionAyuda">Te lo da quien gestiona este Forja.</small>` : ''}
@@ -345,7 +345,7 @@ function home() {
 // Confeti: solo al superar un reto, y nunca con movimiento reducido.
 function confetti() {
   if (reduceMotion()) return;
-  const colores = ['#34D399', '#FBBF24', '#A78BFA', '#22D3EE', '#FFFFFF'];
+  const colores = ['#34D399', '#FBBF24', '#FF5A1F', '#C9157A', '#FFFFFF'];
   const box = document.createElement('div');
   box.className = 'confetti'; box.setAttribute('aria-hidden', 'true');
   box.innerHTML = Array.from({ length: 40 }, () => {
@@ -905,6 +905,15 @@ async function route() {
       nav('trabajo');
       document.title = 'Trabajo · Forja de código';
       window.mostrarTrabajo(document.getElementById('main'), h.split('/')[1]);
+    }
+    else if (h === 'editor') {
+      nav('editor');
+      document.title = 'Editor · Forja de código';
+      window.ForjaEditor(main);
+    }
+    else if (h === 'colombia' || h.startsWith('colombia/')) {
+      nav('colombia');
+      window.mostrarColombia(main, h.split('/')[1]);
     }
     else if (h.startsWith('repasar/')) await lessonPage(h.slice(8));
     else if (h === 'aprender') await lessonsPage();

@@ -15,7 +15,7 @@
       button.setAttribute('aria-pressed', String(button.dataset.tema === theme));
     }
     const color = document.querySelector('meta[name="theme-color"]');
-    if (color) color.content = theme === 'claro' ? '#f1f6fc' : '#0b1220';
+    if (color) color.content = theme === 'claro' ? '#EFEBFF' : '#160C2B';
   }
 
   let stored;

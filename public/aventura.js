@@ -95,7 +95,7 @@ function animacionAventura(m) {
         <button class="btn" type="button" data-a="voz" aria-pressed="true">🔊 Voz</button>
       </div>
     </div>
-    <div class="nmandos"><a class="btn primary" href="#/aventura/${m.id}/toca">Jugar</a></div></div>`;
+    <div class="nmandos"><a class="btn" href="#/aventura/${m.id}/toca">Jugar</a></div></div>`;
   const caja = $('.ncine'), lineas = [...caja.querySelectorAll('.aprograma li')];
   const boton = $('[data-a="ver"]', caja);
   const pinta = (hablar) => {

@@ -10,7 +10,6 @@
   font: 500 clamp(1.05rem, 3vw, 1.3rem)/1.65 var(--font);
   background: var(--pizarra);
   padding: clamp(.8rem, 3vw, 1.25rem);
-  border-inline-start: 4px solid var(--pista);
 }
 .mem-frase span { color: var(--pista); }
 .mem-frase mark { background: var(--amarillo-2); color: var(--negro); }

@@ -1,95 +1,84 @@
-#abrir-notas {
-  background: transparent;
-  color: #fbbf24;
-  border: 0;
-  border-radius: 12px;
-  padding: 8px 12px;
-  cursor: pointer;
-  font: inherit;
-  font-weight: 700;
-}
-#abrir-notas:hover, #abrir-notas[aria-expanded="true"] { background: #fbbf2420; }
+/* Notas: panel flotante que sigue el tema de Forja. En el móvil sube desde abajo. */
+#abrir-notas { background: transparent; color: #FFC91F; border: 0; border-radius: 12px; padding: 8px 12px; cursor: pointer; font: inherit; font-weight: 700; }
+#abrir-notas:hover, #abrir-notas[aria-expanded="true"] { background: #FFC91F20; }
+
 #bloc-forja {
   position: fixed;
   z-index: 100;
-  width: min(350px, 96vw);
-  height: min(370px, 80dvh);
-  background: #fffef8;
-  color: #302918;
-  color-scheme: light;
-  border-radius: 22px;
-  box-shadow: 0 14px 54px #06121c66;
+  width: min(440px, 96vw);
+  height: min(640px, 86dvh);
+  min-width: 300px;
+  min-height: 320px;
+  max-width: 100vw;
+  max-height: 100dvh;
   overflow: hidden;
-  font-family: system-ui, sans-serif;
+  resize: both;
+  color: var(--texto);
+  background: var(--papel);
+  border: 1px solid var(--linea);
+  border-radius: 24px;
+  box-shadow: 0 18px 50px #0b041a59;
 }
 #bloc-forja:not([hidden]) { display: flex; flex-direction: column; }
-#bloc-forja .notas-barra { display: flex; align-items: center; background: #ffda71; }
-#bloc-forja .notas-mover {
-  flex: 1;
-  padding: 14px 18px;
-  font-weight: 700;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-}
-#bloc-forja .notas-mover:active { cursor: grabbing; }
-#bloc-forja button {
-  background: transparent;
-  border: none;
-  color: inherit;
-  width: 48px;
-  height: 44px;
-  font-size: 24px;
-  cursor: pointer;
-}
-#bloc-forja textarea {
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  padding: 14px 18px;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: 400 16px/1.55 system-ui, sans-serif;
-  resize: none;
-  tab-size: 2;
-}
-#bloc-forja small { color: #695c41; padding: 10px 18px; font-size: 12px; }
-#bloc-forja :focus-visible { outline: 2px solid #855c00; outline-offset: -4px; }
+#bloc-forja [hidden] { display: none; }
+#bloc-forja svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#bloc-forja :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
 
-#bloc-forja { width: min(420px, 96vw); height: min(590px, 86dvh); }
-#bloc-forja.recalling:not([hidden]) {
-  z-index: 10000;
-  box-shadow: 0 0 0 200vmax #15202a;
+/* Cabecera: de aquí se arrastra. */
+#bloc-forja .notas-barra { display: flex; flex: none; align-items: center; color: #1B1030; background: #FFC91F; }
+#bloc-forja .notas-mover { display: flex; flex: 1; gap: 10px; align-items: center; padding: 14px 18px; font: 700 1.1rem var(--display); cursor: grab; touch-action: none; user-select: none; }
+#bloc-forja .notas-mover:active { cursor: grabbing; }
+#bloc-forja .notas-barra :focus-visible { outline-color: #1B1030; outline-offset: -5px; }
+#bloc-forja .notas-barra button { display: grid; place-items: center; width: 44px; height: 44px; margin-right: 6px; color: inherit; background: none; border: 0; border-radius: 12px; cursor: pointer; }
+#bloc-forja .notas-barra button:hover { background: #1b103018; }
+
+#bloc-forja .round { display: flex; flex: 1; flex-direction: column; gap: 10px; min-height: 0; padding: 16px 18px; overflow: auto; }
+#bloc-forja .round > * { flex: none; }
+
+/* Los tres pasos del repaso. */
+#bloc-forja .notas-pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; font-size: .875rem; color: var(--gris); }
+#bloc-forja .notas-pasos li { padding-top: 7px; border-top: 4px solid var(--linea); }
+#bloc-forja:not(.recalling, .comparing) .notas-pasos li:first-child,
+#bloc-forja.recalling .notas-pasos li:nth-child(2),
+#bloc-forja.comparing .notas-pasos li:nth-child(3) { color: var(--texto); font-weight: 700; border-color: var(--amarillo); }
+#bloc-forja:is(.recalling, .comparing) .notas-pasos li:first-child,
+#bloc-forja.comparing .notas-pasos li:nth-child(2) { border-color: var(--azul); }
+
+#bloc-forja .round :is(input, textarea) { box-sizing: border-box; width: 100%; padding: 12px 14px; color: var(--texto); background: var(--papel-2); border: 1px solid var(--linea); border-radius: 14px; font: 400 1rem/1.6 var(--font); tab-size: 2; }
+#bloc-forja .round :is(input, textarea)::placeholder { color: var(--gris); opacity: 1; }
+#bloc-forja .round :is(input, textarea):focus { border-color: var(--amarillo); }
+#bloc-forja .round .topic { padding: 4px 2px 8px; background: none; border-width: 0 0 2px; border-radius: 0; font: 700 1.3rem/1.3 var(--display); }
+#bloc-forja .round textarea { flex: 1 0 9rem; resize: none; }
+#bloc-forja.comparing .round textarea { flex-basis: 7.5rem; }
+#bloc-forja.comparing .answer { border-left: 4px solid var(--azul); }
+#bloc-forja.comparing .correction { border-left: 4px solid var(--racha); }
+#bloc-forja .guide { margin: 0; font-size: .95rem; line-height: 1.45; color: var(--azul-texto); }
+
+#bloc-forja .round > button { min-height: 44px; padding: 10px 16px; color: var(--texto); background: var(--boton-suave); border: 0; border-radius: 14px; font: 700 1rem var(--font); cursor: pointer; }
+#bloc-forja .round > :is(.recall, .compare), #bloc-forja.comparing .round > .finish { color: var(--boton-texto); background: var(--boton); }
+#bloc-forja .round > :is(.recall, .compare):hover, #bloc-forja.comparing .round > .finish:hover { background: var(--boton-activo); }
+#bloc-forja .round > .new-note { min-height: 40px; padding: 6px; color: var(--azul-texto); background: none; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Historial: una ficha por repaso. */
+#bloc-forja summary { padding: 10px 0; font-weight: 700; cursor: pointer; }
+#bloc-forja .history { display: grid; gap: 8px; }
+#bloc-forja .history > details { padding: 2px 14px; background: var(--papel-2); border: 1px solid var(--linea); border-radius: 14px; }
+#bloc-forja .history summary { overflow-wrap: anywhere; }
+#bloc-forja .history time { display: block; padding-left: 1.1em; font-size: .875rem; font-weight: 400; color: var(--gris); }
+#bloc-forja .history h3 { margin: 4px 0 2px; font: 700 .9rem var(--font); color: var(--amarillo-2); }
+#bloc-forja .history p { margin: 0 0 12px; font-size: 1rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#bloc-forja > small { flex: none; padding: 10px 18px; font-size: .875rem; color: var(--gris); border-top: 1px solid var(--linea); }
+
+/* De memoria: se tapa todo lo demás para no mirar. */
+#bloc-forja.recalling:not([hidden]) { z-index: 10000; box-shadow: 0 0 0 200vmax #160c2b; }
+
+@media (prefers-reduced-motion: no-preference) {
+  #bloc-forja:not([hidden]) { animation: notas-entra .22s var(--ease-out); }
+  @keyframes notas-entra { from { opacity: 0; transform: translateY(14px); } }
 }
-#bloc-forja .round { overflow: auto; padding: 14px; flex: 1; }
-#bloc-forja .round [hidden] { display: none; }
-#bloc-forja .round input, #bloc-forja .round textarea {
-  box-sizing: border-box;
-  padding: 10px;
-  width: 100%;
-  background: white;
-  color: #302918;
-  border: 1px solid #cdbf9e;
-  border-radius: 10px;
-  font-size: 16px;
-}
-#bloc-forja .round textarea { height: 145px; resize: vertical; }
-#bloc-forja .guide { font-size: 14px; margin: 12px 0; color: inherit; }
-#bloc-forja .round button {
-  font: 600 14px system-ui;
-  width: 100%;
-  background: #ffda71;
-  border-radius: 10px;
-  margin-top: 6px;
-}
-#bloc-forja .round .new-note { background: #f2ecd9; }
-#bloc-forja summary { cursor: pointer; padding: 14px 0; }
-#bloc-forja pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  color: inherit;
-  background: #faf3dd;
-  padding: 12px;
-  font: 14px/1.5 system-ui;
+@media (max-width: 720px) {
+  #bloc-forja { top: auto !important; bottom: 0; left: 0 !important; width: 100vw; height: 88dvh; resize: none; border-width: 1px 0 0; border-radius: 24px 24px 0 0; }
+  #bloc-forja .notas-mover { cursor: default; }
+  #bloc-forja > small { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
 }

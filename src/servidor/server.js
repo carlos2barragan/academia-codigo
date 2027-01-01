@@ -3,10 +3,10 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { PORT, HOST, EN_RED, INVITACION, AUTO_STOP_MIN, API_KEY, MODEL, PUBLIC } = require('./config'); // el primero: carga .env
+const { PORT, HOST, EN_RED, SIN_RED, INVITACION, AUTO_STOP_MIN, API_KEY, MODEL, PUBLIC } = require('./config'); // el primero: carga .env
 const { OLD_PROGRESS, ArchivoDanado, readDb, writeDb, hacerCopia } = require('./datos');
 const cuentas = require('./cuentas');
-const { bloqueado, anotarFallo, olvidarFallos, limitador, crearCupos } = require('./limites');
+const { bloqueado, anotarFallo, olvidarFallos, limitador, limitadorPor, crearCupos } = require('./limites');
 const { CHALLENGES, langOf } = require('./catalogo');
 const GUIDE = require('../contenido/lecciones/guide');
 const { RECORRIDO } = require('../contenido/retos/recorrido');
@@ -18,6 +18,10 @@ const recordatorio = require('./recordatorio');
 const movil = require('./movil');
 const { grade } = require('./calificar');
 const entrevistas = require('./entrevistas');
+const local = require('./modelo_local');
+const { CSP_CAJA } = require('./caja');
+const dura = require('./entrevista_dura');
+const hablado = require('./ingles_hablado');
 const perfilLaboral = require('./perfil_laboral');
 const { opinar } = require('./entrevista_ia');
 const { casoPorId } = require('../contenido/entrevistas');
@@ -31,12 +35,15 @@ const puedeRegistrar = limitador(10, 10 * 60_000); // 10 cuentas nuevas cada 10 
 // 30 contraseñas mal por minuto, entre todos los usuarios. El ordenador y la red llevan cuentas separadas:
 // quien pruebe claves desde la red no le cierra la puerta al dueño en su propio equipo.
 const puedeFallar = { pc: limitador(30, 60_000), red: limitador(30, 60_000) };
+// Límite general por minuto. Abrir la app pide unos 130 archivos, así que por dirección es mucho más alto.
+const puedePedir = { cuenta: limitadorPor(300, 60_000), direccion: limitadorPor(3000, 60_000) };
 const puedeAvisar = limitador(5, 60_000); // "Probar" el recordatorio: 5 por minuto
 const correcciones = crearCupos(4, 2); // 4 correcciones a la vez en total y 2 por usuario
+const charlas = crearCupos(2, 1); // hablar con el modelo local: atiende de a pocos
 const ejecuciones = crearCupos(2, 1); // "Ejecutar" va aparte: experimentar nunca deja sin sitio a una corrección
 
 const MIME = {
-  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.htm': 'text/html; charset=utf-8', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json',
 };
 
@@ -45,8 +52,15 @@ const CSP = ["default-src 'self'", "script-src 'self'", "style-src 'self' 'unsaf
   'font-src https://fonts.gstatic.com', "img-src 'self' data:", "connect-src 'self'", "object-src 'none'", "base-uri 'none'",
   "form-action 'self'", "frame-ancestors 'none'"].join('; ');
 
+// Nadie más puede usar sus archivos ni saber desde qué página se sale; el micrófono es para «Decirlo».
+// Sin HSTS: aquí se sirve por HTTP. La versión publicada sí lo lleva (scripts/construir-iphone.js).
+const SEGURIDAD = {
+  'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer', 'cross-origin-resource-policy': 'same-origin',
+  'permissions-policy': 'camera=(), geolocation=(), payment=(), usb=(), microphone=(self)',
+};
+
 function send(res, code, body, type = 'application/json; charset=utf-8', extra = {}) {
-  res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', ...extra });
+  res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store', ...SEGURIDAD, ...extra });
   res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
 }
 
@@ -102,6 +116,8 @@ function readBody(req, res) {
   });
 }
 
+const frenar = (res) => send(res, 429, { error: 'Demasiadas peticiones. Espera un minuto y vuelve a probar.' }, undefined, { 'retry-after': '60' });
+
 async function registrar(res, usuario, clave, invitacion) {
   if (!cuentas.usuarioDisponible(usuario)) return send(res, 400, { error: 'Ese nombre de usuario no está disponible. Elige otro.' });
   const conInvitacion = Boolean(INVITACION) && cuentas.igualSeguro(String(invitacion || ''), INVITACION);
@@ -128,7 +144,8 @@ async function entrar(res, usuario, clave, origen) {
   }
   puedeFallar[origen].devolver();
   olvidarFallos(quien);
-  return send(res, 200, { usuario, migrado: false }, undefined, { 'set-cookie': cuentas.cookieSesion(cuentas.nuevaSesion(usuario)) });
+  const movil = origen === 'red';
+  return send(res, 200, { usuario, migrado: false }, undefined, { 'set-cookie': cuentas.cookieSesion(cuentas.nuevaSesion(usuario, movil), movil) });
 }
 
 // "Ejecutar": probar el código sin corregirlo. No guarda nada.
@@ -315,6 +332,46 @@ function pasoEntrevista(res, usuario, paso, cuerpo) {
   return send(res, 200, sesionVista(db));
 }
 
+// ── Hablar con el modelo local: entrevista dura e inglés ──
+// No se guarda nada: la conversación vive en la página y viaja entera en cada petición.
+// `hacer` recibe el modelo y devuelve la respuesta, o null si los datos no valen.
+async function conModeloLocal(res, usuario, hacer) {
+  const e = await local.estado();
+  if (!e.disponible) return send(res, 503, { error: e.motivo });
+  if (!charlas.tomar(usuario)) return send(res, 429, { error: 'La IA todavía está contestando. Espera un momento.' });
+  try {
+    const r = await hacer(e.modelo);
+    return r ? send(res, 200, r) : send(res, 400, { error: 'Datos inválidos' });
+  } catch (err) {
+    console.warn('El modelo local falló:', err.message);
+    return send(res, 503, { error: 'El modelo local no contestó. Comprueba que Ollama sigue abierto y vuelve a intentarlo.' });
+  } finally { charlas.soltar(usuario); }
+}
+
+const ENTREVISTA_DURA = {
+  preparar: (modelo, cuerpo) => {
+    const preguntas = dura.preparar(cuerpo);
+    if (!preguntas?.length) return null;
+    local.calentar(modelo);
+    return { modelo, replicas: dura.MAX_REPLICAS, preguntas };
+  },
+  apretar: async (modelo, { ronda, nivel }) => {
+    const r = dura.leerRonda(ronda);
+    return r && dura.nivelBueno(nivel) ? { texto: await dura.apretar(modelo, r, nivel) } : null;
+  },
+  veredicto: (modelo, { rondas, nivel }) => {
+    const leidas = Array.isArray(rondas) && rondas.length <= Math.max(...dura.PREGUNTAS) ? rondas.map(dura.leerRonda) : [];
+    return leidas.length && !leidas.includes(null) && dura.nivelBueno(nivel) ? dura.veredicto(modelo, leidas, nivel) : null;
+  },
+};
+const INGLES_HABLADO = {
+  contestar: (modelo, cuerpo) => hablado.contestar(modelo, cuerpo),
+  corregir: (modelo, cuerpo) => hablado.corregir(modelo, cuerpo),
+  traducir: (modelo, cuerpo) => hablado.traducir(modelo, cuerpo),
+  ayuda: (modelo, cuerpo) => hablado.ayuda(modelo, cuerpo),
+  resumen: (modelo, cuerpo) => hablado.resumen(modelo, cuerpo),
+};
+
 // Respuesta a una pregunta de opción del simulacro: se guarda para el progreso por tema.
 const TEMA_PREGUNTA = { Algoritmos: 'algoritmos', 'Estructuras de datos': 'algoritmos', SQL: 'datos', NoSQL: 'datos', 'Diseño de API': 'apis', Git: 'git', Pruebas: 'git', Docker: 'nube', Nube: 'nube', JavaScript: 'web', Python: 'algoritmos', 'Depuración': 'produccion', Agilidad: 'agil' };
 function anotarPregunta(res, usuario, { titulo, indice }) {
@@ -343,6 +400,7 @@ async function manejar(req, res) {
 
     // La app comprueba con esto que el servidor está encendido (y mantiene vivo el apagado automático).
     if (url.pathname === '/api/ping') return send(res, 200, { forja: true });
+    if (!SIN_RED && !puedePedir.direccion(req.socket.remoteAddress)) return frenar(res);
 
     // ── Cuentas ──
     if (url.pathname === '/api/auth/me') {
@@ -354,7 +412,9 @@ async function manejar(req, res) {
       const usuario = String(body.usuario || '').trim().toLowerCase();
       const clave = String(body.clave || '');
       if (!cuentas.usuarioValido(usuario)) return send(res, 400, { error: 'El usuario debe tener de 3 a 20 letras minúsculas, números, guiones o guiones bajos.' });
-      if (clave.length < 6 || clave.length > 200) return send(res, 400, { error: 'La contraseña debe tener de 6 a 200 caracteres.' });
+      // Las cuentas de antes pueden tener una clave de 6: siguen entrando con ella.
+      const minimo = url.pathname === '/api/auth/registro' ? 10 : 6;
+      if (clave.length < minimo || clave.length > 200) return send(res, 400, { error: `La contraseña debe tener de ${minimo} a 200 caracteres.` });
       // El móvil entra con una cuenta que ya exista: nadie de la red puede crearse una.
       if (url.pathname === '/api/auth/registro' && desdeMovil(req)) return send(res, 403, { error: 'Crea tu cuenta en el ordenador donde está Forja y luego entra aquí con ella.' });
       return url.pathname === '/api/auth/registro' ? await registrar(res, usuario, clave, body.invitacion) : await entrar(res, usuario, clave, desdeMovil(req) ? 'red' : 'pc');
@@ -367,6 +427,7 @@ async function manejar(req, res) {
     // El resto de la API necesita haber entrado.
     const usuario = url.pathname.startsWith('/api/') ? cuentas.usuarioDe(req) : null;
     if (url.pathname.startsWith('/api/') && !usuario) return send(res, 401, { error: 'Tienes que entrar con tu cuenta.', auth: true });
+    if (usuario && !SIN_RED && !puedePedir.cuenta(usuario)) return frenar(res);
 
     if (url.pathname === '/api/state') {
       const db = readDb(usuario);
@@ -475,12 +536,14 @@ async function manejar(req, res) {
       return send(res, 200, recordatorio.ajustes(db));
     }
     if (url.pathname === '/api/movil') {
+      const local = movil.esLocal(req.socket.remoteAddress);
       if (req.method === 'POST') {
+        if (!local) return send(res, 403, { error: 'El acceso desde el móvil se apaga en el ordenador donde está Forja.' });
         if ((await readBody(req, res)).activo !== false) return send(res, 400, { error: 'Para activarlo, abre "Forja en el iPhone.bat" en el ordenador.' });
         movil.apagar(atender);
         return send(res, 200, { ok: true });
       }
-      return send(res, 200, movil.vista());
+      return send(res, 200, { ...movil.vista(), local });
     }
     // El progreso de quien pregunta, en un archivo: para llevarlo a la app del iPhone o guardar una copia.
     if (url.pathname === '/api/progreso') {
@@ -494,6 +557,18 @@ async function manejar(req, res) {
     }
     if (url.pathname === '/api/aventura/partida' && req.method === 'POST') return await partida(res, usuario, await readBody(req, res), aventura);
 
+    if (url.pathname === '/api/entrevista-dura') return send(res, 200, { ...await local.estado(), cantidades: dura.PREGUNTAS });
+    if (url.pathname === '/api/ingles-hablado') {
+      const e = await local.estado();
+      if (e.disponible) local.calentar(e.modelo);
+      return send(res, 200, { ...e, temas: hablado.TEMAS_VISTA, niveles: hablado.NIVELES });
+    }
+    const ia = req.method === 'POST' && url.pathname.match(/^\/api\/(entrevista-dura|ingles-hablado)\/([a-z]+)$/);
+    if (ia) {
+      const pasos = ia[1] === 'entrevista-dura' ? ENTREVISTA_DURA : INGLES_HABLADO;
+      const cuerpo = await readBody(req, res);
+      if (Object.hasOwn(pasos, ia[2])) return await conModeloLocal(res, usuario, async (modelo) => pasos[ia[2]](modelo, cuerpo));
+    }
     if (url.pathname === '/api/entrevistas') return send(res, 200, entrevistas.vista(readDb(usuario), Boolean(API_KEY)));
     const en = req.method === 'POST' && url.pathname.match(/^\/api\/entrevistas\/([a-z]+)$/);
     if (en) {
@@ -519,6 +594,7 @@ async function manejar(req, res) {
       return send(res, 404, fs.readFileSync(path.join(PUBLIC, '404.html')), MIME['.html'], { 'content-security-policy': CSP });
     }
     const ext = path.extname(file).toLowerCase();
+    if (ext === '.htm') return send(res, 200, fs.readFileSync(file), MIME[ext], { 'content-security-policy': CSP_CAJA, 'x-frame-options': 'SAMEORIGIN' });
     return send(res, 200, fs.readFileSync(file), MIME[ext] || 'application/octet-stream', ext === '.html' ? { 'content-security-policy': CSP } : {});
   } catch (e) {
     if (res.headersSent) return; // ya se respondió (p. ej. 413 por cuerpo grande); no se responde dos veces

@@ -2,9 +2,9 @@
    Cian: solo la acción principal y la pestaña activa. Verde y amarillo: el código y el diagrama. */
 .lesson:has(> .lv) { max-width: 1160px; }
 .lv {
-  --fondo: #0B1220; --papel: #121B2E; --linea: #1F2B45; --texto: #E6EDF7; --gris: #9AA8BD; --negro: #06121C;
-  --amarillo: #22D3EE; --sombra-color: #1F2B45; --papel-2: #0E1626;
-  --bien: #34D399; --mal: #F87171; --pista: #A78BFA; --logro: #FBBF24;
+  --fondo: #160C2B; --papel: #2A1C4B; --linea: #43316B; --texto: #F6F3FF; --gris: #C1B6E3; --negro: #1B1030;
+  --amarillo: #FFC91F; --sombra-color: #43316B; --papel-2: #1E1238;
+  --bien: #34D399; --mal: #F87171; --pista: #A78BFA; --logro: #FFC91F;
   color-scheme: dark; color: var(--texto); background: var(--fondo); border: 1px solid var(--linea); border-radius: 16px;
   padding: clamp(14px, 3vw, 28px); margin: 20px 0 32px; scroll-margin-top: 90px;
 }
@@ -46,13 +46,13 @@
 .lv-explica { font-size: 1.08rem; margin: 0 0 18px; }
 .lv-visor { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); border: 1px solid var(--linea); border-radius: 12px; overflow: clip; background: var(--papel); }
 .lv-codigo { min-width: 0; border-right: 1px solid var(--linea); display: flex; flex-direction: column; }
-.lv-archivo { display: block; padding: 8px 14px; color: var(--gris); font: 500 .82rem var(--mono); background: var(--papel); border-bottom: 1px solid var(--linea); }
+.lv-archivo { display: block; padding: 8px 14px; color: var(--gris); font: 500 .875rem var(--mono); background: var(--papel); border-bottom: 1px solid var(--linea); }
 .lv-lineas { list-style: none; counter-reset: l; margin: 0; padding: 10px 0; overflow-x: auto; background: var(--fondo); }
 .lv-lineas li { counter-increment: l; width: max-content; min-width: 100%; box-sizing: border-box; margin: 0; padding: 2px 14px 2px 0; border-left: 4px solid transparent; white-space: pre; font-size: .9rem; line-height: 1.7; }
-.lv-lineas li::before { content: counter(l); display: inline-block; width: 2.2rem; padding-right: 12px; box-sizing: border-box; text-align: right; color: var(--gris); font: .82rem var(--mono); }
+.lv-lineas li::before { content: counter(l); display: inline-block; width: 2.2rem; padding-right: 12px; box-sizing: border-box; text-align: right; color: var(--gris); font: .875rem var(--mono); }
 .lv-lineas li > code { color: var(--texto); overflow-wrap: normal; }
-.lv-lineas li.activa { background: #FBBF2422; border-left-color: var(--logro); }
-.lv pre { margin: 0; padding: 12px 14px; border: 0; border-radius: 0; background: var(--fondo); color: var(--texto); font-size: .86rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lv-lineas li.activa { background: #FFC91F22; border-left-color: var(--logro); }
+.lv pre { margin: 0; padding: 12px 14px; border: 0; border-radius: 0; background: var(--fondo); color: var(--texto); font-size: .875rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 .lv .lv-terminal { color: #A7F3D0; overflow: auto; }
 /* El coloreado general usa cian; aquí se reserva para la acción principal. */
 .lv :is(.hljs-keyword, .hljs-built_in, .hljs-selector-tag, .hljs-attr, .hljs-title) { color: #6EE7B7; }
@@ -70,26 +70,26 @@
 .lv-dibujo text { font-family: var(--mono); fill: var(--texto); }
 .lv-dibujo .lv-nombre { font-size: 16px; font-weight: 600; }
 .lv-dibujo .lv-sub { font-size: 12.5px; fill: var(--gris); }
-.lv-pieza { --tono: #9AA8BD; transition: transform .45s cubic-bezier(.23, 1, .32, 1), opacity .3s; }
+.lv-pieza { --tono: #C1B6E3; transition: transform .45s cubic-bezier(.23, 1, .32, 1), opacity .3s; }
 .lv-pieza rect { fill: var(--papel); stroke: var(--tono); stroke-width: 1.5; transition: stroke .3s, fill .3s; }
 .lv-icono { fill: none; stroke: var(--tono); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
-.lv-pieza.imagen, .lv-pieza.capa { --tono: #FBBF24; }
+.lv-pieza.imagen, .lv-pieza.capa { --tono: #FFC91F; }
 .lv-pieza.corriendo, .lv-pieza.puerto, .lv-pieza.volumen { --tono: #34D399; }
-.lv-pieza.parado { --tono: #9AA8BD; }
+.lv-pieza.parado { --tono: #C1B6E3; }
 .lv-pieza.parado rect, .lv-pieza.plan rect { stroke-dasharray: 6 5; }
-.lv-pieza.plan { --tono: #9AA8BD; }
+.lv-pieza.plan { --tono: #C1B6E3; }
 .lv-pieza.borrado { --tono: #F87171; opacity: .55; }
 .lv-pieza.borrado rect { stroke-dasharray: 3 5; }
 .lv-pieza.borrado .lv-nombre { text-decoration: line-through; }
-.lv-pieza.proceso, .lv-pieza.ahora { --tono: #FBBF24; }
+.lv-pieza.proceso, .lv-pieza.ahora { --tono: #FFC91F; }
 .lv-pieza.bien { --tono: #34D399; }
 .lv-pieza.mal { --tono: #F87171; }
 .lv-pieza.apagado { opacity: .45; }
 .lv-pieza.marco rect { fill: none; stroke-dasharray: 2 5; }
-.lv-pieza.foco rect { stroke-width: 3.5; fill: #18243C; }
+.lv-pieza.foco rect { stroke-width: 3.5; fill: #23183c; }
 .lv-flecha line { stroke: var(--gris); stroke-width: 2; }
 .lv-flecha path { fill: var(--gris); }
-.lv-flecha text { font-size: 13px; paint-order: stroke; stroke: var(--fondo); stroke-width: 5px; }
+.lv-flecha text { font-size: 14px; paint-order: stroke; stroke: var(--fondo); stroke-width: 5px; }
 .lv-flecha.fluye line { stroke: var(--logro); stroke-width: 3; stroke-dasharray: 7 6; }
 .lv-flecha.fluye path { fill: var(--logro); }
 
@@ -139,7 +139,7 @@
 .lv-tabla { margin-top: 10px; overflow-x: auto; margin-bottom: 24px; }
 .lv-tabla table { width: 100%; min-width: 620px; border-collapse: collapse; table-layout: fixed; }
 .lv-tabla :is(th, td) { padding: 10px; border: 1px solid var(--linea); text-align: left; vertical-align: top; background: none; color: var(--texto); }
-.lv-tabla code { font-size: .86rem; background: none; border: 0; padding: 0; color: #A7F3D0; overflow-wrap: anywhere; white-space: normal; }
+.lv-tabla code { font-size: .875rem; background: none; border: 0; padding: 0; color: #A7F3D0; overflow-wrap: anywhere; white-space: normal; }
 .lv-pie { display: flex; justify-content: space-between; gap: 10px; margin-top: 26px; }
 .lv-pie [data-ir="1"] { margin-left: auto; }
 
@@ -173,7 +173,7 @@
 @keyframes lv-fluye { to { stroke-dashoffset: -26; } }
 
 /* Entregas de un proyecto que se hace fuera de Forja */
-.lv-comandos, .lv-cambios pre { overflow-x: auto; padding: .75rem 1rem; border: 1px solid #1F2B45; border-radius: .5rem; background: #0B1220; }
+.lv-comandos, .lv-cambios pre { overflow-x: auto; padding: .75rem 1rem; border: 1px solid #43316B; border-radius: .5rem; background: #160C2B; }
 .lv-cambios > li { margin-block: 1rem; }
 .lv-cambios p { margin: .35rem 0; }
 .lv-entrega { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; margin-top: 1rem; font-weight: 700; cursor: pointer; }

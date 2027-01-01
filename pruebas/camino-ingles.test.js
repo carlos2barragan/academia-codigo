@@ -71,3 +71,17 @@ test('cada nivel ofrece práctica oral y el inicio incluye las 26 letras', () =>
     }
   }
 });
+
+test('la página de inglés: ejercicio rápido, escalera con el avance real y la lista de cada nivel', () => {
+  const { pintar, responder, RAPIDO } = require('../public/camino-ingles');
+  assert.deepEqual(RAPIDO.opciones.filter((o) => responder(o).bien), ['is']);
+  for (const o of RAPIDO.opciones) assert.ok(responder(o).texto.length > 10, 'el resultado se dice también con texto');
+  const html = pintar(rutas(ids('B1').slice(0, 3)), (s) => s);
+  for (const n of camino(rutas(ids('B1').slice(0, 3)))) {
+    assert.ok(html.includes(`<b>${n.nivel}</b><small>${n.hechos} de ${n.retos.length}</small>`), n.nivel);
+    for (const r of n.retos) assert.ok(html.includes(`href="#/aprende/${r.id}"`), r.id);
+  }
+  assert.equal(html.match(/btn primary/g).length, 1, 'un solo botón principal');
+  assert.match(html, /href="#\/reto\/ing-avanzado-5">prueba de B2/);
+  assert.match(html, /href="#\/reto\/ing-avanzado-10">prueba de C1/);
+});

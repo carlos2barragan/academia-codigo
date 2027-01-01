@@ -141,7 +141,7 @@
           <label><input type="checkbox"> Expliqué cómo una elección de palabras cambia el tono.</label>
           <label><input type="checkbox"> Respondí a una interpretación alternativa con evidencia.</label>
         </details>` : ''}
-        <div class="acciones-en"><a class="btn primary" href="${siguiente ? enlace(siguiente) : '#/ingles'}">${siguiente ? 'Siguiente lectura →' : 'Volver a Inglés'}</a></div>
+        <div class="acciones-en"><a class="btn" href="${siguiente ? enlace(siguiente) : '#/ingles'}">${siguiente ? 'Siguiente lectura →' : 'Volver a Inglés'}</a></div>
       </article>
     </section>`;
     const panel = main.querySelector('.biblioteca');

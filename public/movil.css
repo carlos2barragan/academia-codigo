@@ -23,8 +23,8 @@
 
 .teclas { display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px; background: var(--pizarra-2); scrollbar-width: none; overscroll-behavior-x: contain; }
 .teclas::-webkit-scrollbar { display: none; }
-.teclas.sobre-teclado { position: fixed; inset: auto 0 auto 0; z-index: 35; border-top: 1px solid #344964; }
-.teclas button { flex: none; min-width: 44px; height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: #334155; color: #fff; font: 600 1.1rem var(--mono); touch-action: manipulation; }
+.teclas.sobre-teclado { position: fixed; inset: auto 0 auto 0; z-index: 35; border-top: 1px solid #423464; }
+.teclas button { flex: none; min-width: 44px; height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: #3d3355; color: #fff; font: 600 1.1rem var(--mono); touch-action: manipulation; }
 .teclas button:active { background: var(--amarillo); color: #141414; }
 
 /* Con menos de 16px, el iPhone amplía la página al tocar un cuadro de texto. El editor y su capa de color miden igual. */
@@ -44,14 +44,14 @@
   body:not(.sin-sesion) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   body:not(.sin-sesion) header.top .nav {
     position: fixed; inset: auto 0 0; z-index: 30; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px;
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: #0b1425; border-top: 1px solid #26364f;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: #160C2B; border-top: 1px solid #32264f;
   }
   body.escribiendo:not(.sin-sesion) header.top .nav, body.escribiendo .aviso-hoy { display: none; }
   .code { min-height: 250px; max-height: 48vh; }
   .top .nav > a, #nav-mas {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
     min-height: 52px; padding: 4px 1px; border: 0; border-radius: 12px;
-    background: transparent; color: #c9d5e6; font: 600 .8rem/1.2 var(--font); text-align: center; text-decoration: none;
+    background: transparent; color: #d2c9e6; font: 600 .875rem/1.2 var(--font); text-align: center; text-decoration: none;
   }
   .top .nav > a small, .top .nav .nav-larga { display: none; }
   .top .nav .nav-corta { display: inline; }
@@ -65,7 +65,7 @@
   .nav.abierta #nav-resto {
     position: absolute; right: 8px; bottom: calc(100% + 8px); display: grid; padding: 8px;
     width: min(19rem, 100% - 16px); max-height: calc(100dvh - 96px - env(safe-area-inset-bottom)); overflow: auto;
-    border: 1px solid #344964; border-radius: 18px; background: #111e33; box-shadow: 0 16px 44px #020817cc;
+    border: 1px solid #423464; border-radius: 18px; background: #2A1C4B;
   }
   .top .nav #nav-resto :is(a, button) { min-height: 46px; padding: 8px 14px; font-size: 1rem; box-shadow: none; }
   html { scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
@@ -96,7 +96,7 @@
 @media (pointer: coarse) {
   main summary { min-height: 44px; padding-block: .6rem; }
   main :is(input[type=checkbox], input[type=radio]) { min-width: 24px; min-height: 24px; }
-  main :is(.saltar, .enlace, .fp-practice li > a, .dia-lista a), .estudio .sala a { display: inline-flex; align-items: center; min-height: 44px; }
+  main :is(.saltar, .enlace, .fp-practice li > a), .estudio .sala a { display: inline-flex; align-items: center; min-height: 44px; }
   main input[type=range] { min-height: 44px; }
   main .btn.mini, main .voz-btns .btn, .estudio .sala button, .arq button, .lab button { min-height: 44px; }
   .ruta a { min-height: 44px; }
@@ -109,12 +109,12 @@
   .ruta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
   .ruta li { min-width: 0; }
   .ruta li + li::before { content: none; }
-  .ruta a { width: 100%; flex-direction: column; justify-content: center; gap: 4px; padding: 7px 2px; border-radius: 12px; font-size: .8rem; line-height: 1.15; text-align: center; }
+  .ruta a { width: 100%; flex-direction: column; justify-content: center; gap: 4px; padding: 7px 2px; border-radius: 12px; font-size: .875rem; line-height: 1.15; text-align: center; }
   .lec-cabecera > * { min-width: 0; max-width: 100%; }
   .crumbs { flex-wrap: nowrap; margin-bottom: 6px; }
   .crumbs span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .crumbs span[aria-hidden] { overflow: visible; }
-  .capitulos small { font-size: .78rem; }
+  .capitulos small { font-size: .875rem; }
   .res li { grid-template-columns: minmax(0, 1fr); }
   .guide .grupo-clases { margin-top: 0; border-top: 1px solid var(--linea); }
   main .guide .grupo-clases h2 { font-size: 1.15rem; line-height: 1.3; margin: 0; }
