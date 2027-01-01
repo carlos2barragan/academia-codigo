@@ -13,11 +13,18 @@ function mount(storage = new Map()) {
     };
   }
 
+  // Los elementos del historial se anidan: su texto es el suyo y el de los que llevan dentro.
+  const nuevo = () => {
+    const hijos = [];
+    let texto = '';
+    return { append(...x) { hijos.push(...x); }, set textContent(t) { texto = t; }, get textContent() { return [texto, ...hijos.map((h) => h.textContent)].join('\n'); } };
+  };
+
   const profile = element('#user .who-name');
   profile.textContent = 'ana';
   let refresh;
   vm.runInNewContext(fs.readFileSync(require.resolve('../public/notas.js'), 'utf8'), {
-    document: { querySelector: element, createElement: element, body: { append() {} } },
+    document: { querySelector: element, createElement: (tag) => (tag === 'aside' ? element(tag) : nuevo()), body: { append() {} } },
     window: { innerWidth: 800, innerHeight: 600, addEventListener() {} },
     MutationObserver: class { constructor(fn) { refresh = fn; } observe() {} },
     localStorage: { getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v) }
