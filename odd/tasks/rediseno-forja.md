@@ -186,3 +186,9 @@ L4 Etapa 1. `--racha` es texto (en claro #A83600, porque #FF5A1F no se lee) y `-
 L5 El usuario, tras la etapa 1: "sigue y acaba las etapas  pero ahablame de este archivo" (Manual básico para aprender inglés). Autoriza hacer las etapas 2 a 6 seguidas, sin parar en cada una.
 
 L6 Etapa 2. `destinations` conserva todas las secciones (las usan las pruebas, el buscador y Mundos); `railIds` elige las diez del menú.
+
+- 2026-12-31 (usuario, literal): "sigue y acaba las etapas" → T4, T5 y T6 terminadas seguidas, sin parar entre etapas.
+- T4 36f88f1, T5 04338a9, T6 b982c03. Suite 590/590. Revisadas a 1280 y 390 px en claro y oscuro (desborde, contraste, tamaño de texto y botones).
+- Error anterior al rediseño, corregido en T6: en el móvil los niveles de «Mueve la llama» no cargaban (movil.js buscaba `.editor`). Comprobado en una copia de 1d06b6a.
+- 2026-12-31 (usuario, literal): "adem,as de eso quiero que me hagas como un seguimiento visual de cuanto me hace falta en cada cosa cuanto para ser ya un c1 un programador y asi" → `public/avance.js`, arriba de Estadísticas. Supuesto: «programador junior» = programar, diseño, terminal y Git, SQL, web y APIs, y proyectos.
+- Revisión de seguridad de 18 puntos pedida por el usuario: solo tabla; las correcciones esperan su aprobación.

@@ -97,5 +97,5 @@
   }
 
   if (typeof module !== 'undefined') module.exports = { NIVELES, RAPIDO, responder, camino, siguiente, pintar };
-  else { window.ForjaCaminoIngles = pintar; window.activarCaminoIngles = activar; }
+  else { window.ForjaCaminoIngles = pintar; window.activarCaminoIngles = activar; window.ForjaNivelesIngles = camino; }
 })();

@@ -1,0 +1,42 @@
+/* Cuánto me falta (arriba de Estadísticas). */
+.av { margin: 1.2rem 0 2.5rem; }
+.av > h2 { margin: 0 0 .6rem; }
+.av h3 { margin: 0; }
+.av-ritmo { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+.av-ritmo button { min-width: 52px; min-height: 44px; border: 0; border-radius: 16px; background: var(--boton-suave); color: var(--texto); font: 800 1rem var(--display); cursor: pointer; }
+.av-ritmo [aria-pressed="true"] { background: var(--texto); color: var(--fondo); }
+.av-grandes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.av-meta { display: flex; flex-direction: column; padding: clamp(1.3rem, 3vw, 2.2rem); border-radius: 36px; }
+.av-junior { background: var(--racha-fondo); color: #1B1030; }
+.av-c1 { background: var(--nivel-a); color: #FFFFFF; }
+.av-cab { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; min-height: 5.5rem; }
+.av-cab h3 { align-self: flex-start; font-size: 1.5rem; line-height: 1.1; }
+.av-llama { flex: none; width: calc(5rem * var(--t)); }
+.av-junior .av-llama { padding: .3rem; border-radius: 50%; background: #1B1030; }
+.av-llama svg { display: block; width: 100%; height: auto; }
+.av-meta p { margin: 0 0 1rem; }
+.av-meta .av-num { margin: 0 0 .5rem; font: 900 clamp(4rem, 10vw, 7rem)/.9 var(--display); letter-spacing: -.04em; }
+.av-num small { font-size: .4em; }
+.av ul { margin: 0; padding: 0; list-style: none; }
+.av-meta li { display: grid; grid-template-columns: 1fr auto; gap: .25rem .8rem; align-items: baseline; padding: .45rem 0; }
+.av li small { font-size: .95rem; }
+.av li progress { margin: 0; max-width: none; grid-column: 1 / -1; width: 100%; height: 12px; border: 0; border-radius: 99px; overflow: hidden; appearance: none; background: rgb(0 0 0 / 28%); }
+.av li progress::-webkit-progress-bar { background: rgb(0 0 0 / 28%); }
+.av li progress::-webkit-progress-value { background: currentColor; border-radius: 99px; }
+.av li progress::-moz-progress-bar { background: currentColor; }
+.av-meta .btn { margin-top: auto; align-self: flex-start; white-space: normal; background: #FFFFFF; color: #1B1030; }
+.av-meta ul { margin-bottom: 1.2rem; }
+.av-meta :focus-visible { outline: 4px solid currentColor; outline-offset: 3px; }
+.av > h3 { margin: 1.8rem 0 .4rem; }
+.av-resto { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .3rem 2rem; }
+.av-resto li { display: grid; grid-template-columns: 1fr auto; gap: .3rem .8rem; align-items: center; padding: .6rem 0; }
+.av-resto a { display: inline-flex; align-items: center; min-height: 44px; color: var(--texto); }
+.av .av-resto progress, .av .av-resto progress::-webkit-progress-bar { background: var(--boton-suave); }
+.av .av-resto progress { color: var(--azul); }
+.av-resto span { grid-column: 1 / -1; color: var(--gris); }
+.av .av-nota { margin: 1rem 0 0; color: var(--gris); }
+@media (max-width: 800px) {
+  .av-grandes { grid-template-columns: minmax(0, 1fr); }
+  .av-meta { border-radius: 30px; }
+  .av-meta .btn { align-self: stretch; text-align: center; }
+}

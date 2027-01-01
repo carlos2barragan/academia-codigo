@@ -219,7 +219,7 @@ El menú lateral (en el móvil, **Menú**, abajo a la derecha) reúne lo de cada
 - **Practicar**: simulador que avanza y retrocede línea a línea, y laboratorio de errores.
 - **Proyectos** y **Empresa virtual**: proyectos según tu meta, encargos de una cafetería en un tablero y portafolio.
 - **Arquitectura → Simulador de sistemas**: compra un café y mira qué pasa cuando algo falla.
-- **Estadísticas**: mapa de conocimientos, errores que repites y resumen de la semana. Leer una clase no suma dominio.
+- **Estadísticas**: cuánto falta para cada meta (programador junior, inglés C1 y otras) según los retos aprobados, mapa de conocimientos, errores que repites y resumen de la semana. Leer una clase no suma dominio.
 
 Arriba eliges el modo: **Libre**, **Entrenamiento** (sin soluciones antes de superar el reto) o **Examen** (sin ayudas). Atajos: `Ctrl + K` busca, `Alt + F` concentra y `Alt + M` abre el menú.
 

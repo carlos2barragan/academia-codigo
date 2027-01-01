@@ -218,7 +218,7 @@
     const exam=ctx.mode==='examen';
     const calm=ctx.read('calm',false);
     const total=stages.filter(s=>demonstrated(s,events)).length;
-    const links=[link('nivel','Prueba de nivel',true)];
+    const links=[link('nivel','Prueba de nivel',true),link('estadisticas','Cuánto me falta')];
     if(!exam&&!calm) links.push(link('logros','Árbol de habilidades'));
     if(!exam) links.push(link('lista','Listo para aplicar: 5 semanas'));
     if(!exam) links.push(link('proyectos','Proyecto de '+goal(ctx)));
