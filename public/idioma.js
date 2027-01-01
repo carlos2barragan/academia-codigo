@@ -32,7 +32,7 @@
     'Clases y repaso':'Lessons and review', 'Aventura':'Adventure', 'Jugar':'Play',
     'Juega y programa':'Play and code', 'Inglés':'English', 'Escucha y habla':'Listen and speak',
     'Más':'More', 'Guía':'Guide', 'Cómo estudiar':'How to study', 'Arquitectura':'Architecture',
-    'Explora diagramas':'Explore diagrams', 'Trabajo':'Careers', 'Haz entrevistas':'Practice interviews', 'Cultura y orgullo':'Culture and pride',
+    'Explora diagramas':'Explore diagrams', 'Trabajo':'Careers', 'Haz entrevistas':'Practice interviews', 'Cultura y orgullo':'Culture and pride', 'Prueba tu código':'Try your code', 'Abrir el editor':'Open the editor', 'Mis notas':'My notes',
     'Niños':'Kids', 'Cuentos y juegos':'Stories and games', 'Notas':'Notes',
     'Mi cuenta':'My account', 'Ajustes':'Settings', 'Mis notas':'My notes',
     'Guía de Forja':'Forja guide', 'Usar en el iPhone':'Use on iPhone', 'Cerrar sesión':'Sign out',

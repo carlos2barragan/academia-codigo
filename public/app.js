@@ -906,6 +906,11 @@ async function route() {
       document.title = 'Trabajo · Forja de código';
       window.mostrarTrabajo(document.getElementById('main'), h.split('/')[1]);
     }
+    else if (h === 'editor') {
+      nav('editor');
+      document.title = 'Editor · Forja de código';
+      window.ForjaEditor(main);
+    }
     else if (h === 'colombia' || h.startsWith('colombia/')) {
       nav('colombia');
       window.mostrarColombia(main, h.split('/')[1]);

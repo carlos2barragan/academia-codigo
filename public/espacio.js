@@ -117,7 +117,7 @@
   // El menú enseña solo estas; las demás se abren desde Mundos, Aprender (Recursos) o la cuenta (Ajustes).
   const railIds = ['dia','ruta','aprender','practicar','proyectos','repasos','profesor','mundos','apuntes','estadisticas'];
   const extra = [
-    ['lista','Listo para aplicar'],['publicar','Antes de publicar una página'],['simulador','Simulador de código'],['laboratorio','Laboratorio de errores'],['nivel','Prueba de nivel'],
+    ['lista','Listo para aplicar'],['publicar','Antes de publicar una página'],['editor','Editor de código'],['simulador','Simulador de código'],['laboratorio','Laboratorio de errores'],['nivel','Prueba de nivel'],
     ['portafolio','Portafolio'],['sistemas','Simulador de sistemas'],['tecnico','Inglés técnico'],
     ['guia','Guía de estudio'],['iphone','Usar en el iPhone'],['logros','Árbol de habilidades']
   ];
@@ -293,7 +293,7 @@
     const {main,state,esc} = c;
     main.innerHTML = `<section class="fp-practice"><h1>Practicar</h1>
       <p>Elige un ejercicio por su tema. Para avanzar, demuestra lo que sabes con una entrega.</p>
-      ${c.mode !== 'examen' ? '<div class="fp-actions"><a class="btn primary" href="#/simulador">Simular código</a><a class="btn" href="#/laboratorio">Laboratorio de errores</a><a class="btn" href="#/tecnico">Inglés técnico</a></div>' : ''}
+      ${c.mode !== 'examen' ? '<div class="fp-actions"><a class="btn primary" href="#/editor">Abrir el editor</a><a class="btn" href="#/simulador">Simular código</a><a class="btn" href="#/laboratorio">Laboratorio de errores</a><a class="btn" href="#/tecnico">Inglés técnico</a></div>' : ''}
       <p>Los temas avanzados son prácticas de diseño y operación. La experiencia profesional se adquiere también en proyectos reales.</p>
       ${state.tracks.map(t=>`<details class="fp-track"><summary>${esc(t.name)} <small>${t.challenges.filter(x=>x.status==='done').length} / ${t.challenges.length}</small></summary>
         <p>${esc(t.blurb)}</p>${t.challenges.map((x,i)=>`<a href="#/reto/${esc(x.id)}">${esc(x.title)}
@@ -368,7 +368,7 @@
     byId('fp-mode').value = byId('fp-modo-ajustes').value = mode;
     identity();
     const selected = {leccion:'aprender',reto:'practicar',aprende:'practicar',practica:'practicar',
-      laboratorio:'practicar',simulador:'practicar',repasar:'repasos',recursos:'aprender',aventura:'mundos',studio:'mundos',
+      laboratorio:'practicar',simulador:'practicar',editor:'practicar',colombia:'mundos',repasar:'repasos',recursos:'aprender',aventura:'mundos',studio:'mundos',
       arquitectura:'mundos',sistemas:'mundos',ingenieria:'mundos',habilidades:'mundos',pagos:'mundos',ingles:'mundos',tecnico:'mundos',trabajo:'mundos',
       portafolio:'proyectos',logros:'ruta',nivel:'ruta',jefe:'ruta',lista:'ruta',publicar:'aprender'}[route] || route;
     for(const item of document.querySelectorAll('#forja-menu [data-section], #fp-barra [data-section]')) {

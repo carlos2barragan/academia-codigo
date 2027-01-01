@@ -6,7 +6,7 @@
   // Cada ruta y lo que puede llevar detrás. Si el nombre existe o no (una lección, un mundo) lo dice cada página.
   const RUTAS = {
     dia: '', mundos: '', ruta: '', logros: '', examen: '', practicar: '', aprender: '', guia: '', iphone: '', pagos: '', habilidades: '', ingenieria: `(/(matematicas|materias)(/${ID})?)?`,
-    clasificacion: '', simulador: '', laboratorio: '', sistemas: '', tecnico: '', studio: '', portafolio: '',
+    clasificacion: '', simulador: '', editor: '', laboratorio: '', sistemas: '', tecnico: '', studio: '', portafolio: '',
     profesor: '', estadisticas: '', publicar: '',
     leccion: `/${ID}`, repasar: `/${ID}`, reto: `/${ID}`, aprende: `/${ID}`, practica: `/${ID}`,
     nivel: '', jefe: '(/([1-9]|1[0-2]))?', lista: '(/entrega-\\d{1,2})?',

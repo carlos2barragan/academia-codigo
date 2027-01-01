@@ -441,6 +441,13 @@ Necesita [Ollama](https://ollama.com) abierto y un modelo: `ollama pull qwen3.5:
 - **Voz.** En Chrome, la voz se transcribe dentro del ordenador después de descargar el idioma una vez. Otros navegadores pueden enviar el audio a su propio servicio. La voz que lee en alto puede ser una de internet, según el navegador.
 - **Datos.** Forja no guarda estas conversaciones.
 
+### Editor
+
+Un Visual Studio Code en pequeño para hacer pruebas (`#/editor`, o Practicar → Abrir el editor). Tiene archivos, pestañas, colores, consola y vista previa. Los archivos se guardan en el navegador, por usuario.
+
+- **Python y SQL** usan el mismo ejecutor que los retos, con su jaula. Un archivo puede importar otros `.py` tuyos, leer los de texto y recibir datos con `input()`.
+- **JavaScript y HTML** corren en `public/caja.htm`, una página aislada por su cabecera CSP (`src/servidor/caja.js`): no ve la sesión, el progreso ni la red. Si no está aislada, no ejecuta nada.
+
 ### Colombia
 
 Cultura general en fichas cortas, con buscador y un juego de preguntas. Los textos están en `public/colombia-datos.js`.
