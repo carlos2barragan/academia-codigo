@@ -13,6 +13,7 @@
     ['pagos', 'Cobrar y entrar con Google.', 'violeta'],
     ['ninos', 'Cuentos y juegos.', 'amarillo'],
     ['trabajo', 'Ensaya antes de la de verdad.', 'naranja'],
+    ['colombia', 'Gente, historia, música y rarezas.', 'amarillo'],
   ];
 
   // Con la experiencia y los juegos ocultos, Aventura no se ofrece.

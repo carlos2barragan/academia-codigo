@@ -52,14 +52,14 @@ test('la letra es Gabarito y el código JetBrains Mono, pedidas solo a Google Fo
   assert.match(css, /--mono: "JetBrains Mono"/);
 });
 
-test('el menú enseña las diez secciones pedidas y Mundos abre las otras nueve', () => {
+test('el menú enseña las diez secciones pedidas y Mundos abre las otras diez', () => {
   const js = leer('espacio.js');
   const rail = js.match(/const railIds = \[([^\]]+)\]/)[1].match(/\w+/g);
   const secciones = [...js.match(/const destinations = \[([\s\S]*?)\n {2}\];/)[1].matchAll(/\['(\w+)','([^']+)','([^']+)'\]/g)].map((m) => m.slice(1));
   const titulo = (id) => secciones.find(([s]) => s === id)[1];
   assert.deepEqual(rail.map(titulo), ['Mi día', 'Mi ruta', 'Aprender', 'Practicar', 'Proyectos', 'Repasar', 'Profesor', 'Mundos', 'Apuntes', 'Estadísticas']);
   const { MUNDOS, pintar } = require('../public/mundos');
-  assert.deepEqual(MUNDOS.map(([id]) => titulo(id)).sort(), ['Arquitectura', 'Aventura', 'Empresa virtual', 'Entrevistas', 'Ingeniería de Software',
+  assert.deepEqual(MUNDOS.map(([id]) => titulo(id)).sort(), ['Arquitectura', 'Aventura', 'Colombia', 'Empresa virtual', 'Entrevistas', 'Ingeniería de Software',
     'Inglés', 'Inglés para niños', 'Las 7 habilidades', 'Pagos y Google'].sort());
   const html = pintar(secciones);
   const { existe } = require('../public/rutas');

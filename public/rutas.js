@@ -11,7 +11,7 @@
     leccion: `/${ID}`, repasar: `/${ID}`, reto: `/${ID}`, aprende: `/${ID}`, practica: `/${ID}`,
     nivel: '', jefe: '(/([1-9]|1[0-2]))?', lista: '(/entrega-\\d{1,2})?',
     proyectos: `(/${ID})?`, repasos: `(/${ID})?`, recursos: `(/${ID})?`,
-    ingles: `(/${ID}|/comunicacion/${ID})?`, arquitectura: `(/${ID})?`, trabajo: `(/${ID})?`,
+    ingles: `(/${ID}|/comunicacion/${ID})?`, arquitectura: `(/${ID})?`, trabajo: `(/${ID})?`, colombia: `(/${ID})?`,
     ninos: `(/${ID}(/(cuento|toca|parejas|arma|dilo))?)?`,
     aventura: `(/llama(/${ID})?|/${ID}(/(animacion|toca|parejas|arma|sale))?)?`,
   };

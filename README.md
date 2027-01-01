@@ -441,6 +441,10 @@ Necesita [Ollama](https://ollama.com) abierto y un modelo: `ollama pull qwen3.5:
 - **Voz.** En Chrome, la voz se transcribe dentro del ordenador después de descargar el idioma una vez. Otros navegadores pueden enviar el audio a su propio servicio. La voz que lee en alto puede ser una de internet, según el navegador.
 - **Datos.** Forja no guarda estas conversaciones.
 
+### Colombia
+
+Cultura general en fichas cortas, con buscador y un juego de preguntas. Los textos están en `public/colombia-datos.js`.
+
 Para añadir casos de entrevista, lee [FORMATO.md](src/contenido/entrevistas/FORMATO.md).
 
 Abre **Notas** y arrastra la barra superior o selecciónala con Tab y usa las flechas. Esc minimiza el bloc. El texto queda en el navegador local bajo el nombre del perfil. Evita guardar claves o datos sensibles.

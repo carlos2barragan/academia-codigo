@@ -107,6 +107,7 @@
     ['ingles','Inglés','M3 5h18v13H10l-5 4v-4H3ZM7 10h10m-10 4h6'],
     ['ninos','Inglés para niños','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8 14q4 4 8 0M9 9v1m6-1v1'],
     ['trabajo','Entrevistas','M5 21v-3q0-4 7-4t7 4v3M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0'],
+    ['colombia','Colombia','M2 20 8 9l4 6 4-8 6 13ZM15 4a2 2 0 1 0 4 0 2 2 0 1 0-4 0'],
     ['mundos','Mundos','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3q-8 9 0 18 8-9 0-18'],
     ['apuntes','Apuntes','M4 3h16v12l-6 6H4ZM14 21v-6h6M8 8h8M8 12h5'],
     ['estadisticas','Estadísticas','M4 3v18h17M9 16v-5m5 5V5m5 11V8'],

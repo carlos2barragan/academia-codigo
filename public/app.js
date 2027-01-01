@@ -906,6 +906,10 @@ async function route() {
       document.title = 'Trabajo · Forja de código';
       window.mostrarTrabajo(document.getElementById('main'), h.split('/')[1]);
     }
+    else if (h === 'colombia' || h.startsWith('colombia/')) {
+      nav('colombia');
+      window.mostrarColombia(main, h.split('/')[1]);
+    }
     else if (h.startsWith('repasar/')) await lessonPage(h.slice(8));
     else if (h === 'aprender') await lessonsPage();
     else if (h.startsWith('leccion/')) await lessonPage(h.slice(8));
